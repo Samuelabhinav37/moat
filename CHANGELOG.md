@@ -10,7 +10,8 @@ All notable changes to this project are documented here. Format loosely follows
   are no longer blocked on that company's own sites, like Microsoft's on msn.com or
   TikTok's on tiktok.com. The company already sees that visit, so blocking it protected
   nothing. They stay blocked on every other site. Ad servers stay blocked everywhere, and
-  so do trackers a list blocks on one page of a site. DuckDuckGo works the same way.
+  so do a site's own built-in trackers and trackers a list blocks on one page of a site.
+  DuckDuckGo works the same way.
 
 ## 0.11.308
 
