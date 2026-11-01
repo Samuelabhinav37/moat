@@ -11,17 +11,28 @@ const entities = [
 
 describe("buildSameCompanyRules", () => {
   const rules = buildSameCompanyRules(
-    ["www.google-analytics.com", "bat.bing.net", "ads.bing.net", "adservice.google.com", "pixel.bing.net", "tracker.example.net"],
+    ["www.google-analytics.com", "bat.bing.net", "ads.bing.net", "adservice.google.com", "pixel.bing.net", "smetrics.msn.com", "tracker.example.net"],
     new Set(["pixel.bing.net"]),
     entities,
     psl
   );
 
-  it("allows a company's trackers only on its own sites", () => {
-    expect(rules).toEqual([
-      expect.objectContaining({ id: 1, action: { type: "allow" }, condition: expect.objectContaining({ requestDomains: ["bat.bing.net"], initiatorDomains: ["bing.com", "bing.net", "msn.com"] }) }),
-      expect.objectContaining({ id: 2, condition: expect.objectContaining({ requestDomains: ["www.google-analytics.com"], initiatorDomains: ["google-analytics.com", "google.com", "youtube.com"] }) }),
-    ]);
+  const allowedOn = (host) => rules.find((rule) => rule.condition.requestDomains.includes(host))?.condition.initiatorDomains;
+
+  it("allows a company's trackers on its own sites, one rule per company", () => {
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) expect(rule.action).toEqual({ type: "allow" });
+    expect(allowedOn("www.google-analytics.com")).toEqual(["google-analytics.com", "google.com", "youtube.com"]);
+    expect(allowedOn("bat.bing.net")).toEqual(["bing.com", "bing.net", "msn.com"]);
+  });
+
+  it("keeps first-party trackers blocked on their own site (third-party requests only)", () => {
+    for (const rule of rules) expect(rule.condition.domainType).toBe("thirdParty");
+    expect(allowedOn("smetrics.msn.com")).toEqual(["bing.com", "bing.net", "msn.com"]);
+  });
+
+  it("leaves out ad hosts and trackers no company owns", () => {
+    for (const host of ["ads.bing.net", "adservice.google.com", "pixel.bing.net", "tracker.example.net"]) expect(allowedOn(host)).toBeUndefined();
   });
 
   it("never covers the page itself, and stays below quick fixes", () => {

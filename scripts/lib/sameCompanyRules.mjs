@@ -11,6 +11,9 @@
 //     servers (ads., adservice, advertising): an ad stays an ad;
 //   - rules for one path on a host (EasyPrivacy's "||youtube.com/api/stats/"),
 //     which are aimed at the first-party case on purpose;
+//   - a tracker on its own domain's site (smetrics.costco.com on costco.com):
+//     that's first-party tracking the lists aim at on purpose, so the rules
+//     only cover third-party requests, which a company's other sites make;
 //   - the page itself (no main_frame), and anything the security lists or a
 //     quick fix block, which sit above this priority.
 import { isBlockedByDomainChain } from "./blockedDomains.mjs";
@@ -52,6 +55,6 @@ export function buildSameCompanyRules(trackerDomains, adDomains, entities, psl) 
       id: i + 1,
       priority: SAME_COMPANY_PRIORITY,
       action: { type: "allow" },
-      condition: { requestDomains: hosts, initiatorDomains: sites, resourceTypes: RESOURCE_TYPES },
+      condition: { requestDomains: hosts, initiatorDomains: sites, domainType: "thirdParty", resourceTypes: RESOURCE_TYPES },
     }));
 }
