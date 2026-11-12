@@ -1,38 +1,56 @@
-// The uninstall page's one question (samuelabhinav.com/moat/goodbye/). Sends
-// the answer, the optional note and the version from the page's address to
-// Moat's report service, which files it with the week's other answers. The
-// shape is checked again there (src/shared/feedback.ts).
+// The uninstall page's one question (samuelabhinav.com/moat/goodbye/). A tap
+// on a reason sends it, with the version from the page's address, to Moat's
+// report service, which files it with the week's other answers. A note can
+// follow as a second answer marked followUp. The shape is checked again
+// there (src/shared/feedback.ts).
 (() => {
   const ENDPOINT = "https://moat-reports.samuelabhinav37.workers.dev/goodbye";
-  const form = document.getElementById("bye-form");
-  const send = document.getElementById("bye-send");
-  const status = document.getElementById("bye-status");
-  const note = document.getElementById("bye-note");
   const v = new URLSearchParams(location.search).get("v") || "";
   const version = /^\d+(?:\.\d+){1,3}$/.test(v) ? v : "";
-  const reason = () => form.querySelector('input[name="reason"]:checked')?.value;
+  const buttons = [...document.querySelectorAll(".reasons button")];
+  const status = document.getElementById("bye-status");
+  const note = document.getElementById("bye-note");
+  const moreSend = document.getElementById("more-send");
+  const moreStatus = document.getElementById("more-status");
+  let reason = "";
 
-  form.addEventListener("change", () => {
-    send.disabled = !reason();
-  });
+  const post = async (body) => {
+    const response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-moat-report": "1" },
+      body: JSON.stringify({ v: 1, moatVersion: version, ...body }),
+    });
+    if (!response.ok) throw new Error(String(response.status));
+  };
 
-  form.addEventListener("submit", async (event) => {
+  for (const button of buttons) {
+    button.addEventListener("click", async () => {
+      for (const b of buttons) b.disabled = true;
+      status.textContent = "Sending…";
+      try {
+        await post({ reason: button.dataset.reason, note: "" });
+        reason = button.dataset.reason;
+        document.getElementById("bye-form").hidden = true;
+        document.getElementById("bye-thanks").hidden = false;
+      } catch {
+        for (const b of buttons) b.disabled = false;
+        status.textContent = "Couldn't send. Try again in a minute.";
+      }
+    });
+  }
+
+  document.getElementById("more-form").addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!reason()) return;
-    send.disabled = true;
-    status.textContent = "Sending…";
+    const text = note.value.trim().slice(0, 1000);
+    if (!text || !reason) return;
+    moreSend.disabled = true;
+    moreStatus.textContent = "Sending…";
     try {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-moat-report": "1" },
-        body: JSON.stringify({ v: 1, reason: reason(), note: note.value.slice(0, 1000), moatVersion: version }),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      form.hidden = true;
-      document.getElementById("bye-thanks").hidden = false;
+      await post({ reason, note: text, followUp: true });
+      event.target.hidden = true;
     } catch {
-      send.disabled = false;
-      status.textContent = "Couldn't send. Try again in a minute.";
+      moreSend.disabled = false;
+      moreStatus.textContent = "Couldn't send. Try again in a minute.";
     }
   });
 })();

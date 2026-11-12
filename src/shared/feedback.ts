@@ -13,7 +13,9 @@ export const MAX_FEEDBACK_NOTE = 1000;
 export const CHECKIN_SCORES = ["great", "okay", "poor"] as const;
 export type CheckinScore = (typeof CHECKIN_SCORES)[number];
 
-export const GOODBYE_REASONS = ["broke-sites", "missed-ads", "slow", "switched", "other"] as const;
+// The page shows them in this order (field review 2026-11). "switched" is
+// still accepted from pages cached before it was dropped.
+export const GOODBYE_REASONS = ["broke-sites", "missed-ads", "slow", "prompts", "other", "switched"] as const;
 export type GoodbyeReason = (typeof GOODBYE_REASONS)[number];
 
 export interface Checkin {
@@ -33,6 +35,8 @@ export interface Goodbye {
   note: string;
   /** The version that was removed, from the page's address; "" when missing. */
   moatVersion: string;
+  /** A note sent after the one-tap answer, about the same reason. */
+  followUp?: true;
 }
 
 const VERSION = /^\d+(?:\.\d+){1,3}$/;
@@ -61,16 +65,20 @@ export function validateGoodbye(input: unknown): Result<Goodbye> {
   if (!(GOODBYE_REASONS as readonly unknown[]).includes(input.reason)) return { ok: false, error: "reason" };
   if (!goodNote(input.note)) return { ok: false, error: "note" };
   if (typeof input.moatVersion !== "string" || (input.moatVersion !== "" && !VERSION.test(input.moatVersion))) return { ok: false, error: "moatVersion" };
-  return { ok: true, value: { v: FEEDBACK_VERSION, reason: input.reason as GoodbyeReason, note: input.note.trim(), moatVersion: input.moatVersion } };
+  if (input.followUp !== undefined && input.followUp !== true) return { ok: false, error: "followUp" };
+  const note = input.note.trim();
+  if (input.followUp && !note) return { ok: false, error: "note" };
+  return { ok: true, value: { v: FEEDBACK_VERSION, reason: input.reason as GoodbyeReason, note, moatVersion: input.moatVersion, ...(input.followUp ? { followUp: true as const } : {}) } };
 }
 
 const SCORE_TEXT: Record<CheckinScore, string> = { great: "Great", okay: "Okay", poor: "Not well" };
 const REASON_TEXT: Record<GoodbyeReason, string> = {
-  "broke-sites": "It broke sites",
-  "missed-ads": "It missed ads",
-  slow: "It slowed my browser",
-  switched: "Switched to another blocker",
+  "broke-sites": "It broke a site",
+  "missed-ads": "It didn't block enough",
+  slow: "It slowed things down",
+  prompts: "Too many prompts",
   other: "Something else",
+  switched: "Switched to another blocker",
 };
 
 /** A fenced block so nothing in a note renders as a link, mention or heading. */
@@ -81,7 +89,8 @@ export function formatCheckin(c: Checkin): string {
 }
 
 export function formatGoodbye(g: Goodbye): string {
-  return [`**${REASON_TEXT[g.reason]}** · Moat ${g.moatVersion || "version unknown"}`, ...fenced(g.note)].join("\n");
+  const head = g.followUp ? `More on **${REASON_TEXT[g.reason]}**` : `**${REASON_TEXT[g.reason]}**`;
+  return [`${head} · Moat ${g.moatVersion || "version unknown"}`, ...fenced(g.note)].join("\n");
 }
 
 /** The ISO week a date falls in, like "2026-W42": the weekly issue each answer joins. */

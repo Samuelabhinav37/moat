@@ -25,6 +25,10 @@ describe("validateGoodbye", () => {
 
   it("rejects unknown reasons and versions", () => {
     expect(validateGoodbye({ ...goodbye, reason: "spam" }).ok).toBe(false);
+    expect(validateGoodbye({ ...goodbye, reason: "prompts" }).ok).toBe(true);
+    expect(validateGoodbye({ ...goodbye, followUp: true, note: "more" }).ok).toBe(true);
+    expect(validateGoodbye({ ...goodbye, followUp: true, note: " " }).ok).toBe(false);
+    expect(validateGoodbye({ ...goodbye, followUp: "yes" }).ok).toBe(false);
     expect(validateGoodbye({ ...goodbye, moatVersion: "x" }).ok).toBe(false);
   });
 });
@@ -32,7 +36,8 @@ describe("validateGoodbye", () => {
 describe("formatting", () => {
   it("keeps notes in a fenced block", () => {
     expect(formatCheckin({ ...checkin, score: "poor", note: "[click](https://x) @someone" } as never)).toBe("**Not well** · Moat 0.11.287 on Chrome 141 · week 3\n```text\n[click](https://x) @someone\n```");
-    expect(formatGoodbye({ ...goodbye, reason: "slow", moatVersion: "" } as never)).toBe("**It slowed my browser** · Moat version unknown");
+    expect(formatGoodbye({ ...goodbye, reason: "slow", moatVersion: "" } as never)).toBe("**It slowed things down** · Moat version unknown");
+    expect(formatGoodbye({ ...goodbye, reason: "prompts", note: "too many", followUp: true } as never)).toBe(["More on **Too many prompts** · Moat 0.11.287", "```text", "too many", "```"].join("\n"));
   });
 
   it("names ISO weeks", () => {
