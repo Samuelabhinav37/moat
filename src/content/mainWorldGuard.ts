@@ -8,10 +8,8 @@
 // guard at all, so nothing on those pages sees a built-in function replaced.
 import { BRIDGE_READY_EVENT, POPUP_GUARD_HELLO_EVENT, type GuardBlockKind, type GuardBlockReport, type PopupGuardConfig } from "../types";
 import { authPopupKind } from "./authPopup";
-import { isFrameEscape, topSiteOf, type FrameContext } from "./frameEscape";
-import { siteOf } from "../shared/siteOf";
-import { isPlausibleTrigger } from "./isPlausibleTrigger";
-import { createPopupRateLimiter } from "./popupRateLimit";
+import { isFrameEscape, type FrameContext } from "./frameEscape";
+import { isClickCatcher } from "./clickCatcher";
 import { maskRealm, nativeGetter, nativeMethod } from "./nativeToString";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { GPC_SITE_FIXES } from "../shared/gpcSiteFixes";
@@ -52,8 +50,7 @@ const nativeOpen = window.open.bind(window);
 const nativeWindowOpen = window.open;
 
 let siteDisabled = false;
-let lastTrustedClick: { time: number; target: EventTarget | null; consumed: boolean } | null = null;
-const popupRateLimiter = createPopupRateLimiter();
+let lastTrustedClick: { time: number; target: EventTarget | null } | null = null;
 
 // Private channel to bridge.ts. Its other end is handed over at
 // document_start, before any page script runs (see POPUP_GUARD_HELLO_EVENT
@@ -76,7 +73,7 @@ document.addEventListener(
   "pointerdown",
   (event) => {
     if (!event.isTrusted) return;
-    lastTrustedClick = { time: performance.now(), target: event.target, consumed: false };
+    lastTrustedClick = { time: performance.now(), target: event.target };
   },
   true
 );
@@ -87,7 +84,7 @@ document.addEventListener(
     if (event.isTrusted) {
       // Covers keyboard-activated clicks (Enter/Space on a focused button),
       // which fire "click" without a preceding "pointerdown".
-      lastTrustedClick = { time: performance.now(), target: event.target, consumed: false };
+      lastTrustedClick = { time: performance.now(), target: event.target };
       return;
     }
 
@@ -95,10 +92,9 @@ document.addEventListener(
     // common way ad scripts fake a "user opened this in a new tab" moment.
     if (siteDisabled || !(event.target instanceof Element)) return;
     const anchor = event.target.closest('a[target="_blank"], a[target="blank"]');
-    if (anchor instanceof HTMLAnchorElement && anchor.href && !anchor.hasAttribute("download")) {
+    if (anchor instanceof HTMLAnchorElement && anchor.href && !anchor.hasAttribute("download") && !mayOpenWindow(anchor.href, "synthetic-click")) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      report("synthetic-click", anchor.href);
     }
   },
   true
@@ -120,24 +116,6 @@ function frameContext(): FrameContext {
   };
 }
 
-/** True when `url` is an http(s) page on this frame's own site, and this
- * frame is the top page or on the top page's site. */
-function opensSameSite(url: unknown): boolean {
-  const raw = typeof url === "string" ? url.trim() : url instanceof URL ? url.href : "";
-  if (!raw || raw === "about:blank") return false;
-  let target: URL;
-  try {
-    target = new URL(raw, location.href);
-  } catch {
-    return false;
-  }
-  if (target.protocol !== "http:" && target.protocol !== "https:") return false;
-  const ownSite = siteOf(location.hostname);
-  const ctx = frameContext();
-  if (!ctx.isTop && topSiteOf(ctx) !== ownSite) return false;
-  return siteOf(target.hostname) === ownSite;
-}
-
 /** Whether the page may open a new window right now, from window.open or
  * anything that does the same job (a script-clicked new-tab link the click
  * listener can't see, a form submitted to a new tab, a frame's open()).
@@ -147,41 +125,17 @@ function mayOpenWindow(url: unknown, kind: GuardBlockKind): boolean {
 
   const active = navigator.userActivation?.isActive ?? false;
   const recentTrusted = lastTrustedClick !== null && performance.now() - lastTrustedClick.time < TRUST_WINDOW_MS;
-  // A sign-in or payment page the user asked for: no click-shape checks, no
-  // one-per-click limit (some flows open a second window after an error), no
-  // rate limit. Still needs the browser's own live user gesture, or a real
-  // click in the last few seconds: Chrome uses the gesture up on the first
-  // window, and a retry right after needs a second.
-  const authKind = authPopupKind(url as Parameters<typeof window.open>[0], location.href);
-  if ((active || recentTrusted) && authKind === "known") return true;
+  // A sign-in or payment page: allowed even from a frame, so an embedded
+  // "Pay with" button still works.
+  if ((active || recentTrusted) && authPopupKind(url as Parameters<typeof window.open>[0], location.href) === "known") return true;
   // An ad frame embedded from another site can't open a third site, even
   // on a real click on a real button (frameEscape.ts has the measured case).
-  if (isFrameEscape(url as string | URL | undefined, frameContext())) {
-    report(kind, typeof url === "string" ? url : url instanceof URL ? url.href : null);
-    return false;
-  }
-  const plausible = recentTrusted && isPlausibleTrigger(lastTrustedClick!.target);
-  const freshClick = recentTrusted && !lastTrustedClick!.consumed;
-
-  // A page shaped like a sign-in: any site could copy the shape, so only
-  // after a real click on a real control, and never out of an ad frame
-  // (the rule above). It needs no fresh click and doesn't count toward the
-  // allowance below. Chrome's own blocker still needs a live gesture.
-  if (authKind === "pattern" && (active || recentTrusted) && plausible) return true;
-  // The site opening its own pages (a second window from one click, a help
-  // page next to a form): same, with a live gesture.
-  if (active && plausible && opensSameSite(url)) return true;
-
-  // Checked last, and only consumes the click if everything else already
-  // passed: a large-but-genuinely-visible element (a real modal's close
-  // button, say) is deliberately allowed through isPlausibleTrigger -- see
-  // its own tests -- so a site that wires its visible player area to open a
-  // new popup on every click passes that check every time, individually.
-  // No legitimate page needs more than a couple of genuinely-intentional
-  // new-tab opens in quick succession; capping it here catches the barrage
-  // pattern without touching the click-plausibility heuristic itself.
-  if (active && plausible && freshClick && popupRateLimiter.tryApprove(performance.now())) {
-    lastTrustedClick!.consumed = true;
+  // Everything else follows the user's click, like Chrome's own blocker:
+  // no rate limit, no one-per-click, no "looks like a button" test, since
+  // those blocked real sites. Pop-ups to known ad hosts are still closed
+  // by background/popupGuard.ts. Only an invisible page-wide click catcher
+  // is refused here.
+  if (!isFrameEscape(url as string | URL | undefined, frameContext()) && (active || recentTrusted) && !isClickCatcher(lastTrustedClick?.target ?? null)) {
     return true;
   }
 

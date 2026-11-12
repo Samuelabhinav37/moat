@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.311
+
+### Fixed
+- **Fewer wrong pop-up blocks.** A new tab or window you click for now opens, like it does
+  without Moat. Moat used to allow two per 20 seconds and one per click, and only from
+  things shaped like buttons, which broke real sites. It still blocks pop-ups to known ad
+  sites, ads in frames that open a third site, and invisible page-wide click catchers.
+
 ## 0.11.310
 
 ### Fixed

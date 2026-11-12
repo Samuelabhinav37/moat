@@ -196,7 +196,7 @@ Safari would be a separate Xcode port.
 
 The heuristics with the most test coverage each live in their own side-effect-free
 module so they're importable without a browser environment:
-`content/isPlausibleTrigger.ts` (the popup-firewall trigger check),
+`content/clickCatcher.ts` (the popup-firewall click-catcher check),
 `background/redirectDomainMatch.ts` (the tab safety net's domain matcher), and
 `content/cosmeticSelectors.ts` (which selectors apply to a given hostname) — all thin
 wrappers imported by the files that actually register listeners or touch the DOM.
