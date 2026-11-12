@@ -23,6 +23,7 @@ const { resetCnameDestinationsForTest } = await import("./cnameDestinations");
 const baseSettings: Settings = {
   disabledSites: [],
   pausedUntil: {},
+  siteFixes: {},
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,

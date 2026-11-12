@@ -11,6 +11,7 @@ const { applyPrivacySettings } = await import("./privacySettings");
 const baseSettings: Settings = {
   disabledSites: [],
   pausedUntil: {},
+  siteFixes: {},
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,

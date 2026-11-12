@@ -6,6 +6,7 @@
 import { DEFAULT_SETTINGS, PAUSE_SOURCES, type PauseInfo, type PauseSource, type Settings } from "../types";
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
+import { isSiteFixLevel } from "../shared/siteFixes";
 import { MAX_ARRAY_LENGTH, MAX_RECORD_KEYS, MAX_STRING_LENGTH } from "../shared/importBounds";
 
 export type ExportableSettings = Omit<Settings, "fingerprintSeed">;
@@ -94,6 +95,14 @@ function isPauseEndMap(value: unknown): value is Record<string, number> {
   return entries.every(([host, until]) => host.length > 0 && host.length <= MAX_STRING_LENGTH && typeof until === "number" && Number.isFinite(until) && until > 0);
 }
 
+/** Hostname -> 1 | 2 | 3 (Settings.siteFixes). */
+function isSiteFixMap(value: unknown): value is Settings["siteFixes"] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const entries = Object.entries(value);
+  if (entries.length > MAX_RECORD_KEYS) return false;
+  return entries.every(([host, level]) => host.length > 0 && host.length <= MAX_STRING_LENGTH && isSiteFixLevel(level));
+}
+
 /** Hostname -> {at, from?} (Settings.pauseInfo). */
 function isPauseInfoMap(value: unknown): value is Record<string, PauseInfo> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -144,6 +153,8 @@ export function validateImportedSettings(value: unknown): Partial<Settings> | nu
       if (!isPerSiteOverrideMap(actual)) return null;
     } else if (key === "pausedUntil") {
       if (!isPauseEndMap(actual)) return null;
+    } else if (key === "siteFixes") {
+      if (!isSiteFixMap(actual)) return null;
     } else if (key === "pauseInfo") {
       if (!isPauseInfoMap(actual)) return null;
     } else if (key === "theme") {

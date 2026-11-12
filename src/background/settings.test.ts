@@ -76,6 +76,8 @@ const {
   isSiteDisabled,
   setSiteDisabled,
   endExpiredPauses,
+  fixSite,
+  clearSiteFix,
   getOrCreateFingerprintSeed,
   getOrCreateSessionFingerprintSeed,
   scopeFingerprintSeedToSite,
@@ -106,6 +108,7 @@ describe("getSettings", () => {
     expect(await getSettings()).toEqual({
       disabledSites: [],
       pausedUntil: {},
+      siteFixes: {},
       pauseInfo: {},
       enabled: true,
       webrtcLeakProtection: false,
@@ -638,5 +641,23 @@ describe("applyFreshInstallDefaults", () => {
     // concern here), the user's disabledSites change must never be silently
     // wiped back to [] by the other one's raw overwrite.
     expect(settings.disabledSites).toEqual(["user-toggled-this.example.com"]);
+  });
+});
+
+describe("fixSite", () => {
+  it("goes one step further each time, then pauses, and undo clears it", async () => {
+    expect(await fixSite("shop.example")).toBe(1);
+    expect(await fixSite("shop.example")).toBe(2);
+    expect(await fixSite("shop.example")).toBe(3);
+    expect((await getSettings()).disabledSites).toEqual([]);
+    expect(await fixSite("shop.example")).toBe(4);
+    expect(await getSettings()).toMatchObject({ disabledSites: ["shop.example"], siteFixes: { "shop.example": 3 } });
+    await clearSiteFix("www.shop.example");
+    expect((await getSettings()).siteFixes).toEqual({});
+  });
+
+  it("starts from a parent domain's step", async () => {
+    await fixSite("example.com");
+    expect(await fixSite("www.example.com")).toBe(2);
   });
 });

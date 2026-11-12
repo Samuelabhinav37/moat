@@ -1,6 +1,8 @@
 import browser from "webextension-polyfill";
 import type {
   AllowPermissionGuardOriginMessage,
+  FixSiteMessage,
+  UndoSiteFixMessage,
   GetStatusMessage,
   GetUiNoticesMessage,
   SetPerSiteOverrideMessage,
@@ -21,6 +23,7 @@ import { getUsageSummary } from "../background/usageStats";
 import { whatsNewUrl } from "../shared/siteUrls";
 import { initReportPanel } from "./reportPanel";
 import { maybeShowCheckin } from "./checkinCard";
+import { siteFixLevel } from "../shared/siteFixes";
 
 // Firefox for Android opens the action popup as a full-width panel with no
 // toolbar anchor, so Moat's fixed 260px column reads as a narrow strip. Give
@@ -418,6 +421,57 @@ async function render(): Promise<void> {
     setPaused(disabled || !status.enabled, disabled);
     if (disabled && status.enabled) showPauseLength(undefined);
     else pauseLength.hidden = true;
+  });
+
+  // "Fix this site": each press relaxes one more thing here and reloads the
+  // page; past the last step it pauses (shared/siteFixes.ts).
+  const fixButton = document.getElementById("fix-site") as HTMLButtonElement;
+  const fixNote = document.getElementById("fix-note")!;
+  const fixText = document.getElementById("fix-text")!;
+  const FIX_TEXT: Record<1 | 2 | 3, [string, string]> = {
+    1: ["popupFixed1", "Pop-ups are allowed here."],
+    2: ["popupFixed2", "Pop-up blocking, fingerprint protection and cookie-banner clicks are off here."],
+    3: ["popupFixed3", "Nothing is blocked on this site now, except dangerous sites."],
+  };
+  function showFix(level: 0 | 1 | 2 | 3): void {
+    fixNote.hidden = level === 0 || !toggle.checked;
+    if (level === 0) return;
+    const [key, fallback] = FIX_TEXT[level];
+    const next = level === 3 ? msg("popupFixLast", "Still broken? Fix again pauses Moat here.") : msg("popupFixAgain", "Still broken? Fix again.");
+    fixText.textContent = `${msg(key, fallback)} ${next}`;
+  }
+  async function reloadTab(): Promise<void> {
+    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id !== undefined) await browser.tabs.reload(tab.id);
+  }
+  fixButton.hidden = !status.enabled || status.siteDisabled;
+  let fixLevel: 0 | 1 | 2 | 3 = 0;
+  void getEffectiveSettings().then((settings) => showFix((fixLevel = siteFixLevel(settings, status.hostname))));
+  toggle.addEventListener("change", () => {
+    fixButton.hidden = !toggle.checked || !status.enabled;
+    showFix(fixLevel);
+  });
+  fixButton.addEventListener("click", async () => {
+    fixButton.disabled = true;
+    const message: FixSiteMessage = { type: "fix-site", hostname: status.hostname };
+    const { level } = (await browser.runtime.sendMessage(message)) as { level: 1 | 2 | 3 | 4 };
+    await reloadTab();
+    if (level === 4) {
+      toggle.checked = false;
+      fixButton.hidden = true;
+      fixNote.hidden = true;
+      setPaused(true);
+      showPauseLength(undefined);
+    } else {
+      showFix((fixLevel = level));
+    }
+    fixButton.disabled = false;
+  });
+  document.getElementById("fix-undo")!.addEventListener("click", async () => {
+    const message: UndoSiteFixMessage = { type: "undo-site-fix", hostname: status.hostname };
+    await browser.runtime.sendMessage(message);
+    showFix((fixLevel = 0));
+    await reloadTab();
   });
 
   // "6 blocked on this page" opens to the split and the companies.

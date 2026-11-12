@@ -140,6 +140,27 @@
   "popupReloadPage": {
     "message": "Reload page"
   },
+  "popupFixSite": {
+    "message": "Fix this site"
+  },
+  "popupFixUndo": {
+    "message": "Undo"
+  },
+  "popupFixed1": {
+    "message": "Pop-ups are allowed here."
+  },
+  "popupFixed2": {
+    "message": "Pop-up blocking, fingerprint protection and cookie-banner clicks are off here."
+  },
+  "popupFixed3": {
+    "message": "Nothing is blocked on this site now, except dangerous sites."
+  },
+  "popupFixAgain": {
+    "message": "Still broken? Fix again."
+  },
+  "popupFixLast": {
+    "message": "Still broken? Fix again pauses Moat here."
+  },
   "popupBlockElement": {
     "message": "Hide something on this page…"
   },

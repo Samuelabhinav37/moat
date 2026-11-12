@@ -6,6 +6,8 @@ import browser from "webextension-polyfill";
 import { recordDynamicCatch } from "./blockStats";
 import { matchesKnownRedirectDomain, safeHostname } from "./redirectDomainMatch";
 import { LIVE_REDIRECT_DOMAINS_KEY } from "../types";
+import { getEffectiveSettings } from "./settings";
+import { siteFixLevel } from "../shared/siteFixes";
 
 // Bundled-at-build-time baseline (loaded once, never changes at runtime)
 // plus the live slice liveUpdates.ts refreshes daily -- kept as two sets so
@@ -95,6 +97,10 @@ export function initPopupGuard(): void {
   void hydrateLiveFromStorage();
 
   browser.webNavigation.onCreatedNavigationTarget.addListener(async (details) => {
+    // "Fix this site" allowed pop-ups on the opener's site (shared/siteFixes.ts).
+    const opener = await browser.tabs.get(details.sourceTabId).catch(() => undefined);
+    const openerHost = safeHostname(opener?.url ?? "");
+    if (openerHost && siteFixLevel(await getEffectiveSettings(), openerHost) >= 1) return;
     const domains = await loadRedirectDomains();
     const hostname = safeHostname(details.url);
     if (hostname && matchesKnownRedirectDomain(hostname, domains)) {

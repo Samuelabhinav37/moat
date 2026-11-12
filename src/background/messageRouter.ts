@@ -34,6 +34,8 @@ import {
   setPerSiteOverride,
   setSettings,
   setSiteDisabled,
+  fixSite,
+  clearSiteFix,
 } from "./settings";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
@@ -241,6 +243,17 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       // Pausing a site means something was wrong there: not the moment for the check-in.
       if (message.disabled === true) void noteTrouble();
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
+    }
+
+    case "fix-site": {
+      if (!isValidMessageString(message.hostname)) return undefined;
+      void noteTrouble();
+      return fixSite(message.hostname).then((level) => ({ level }));
+    }
+
+    case "undo-site-fix": {
+      if (!isValidMessageString(message.hostname)) return undefined;
+      return clearSiteFix(message.hostname).then(() => undefined);
     }
 
     case "set-per-site-override": {

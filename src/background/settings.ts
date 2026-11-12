@@ -22,6 +22,7 @@ import { exportSettings, validateImportedSettings } from "./settingsPortability"
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { isLoopbackHost } from "../shared/loopback";
+import { MAX_SITE_FIX_LEVEL, siteFixLevel } from "../shared/siteFixes";
 import { recordRuleCreated, recordRuleRemoved } from "./customRuleStats";
 
 // Deliberately a separate storage.local key, not part of Settings/STORAGE_KEY
@@ -275,6 +276,34 @@ export function setSiteDisabled(hostname: string, disabled: boolean, until?: num
     if (!disabled) delete pauseInfo[hostname];
     else if (!wasPaused || !pauseInfo[hostname]) pauseInfo[hostname] = { at: Date.now(), ...(from ? { from } : {}) };
     return { disabledSites: [...set], pausedUntil, pauseInfo };
+  });
+}
+
+/** "Fix this site": one more step on hostname (shared/siteFixes.ts), or a
+ * pause once every step is on. Returns the new step, 4 for the pause. */
+export async function fixSite(hostname: string): Promise<1 | 2 | 3 | 4> {
+  let next = 1 as 1 | 2 | 3 | 4;
+  await mutateSettings((current) => {
+    const level = siteFixLevel(current, hostname);
+    if (level === MAX_SITE_FIX_LEVEL) {
+      next = 4;
+      return null;
+    }
+    next = (level + 1) as 1 | 2 | 3;
+    return { siteFixes: { ...current.siteFixes, [hostname]: next } };
+  });
+  if (next === 4) await setSiteDisabled(hostname, true, undefined, "popup");
+  return next;
+}
+
+/** Undoes every "Fix this site" step on hostname and its parent domains. */
+export function clearSiteFix(hostname: string): Promise<Settings> {
+  return mutateSettings((current) => {
+    const siteFixes = { ...current.siteFixes };
+    const hit = Object.keys(siteFixes).filter((host) => matchesDomainOrSubdomain(hostname, [host]));
+    if (!hit.length) return null;
+    for (const host of hit) delete siteFixes[host];
+    return { siteFixes };
   });
 }
 

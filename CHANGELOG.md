@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.314
+
+### Added
+- **Fix this site.** A new button in Moat's menu fixes a broken site one step at a time and
+  reloads the page after each press. First it allows pop-ups there. Then it turns off
+  fingerprint protection and cookie-banner clicking there. Then it stops blocking anything on
+  the site, except dangerous sites. Only after that does it pause Moat. The rest of the
+  protection stays on, so you don't need a full pause. Undo puts everything back.
+
 ## 0.11.313
 
 ### Fixed

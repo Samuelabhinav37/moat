@@ -21,6 +21,7 @@ import { getEffectiveSettings } from "../background/settings";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { isLoopbackHost } from "../shared/loopback";
 import { effectiveValue } from "../shared/perSiteOverrides";
+import { siteFixLevel } from "../shared/siteFixes";
 
 // Routed through the background worker rather than calling
 // getOrCreateFingerprintSeed/getOrCreateSessionFingerprintSeed directly the
@@ -47,6 +48,17 @@ let popupGuardPort: MessagePort | null = null;
 let popupGuardHelloTaken = false;
 let pageDisabled = true;
 
+/** The top page's hostname, from inside any frame. */
+function topHostname(): string {
+  const origins = location.ancestorOrigins;
+  const top = origins && origins.length ? origins[origins.length - 1]! : location.href;
+  try {
+    return new URL(top).hostname;
+  } catch {
+    return location.hostname;
+  }
+}
+
 function isDisabled(settings: Settings): boolean {
   return (
     !settings.enabled ||
@@ -67,7 +79,8 @@ document.addEventListener(POPUP_GUARD_HELLO_EVENT, (event) => {
     pageDisabled = false;
     popupGuardPort = port;
     port.onmessage = forwardGuardReport;
-    port.postMessage({ disabled: false } satisfies PopupGuardConfig);
+    // An ad frame on a site where "Fix this site" allowed pop-ups.
+    port.postMessage({ disabled: siteFixLevel(settings, topHostname()) >= 1 } satisfies PopupGuardConfig);
   });
 });
 

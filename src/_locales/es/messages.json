@@ -138,6 +138,27 @@
   "popupReloadPage": {
     "message": "Recargar página"
   },
+  "popupFixSite": {
+    "message": "Arreglar este sitio"
+  },
+  "popupFixUndo": {
+    "message": "Deshacer"
+  },
+  "popupFixed1": {
+    "message": "Aquí se permiten las ventanas emergentes."
+  },
+  "popupFixed2": {
+    "message": "Aquí están desactivados el bloqueo de ventanas emergentes, la protección contra la huella digital y los clics en avisos de cookies."
+  },
+  "popupFixed3": {
+    "message": "Ahora no se bloquea nada en este sitio, salvo los sitios peligrosos."
+  },
+  "popupFixAgain": {
+    "message": "¿Sigue fallando? Vuelve a arreglarlo."
+  },
+  "popupFixLast": {
+    "message": "¿Sigue fallando? Si lo arreglas otra vez, Moat se pausará aquí."
+  },
   "popupBlockElement": {
     "message": "Ocultar algo de esta página…"
   },

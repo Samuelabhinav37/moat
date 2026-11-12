@@ -41,6 +41,7 @@ import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 import { loadTrackerCookieData } from "./cookieClobber";
 import { loadPopupSites } from "./popupSites";
+import { sitesFixedTo } from "../shared/siteFixes";
 
 export interface OptionalScript {
   id: string;
@@ -130,6 +131,13 @@ function earlyExceptedPatterns(settings: Settings, data: ReconcileData): string[
   return [...patterns].sort();
 }
 
+/** Paused sites, bot-check frames, and sites where "Fix this site" allowed
+ * pop-ups (shared/siteFixes.ts): no pop-up guard there. */
+function guardExcludes(settings: Settings): string[] {
+  const fixed = sitesFixedTo(settings, 1).map(domainPattern).filter((p): p is string => p !== null);
+  return [...pausedSitePatterns(settings), ...CHALLENGE_FRAME_MATCHES, ...fixed];
+}
+
 /** Match patterns for the sites the full pop-up guard runs on. */
 function popupSitePatterns(data: ReconcileData): string[] {
   return [...new Set((data.popupSites ?? []).map(domainPattern).filter((p): p is string => p !== null))].sort();
@@ -186,7 +194,7 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     runAt: "document_start",
     world: "MAIN",
     wants: (s, d) => s.enabled && popupSitePatterns(d).length > 0,
-    excludeMatches: (s) => [...new Set([...pausedSitePatterns(s), ...CHALLENGE_FRAME_MATCHES])].sort(),
+    excludeMatches: (s) => [...new Set(guardExcludes(s))].sort(),
   },
   {
     id: "moat-main-world-frame-guard",
@@ -198,7 +206,7 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     world: "MAIN",
     wants: (s) => s.enabled,
     // Not on the listed sites: the full guard is there.
-    excludeMatches: (s, d) => [...new Set([...pausedSitePatterns(s), ...CHALLENGE_FRAME_MATCHES, ...popupSitePatterns(d)])].sort(),
+    excludeMatches: (s, d) => [...new Set([...guardExcludes(s), ...popupSitePatterns(d)])].sort(),
   },
   {
     id: "moat-admiral-guard",

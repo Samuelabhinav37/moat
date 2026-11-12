@@ -5,11 +5,13 @@
 // liveRedirectRules.ts's 900_000+ range.
 import type { DeclarativeNetRequest } from "webextension-polyfill";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
-import { ENTERPRISE_PRIORITY, NEVER_BLOCK_PRIORITY, PAUSE_PRIORITY } from "../shared/rulePriorities";
+import { ENTERPRISE_PRIORITY, NEVER_BLOCK_PRIORITY, PAUSE_PRIORITY, QUICK_FIX_PRIORITY } from "../shared/rulePriorities";
 
 export const CUSTOM_BLOCK_ID_START = 800_000;
 export const CUSTOM_ALLOW_ID_START = 810_000;
 export const PAUSE_RULE_ID = 815_000;
+/** "Fix this site" step 3 (shared/siteFixes.ts). */
+export const SITE_FIX_RULE_ID = 815_001;
 export const MANAGED_BLOCK_ID_START = 820_000;
 /** Rule ids reserved per list. Each rule carries up to DOMAINS_PER_RULE
  * domains, so a list holds up to 500,000 domains. */
@@ -169,6 +171,21 @@ export function buildPauseRule(disabledSites: string[]): DeclarativeNetRequest.R
     priority: PAUSE_PRIORITY,
     action: { type: "allowAllRequests" },
     condition: { requestDomains: sites, resourceTypes: ["main_frame", "sub_frame"] },
+  };
+}
+
+/** "Fix this site" step 3: the site's pages load everything, like a pause
+ * for requests only. Just above the quick fixes and the cookie and
+ * same-company allowances, below the lookalike warning, Never block, a
+ * pause and the security lists. Null when no site is at that step. */
+export function buildSiteFixRule(sites: string[]): DeclarativeNetRequest.Rule | null {
+  const valid = [...new Set(filterValidDomains(sites))];
+  if (valid.length === 0) return null;
+  return {
+    id: SITE_FIX_RULE_ID,
+    priority: QUICK_FIX_PRIORITY + 1,
+    action: { type: "allowAllRequests" },
+    condition: { requestDomains: valid, resourceTypes: ["main_frame", "sub_frame"] },
   };
 }
 

@@ -7,9 +7,12 @@ import {
   buildCustomBlockRules,
   buildManagedBlockRules,
   buildPauseRule,
+  buildSiteFixRule,
   PAUSE_RULE_ID,
+  SITE_FIX_RULE_ID,
 } from "./customRules";
 import type { Settings } from "../types";
+import { sitesFixedTo } from "../shared/siteFixes";
 
 export async function applyCustomRules(settings: Settings, managedBlockedDomains: readonly string[] = []): Promise<void> {
   try {
@@ -25,12 +28,14 @@ export async function applyCustomRules(settings: Settings, managedBlockedDomains
     // call for the same reason: a paused site must never end up allowed
     // while an organisation's block list is half-applied.
     const pauseRule = buildPauseRule(settings.disabledSites);
+    const siteFixRule = buildSiteFixRule(sitesFixedTo(settings, 3));
     await browser.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [...allCustomBlockRuleIds(), ...allCustomAllowRuleIds(), PAUSE_RULE_ID, ...allManagedBlockRuleIds()],
+      removeRuleIds: [...allCustomBlockRuleIds(), ...allCustomAllowRuleIds(), PAUSE_RULE_ID, SITE_FIX_RULE_ID, ...allManagedBlockRuleIds()],
       addRules: [
         ...buildCustomBlockRules(settings.customBlockedDomains),
         ...buildCustomAllowRules(settings.customAllowedDomains, managedBlockedDomains),
         ...(pauseRule ? [pauseRule] : []),
+        ...(siteFixRule ? [siteFixRule] : []),
         ...buildManagedBlockRules(managedBlockedDomains),
       ],
     });

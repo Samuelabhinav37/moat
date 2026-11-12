@@ -6,6 +6,7 @@ import type { Settings } from "../types";
 const baseSettings: Settings = {
   disabledSites: [],
   pausedUntil: {},
+  siteFixes: {},
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,

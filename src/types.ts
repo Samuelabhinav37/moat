@@ -169,6 +169,9 @@ export interface Settings {
    * never a second source of truth for settings this map doesn't cover.
    */
   perSiteOverrides: Record<string, Partial<Pick<Settings, OverridableSettingKey>>>;
+  /** How far "Fix this site" has gone on each hostname (shared/siteFixes.ts):
+   * 1 pop-ups allowed, 2 page protections off too, 3 requests allowed too. */
+  siteFixes: Record<string, 1 | 2 | 3>;
 }
 
 /** Settings a per-site override can apply to -- see shared/perSiteOverrides.ts. */
@@ -192,6 +195,7 @@ export interface PauseInfo {
 export const DEFAULT_SETTINGS: Settings = {
   disabledSites: [],
   pausedUntil: {},
+  siteFixes: {},
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,
@@ -292,6 +296,18 @@ export interface ToggleSiteMessage {
   until?: number;
   /** Where the pause came from, recorded in Settings.pauseInfo. */
   from?: PauseSource;
+}
+
+/** "Fix this site" in the popup (shared/siteFixes.ts). Answers with the
+ * new step: 1-3, or 4 when it paused the site. */
+export interface FixSiteMessage {
+  type: "fix-site";
+  hostname: string;
+}
+
+export interface UndoSiteFixMessage {
+  type: "undo-site-fix";
+  hostname: string;
 }
 
 /** Sent by the popup's per-site "Customize for this site" panel -- see
@@ -820,6 +836,8 @@ export type RuntimeMessage =
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage
+  | FixSiteMessage
+  | UndoSiteFixMessage
   | SetPerSiteOverrideMessage
   | AllowPermissionGuardOriginMessage
   | GetCompanyBreakdownMessage
