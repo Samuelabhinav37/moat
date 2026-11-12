@@ -46,7 +46,9 @@ export const KEEP_COOKIES_HOSTS = [
   "okta.com", "auth0.com", "auth.adobe.com", "auth.privy.io", "auth.openweb.com",
   "id.twitch.tv", "oauth.reddit.com", "accounts.spotify.com", "github.com", "apple.com",
   "login.microsoftonline.com", "login.live.com",
-  // Payments and checkout.
+  // Payments and checkout. (PayPal and the fraud checks below lose their
+  // cookies anyway since 2026-11, in cookieblockRules.mjs, which also stops
+  // other lists blocking them.)
   "paypal.com", "paypalobjects.com", "stripe.com", "stripecdn.com", "braintreegateway.com",
   "razorpay.com", "afterpay.com", "quadpay.com", "authorize.net", "pay.google.com",
   "checkout.google.com", "connect.breadpayments.com", "pay.naver.com", "pay.usbank.com",

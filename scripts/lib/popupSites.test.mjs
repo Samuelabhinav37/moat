@@ -22,6 +22,6 @@ describe("parsePopupSites", () => {
   it("lists uBO yearly files through the given year", () => {
     const sources = popupSiteSources(2022);
     expect(sources.filter((u) => u.includes("filters-20"))).toHaveLength(3);
-    expect(sources.at(-1)).toMatch(/filters\/19\.txt$/);
+    expect(sources.at(-1)).toMatch(/filter_19_Annoyances_Popups\/filter\.txt$/);
   });
 });

@@ -9,8 +9,11 @@
 export function popupSiteSources(year = new Date().getUTCFullYear()) {
   const ubo = ["https://ublockorigin.github.io/uAssets/filters/filters.txt"];
   for (let y = 2020; y <= year; y++) ubo.push(`https://ublockorigin.github.io/uAssets/filters/filters-${y}.txt`);
-  // AdGuard Base and Popups, as plain text (GPL-3.0).
-  const adguard = [2, 19].map((id) => `https://filters.adtidy.org/extension/chromium/filters/${id}.txt`);
+  // AdGuard Base and Popups, as plain text (GPL-3.0), from their GitHub
+  // registry: Node's fetch fails partway through filters.adtidy.org's Base file.
+  const adguard = ["filter_2_Base", "filter_19_Annoyances_Popups"].map(
+    (name) => `https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/${name}/filter.txt`
+  );
   return [...ubo, ...adguard];
 }
 

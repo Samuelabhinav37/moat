@@ -32,8 +32,8 @@ only by `scripts/update-cosmetics.mjs`. Same compatibility as above.
 
 The pop-up guard's site list (`rules/dnr/popup-sites.json`) is read from the
 domains of `nowoif`-style rules in uAssets `filters.txt` and `filters-<year>.txt`, and of
-`prevent-window-open` rules in AdGuard Base and Popups filters (plain text from
-filters.adtidy.org), by `scripts/lib/popupSites.mjs`. Same licenses as above.
+`prevent-window-open` rules in AdGuard Base and Popups filters (plain text from the
+AdguardTeam/FiltersRegistry repository), by `scripts/lib/popupSites.mjs`. Same licenses as above.
 
 ## HaGeZi DNS Blocklists ("Fake") -- GPL-3.0
 

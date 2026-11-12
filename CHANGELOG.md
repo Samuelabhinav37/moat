@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.313
+
+### Fixed
+- **Checkouts and site tools load instead of being blocked, without their cookies.**
+  Fraud checks (Riskified, Signifyd, Forter, Sift and others) and PayPal now load on every
+  site with their cookies removed. Moat used to block them, which broke checkouts. About
+  100 more services sites need, like video players, chat widgets, Akamai and Sentry's
+  script, load the same way. Their tracking pings stay blocked. This follows the Tracker
+  cookies switch: with it off, they stay blocked.
+
 ## 0.11.312
 
 ### Fixed

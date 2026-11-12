@@ -24,6 +24,7 @@ import { buildPbTrackerRules } from "./lib/pbTrackerRules.mjs";
 import { buildLinkSkipRules, withoutSharedLinkBlocks } from "./lib/linkRules.mjs";
 import { AD_PAGES_GROUP, buildAdPageRules, isAdPageSource } from "./lib/adPageRules.mjs";
 import { buildSameCompanyRules } from "./lib/sameCompanyRules.mjs";
+import { buildCookieblockRules } from "./lib/cookieblockRules.mjs";
 import { GPC_SITE_FIXES } from "../src/shared/gpcSiteFixes.ts";
 import { plainBlockedDomains, isBlockedByDomainChain } from "./lib/blockedDomains.mjs";
 import { fetchWithRetry } from "./lib/fetchWithRetry.mjs";
@@ -861,6 +862,31 @@ manifestEntries.push({
   ruleCount: sameCompanyRules.length,
 });
 console.log(`Same-company allows: ${sameCompanyRules.reduce((n, rule) => n + rule.condition.requestDomains.length, 0)} tracker hosts across ${sameCompanyRules.length} companies`);
+
+// What sites need loads without cookies instead of being blocked
+// (scripts/lib/cookieblockRules.mjs). In the "tracker-cookies" group: with
+// cookie stripping off, these stay blocked.
+const oisdTrackerRules = manifestEntries.filter((entry) => entry.id === "ruleset_oisd-trackers").map((entry) => JSON.parse(readFileSync(join(outDir, entry.file), "utf8")));
+const cookieblockCandidates = new Set([...trackerHosts, ...oisdTrackerRules.flatMap((rules) => [...plainBlockedDomains(rules, { allowResourceTypes: true, allowThirdParty: true })])]);
+// Hosts an ad rule names; oisd's tracker part isn't ads.
+const cookieblockAdHosts = new Set(
+  manifestEntries
+    .filter((entry) => entry.group === "ads" || (entry.group === "oisd" && entry.id !== "ruleset_oisd-trackers"))
+    .map((entry) => JSON.parse(readFileSync(join(outDir, entry.file), "utf8")))
+    .flatMap((rules) => rules.filter((rule) => rule.action.type === "block").flatMap((rule) => [...(rule.condition.requestDomains ?? []), extractRuleDomain(rule.condition.urlFilter)].filter(Boolean)))
+);
+const cookieblock = buildCookieblockRules(cookieblockCandidates, cookieblockAdHosts, trackerDbCategory);
+writeFileSync(join(outDir, "ruleset_cookieblock.json"), JSON.stringify(cookieblock.rules));
+manifestEntries.push({
+  id: "ruleset_cookieblock",
+  group: "tracker-cookies",
+  category: "ads",
+  name: "Moat: load what sites need without cookies",
+  enabled: true,
+  file: "ruleset_cookieblock.json",
+  ruleCount: cookieblock.rules.length,
+});
+console.log(`Cookieblock: ${cookieblock.named.length} fraud-check and PayPal domains, ${cookieblock.parts.length} hosts for page parts, load without cookies`);
 
 // Opt-in page blocks for the ad and tracker domains (scripts/lib/adPageRules.mjs).
 // Off at install and until switched on: filterPresets.ts's OFF_UNTIL_ASKED.
