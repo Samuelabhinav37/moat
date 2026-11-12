@@ -10,8 +10,10 @@
 //   exception for one of its selectors). Generic hiding the browser applies
 //   at document start by itself, so ads don't flash while the worker wakes
 //   (scripts/lib/earlyCosmetics.mjs).
-// - main-world-guard.js       the pop-up guard, MAIN world, every frame, whenever
-//   Moat is on. Paused sites, this computer's own addresses and bot-check
+// - main-world-guard.js       the pop-up guard, MAIN world, every frame, on the
+//   sites a list names for pop-ups (rules/popup-sites.json). Elsewhere
+//   main-world-frame-guard.js (the same code) guards only cross-site frames,
+//   so the top page has nothing replaced (field review 2026-11). Paused sites, this computer's own addresses and bot-check
 //   frames are left out, so nothing there sees a built-in function replaced
 //   (field report 2026-10-30: Cloudflare checks looped). It hands bridge.js
 //   its own port, since registered scripts run after the manifest's
@@ -38,6 +40,7 @@ import type { Settings } from "../types";
 import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 import { loadTrackerCookieData } from "./cookieClobber";
+import { loadPopupSites } from "./popupSites";
 
 export interface OptionalScript {
   id: string;
@@ -70,9 +73,12 @@ export interface ReconcileData {
   trackerCookieHosts: string[] | null;
   /** Sign-in and payment hosts under those, which keep their cookies. */
   trackerCookieKeep: string[];
+  /** Sites the full pop-up guard runs on (rules/popup-sites.json), or null
+   * if the list couldn't be read. */
+  popupSites: string[] | null;
 }
 
-const NO_DATA: ReconcileData = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [] };
+const NO_DATA: ReconcileData = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null };
 
 async function loadEarlyExceptionDomains(): Promise<string[] | null> {
   try {
@@ -84,8 +90,13 @@ async function loadEarlyExceptionDomains(): Promise<string[] | null> {
 }
 
 async function loadReconcileData(): Promise<ReconcileData> {
-  const [earlyExceptionDomains, trackerCookies] = await Promise.all([loadEarlyExceptionDomains(), loadTrackerCookieData()]);
+  const [earlyExceptionDomains, trackerCookies, popupSites] = await Promise.all([
+    loadEarlyExceptionDomains(),
+    loadTrackerCookieData(),
+    loadPopupSites(),
+  ]);
   return {
+    popupSites,
     earlyExceptionDomains,
     trackerCookieHosts: trackerCookies?.hosts ?? null,
     trackerCookieKeep: trackerCookies?.keep ?? [],
@@ -117,6 +128,11 @@ function earlyExceptedPatterns(settings: Settings, data: ReconcileData): string[
     if (pattern) patterns.add(pattern);
   }
   return [...patterns].sort();
+}
+
+/** Match patterns for the sites the full pop-up guard runs on. */
+function popupSitePatterns(data: ReconcileData): string[] {
+  return [...new Set((data.popupSites ?? []).map(domainPattern).filter((p): p is string => p !== null))].sort();
 }
 
 /** Match patterns for the trackers whose cookies Moat strips. The frame's
@@ -163,14 +179,26 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
   {
     id: "moat-main-world-guard",
     js: "main-world-guard.js",
-    matches: ["<all_urls>"],
+    matches: popupSitePatterns,
     allFrames: true,
     // A page opened pop-ups through a blank iframe's window.open without it.
     matchOriginAsFallback: true,
     runAt: "document_start",
     world: "MAIN",
-    wants: (s) => s.enabled,
+    wants: (s, d) => s.enabled && popupSitePatterns(d).length > 0,
     excludeMatches: (s) => [...new Set([...pausedSitePatterns(s), ...CHALLENGE_FRAME_MATCHES])].sort(),
+  },
+  {
+    id: "moat-main-world-frame-guard",
+    js: "main-world-frame-guard.js",
+    matches: ["<all_urls>"],
+    allFrames: true,
+    matchOriginAsFallback: true,
+    runAt: "document_start",
+    world: "MAIN",
+    wants: (s) => s.enabled,
+    // Not on the listed sites: the full guard is there.
+    excludeMatches: (s, d) => [...new Set([...pausedSitePatterns(s), ...CHALLENGE_FRAME_MATCHES, ...popupSitePatterns(d)])].sort(),
   },
   {
     id: "moat-admiral-guard",
@@ -198,6 +226,7 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
 /** What's registered now, as getRegisteredContentScripts reports it. */
 export interface RegisteredScript {
   id: string;
+  matches?: string[];
   excludeMatches?: string[];
 }
 
@@ -225,9 +254,12 @@ export function planReconcile(
     const current = registered.get(script.id);
     if (want && !current) register.push(script);
     else if (!want && current) unregisterIds.push(script.id);
-    else if (want && current && script.excludeMatches) {
-      // Registered, but for an older list of paused sites: replace it.
-      if (!sameList(script.excludeMatches(settings, data), current.excludeMatches ?? [])) {
+    else if (want && current) {
+      // Registered, but for an older list of sites: replace it.
+      const matches = typeof script.matches === "function" ? script.matches(data) : script.matches;
+      const staleMatches = current.matches !== undefined && !sameList(matches, current.matches);
+      const staleExcludes = script.excludeMatches !== undefined && !sameList(script.excludeMatches(settings, data), current.excludeMatches ?? []);
+      if (staleMatches || staleExcludes) {
         unregisterIds.push(script.id);
         register.push(script);
       }

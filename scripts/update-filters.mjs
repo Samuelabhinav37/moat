@@ -27,6 +27,7 @@ import { buildSameCompanyRules } from "./lib/sameCompanyRules.mjs";
 import { GPC_SITE_FIXES } from "../src/shared/gpcSiteFixes.ts";
 import { plainBlockedDomains, isBlockedByDomainChain } from "./lib/blockedDomains.mjs";
 import { fetchWithRetry } from "./lib/fetchWithRetry.mjs";
+import { parsePopupSites, popupSiteSources } from "./lib/popupSites.mjs";
 import { loadPsl } from "./lib/publicSuffixList.mjs";
 import { loadPopularSites, dropPopularSites, dropPopularSiteRules } from "./lib/popularSites.mjs";
 import { SECURITY_PRIORITY_OFFSET } from "../src/shared/rulePriorities.ts";
@@ -975,6 +976,21 @@ mkdirSync(liveDir, { recursive: true });
 writeFileSync(join(liveDir, "redirect-domains.json"), redirectDomainsJson);
 
 writeFileSync(join(outDir, "rule-companies.json"), JSON.stringify(ruleCompanies));
+
+// Sites the page pop-up guard runs on (scripts/lib/popupSites.mjs). A yearly
+// uBO file that doesn't exist yet (early January) is skipped.
+const popupSiteTexts = [];
+for (const url of popupSiteSources()) {
+  const response = await fetchWithRetry(url);
+  if (response.status === 404 && /filters-d{4}.txt$/.test(url)) continue;
+  if (!response.ok) throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+  popupSiteTexts.push(await response.text());
+}
+const popupSites = parsePopupSites(popupSiteTexts);
+// About 12,000 in 2026-11: far fewer means a source changed format.
+if (popupSites.length < 4000) throw new Error(`Only ${popupSites.length} pop-up sites parsed; check the sources' format`);
+writeFileSync(join(outDir, "popup-sites.json"), JSON.stringify(popupSites));
+console.log(`popup-sites.json: ${popupSites.length} sites the pop-up guard runs on`);
 
 // company-name -> { description, url } for the companies actually attributed
 // above, for the Settings "Trackers" tab (src/options/trackerView.ts). Fetched

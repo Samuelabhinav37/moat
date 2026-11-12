@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.312
+
+### Fixed
+- **Fewer bot-check loops.** Moat's pop-up guard now runs only on about 12,000 sites that
+  uBlock Origin and AdGuard list for pop-ups. Everywhere else it runs only inside ad frames
+  from other sites, which the page can't look into, so a bot check sees an unchanged page.
+  Moat also stops setting `navigator.globalPrivacyControl` in pages. The Global Privacy
+  Control signal is still sent with every request.
+
 ## 0.11.311
 
 ### Fixed

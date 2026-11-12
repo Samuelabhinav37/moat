@@ -36,6 +36,7 @@ if (target !== "chrome" && target !== "firefox") {
 const ENTRIES = [
   ["background", "src/background/index.ts"],
   ["main-world-guard", "src/content/mainWorldGuard.ts"],
+  ["main-world-frame-guard", "src/content/mainWorldGuard.ts"],
   ["admiral-guard", "src/content/admiralGuard.ts"],
   ["fingerprint-guard", "src/content/fingerprintGuard.ts"],
   ["bridge", "src/content/bridge.ts"],
@@ -89,6 +90,9 @@ const trackerOwners = existsSync(trackerCookieHostsFile) ? JSON.parse(readFileSy
 const consentRulesFile = resolve(root, "rules", "dnr", "consent-rules.json");
 const consentPresence = buildConsentPresence(existsSync(consentRulesFile) ? JSON.parse(readFileSync(consentRulesFile, "utf8")) : {});
 const entryDefines = {
+  // One source, two scripts: the frame copy guards only cross-site frames.
+  "main-world-guard": { __MOAT_FRAMES_ONLY__: "false" },
+  "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true" },
   "cookie-clobber": { __MOAT_TRACKER_OWNERS__: JSON.stringify(trackerOwners) },
   "consent-rejector": { __MOAT_CONSENT_PRESENCE__: JSON.stringify(consentPresence) },
   // The ad-network list src/content/adCollapse.ts collapses the leftover space of.
@@ -165,6 +169,7 @@ function copyStaticAssets() {
   for (const file of [
     ...rulesetFiles,
     "redirect-domains.json",
+    "popup-sites.json",
     "rule-companies.json",
     "company-info.json",
     "consent-rules.json",

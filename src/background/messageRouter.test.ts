@@ -66,6 +66,8 @@ vi.mock("./usageStats", () => ({ recordSignalEvent: vi.fn(async () => undefined)
 vi.mock("./liveHeuristics", () => ({ getFired: vi.fn(() => ({})), recordFired: vi.fn() }));
 vi.mock("./liveUpdates", () => ({ fetchAndApply: vi.fn(async () => undefined) }));
 vi.mock("./proceedRules", () => ({ openBlockedPage: vi.fn(async () => true) }));
+const popupSites = vi.hoisted(() => ({ frameHasGuard: vi.fn(async () => true) }));
+vi.mock("./popupSites", () => popupSites);
 vi.mock("./lastNormalTab", () => ({
   getLastNormalTabId: vi.fn(() => 7),
   isNormalPageUrl: vi.fn((url?: string) => typeof url === "string" && url.startsWith("http")),
@@ -223,9 +225,17 @@ describe("handleMessage: settings writes", () => {
 });
 
 describe("handleMessage: content-script requests", () => {
-  it("counts a caught pop-up against the sender's tab", () => {
+  it("counts a caught pop-up against the sender's tab", async () => {
     expect(send({ type: "blocked", url: "https://popup.example/x" }, contentSender())).toBeUndefined();
-    expect(blockStats.recordDynamicCatch).toHaveBeenCalledWith(7, "news.example");
+    await vi.waitFor(() => expect(blockStats.recordDynamicCatch).toHaveBeenCalledWith(7, "news.example"));
+    expect(popupSites.frameHasGuard).toHaveBeenCalledWith("news.example", "news.example");
+  });
+
+  it("ignores a pop-up report from a frame with no guard (a page script's)", async () => {
+    popupSites.frameHasGuard.mockResolvedValueOnce(false);
+    send({ type: "blocked", url: "https://popup.example/x" }, contentSender());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(blockStats.recordDynamicCatch).not.toHaveBeenCalled();
   });
 
   it("injects and remembers generic selectors for the top frame", async () => {

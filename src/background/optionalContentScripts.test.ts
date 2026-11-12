@@ -18,7 +18,8 @@ const CONSENT = "moat-consent-rejector";
 const LEAKED = "moat-leaked-password-check";
 const ADMIRAL = "moat-admiral-guard";
 const EARLY = "moat-early-cosmetics";
-const GUARD = "moat-main-world-guard";
+// With no pop-up site list (no fetch in tests) only the frame copy registers.
+const GUARD = "moat-main-world-frame-guard";
 // Paused-site patterns always include this computer's own addresses.
 const withLoopback = (patterns: string[]): string[] => [...patterns, ...LOOPBACK_MATCH_PATTERNS].sort();
 // The Admiral guard and the early stylesheet are registered whenever Moat is
@@ -93,7 +94,7 @@ describe("planReconcile", () => {
 
 describe("the early stylesheet for selectors some sites except", () => {
   const EXCEPTED = "moat-early-cosmetics-excepted";
-  const data = { earlyExceptionDomains: ["shop.example", "ebay.*", "news.example"], trackerCookieHosts: null, trackerCookieKeep: [] };
+  const data = { earlyExceptionDomains: ["shop.example", "ebay.*", "news.example"], trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null };
 
   it("registers it leaving out the excepting sites and the paused ones", () => {
     const { register } = planReconcile(settings({ disabledSites: ["weather.com"] }), [], data);
@@ -104,8 +105,8 @@ describe("the early stylesheet for selectors some sites except", () => {
   });
 
   it("never registers it, and drops it, when the list of sites couldn't be read", () => {
-    expect(planReconcile(DEFAULT_SETTINGS, [], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [] }).register.map((s) => s.id)).not.toContain(EXCEPTED);
-    expect(planReconcile(DEFAULT_SETTINGS, [{ id: EXCEPTED }], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [] }).unregisterIds).toContain(EXCEPTED);
+    expect(planReconcile(DEFAULT_SETTINGS, [], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null }).register.map((s) => s.id)).not.toContain(EXCEPTED);
+    expect(planReconcile(DEFAULT_SETTINGS, [{ id: EXCEPTED }], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null }).unregisterIds).toContain(EXCEPTED);
   });
 });
 
@@ -193,7 +194,7 @@ describe("reconcileOptionalContentScripts", () => {
     expect(scripting.registerContentScripts).toHaveBeenCalledWith([
       {
         id: GUARD,
-        js: ["main-world-guard.js"],
+        js: ["main-world-frame-guard.js"],
         matches: ["<all_urls>"],
         runAt: "document_start",
         world: "MAIN",
@@ -222,7 +223,7 @@ describe("reconcileOptionalContentScripts", () => {
 
 describe("cookie-clobber registration", () => {
   const CLOBBER = "moat-cookie-clobber";
-  const data = { earlyExceptionDomains: null, trackerCookieHosts: ["youtube.com", "cdn.example.net"], trackerCookieKeep: ["accounts.youtube.com"] };
+  const data = { earlyExceptionDomains: null, trackerCookieHosts: ["youtube.com", "cdn.example.net"], trackerCookieKeep: ["accounts.youtube.com"], popupSites: null };
   const clobber = OPTIONAL_SCRIPTS.find((s) => s.id === CLOBBER)!;
 
   it("runs in every frame of the stripped trackers, before their scripts, in the page's world", () => {
@@ -239,5 +240,32 @@ describe("cookie-clobber registration", () => {
 
   it("isn't registered without its host list", () => {
     expect(clobber.wants(settings({}), { ...data, trackerCookieHosts: null })).toBe(false);
+  });
+});
+
+describe("pop-up guard registration", () => {
+  const FULL = OPTIONAL_SCRIPTS.find((s) => s.id === "moat-main-world-guard")!;
+  const FRAME = OPTIONAL_SCRIPTS.find((s) => s.id === "moat-main-world-frame-guard")!;
+  const data = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: ["putlocker.to", "not a host"] };
+
+  it("runs the full guard only on the listed sites, the frame copy everywhere else", () => {
+    expect(typeof FULL.matches === "function" && FULL.matches(data)).toEqual(["*://*.putlocker.to/*"]);
+    expect(FRAME.matches).toEqual(["<all_urls>"]);
+    expect(FRAME.excludeMatches?.(DEFAULT_SETTINGS, data)).toContain("*://*.putlocker.to/*");
+    expect(FULL.excludeMatches?.(DEFAULT_SETTINGS, data)).not.toContain("*://*.putlocker.to/*");
+  });
+
+  it("skips the full guard without its list, and both when Moat is off", () => {
+    expect(FULL.wants(DEFAULT_SETTINGS, data)).toBe(true);
+    expect(FULL.wants(DEFAULT_SETTINGS, { ...data, popupSites: null })).toBe(false);
+    expect(FRAME.wants(DEFAULT_SETTINGS, data)).toBe(true);
+    expect(FRAME.wants(settings({ enabled: false }), data)).toBe(false);
+  });
+
+  it("re-registers when the registered sites differ from the list", () => {
+    const current = { id: FULL.id, matches: ["*://*.old.example/*"], excludeMatches: FULL.excludeMatches!(DEFAULT_SETTINGS, data) };
+    expect(planReconcile(DEFAULT_SETTINGS, [current], data).unregisterIds).toContain(FULL.id);
+    const fresh = { ...current, matches: ["*://*.putlocker.to/*"] };
+    expect(planReconcile(DEFAULT_SETTINGS, [fresh], data).unregisterIds).not.toContain(FULL.id);
   });
 });
