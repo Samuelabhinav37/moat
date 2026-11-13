@@ -55,6 +55,7 @@ import type {
   RemoveCosmeticRuleMessage,
   RemoveCustomDomainMessage,
   RemoveGrayscaleRuleMessage,
+  UndoSiteFixMessage,
   SaveCosmeticRuleMessage,
   SaveGrayscaleRuleMessage,
   Settings,
@@ -1338,8 +1339,11 @@ const exLabels: ExceptionLabels = {
   hidden: (n) => (n === 1 ? tFallback("exHiddenOne", "1 thing hidden") : tFallback("exHiddenMany", `${n} things hidden`, String(n))),
   grayed: (n) => (n === 1 ? tFallback("exGrayedOne", "1 thing grayed out") : tFallback("exGrayedMany", `${n} things grayed out`, String(n))),
   changed: (n) => (n === 1 ? tFallback("exChangedOne", "1 setting changed here") : tFallback("exChangedMany", `${n} settings changed here`, String(n))),
+  // The popup's sentences, without the full stop, ahead of " · Undo".
+  fixed: (level) => tFallback(`popupFixed${level}`, "Fixed from Moat's icon").replace(/\.$/, ""),
   showAgain: tFallback("exShowAgain", "Show again"),
   reset: tFallback("popupOverrideReset", "Reset"),
+  undoFix: tFallback("popupFixUndo", "Undo"),
 };
 
 /** Leaves one state for another: off the old list, onto the new one. */
@@ -1407,6 +1411,12 @@ function resetSite(site: ExceptionSite): void {
   })();
 }
 
+/** Takes back "Fix this site" on a site. */
+function undoSiteFix(site: ExceptionSite): void {
+  const message: UndoSiteFixMessage = { type: "undo-site-fix", hostname: site.hostname };
+  void browser.runtime.sendMessage(message).then(() => render());
+}
+
 function renderExceptions(settings: Settings): void {
   const all = exceptionSites(settings, (h) => pausedNote(settings, h));
   const count = document.getElementById("nav-count-exceptions");
@@ -1417,7 +1427,7 @@ function renderExceptions(settings: Settings): void {
   const query = exSearch.value.trim().toLowerCase();
   const shown = all.filter((site) => matchesFilter(site, exFilter) && (!query || `${siteName(site.hostname)} ${site.hostname}`.toLowerCase().includes(query)));
   const shared = sharedNames(all);
-  const handlers: ExceptionHandlers = { setState: setSiteState, showAgain: showSiteAgain, reset: resetSite };
+  const handlers: ExceptionHandlers = { setState: setSiteState, showAgain: showSiteAgain, reset: resetSite, undoFix: undoSiteFix };
   exRows.replaceChildren(...shown.map((site) => buildExceptionRow(document, site, exLabels, handlers, siteIcon, shared.has(siteName(site.hostname)))));
   for (const button of exFilterGroup.querySelectorAll<HTMLButtonElement>("[data-filter]")) button.setAttribute("aria-pressed", String(button.dataset.filter === exFilter));
   exEmpty.hidden = shown.length > 0;

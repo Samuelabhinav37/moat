@@ -134,6 +134,9 @@
   "popupProtected": {
     "message": "Protected"
   },
+  "popupNotBlocking": {
+    "message": "Not blocking"
+  },
   "popupPaused": {
     "message": "Paused"
   },

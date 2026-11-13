@@ -5,6 +5,7 @@
 // page hidden, or settings changed from Moat's icon, each with its one fix.
 // The data comes from Settings (exceptionSites); options.ts does the work.
 import type { Settings } from "../types";
+import { isSiteFixLevel, type SiteFixLevel } from "../shared/siteFixes";
 import { siteName } from "../shared/siteName";
 import { buildPopButton, type PopChoice } from "./popMenu";
 
@@ -19,6 +20,8 @@ export interface ExceptionSite {
   grayed: number;
   /** Settings changed for this site from Moat's icon. */
   changed: number;
+  /** How far "Fix this site" has gone here (shared/siteFixes.ts). */
+  fixed: 0 | SiteFixLevel;
 }
 
 /** Every site with something set, sorted by name. A site counts once even
@@ -28,7 +31,7 @@ export function exceptionSites(settings: Settings, note: (hostname: string) => s
   const site = (hostname: string) => {
     let entry = sites.get(hostname);
     if (!entry) {
-      entry = { hostname, state: "protected", note: null, hidden: 0, grayed: 0, changed: 0 };
+      entry = { hostname, state: "protected", note: null, hidden: 0, grayed: 0, changed: 0, fixed: 0 };
       sites.set(hostname, entry);
     }
     return entry;
@@ -46,6 +49,7 @@ export function exceptionSites(settings: Settings, note: (hostname: string) => s
     const count = Object.values(values ?? {}).filter((v) => typeof v === "boolean").length;
     if (count) site(h).changed = count;
   }
+  for (const [h, level] of Object.entries(settings.siteFixes)) if (isSiteFixLevel(level)) site(h).fixed = level;
   const bare = (h: string) => h.replace(/^www\./i, "");
   return [...sites.values()].sort((a, b) => siteName(a.hostname).localeCompare(siteName(b.hostname)) || bare(a.hostname).localeCompare(bare(b.hostname)));
 }
@@ -54,7 +58,7 @@ export type ExceptionFilter = "all" | "paused" | "hidden" | "block" | "allow";
 
 export function matchesFilter(site: ExceptionSite, filter: ExceptionFilter): boolean {
   if (filter === "all") return true;
-  if (filter === "hidden") return site.hidden + site.grayed + site.changed > 0;
+  if (filter === "hidden") return site.hidden + site.grayed + site.changed + site.fixed > 0;
   return site.state === filter;
 }
 
@@ -64,8 +68,10 @@ export interface ExceptionLabels {
   hidden: (count: number) => string;
   grayed: (count: number) => string;
   changed: (count: number) => string;
+  fixed: (level: SiteFixLevel) => string;
   showAgain: string;
   reset: string;
+  undoFix: string;
 }
 
 export interface ExceptionHandlers {
@@ -73,6 +79,7 @@ export interface ExceptionHandlers {
   setState: (site: ExceptionSite, state: SiteState, anchor: HTMLElement) => void;
   showAgain: (site: ExceptionSite) => void;
   reset: (site: ExceptionSite) => void;
+  undoFix: (site: ExceptionSite) => void;
 }
 
 export function buildExceptionRow(
@@ -110,6 +117,7 @@ export function buildExceptionRow(
   if (site.hidden) lines.push(action(labels.hidden(site.hidden), labels.showAgain, () => handlers.showAgain(site)));
   if (site.grayed) lines.push(action(labels.grayed(site.grayed), labels.showAgain, () => handlers.showAgain(site)));
   if (site.changed) lines.push(action(labels.changed(site.changed), labels.reset, () => handlers.reset(site)));
+  if (site.fixed) lines.push(action(labels.fixed(site.fixed), labels.undoFix, () => handlers.undoFix(site)));
   if (lines.length) {
     const sub = doc.createElement("span");
     sub.className = "ex-sub";

@@ -435,6 +435,11 @@ async function render(): Promise<void> {
   };
   function showFix(level: 0 | 1 | 2 | 3): void {
     fixNote.hidden = level === 0 || !toggle.checked;
+    // Step 3 blocks nothing here, so the site doesn't read "Protected".
+    if (toggle.checked && status.enabled) {
+      siteState.classList.toggle("paused", level === 3);
+      siteStateText.textContent = level === 3 ? msg("popupNotBlocking", "Not blocking") : msg("popupProtected", "Protected");
+    }
     if (level === 0) return;
     const [key, fallback] = FIX_TEXT[level];
     const next = level === 3 ? msg("popupFixLast", "Still broken? Fix again pauses Moat here.") : msg("popupFixAgain", "Still broken? Fix again.");

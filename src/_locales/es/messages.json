@@ -132,6 +132,9 @@
   "popupProtected": {
     "message": "Protegido"
   },
+  "popupNotBlocking": {
+    "message": "Sin bloquear"
+  },
   "popupPaused": {
     "message": "En pausa"
   },

@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.318
+
+### Changed
+- **Fix this site is easier to see and undo.** At step 3 the popup says "Not blocking"
+  instead of "Protected", and Settings > Exceptions lists every fixed site with an Undo link.
+
 ## 0.11.317
 
 ### Changed
