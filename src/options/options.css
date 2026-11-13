@@ -2553,12 +2553,6 @@ main.wrap > * {
 .ttl p b {
   color: var(--fg);
 }
-.ins-two {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 16px;
-  align-items: start;
-}
 .rr-pct small.rr-blocked {
   color: var(--muted);
 }
@@ -4340,21 +4334,6 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
 .purp-track i { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--blue-lt) calc(100% - var(--s) * 14%), var(--track)); transform-origin: left; animation: ov-growx .64s var(--ease) both; }
 .purp-row small { color: var(--muted); font-size: 13px; }
 
-/* When they were busiest: seven day bars, the chosen day opens below. */
-.days { display: grid; gap: 16px; }
-.days-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; }
-.day-bar { display: grid; gap: 6px; justify-items: center; padding: 6px 0 4px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; cursor: pointer; }
-.day-bar:hover { background: var(--panel-2); }
-.day-col { display: flex; align-items: flex-end; width: 100%; max-width: 34px; height: 120px; }
-.day-col i { display: block; width: 100%; border-radius: 6px 6px 3px 3px; background: color-mix(in srgb, var(--blue-lt) 45%, var(--track)); transition: background .15s; }
-.day-bar[aria-selected="true"] .day-col i { background: var(--blue-lt); }
-.day-bar[aria-selected="true"] { color: var(--fg); font-weight: 650; }
-.day-label { font-size: 12.5px; }
-.day-bar:focus-visible { outline: 2px solid var(--blue-lt); outline-offset: 2px; }
-.days-detail { min-height: 96px; padding-top: 14px; border-top: 1px solid var(--line); }
-.days-line { margin: 0 0 12px; font-size: 14px; }
-.days-sites { margin: 0; }
-
 /* Sites: one row per site, its switch at the end. */
 .site-rows { display: grid; }
 .sr + .sr { border-top: 1px solid var(--line); }
@@ -4646,6 +4625,8 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
 .ov-hl-rows .glyph-tile { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; }
 .ov-hl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-hl-value { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Share of the week, in its own fixed column so the counts line up. */
+.ov-hl-share { min-width: 4ch; text-align: right; color: var(--muted); opacity: .75; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ov-hl-link { margin-top: auto; padding-top: 4px; color: var(--blue-lt); font-size: 14px; font-weight: 500; }
 
 /* The review card, as a settings row. */

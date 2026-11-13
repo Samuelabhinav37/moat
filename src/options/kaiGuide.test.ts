@@ -64,6 +64,19 @@ describe("Kai's guide", () => {
     expect(document.querySelector(".kai-guide")!.classList.contains("tag-on")).toBe(false);
   });
 
+  it("keeps the hello off the page: a narrow window just gets Ask Kai", () => {
+    const { button } = setup();
+    const main = document.createElement("main");
+    main.id = "main";
+    const column = main.appendChild(document.createElement("div"));
+    column.className = "page-head";
+    document.body.append(main);
+    column.getBoundingClientRect = () => ({ right: 1152 }) as DOMRect;
+    button.getBoundingClientRect = () => ({ right: 1256 }) as DOMRect;
+    vi.advanceTimersByTime(800);
+    expect(document.querySelector(".kg-tag")!.textContent).toBe("Ask Kai");
+  });
+
   it("comes back only when you look stuck: a rage click", () => {
     const { kai } = setup();
     const guide = document.querySelector(".kai-guide")!;

@@ -53,7 +53,8 @@ export interface UsageDay {
   /** Blocks per site by kind (capped like `hostnames`), for a site's own
    * panel on Sites. From 0.11.238. */
   hostKinds?: Record<string, BlockKinds>;
-  /** Blocks per local hour, 24 entries. From 0.11.204. */
+  /** Blocks per local hour, 24 entries. Recorded 0.11.204 to 0.11.316 for
+   * the "Busiest day" card; no longer recorded or read. */
   hours?: number[];
   /** Tracker blocks by TrackerDB purpose. From 0.11.204. */
   purposes?: Record<string, number>;
@@ -128,18 +129,12 @@ export function recordBlockedTotal(
   when: number
 ): UsageStatsState {
   if (count <= 0) return state;
-  const hour = new Date(when).getHours();
-  return withDay(state, dateKey(when), (day) => {
-    const hours = day.hours?.length === 24 ? [...day.hours] : new Array<number>(24).fill(0);
-    hours[hour] = (hours[hour] ?? 0) + count;
-    return {
-      ...day,
-      total: day.total + count,
-      hostnames: addHostname(day.hostnames, hostname),
-      hostCounts: addCount(day.hostCounts, hostname, count),
-      hours,
-    };
-  });
+  return withDay(state, dateKey(when), (day) => ({
+    ...day,
+    total: day.total + count,
+    hostnames: addHostname(day.hostnames, hostname),
+    hostCounts: addCount(day.hostCounts, hostname, count),
+  }));
 }
 
 /** Tracker blocks by purpose (TrackerDB category). */
@@ -373,10 +368,6 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
     .sort((a, b) => b.count - a.count || a.hostname.localeCompare(b.hostname))
     .slice(0, 20)
     .map((site) => ({ ...site, kinds: siteKinds.get(site.hostname) ?? null, companies: companiesBySite.get(site.hostname) ?? [] }));
-  const hours = last7.map((date) => {
-    const h = dayOrEmpty(state, date).hours;
-    return h?.length === 24 ? [...h] : new Array<number>(24).fill(0);
-  });
   const weekStart = last7[0]!;
   const pageStops = (state.pageStops ?? [])
     .filter((stop) => dateKey(stop.time) >= weekStart)
@@ -386,13 +377,6 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
   const companySites: Record<string, string[]> = {};
   const byBlocks = (a: string, b: string) => (siteCounts.get(b) ?? 0) - (siteCounts.get(a) ?? 0) || a.localeCompare(b);
   for (const [company, { hostnames }] of companyTotals) companySites[company] = [...hostnames].sort(byBlocks).slice(0, COMPANY_SITES_SHOWN);
-  // Each day's top sites, so "When" can say where a busy day happened.
-  const dailyTopSites = last7.map((date) =>
-    Object.entries(dayOrEmpty(state, date).hostCounts ?? {})
-      .map(([hostname, count]) => ({ hostname, count }))
-      .sort((a, b) => b.count - a.count || a.hostname.localeCompare(b.hostname))
-      .slice(0, 3)
-  );
   const trackerSites = new Set<string>();
   for (const { hostnames } of companyTotals.values()) for (const hostname of hostnames) trackerSites.add(hostname);
 
@@ -408,11 +392,9 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
     previousWeek,
     weekSiteCount: sites.size,
     topSites,
-    hours,
     purposes,
     pageStops,
     companySites,
-    dailyTopSites,
     trackerSiteCount: trackerSites.size,
   };
 }

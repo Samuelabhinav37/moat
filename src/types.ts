@@ -758,16 +758,12 @@ export interface UsageSummaryResponse {
   /** `kinds` is null for blocks recorded before 0.11.238 kept them per
    * site; `companies` are the tracker companies seen there, most first. */
   topSites: Array<{ hostname: string; count: number; kinds?: BlockKinds | null; companies?: string[] }>;
-  /** Blocks per hour of day for each of the last 7 days, oldest first: 7 x 24. */
-  hours: number[][];
   /** Tracker blocks this week by TrackerDB purpose ("advertising", "site_analytics", ...). */
   purposes: Record<string, number>;
   /** Whole pages Moat refused to load this week, newest first. */
   pageStops: Array<{ hostname: string; time: number; list?: string; kind?: "danger" | "ads" | "custom" | "policy" | "unknown" | "lookalike" }>;
   /** Up to 8 sites each company was blocked on this week, most blocks first. */
   companySites: Record<string, string[]>;
-  /** Each day's three sites with the most blocks, oldest day first: 7 entries. */
-  dailyTopSites: Array<Array<{ hostname: string; count: number }>>;
   /** Distinct sites where at least one tracker company was blocked this week. */
   trackerSiteCount: number;
 }

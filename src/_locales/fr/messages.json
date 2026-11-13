@@ -2558,10 +2558,6 @@
       }
     }
   },
-  "insHeatEmpty": {
-    "message": "Aucun blocage cette semaine pour l'instant",
-    "description": "Heatmap empty."
-  },
   "insLess": {
     "message": "Moins",
     "description": "Heatmap key."
@@ -3620,9 +3616,6 @@
       }
     }
   },
-  "insDaysLabel": {
-    "message": "Jours de cette semaine"
-  },
   "insBusiestDay": {
     "message": "$A$ a été le jour le plus chargé. Choisis un jour pour voir où.",
     "placeholders": {
@@ -3630,39 +3623,6 @@
         "content": "$1"
       }
     }
-  },
-  "insDayLine": {
-    "message": "$A$ bloqués, surtout entre $B$ et $C$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      },
-      "c": {
-        "content": "$3"
-      }
-    }
-  },
-  "insDayTotal": {
-    "message": "$A$ bloqués.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "insDayNone": {
-    "message": "Rien de bloqué le $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "insDayWhere": {
-    "message": "Surtout sur"
   },
   "siteKindAds": {
     "message": "$A$ pubs",
@@ -4199,9 +4159,6 @@
   "insPurposeTitle": {
     "message": "Objectif"
   },
-  "insBusiestTitle": {
-    "message": "Jour le plus chargé"
-  },
   "insWhatMostly": {
     "message": "Surtout $PURPOSE$.",
     "placeholders": {
@@ -4217,32 +4174,6 @@
       "purpose": {
         "content": "$1",
         "example": "advertising"
-      }
-    }
-  },
-  "insBusiestLine": {
-    "message": "$DAY$, surtout entre $FROM$ et $TO$.",
-    "placeholders": {
-      "day": {
-        "content": "$1",
-        "example": "Friday"
-      },
-      "from": {
-        "content": "$2",
-        "example": "6 PM"
-      },
-      "to": {
-        "content": "$3",
-        "example": "10 PM"
-      }
-    }
-  },
-  "insBusiestOnly": {
-    "message": "$DAY$ a été le jour le plus chargé.",
-    "placeholders": {
-      "day": {
-        "content": "$1",
-        "example": "Friday"
       }
     }
   },

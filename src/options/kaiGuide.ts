@@ -409,8 +409,14 @@ export function initKaiGuide(doc: Document, options: KaiOptions): KaiGuide {
   // Hello: at most once a day Kai smiles, waves and says hi (or says Moat
   // is off, if it is); then the bubble says "Ask Kai" for a moment and folds
   // away. A later day gets "Welcome back.", the same day nothing.
+  // The hello is up to 240px wide: say it only where it clears the page's
+  // column, so it never covers a card (narrower windows just get "Ask Kai").
+  const helloFits = () => {
+    const column = doc.querySelector("#main .page-head")?.getBoundingClientRect();
+    return !column || button.getBoundingClientRect().right - column.right >= 256;
+  };
   win.setTimeout(() => {
-    if (!watch) return tagSay(t("kaiOpen", "Ask Kai"));
+    if (!watch || !helloFits()) return tagSay(t("kaiOpen", "Ask Kai"));
     const hello = options.isOff()
       ? t("kaiOff", "Heads up. Moat is off, so ads and trackers are getting through.")
       : t("kaiHello", "Hi, I'm Kai. I'm small, but I know Moat inside out.");

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { buildDays, buildPurposes, buildReachRows, busiestDayPhrase, busiestWindow, companyBlurb, purposeLabel, purposeShares } from "./insightsView";
+import { buildPurposes, buildReachRows, companyBlurb, purposeLabel, purposeShares } from "./insightsView";
 
 const t = (_key: string, fallback: string) => fallback;
 const span = () => document.createElement("span");
@@ -68,33 +68,5 @@ describe("buildReachRows", () => {
     expect(opened).toEqual(["www.fandom.com"]);
     expect(node.querySelector(".rr-site-more")!.textContent).toBe("and 40 more");
     expect(node.querySelector(".rr-sub")!.textContent).toBe("On Fandom and 40 more");
-  });
-});
-
-describe("days", () => {
-  const day = (name: string, total: number, peak = 20) => ({ label: name.slice(0, 3), name, total, hours: Array.from({ length: 24 }, (_, h) => (h === peak ? total : 0)), topSites: [{ hostname: "a.example", count: total, icon: span() }] });
-
-  it("finds a day's busiest four hours", () => {
-    const hours = new Array<number>(24).fill(0);
-    hours[19] = 5;
-    hours[21] = 4;
-    expect(busiestWindow(hours)).toEqual({ from: 18, count: 9 });
-  });
-
-  it("starts on the busiest day and says where it happened", () => {
-    const node = buildDays(document, [day("Monday", 3), day("Friday", 90), day("Today", 1)], t);
-    expect(node.querySelectorAll(".day-bar")).toHaveLength(3);
-    expect(node.querySelector('[aria-selected="true"]')!.getAttribute("aria-label")).toBe("Friday: 90");
-    expect(node.querySelector(".days-line b")!.textContent).toBe("Friday");
-    expect(node.querySelector(".days-sites .rr-site")!.textContent).toBe("A90");
-    node.querySelectorAll<HTMLButtonElement>(".day-bar")[0]!.click();
-    expect(node.querySelector(".days-line b")!.textContent).toBe("Monday");
-  });
-
-  it("names the busiest day in words", () => {
-    expect(busiestDayPhrase([{ name: "Monday", total: 2 }, { name: "Friday", total: 9 }], t)).toBe("Friday was the busiest day.");
-    const hours = Array.from({ length: 24 }, (_, h) => (h >= 18 && h < 22 ? 10 : 0));
-    expect(busiestDayPhrase([{ name: "Friday", total: 40, hours }], t)).toMatch(/^Friday, mostly between 6\s?PM and 10\s?PM\.$/);
-    expect(busiestDayPhrase([{ name: "Monday", total: 0 }], t)).toBe("No blocks yet this week");
   });
 });

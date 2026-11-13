@@ -168,6 +168,15 @@ export interface HighlightRow {
   value: string;
   /** The full address, for the tooltip, where the name is short. */
   title?: string;
+  /** Its part of the whole, like "46%", so the number has context. */
+  share?: string;
+}
+
+/** A part of a whole as a rounded percent; "<1%" rather than a misleading 0%. */
+export function shareOf(count: number, total: number): string | undefined {
+  if (total <= 0 || count <= 0) return undefined;
+  const share = Math.min(1, count / total);
+  return share < 0.005 ? "<1%" : share.toLocaleString(undefined, { style: "percent", maximumFractionDigits: 0 });
 }
 
 /** A Highlights card, the way Health's are built: a small category tile
@@ -192,6 +201,7 @@ export function buildHighlight(
       li.style.setProperty("--dl", `${i * 60}ms`);
       if (r.title) li.title = r.title;
       li.append(r.icon, el(doc, "span", "ov-hl-name", r.name), el(doc, "span", "ov-hl-value", r.value));
+      if (r.share) li.append(el(doc, "span", "ov-hl-share", r.share));
       list.append(li);
     });
     card.append(list);

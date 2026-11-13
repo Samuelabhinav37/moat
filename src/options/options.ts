@@ -30,8 +30,8 @@ import { TOPICS, initHelpPanel } from "./helpPanel";
 import { initKaiGuide } from "./kaiGuide";
 import { LEVELS, openCheckup, type Level } from "./checkup";
 import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
-import { buildHighlight, buildWeekChart, changePercent, type DayColumn } from "./overviewView";
-import { buildDays, buildPurposes, buildReachRows, busiestDayPhrase, purposeLabel, purposeShares, type DayData } from "./insightsView";
+import { buildHighlight, buildWeekChart, changePercent, shareOf, type DayColumn } from "./overviewView";
+import { buildPurposes, buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
@@ -2007,7 +2007,13 @@ function renderSecurityDot(usage: UsageSummaryResponse): void {
     seen = Infinity;
   }
   const onSecurity = pageFromHash(location.hash) === "security";
-  dot.hidden = onSecurity || !usage.pageStops.some((stop) => stop.time > seen);
+  dot.hidden = onSecurity || !usage.pageStops.some((stop) => isDangerStop(stop) && stop.time > seen);
+}
+
+/** A stop worth warning about. Ad pages and a block list you or your
+ * organization set aren't; a stop recorded before kinds were kept is. */
+function isDangerStop(stop: UsageSummaryResponse["pageStops"][number]): boolean {
+  return !stop.kind || stop.kind === "danger" || stop.kind === "unknown" || stop.kind === "lookalike";
 }
 
 function markSecuritySeen(): void {
@@ -2084,8 +2090,9 @@ async function renderOverviewTops(usage: UsageSummaryResponse): Promise<void> {
   const info = await loadCompanyInfo();
   const companies = [...usage.companiesThisWeek].sort((a, b) => b.count - a.count || b.hostnameCount - a.hostnameCount);
   const sites = groupSites(usage.topSites);
-  const danger = usage.pageStops.filter((s) => s.kind === "danger" || !s.kind || s.kind === "unknown" || s.kind === "lookalike");
-  const stops = [...danger, ...usage.pageStops.filter((s) => !danger.includes(s))];
+  const weekTotal = usage.sparkline.reduce((sum, n) => sum + n, 0);
+  // Only dangerous stops: the rest live folded on the Security page.
+  const danger = usage.pageStops.filter(isDangerStop);
   const tile = (glyph: GlyphName, danger = false) => buildGlyphTile(document, glyph, danger ? "glyph-tile tile-danger" : "glyph-tile");
   const top = companies[0];
   const site = sites[0];
@@ -2095,7 +2102,7 @@ async function renderOverviewTops(usage: UsageSummaryResponse): Promise<void> {
       tile("target"),
       tFallback("navTrackers", "Trackers"),
       top ? tFallback("hlTrackersTop", `${top.company} tracked you the most.`, top.company) : tFallback("ovTopTrackersEmpty", "No tracker companies this week yet."),
-      companies.slice(0, 3).map((c) => ({ icon: companyIcon(c.company, info), name: c.company, value: c.count.toLocaleString() })),
+      companies.slice(0, 3).map((c) => ({ icon: companyIcon(c.company, info), name: c.company, value: c.count.toLocaleString(), share: shareOf(c.count, weekTotal) })),
       { href: "#trackers", label: tFallback("hlAllTrackers", "All trackers") }
     ),
     buildHighlight(
@@ -2103,19 +2110,19 @@ async function renderOverviewTops(usage: UsageSummaryResponse): Promise<void> {
       tile("globe"),
       tFallback("navInsightSites", "Sites"),
       site ? tFallback("hlSitesTop", `${siteName(site.site)} had the most blocked.`, siteName(site.site)) : tFallback("ovTopSitesEmpty", "Browse a few sites and they show up here."),
-      sites.slice(0, 3).map((g) => ({ icon: siteIcon(g.members[0]!.hostname), name: siteName(g.site), value: g.count.toLocaleString(), title: groupLabel(g) })),
+      sites.slice(0, 3).map((g) => ({ icon: siteIcon(g.members[0]!.hostname), name: siteName(g.site), value: g.count.toLocaleString(), share: shareOf(g.count, weekTotal), title: groupLabel(g) })),
       { href: "#sites", label: tFallback("hlAllSites", "All sites") }
     ),
     buildHighlight(
       document,
-      tile("shield", true),
+      tile("shield", danger.length > 0),
       tFallback("navSecurity", "Security"),
       danger.length === 1
         ? tFallback("hlStopsOne", "1 dangerous page stopped.")
         : danger.length
           ? tFallback("hlStopsMany", `${danger.length} dangerous pages stopped.`, String(danger.length))
           : tFallback("hlStopsNone", "No dangerous pages this week."),
-      stops.slice(0, 3).map((stop) => ({ icon: stopIcon(stop), name: stopKindName(stop), value: relativeTime(stop.time), title: stop.hostname })),
+      danger.slice(0, 3).map((stop) => ({ icon: stopIcon(stop), name: stopKindName(stop), value: relativeTime(stop.time), title: stop.hostname })),
       { href: "#security", label: tFallback("hlSecurityDetails", "Details") }
     )
   );
@@ -2192,21 +2199,6 @@ async function renderInsights(settings: Settings, usage: UsageSummaryResponse): 
         : tFallback("insWhatMost", `More for ${topPurpose} than anything else.`, topPurpose),
   ]);
   document.getElementById("t-what")?.replaceChildren(...(shares.length ? [buildPurposes(document, usage.purposes, tFallback)] : []));
-  const days: DayData[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const index = 6 - i;
-    days.push({
-      label: i === 0 ? tFallback("ovToday", "Today") : d.toLocaleDateString(undefined, { weekday: "short" }),
-      name: i === 0 ? tFallback("ovToday", "Today") : d.toLocaleDateString(undefined, { weekday: "long" }),
-      total: usage.sparkline[index] ?? 0,
-      hours: usage.hours[index] ?? [],
-      topSites: (usage.dailyTopSites?.[index] ?? []).map((s) => ({ ...s, icon: siteIcon(s.hostname) })),
-    });
-  }
-  setTakeaway("t-when-take", [busiestDayPhrase(days, tFallback)]);
-  document.getElementById("t-when")?.replaceChildren(buildDays(document, days, tFallback, openSiteOnSites));
 
   renderSitesPage(settings, usage);
   await renderSecurityPage(settings, usage);
@@ -2602,7 +2594,7 @@ async function renderSecurityPage(settings: Settings, usage: UsageSummaryRespons
 function renderStops(stops: UsageSummaryResponse["pageStops"]): void {
   const list = document.getElementById("sec-list");
   if (!list) return;
-  const danger = stops.filter((s) => s.kind === "danger" || !s.kind || s.kind === "unknown" || s.kind === "lookalike");
+  const danger = stops.filter(isDangerStop);
   const ads = stops.filter((s) => s.kind === "ads");
   const custom = stops.filter((s) => s.kind === "custom" || s.kind === "policy");
   setTakeaway(

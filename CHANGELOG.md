@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.317
+
+### Changed
+- **Clearer Overview in Settings.** The top trackers and sites now show their share of
+  everything blocked this week, like "Google 2,753 46%". The Security card lists only
+  dangerous pages, and turns red only when there is one. The red dot beside Security now
+  lights up only for a dangerous page, not for an ad page that never loaded. Kai's hello
+  no longer covers the page on narrower windows.
+
+### Removed
+- **Busiest day** on the Trackers page. It answered a question nobody acts on. Moat no longer
+  counts blocks per hour.
+
 ## 0.11.316
 
 ### Changed

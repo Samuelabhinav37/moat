@@ -214,7 +214,7 @@ describe("recordBlockKinds / weekKinds", () => {
 describe("Insights counters (0.11.204)", () => {
   const at = (hour: number, dayOffset = 0) => new Date(2026, 5, 15 + dayOffset, hour, 30, 0).getTime();
 
-  it("counts blocks per site and per hour of the day", () => {
+  it("counts blocks per site", () => {
     let state = recordBlockedTotal(EMPTY_STATE, "news.example", 5, at(9));
     state = recordBlockedTotal(state, "news.example", 2, at(21));
     state = recordBlockedTotal(state, "shop.example", 4, at(21));
@@ -223,8 +223,6 @@ describe("Insights counters (0.11.204)", () => {
       { hostname: "news.example", count: 7, kinds: null, companies: [] },
       { hostname: "shop.example", count: 4, kinds: null, companies: [] },
     ]);
-    expect(summary.hours[6]![9]).toBe(5);
-    expect(summary.hours[6]![21]).toBe(6);
     expect(summary.weekSiteCount).toBe(2);
   });
 
@@ -267,16 +265,6 @@ describe("Insights counters (0.11.204)", () => {
     expect(listed.slice(0, 2)).toEqual(["i.example", "c.example"]);
   });
 
-  it("gives each day's top three sites", () => {
-    let state = recordBlockedTotal(EMPTY_STATE, "a.example", 5, at(10));
-    state = recordBlockedTotal(state, "b.example", 9, at(10));
-    state = recordBlockedTotal(state, "c.example", 1, at(10));
-    state = recordBlockedTotal(state, "d.example", 2, at(10));
-    const days = summarize(state, at(10)).dailyTopSites;
-    expect(days).toHaveLength(7);
-    expect(days[6]!.map((s) => s.hostname)).toEqual(["b.example", "a.example", "d.example"]);
-    expect(days[0]).toEqual([]);
-  });
 });
 
 describe("per-site detail for the Sites panel", () => {

@@ -2721,10 +2721,6 @@
       }
     }
   },
-  "insHeatEmpty": {
-    "message": "No blocks yet this week",
-    "description": "Heatmap empty."
-  },
   "insLess": {
     "message": "Less",
     "description": "Heatmap key."
@@ -3783,9 +3779,6 @@
       }
     }
   },
-  "insDaysLabel": {
-    "message": "Days this week"
-  },
   "insBusiestDay": {
     "message": "$A$ was the busiest day. Pick a day to see where.",
     "placeholders": {
@@ -3793,39 +3786,6 @@
         "content": "$1"
       }
     }
-  },
-  "insDayLine": {
-    "message": "$A$ blocked, most between $B$ and $C$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      },
-      "c": {
-        "content": "$3"
-      }
-    }
-  },
-  "insDayTotal": {
-    "message": "$A$ blocked.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "insDayNone": {
-    "message": "Nothing blocked on $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "insDayWhere": {
-    "message": "Mostly on"
   },
   "siteKindAds": {
     "message": "$A$ ads",
@@ -4434,10 +4394,6 @@
     "message": "Purpose",
     "description": "Trackers: title of the card that splits trackers by what they were for."
   },
-  "insBusiestTitle": {
-    "message": "Busiest day",
-    "description": "Trackers: title of the week's bars."
-  },
   "insWhatMostly": {
     "message": "Mostly $PURPOSE$.",
     "placeholders": {
@@ -4457,34 +4413,6 @@
       }
     },
     "description": "Trackers > Purpose: when the top purpose is under half."
-  },
-  "insBusiestLine": {
-    "message": "$DAY$, mostly between $FROM$ and $TO$.",
-    "placeholders": {
-      "day": {
-        "content": "$1",
-        "example": "Friday"
-      },
-      "from": {
-        "content": "$2",
-        "example": "6 PM"
-      },
-      "to": {
-        "content": "$3",
-        "example": "10 PM"
-      }
-    },
-    "description": "Trackers > Busiest day: the one line under the title."
-  },
-  "insBusiestOnly": {
-    "message": "$DAY$ was the busiest day.",
-    "placeholders": {
-      "day": {
-        "content": "$1",
-        "example": "Friday"
-      }
-    },
-    "description": "Trackers > Busiest day, when the hours aren't known."
   },
   "insSeenOnLine": {
     "message": "On $SITES$",
