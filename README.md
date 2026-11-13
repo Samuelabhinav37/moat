@@ -14,6 +14,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1d1d1f" alt="GPL-3.0"></a>
 </p>
 
+<p align="center"><b>A free ad blocker that keeps sign-ins, checkouts and logins working.</b></p>
+
 <p align="center"><img src="docs/images/readme-stats.webp" width="860" alt="314,000 ad and tracker filters, built in. 52,000+ dangerous sites, updated every day. 0 accounts to make. 0 analytics sent anywhere."></p>
 
 ## Just the page you came for
@@ -55,8 +57,9 @@ with one click.
 
 ### And more
 
-- **Click the Moat icon** to see what it stopped on any page, or switch it off for a site that
-  doesn't work right. Every other site stays protected.
+- **Click the Moat icon** to see what it stopped on any page.
+- **Fix this site** when a page doesn't work right. Each press relaxes one more thing on that
+  site only, and reloads it. Pausing Moat there is the last step, not the first.
 - **Cookie banners answered for you**, with optional cookies turned off.
 - **Pop-up tabs that hijack your clicks are closed** before you see them.
 - **Hide anything the lists miss**: click the Moat icon, then **Hide something on this page**.
@@ -106,6 +109,35 @@ Then load `dist/chrome` or `dist/firefox/manifest.json` as above.
 
 </details>
 
+## How Moat compares
+
+| | Pop-ups | Scripts in pages | Things a site needs | List updates | Install warning |
+|---|---|---|---|---|---|
+| **Moat** | Blocked when a list names the site, an ad frame opens a third site, or an invisible layer catches your click | On about 12,000 listed pop-up sites, and in cross-site frames | Load without cookies | Daily, signed | One: read and change data on all sites |
+| **uBlock Origin Lite** | Blocked when a filter names the pop-up's address | On sites a filter names | Exceptions in the lists | With each release | None until you raise a site's level |
+| **AdGuard** | Filter lists | Per site | Exceptions in the lists | From AdGuard's server | Several, including data on all sites |
+| **Privacy Badger** | Not blocked | A few, per site | Load without cookies (its "yellowlist") | From EFF's crawler | Several, including data on all sites |
+
+<sub>From each project's own source and docs, November 2026.</sub>
+
+## Report a broken site
+
+Click the Moat icon on that page, then **Report a problem**. You see exactly what gets sent before
+it goes, and it never includes your other browsing. Or
+[open a bug report](https://github.com/Samuelabhinav37/moat/issues/new?template=bug_report.yml) with
+the site's address and what went wrong.
+
+## How the lists are built
+
+`npm run filters:update` downloads the public lists named in [NOTICE.md](NOTICE.md) and turns them
+into Chrome's blocking rules. Several lists have a minimum size, so a broken download stops the update
+instead of shipping a short list, and `npm run check:chrome-load` loads the build in a real Chrome
+and checks every pattern rule before a release.
+Fraud checks, PayPal and site tools that Ghostery's TrackerDB files as utilities, hosting, chat
+or video players load without cookies instead of being blocked, the way Privacy Badger handles
+what sites need. New dangerous sites arrive between releases through a daily list that Moat only
+uses if its signature checks out. The scripts are in [`scripts/`](scripts/).
+
 ## Private by design
 
 - **No account.** Install it and it works.
@@ -124,8 +156,9 @@ Every case is spelled out in the [privacy policy](PRIVACY.md).
 Yes. There's no paid version and no subscription. The code is open source under GPL-3.0.
 
 **Will it break websites?**
-Rarely. If one doesn't work right, click the Moat icon and switch it off for that site. Every other
-site stays protected. Reporting the problem helps fix it for everyone.
+Rarely. Things sites need to work, like fraud checks at checkout, PayPal and video players, load
+without their cookies instead of being blocked. If a site still doesn't work, click the Moat icon,
+then **Fix this site**. Every other site stays protected.
 
 **Why does it need to read every site?**
 To block ads and trackers on a page, it has to see the page's requests. That happens inside your
