@@ -98,11 +98,10 @@ describe("options.html render", () => {
     expect(document.getElementById("protection-firefoxFirstPartyIsolate-label")).toBeNull();
   });
 
-  it("shows the Firefox-only privacy.websites rows when that API surface exists", async () => {
+  it("shows the Firefox-only privacy.websites rows on Firefox", async () => {
     const { browser } = createMockBrowser({ hostname: "example.com" });
-    const websites = browser.privacy.websites as Record<string, unknown>;
-    websites.resistFingerprinting = { set: () => Promise.resolve(), get: () => Promise.resolve({ value: false }) };
-    websites.firstPartyIsolate = { set: () => Promise.resolve(), get: () => Promise.resolve({ value: false }) };
+    // Firefox-only, and there before the optional privacy permission is granted.
+    (browser.runtime as Record<string, unknown>).getBrowserInfo = () => Promise.resolve({ name: "Firefox" });
     vi.doMock("webextension-polyfill", () => ({ default: browser }));
     loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
     await import("./options");
@@ -601,6 +600,32 @@ describe("Security: pages Moat stopped", () => {
     // Your own list isn't Moat's to correct.
     expect(folds[1]!.querySelector(".stop-report")).toBeNull();
     expect(document.getElementById("sec-stops-take")?.textContent).toBe("2 dangerous pages were stopped this week.");
+  });
+});
+
+describe("Switches that change a browser setting", () => {
+  it("ask for the permission first, and stay off when it is declined", async () => {
+    const { browser, sentMessages: sent } = createMockBrowser({ hostname: "example.com", settings: { enabled: true } });
+    const asked: unknown[] = [];
+    let answer = false;
+    browser.permissions.request = ((details: unknown) => (asked.push(details), Promise.resolve(answer))) as never;
+    vi.doMock("webextension-polyfill", () => ({ default: browser }));
+    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
+    await import("./options");
+    await settle();
+    const flip = () => {
+      const input = document.querySelector<HTMLInputElement>('input[aria-labelledby="protection-webrtc-label"]')!;
+      input.checked = true;
+      input.dispatchEvent(new Event("change"));
+    };
+    flip();
+    await settle();
+    expect(asked).toEqual([{ permissions: ["privacy"] }]);
+    expect(sent.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: {} });
+    answer = true;
+    flip();
+    await settle();
+    expect(sent.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { webrtcLeakProtection: true } });
   });
 });
 

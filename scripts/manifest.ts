@@ -83,7 +83,6 @@ function baseManifest() {
       "webNavigation",
       "declarativeNetRequest",
       "declarativeNetRequestFeedback",
-      "privacy",
       "alarms",
       "scripting",
       // Backs the popup's manual "Clear site data" action (src/popup/
@@ -92,6 +91,9 @@ function baseManifest() {
       "browsingData",
     ],
     host_permissions: ["<all_urls>"],
+    // Asked for only when a switch that changes a browser setting is turned
+    // on (options.ts setSettings), so installing shows one warning, not three.
+    optional_permissions: ["privacy"],
     storage: {
       managed_schema: "managed_schema.json",
     },
@@ -246,7 +248,8 @@ export function buildManifest(target: "chrome" | "firefox") {
       // Chrome's own local favicon cache (src/options/siteIcon.ts). No
       // install warning (checked with management.getPermissionWarningsByManifest)
       // and no network request. Firefox has no equivalent; it shows letters.
-      permissions: [...manifest.permissions, "webRequest", "contentSettings", "favicon"],
+      permissions: [...manifest.permissions, "webRequest", "favicon"],
+      optional_permissions: [...manifest.optional_permissions, "contentSettings"],
       background: {
         service_worker: "background.js",
       },

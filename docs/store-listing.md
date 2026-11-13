@@ -115,10 +115,10 @@ policy is a common rejection reason.
 | `declarativeNetRequest` | Core network-blocking engine — all ad/tracker/malware blocking runs through this API, matched by the browser itself. |
 | `declarativeNetRequestFeedback` | Read-only match feedback (`getMatchedRules`) to show the user which categories (ads/trackers/popups) were blocked on the current page. |
 | `storage` | Keeps the user's settings, paused sites and the week's block counts shown in Settings, on the device. Never transmitted. |
-| `privacy` | Backs the opt-in privacy toggles (third-party cookie blocking, WebRTC leak protection); inert unless the user turns one on. |
+| `privacy` | Optional permission, requested only when the user turns on a toggle that changes a browser setting (third-party cookie blocking, WebRTC leak protection). |
 | `alarms` | Schedules the daily download of signed filter fixes and danger lists, ends a timed pause ("pause for 1 hour") on time, and refreshes an organization's managed policy where one is set. |
 | `scripting` | Register the optional content scripts (feed ad removal, YouTube dimmer) scoped only to the sites each applies to; inject cosmetic CSS from the background service worker; run the element picker only when the user clicks "Hide something on this page…". |
 | `webRequest` (non-blocking) | Observe candidate requests for the opt-in "Uncloak disguised trackers" feature; inert unless that toggle is on. Chrome's MV3 `webRequest` can no longer block, so this is observation-only feeding `declarativeNetRequest` dynamic rules. |
-| `contentSettings` | Set the browser-level camera/microphone/location permission default to "block" for the opt-in ambush-prompt guard (a site requesting one with no user gesture). Inert unless that toggle is on. |
+| `contentSettings` | Optional permission, requested only when the user turns on the camera/microphone/location guard, which sets that browser default to "block". |
 | `browsingData` | Backs the popup's manual "Clear site data…" button: on click, clears the active tab's own cookies, IndexedDB, local storage and service workers for that one site. Never called automatically and never touches other sites. |
 | `favicon` | Show each site's icon beside its name in the Settings page's paused-site and block/allow lists, read from Chrome's local favicon cache. No network request is made and nothing is sent anywhere. |

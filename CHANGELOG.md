@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.315
+
+### Changed
+- **Installing Moat shows one warning instead of three.** Moat no longer asks to change your
+  privacy settings and site permissions when you install it. It asks when you turn on a switch
+  that needs one: cookie blocking for the whole browser, keeping your IP address private, or the
+  camera, microphone and location guard. If you say no, that switch stays off. A new install no
+  longer turns off Chrome's ad topics, ad auctions, ad measurement and link pings until one of
+  these switches is turned on.
+
 ## 0.11.314
 
 ### Added

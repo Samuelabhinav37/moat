@@ -55,13 +55,13 @@ One codebase builds for Chrome and Firefox. The Firefox build also targets **Fir
 | `declarativeNetRequest` | The core network-blocking engine. |
 | `declarativeNetRequestFeedback` | Chrome only, read-only match feedback for the popup's breakdown (`getMatchedRules`). |
 | `storage` | Settings, paused sites and the week's counts, stored locally only. |
-| `privacy` | Used only by the opt-in privacy switches; inert unless one is on. |
+| `privacy` | Optional, asked for when you turn on one of the switches that change a browser setting. |
 | `alarms` | Schedules the daily signed list refresh. |
 | `dns` (Firefox only) | CNAME resolution for "Uncloak disguised trackers"; inert unless that switch is on. |
 | `webRequest` + `webRequestBlocking` (Firefox only) | Cancel a request once its resolved CNAME target matches a known tracker. |
 | `webRequest` (Chrome only, non-blocking) | Observes candidate requests for "Uncloak disguised trackers". Inert unless that switch is on. |
 | `scripting` | Registers the optional content scripts only for the sites each applies to; injects cosmetic CSS; runs the element picker only when you click "Hide something on this page". |
-| `contentSettings` | Sets the camera, microphone and location default to "block" for the opt-in permission guard. Chrome only. Inert unless that switch is on. |
+| `contentSettings` | Optional, asked for when you turn on the camera, microphone or location guard. Sets that default to "block". Chrome only. |
 | `browsingData` | Backs the popup's manual "Clear site data" button, scoped to the current site. Never called automatically. |
 | `favicon` (Chrome only) | Shows each site's icon beside it in Settings lists, read from Chrome's own local icon cache. No network request. |
 
