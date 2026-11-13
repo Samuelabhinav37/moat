@@ -19,7 +19,7 @@ async function write(patch: Partial<CheckinState>): Promise<void> {
 }
 
 /** From onInstalled: an install starts the clock. Copies from before this
- * feature start it on their first update, so they too wait the full ten days. */
+ * feature start it on their first update, so they too wait the full two weeks. */
 export async function recordInstallTime(reason: string): Promise<void> {
   const state = await read();
   if (reason === "install" || state.installedAt === undefined) await write({ installedAt: Date.now() });

@@ -5,9 +5,10 @@
 // test (checkinLogic.test.ts).
 
 export const DAY = 86_400_000;
-export const FIRST_ASK_AFTER_DAYS = 10;
+export const FIRST_ASK_AFTER_DAYS = 14;
 export const MIN_ACTIVE_DAYS = 5;
-export const QUIET_AFTER_TROUBLE_DAYS = 3;
+// Field review 2026-11: two weeks with no pause, fix or report before asking.
+export const QUIET_AFTER_TROUBLE_DAYS = 14;
 export const DAYS_BETWEEN_ASKS = 14;
 export const MAX_ASKS_PER_YEAR = 3;
 export const DAYS_AFTER_ANSWER = 180;

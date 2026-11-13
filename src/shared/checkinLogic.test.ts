@@ -8,9 +8,9 @@ const ask = (state: CheckinState, days: number, active = 7) => shouldAskCheckin(
 describe("shouldAskCheckin", () => {
   const fresh: CheckinState = { installedAt: T0 };
 
-  it("waits ten days after install", () => {
-    expect(ask(fresh, 9)).toBe(false);
-    expect(ask(fresh, 10)).toBe(true);
+  it("waits two weeks after install", () => {
+    expect(ask(fresh, 13)).toBe(false);
+    expect(ask(fresh, 14)).toBe(true);
   });
 
   it("needs five days of real use", () => {
@@ -23,9 +23,9 @@ describe("shouldAskCheckin", () => {
     expect(ask({ ...fresh, never: true }, 30)).toBe(false);
   });
 
-  it("stays quiet for three days after a report, a pause or a stopped page", () => {
-    expect(ask({ ...fresh, lastTroubleAt: at(18) }, 20)).toBe(false);
-    expect(ask({ ...fresh, lastTroubleAt: at(17) }, 20)).toBe(true);
+  it("stays quiet for two weeks after a report, a pause, a fix or a stopped page", () => {
+    expect(ask({ ...fresh, lastTroubleAt: at(21) }, 34)).toBe(false);
+    expect(ask({ ...fresh, lastTroubleAt: at(20) }, 34)).toBe(true);
   });
 
   it("leaves two weeks between asks", () => {

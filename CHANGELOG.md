@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.316
+
+### Changed
+- **The welcome is one screen.** It used to be a five-step tour. Now it says Moat is already
+  on and asks two questions you can skip: how much to block, and whether you often get
+  "Verify you're human" checks. The question about blocking ads on your router is gone, so
+  ad-site blocking stays off until you turn it on in Settings.
+- **Moat asks how it's working less often.** The question waits two weeks after install, and
+  two weeks after you pause a site, fix a site or send a report.
+
 ## 0.11.315
 
 ### Changed

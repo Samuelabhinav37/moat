@@ -934,264 +934,17 @@
   "tourPageTitle": {
     "message": "Te damos la bienvenida a Moat"
   },
-  "tourBack": {
-    "message": "Atrás"
-  },
   "tourSeeTitle": {
     "message": "Moat ya está activo"
-  },
-  "tourHowTitle": {
-    "message": "Cómo funciona Moat"
-  },
-  "tourHowLede": {
-    "message": "Moat detiene anuncios y rastreadores antes de que se descarguen, no después de que aparezcan."
-  },
-  "tourHow1Title": {
-    "message": "La página pide cosas"
-  },
-  "tourHow1Sub": {
-    "message": "Imágenes, scripts, anuncios y rastreadores, a menudo cientos por página."
-  },
-  "tourHow2Title": {
-    "message": "Moat revisa cada una en tu dispositivo"
-  },
-  "tourHow2Sub": {
-    "message": "Comprueba cada una con unas 310.000 reglas de listas públicas de anuncios y rastreadores. Nada sale de tu dispositivo."
-  },
-  "tourHow3Title": {
-    "message": "Lo que coincide nunca se carga"
-  },
-  "tourHow3Sub": {
-    "message": "Así que tampoco carga nada de lo que habrían traído después."
-  },
-  "tourHow4Title": {
-    "message": "Se limpian los restos"
-  },
-  "tourHow4Sub": {
-    "message": "Los huecos de anuncios vacíos se cierran. Los avisos de cookies reciben un “rechazar” cuando el sitio lo permite."
-  },
-  "tourPinTitle": {
-    "message": "Fija Moat junto a la barra de direcciones"
-  },
-  "tourPinLede": {
-    "message": "Así su icono muestra cuántos anuncios y rastreadores intentó cargar cada página, y puedes pausarlo en un sitio con un clic."
-  },
-  "tourPinStep1": {
-    "message": "Haz clic en la pieza de puzle de tu barra de herramientas."
-  },
-  "tourPinWatching": {
-    "message": "Esta pestaña se actualiza en cuanto lo fijes."
-  },
-  "tourPinBenefit1": {
-    "message": "Ver el recuento de cada página de un vistazo"
-  },
-  "tourPinBenefit2": {
-    "message": "Pausar Moat si un sitio falla"
-  },
-  "tourPinBenefit3": {
-    "message": "Ocultar lo que las listas no detecten"
-  },
-  "tourPopupTitle": {
-    "message": "Todo está a un clic"
-  },
-  "tourPopupLede": {
-    "message": "Haz clic en el icono de Moat en cualquier página. Esto es lo que mostró en weather.com."
   },
   "tourLevelSaved": {
     "message": "Guardado. Se aplica a las páginas que abras a partir de ahora."
   },
-  "tourLegend1Title": {
-    "message": "Lo que esta página intentó cargar"
-  },
-  "tourLegend1Sub": {
-    "message": "Separado en anuncios, rastreadores y ventanas emergentes."
-  },
-  "tourLegend2Title": {
-    "message": "¿El sitio falla? Pausa Moat aquí"
-  },
-  "tourLegend2Sub": {
-    "message": "Solo en este sitio. Todo lo demás sigue protegido."
-  },
-  "tourLegend3Title": {
-    "message": "Oculta lo que las listas no detecten"
-  },
-  "tourLegend3Sub": {
-    "message": "Señálalo, haz clic y desaparece para siempre."
-  },
-  "tourContinue": {
-    "message": "Continuar"
-  },
-  "tourSkip": {
-    "message": "Saltar el recorrido"
-  },
-  "tourExampleSite": {
-    "message": "Sitio de ejemplo"
-  },
-  "tourShowPage": {
-    "message": "Mostrar la página"
-  },
-  "tourWithout": {
-    "message": "Sin Moat"
-  },
-  "tourWith": {
-    "message": "Con Moat"
-  },
-  "tourAdTag": {
-    "message": "ANUNCIO"
-  },
-  "tourFlowHint": {
-    "message": "Qué pasó en weather.com, solicitud por solicitud"
-  },
-  "tourReplay": {
-    "message": "Repetir"
-  },
-  "tourFlowAsks": {
-    "message": "weather.com pide"
-  },
-  "tourFlowMoat": {
-    "message": "Moat, en tu dispositivo"
-  },
-  "tourFlowResult": {
-    "message": "Resultado"
-  },
-  "tourPinTryHint": {
-    "message": "Pruébalo aquí primero. Los botones reales están en tu barra de herramientas."
-  },
-  "tourMenuExtensions": {
-    "message": "Extensiones"
-  },
-  "tourMenuAccess": {
-    "message": "Acceso completo. Estas extensiones pueden ver y cambiar información en este sitio."
-  },
-  "tourMenuPinMoat": {
-    "message": "Fijar Moat"
-  },
-  "tourMenuManage": {
-    "message": "Gestionar extensiones"
-  },
-  "tourMenuMoatOptions": {
-    "message": "Opciones de Moat"
-  },
-  "tourMenuPinToolbar": {
-    "message": "Fijar a la barra de herramientas"
-  },
-  "tourMenuManageOne": {
-    "message": "Administrar extensión"
-  },
-  "tourMenuRemove": {
-    "message": "Eliminar extensión"
-  },
-  "tourPopupHint": {
-    "message": "La ventana de Moat en weather.com, con las cifras de esa visita"
-  },
-  "tourWeatherBeforeAlt": {
-    "message": "weather.com sin Moat: un gran anuncio de un producto ocupa la parte superior de la página"
-  },
-  "tourWeatherAfterAlt": {
-    "message": "weather.com con Moat: el anuncio desaparece y la noticia sube"
-  },
-  "tourWeatherFact1": {
-    "message": "El anuncio de arriba ya no está"
-  },
-  "tourForbesBeforeAlt": {
-    "message": "forbes.com sin Moat: un anuncio de banner debajo del menú"
-  },
-  "tourForbesAfterAlt": {
-    "message": "forbes.com con Moat: el banner ya no está"
-  },
-  "tourForbesFact1": {
-    "message": "El banner bajo el menú ya no está"
-  },
-  "tourReqPage": {
-    "message": "La propia página"
-  },
-  "tourReqMaps": {
-    "message": "Mapas y fotos del tiempo"
-  },
-  "tourReqAdServer": {
-    "message": "Servidor de anuncios de Google"
-  },
-  "tourReqAuction": {
-    "message": "Subasta de anuncios"
-  },
-  "tourReqAnalytics": {
-    "message": "Análisis de comportamiento"
-  },
-  "tourReqFirstParty": {
-    "message": "Rastreador con la propia dirección de weather.com"
-  },
-  "tourReqMonitoring": {
-    "message": "Grabación de sesiones"
-  },
-  "tourReqAudience": {
-    "message": "Datos de audiencia para anunciantes"
-  },
-  "tourStepLabel": {
-    "message": "Paso $CURRENT$ de $TOTAL$",
-    "placeholders": {
-      "current": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
-  },
   "tourFinish": {
     "message": "Empezar a navegar"
   },
-  "tourContinueUnpinned": {
-    "message": "Continuar sin fijar"
-  },
   "tourOpenSettings": {
     "message": "Abrir Ajustes"
-  },
-  "tourSeeLede": {
-    "message": "Esto es $SITE$, cargado dos veces en Chrome: una vez solo y otra con Moat. Usa el interruptor para comparar.",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "tourLoaded": {
-    "message": "Cargado"
-  },
-  "tourStopped": {
-    "message": "Detenido"
-  },
-  "tourPinStep2Firefox": {
-    "message": "Haz clic en el engranaje junto a Moat y luego en Fijar a la barra de herramientas."
-  },
-  "tourPinStep2Chrome": {
-    "message": "Haz clic en la chincheta junto a Moat."
-  },
-  "tourPinDone": {
-    "message": "Fijado. Moat está junto a tu barra de direcciones."
-  },
-  "tourPinAlready": {
-    "message": "Ya está fijado. Todo listo."
-  },
-  "tourPinNotYet": {
-    "message": "Moat aún no está fijado"
-  },
-  "tourWeatherFact1Sub": {
-    "message": "La noticia sube a su lugar."
-  },
-  "tourForbesFact1Sub": {
-    "message": "Los titulares suben."
-  },
-  "tourSeeFact2": {
-    "message": "Detenido antes de descargarse"
-  },
-  "tourSeeFact2Sub": {
-    "message": "El anuncio y los rastreadores que lo acompañan nunca se cargaron, así que la página tuvo menos que descargar."
-  },
-  "tourSeeFact3": {
-    "message": "Nada que configurar"
-  },
-  "tourSeeFact3Sub": {
-    "message": "Esto pasa en todos los sitios, en tu dispositivo, desde que instalas Moat."
   },
   "popupUnsorted": {
     "message": "Y $COUNT$ más bloqueados",
@@ -4659,12 +4412,6 @@
       }
     }
   },
-  "tourAskTitle": {
-    "message": "Tres preguntas rápidas"
-  },
-  "tourAskLede": {
-    "message": "Cada respuesta cambia un ajuste. Sáltate las que quieras."
-  },
   "tourAskWant": {
     "message": "¿Qué quieres sobre todo?"
   },
@@ -4680,20 +4427,11 @@
   "tourAskChecks": {
     "message": "¿Te piden a menudo verificar que eres humano?"
   },
-  "tourAskRouter": {
-    "message": "¿Ya bloqueas anuncios en tu router o wifi?"
-  },
   "tourYes": {
     "message": "Sí"
   },
   "tourNo": {
     "message": "No"
-  },
-  "tourDnsTip": {
-    "message": "Moat ya bloquea sitios de anuncios como un router. Para bloquear también por DNS en Chrome, activa el DNS seguro, elige Personalizado y pega https://dns.adguard-dns.com/dns-query"
-  },
-  "tourDnsOpen": {
-    "message": "Abrir el ajuste de DNS de Chrome"
   },
   "blockedTitleLookalike": {
     "message": "Este sitio puede estar haciéndose pasar por otro",
@@ -4720,5 +4458,9 @@
   "secStopLookalike": {
     "message": "Un sitio nuevo hecho para parecerse a uno conocido",
     "description": "Settings, stopped pages: what a lookalike stop was."
+  },
+  "tourOneLede": {
+    "message": "Bloquea anuncios y rastreadores en todos los sitios. Responde dos preguntas para ajustarlo a ti, o empieza a navegar.",
+    "description": "First-run welcome (one screen): the line under \"Moat is already on\"."
   }
 }
