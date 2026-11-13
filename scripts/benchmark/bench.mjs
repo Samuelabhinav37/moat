@@ -31,6 +31,8 @@ const EXT = {
   adguard: `${dir}/ext/adguard`,
   ghostery: `${dir}/ext/ghostery`,
   abp: `${dir}/ext/abp`,
+  pb: `${dir}/ext/pb`,
+  pie: `${dir}/ext/pie`,
 };
 const AD_SITES = [
   "https://weather.com/",

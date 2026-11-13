@@ -13,8 +13,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const dir = join(root, ".cache", "benchmark");
-const ORDER = ["none", "moat", "ubol", "adguard", "ghostery", "abp"];
-const LABEL = { none: "No blocker", moat: "Moat", ubol: "uBlock Origin Lite", adguard: "AdGuard", ghostery: "Ghostery", abp: "Adblock Plus" };
+const ORDER = ["none", "moat", "ubol", "adguard", "ghostery", "abp", "pb", "pie"];
+const LABEL = { none: "No blocker", moat: "Moat", ubol: "uBlock Origin Lite", adguard: "AdGuard", ghostery: "Ghostery", abp: "Adblock Plus", pb: "Privacy Badger", pie: "Pie Adblock" };
 
 function load(set) {
   const prefix = set === "ads" ? "bench-results" : `bench-results-${set}`;

@@ -13,6 +13,8 @@ export const COMPETITORS = {
   adguard: "bgnkhhnnamicmpeenaelnjfhikgbkllg",
   ghostery: "mlomiejdfkolichcflejclcbmpeaniij",
   abp: "cfhdojbkjhnklbpkdaibdccddilifddb", // Adblock Plus
+  pb: "pkehgijcmpdhfbdbbnkijodmdjhbjlgp", // Privacy Badger
+  pie: "jpkfgepcmmchgfbjblnodjhldacghenp", // Pie Adblock
 };
 const D3WARD = "https://raw.githubusercontent.com/d3ward/toolz/master/src/data/adblock_data.json";
 
@@ -27,7 +29,9 @@ for (const [name, id] of Object.entries(COMPETITORS)) {
   const dest = join(out, "ext", name);
   rmSync(dest, { recursive: true, force: true });
   if (process.platform === "win32") {
-    execFileSync("powershell", ["-NoProfile", "-Command", `Expand-Archive -LiteralPath '${zip}' -DestinationPath '${dest}' -Force`]);
+    // Windows 10+ ships bsdtar, which reads zip. (PowerShell 7.7's Expand-Archive throws on these.)
+    mkdirSync(dest, { recursive: true });
+    execFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", zip, "-C", dest]);
   } else {
     execFileSync("unzip", ["-q", "-o", zip, "-d", dest]);
   }
