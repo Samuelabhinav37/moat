@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.319
+
+### Added
+- **Moat notices when a page wasn't right.** It keeps a log on your device of pauses from its icon,
+  Fix this site presses, the keyboard shortcut turning it off, reloads within a minute, Hide something,
+  and pop-up tabs closed within 3 seconds, with what Moat had blocked on that page and whether the page
+  loaded unusually slowly. Nothing is sent. The next versions use it to guess what broke the page.
+
 ## 0.11.318
 
 ### Changed

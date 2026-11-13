@@ -8,6 +8,7 @@ import { matchesKnownRedirectDomain, safeHostname } from "./redirectDomainMatch"
 import { LIVE_REDIRECT_DOMAINS_KEY } from "../types";
 import { getEffectiveSettings } from "./settings";
 import { siteFixLevel } from "../shared/siteFixes";
+import { noteClosedByMoat, onPopupOpened } from "./troubleLog";
 
 // Bundled-at-build-time baseline (loaded once, never changes at runtime)
 // plus the live slice liveUpdates.ts refreshes daily -- kept as two sets so
@@ -70,6 +71,7 @@ export async function addLiveRedirectDomains(domains: string[]): Promise<void> {
 }
 
 async function closeSilently(tabId: number, openerTabId: number | undefined): Promise<void> {
+  noteClosedByMoat(tabId);
   try {
     await browser.tabs.remove(tabId);
   } catch {
@@ -97,6 +99,7 @@ export function initPopupGuard(): void {
   void hydrateLiveFromStorage();
 
   browser.webNavigation.onCreatedNavigationTarget.addListener(async (details) => {
+    onPopupOpened(details.tabId, details.sourceTabId, details.url, details.timeStamp);
     // "Fix this site" allowed pop-ups on the opener's site (shared/siteFixes.ts).
     const opener = await browser.tabs.get(details.sourceTabId).catch(() => undefined);
     const openerHost = safeHostname(opener?.url ?? "");

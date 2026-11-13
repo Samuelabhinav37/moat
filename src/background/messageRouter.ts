@@ -4,6 +4,7 @@
 // (messageRouter.test.ts); index.ts registers it.
 import { getBlockedHosts } from "./liveBlocks";
 import { noteTrouble } from "./checkin";
+import { activeTabFor, logTrouble } from "./troubleLog";
 import { topBlockedHosts } from "../shared/problemReport";
 import browser, { type Runtime } from "webextension-polyfill";
 import {
@@ -242,13 +243,17 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       const from = PAUSE_SOURCES.includes(message.from as PauseSource) ? message.from : undefined;
       // Pausing a site means something was wrong there: not the moment for the check-in.
       if (message.disabled === true) void noteTrouble();
+      if (message.disabled === true && from === "popup") void activeTabFor(message.hostname).then((tabId) => logTrouble("pause", { tabId, hostname: message.hostname }));
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
     }
 
     case "fix-site": {
       if (!isValidMessageString(message.hostname)) return undefined;
       void noteTrouble();
-      return fixSite(message.hostname).then((level) => ({ level }));
+      return Promise.all([fixSite(message.hostname), activeTabFor(message.hostname)]).then(([level, tabId]) => {
+        void logTrouble("fix", { tabId, hostname: message.hostname }, { step: level });
+        return { level };
+      });
     }
 
     case "undo-site-fix": {
@@ -276,6 +281,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     case "save-cosmetic-rule": {
       const hostname = fromExtensionPage ? message.hostname : hostnameOf(sender.tab?.url);
       if (!isValidMessageString(hostname) || !isValidMessageString(message.selector)) return undefined;
+      if (!fromExtensionPage && sender.tab?.id !== undefined) void logTrouble("hide", { tabId: sender.tab.id, hostname }, { selector: message.selector.slice(0, 300) });
       return addCustomCosmeticRule(hostname, message.selector).then(() => undefined);
     }
 
