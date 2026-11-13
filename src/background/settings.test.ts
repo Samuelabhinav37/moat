@@ -110,6 +110,7 @@ describe("getSettings", () => {
       pausedUntil: {},
       siteFixes: {},
       siteAllows: {},
+      shareTrouble: "ask",
       pauseInfo: {},
       enabled: true,
       webrtcLeakProtection: false,

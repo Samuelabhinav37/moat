@@ -175,6 +175,9 @@ export interface Settings {
   /** Hosts allowed on one site from the popup's "Allow it here"
    * (shared/troubleSuspects.ts): site hostname -> hosts. */
   siteAllows: Record<string, string[]>;
+  /** Send the trouble log to Moat's report service (background/troubleSender.ts):
+   * "ask" until the person answers in the popup or Settings. */
+  shareTrouble: "ask" | "always" | "never";
 }
 
 /** Settings a per-site override can apply to -- see shared/perSiteOverrides.ts. */
@@ -200,6 +203,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pausedUntil: {},
   siteFixes: {},
   siteAllows: {},
+  shareTrouble: "ask",
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,
@@ -315,7 +319,8 @@ export interface UndoSiteFixMessage {
 }
 
 /** The blocked host most likely to have broken this site's page, from the
- * trouble log (shared/troubleSuspects.ts). Answers with { host, company? } or null. */
+ * trouble log (shared/troubleSuspects.ts). Answers null (no recent trouble here),
+ * {} (trouble, no guess) or { host, company? }. */
 export interface GetTroubleSuspectMessage {
   type: "get-trouble-suspect";
   hostname: string;
@@ -621,6 +626,7 @@ export const SETTINGS_PATCH_ALLOWED_FIELDS = [
   "hideSeoSpamResults",
   "syncEnabled",
   "theme",
+  "shareTrouble",
   "filterGroups",
   "customBlockedDomains",
   "customAllowedDomains",

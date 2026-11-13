@@ -8,6 +8,7 @@ const baseSettings: Settings = {
   pausedUntil: {},
   siteFixes: {},
   siteAllows: {},
+  shareTrouble: "ask",
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,

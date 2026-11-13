@@ -162,6 +162,30 @@
       }
     }
   },
+  "popupShareAsk": {
+    "message": "Envoyer ce qui s'est passé ici pour que Moat s'améliore pour tous ? Seulement le nom de ce site et ce que Moat a bloqué."
+  },
+  "popupShareAlways": {
+    "message": "Toujours envoyer"
+  },
+  "popupShareNever": {
+    "message": "Non merci"
+  },
+  "optionsShareTroubleName": {
+    "message": "Quand un site ne marche pas"
+  },
+  "optionsShareTroubleLabel": {
+    "message": "Envoyer ce qui s'est passé quand un site ne marche pas"
+  },
+  "aboutSentTrouble": {
+    "message": "Le nom du site et ce que Moat y a bloqué. Jamais une adresse."
+  },
+  "optionsShareSent": {
+    "message": "Ce que Moat a envoyé"
+  },
+  "optionsShareSentNone": {
+    "message": "Rien pour l'instant."
+  },
   "popupFixSite": {
     "message": "Réparer ce site"
   },

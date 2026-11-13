@@ -326,7 +326,7 @@ describe("About Moat (DR-13)", () => {
     // Problem reports only show as a data flow once the report service is set up,
     // and organization events only under an organization's policy.
     // The uninstall page always shows; the check-in shares the report service.
-    expect(document.querySelectorAll("#about-flows .flow-row:not([hidden])").length).toBe(REPORT_ENDPOINT ? 9 : 7);
+    expect(document.querySelectorAll("#about-flows .flow-row:not([hidden])").length).toBe(REPORT_ENDPOINT ? 10 : 7);
     expect(document.getElementById("flow-checkin")?.hidden).toBe(!REPORT_ENDPOINT);
     expect(document.getElementById("flow-reports")?.hidden).toBe(!REPORT_ENDPOINT);
     expect(document.getElementById("flow-org")?.hidden).toBe(true);
@@ -500,7 +500,7 @@ describe("About: connection states are plain text, with a way to change them", (
 
     expect(document.querySelectorAll("#about-flows .pill").length).toBe(0);
     const links = [...document.querySelectorAll<HTMLButtonElement>("#about-flows .flow-change")];
-    expect(links.map((b) => b.dataset.reveal)).toEqual(["protection-cname-label", "protection-leakedPassword-label", "sync-toggle-label"]);
+    expect(links.map((b) => b.dataset.reveal)).toEqual(["protection-cname-label", "protection-leakedPassword-label", "sync-toggle-label", ...(REPORT_ENDPOINT ? ["share-trouble-label"] : [])]);
     expect(links[2]?.getAttribute("aria-label")).toBe("Change: Settings sync");
     for (const link of links) expect(document.getElementById(link.dataset.reveal!), link.dataset.reveal).not.toBeNull();
   });

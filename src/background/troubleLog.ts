@@ -26,6 +26,11 @@ const openedPopups = new Map<number, { at: number; openerTabId: number; url: str
 const closedByMoat = new Set<number>();
 
 let writing: Promise<void> = Promise.resolve();
+// troubleSender.ts hooks in here (it imports this file, so not the other way).
+let afterSave: () => void = () => {};
+export function setAfterTrouble(callback: () => void): void {
+  afterSave = callback;
+}
 
 export function readLog(): Promise<TroubleEntry[]> {
   return browser.storage.local.get(TROUBLE_LOG_KEY).then((stored) => readTroubleLog(stored[TROUBLE_LOG_KEY]));
@@ -36,6 +41,7 @@ function save(entry: TroubleEntry): Promise<void> {
     .then(async () => {
       const log = await readLog();
       await browser.storage.local.set({ [TROUBLE_LOG_KEY]: addTrouble(log, entry) });
+      afterSave();
     })
     .catch(() => {
       // Storage unavailable: this moment just isn't remembered.
@@ -122,8 +128,9 @@ export function onTabRemoved(tabId: number): void {
 const SUSPECT_WINDOW_MS = 30 * 60_000;
 
 /** The blocked host most likely to have broken this site's page, if the
- * site gave trouble in the last half hour (shared/troubleSuspects.ts). */
-export async function troubleSuspectFor(hostname: string): Promise<{ host: string; company?: string } | null> {
+ * site gave trouble in the last half hour (shared/troubleSuspects.ts):
+ * null when it didn't, {} when it did but no host stands out. */
+export async function troubleSuspectFor(hostname: string): Promise<{ host?: string; company?: string } | null> {
   try {
     const site = siteOf(hostname);
     const log = await readLog();
@@ -137,7 +144,7 @@ export async function troubleSuspectFor(hostname: string): Promise<{ host: strin
     const [settings, table] = await Promise.all([getEffectiveSettings(), loadTrackerTable()]);
     const allowed = new Set(settings.siteAllows[hostname] ?? []);
     const [top] = rankSuspects(blocked.filter((h) => !allowed.has(h)), site, log, table);
-    return top ? { host: top.host, ...(top.company ? { company: top.company } : {}) } : null;
+    return top ? { host: top.host, ...(top.company ? { company: top.company } : {}) } : {};
   } catch {
     return null;
   }

@@ -161,7 +161,7 @@ function tFallback(key: string, fallback: string, substitutions?: string | strin
 applyStaticI18n(document, (key, subs) => browser.i18n.getMessage(key, subs));
 const explainerPanel = initExplainerPanel(document, tFallback);
 // Problem reports only appear as a data flow in builds that can send them.
-for (const id of ["flow-reports", "flow-checkin"]) (document.getElementById(id) as HTMLElement | null)?.toggleAttribute("hidden", !REPORT_ENDPOINT);
+for (const id of ["flow-reports", "flow-checkin", "flow-trouble", "share-trouble-rows", "trouble-sent"]) (document.getElementById(id) as HTMLElement | null)?.toggleAttribute("hidden", !REPORT_ENDPOINT);
 // Who receives each About data flow, by logo as well as name.
 for (const [flow, brand] of [["updates", "github"], ["breach", "haveibeenpwned"]] as const) {
   const to = document.querySelector<HTMLElement>(`.flow-row[data-flow="${flow}"] .flow-to`);
@@ -1601,6 +1601,7 @@ const SYNC_VENDOR_BRAND: BrandId = isFirefoxPrivacyWebsitesSupported ? "firefox"
 
 const flowStateBreachEl = document.getElementById("flow-state-breach") as HTMLElement;
 const flowStateSyncEl = document.getElementById("flow-state-sync") as HTMLElement;
+const flowStateTroubleEl = document.getElementById("flow-state-trouble") as HTMLElement;
 const flowStateHiddenEl = document.getElementById("flow-state-hidden") as HTMLElement;
 const aboutFlowsSummaryEl = document.getElementById("about-flows-summary") as HTMLElement;
 const shortcutKeysEl = document.getElementById("shortcut-keys") as HTMLElement;
@@ -1654,6 +1655,7 @@ async function renderAboutTab(policy: Awaited<ReturnType<typeof getManagedPolicy
   // Current state, not the install default: this is what is being sent now.
   setFlowState(flowStateBreachEl, settings.leakedPasswordCheck);
   setFlowState(flowStateSyncEl, settings.syncEnabled);
+  setFlowState(flowStateTroubleEl, settings.shareTrouble === "always");
   setFlowState(flowStateHiddenEl, !isFirefoxPrivacyWebsitesSupported && settings.cnameUncloaking);
   // Firefox resolves hidden trackers with its own DNS, so nobody new receives anything there.
   (document.getElementById("flow-hidden") as HTMLElement).hidden = isFirefoxPrivacyWebsitesSupported;
@@ -1863,7 +1865,30 @@ syncToggle.addEventListener("change", async () => {
   await setSettings({ syncEnabled: syncToggle.checked });
 });
 
+// "Send what happened when a site breaks" (background/troubleSender.ts),
+// and the last 50 things it sent, as sent.
+const shareTroubleToggle = document.getElementById("share-trouble-toggle") as HTMLInputElement;
+shareTroubleToggle.addEventListener("change", async () => {
+  await setSettings({ shareTrouble: shareTroubleToggle.checked ? "always" : "never" });
+});
+
+async function renderTroubleSent(): Promise<void> {
+  const list = document.getElementById("trouble-sent-list")!;
+  const sent = ((await browser.storage.local.get("troubleSent")).troubleSent ?? []) as { site: string; signal: string; blocked: string[]; sentAt: number }[];
+  list.replaceChildren(
+    ...(sent.length
+      ? [...sent].reverse().map((e) => {
+          const li = document.createElement("li");
+          li.textContent = `${new Date(e.sentAt).toLocaleString()} · ${e.site} · ${e.signal}${e.blocked.length ? ` · ${e.blocked.join(", ")}` : ""}`;
+          return li;
+        })
+      : [Object.assign(document.createElement("li"), { textContent: tFallback("optionsShareSentNone", "Nothing yet.") })])
+  );
+}
+
 async function renderBackupTab(settings: Settings): Promise<void> {
+  shareTroubleToggle.checked = settings.shareTrouble === "always";
+  void renderTroubleSent();
   syncToggle.checked = settings.syncEnabled;
   syncRecipientEl.textContent = SYNC_VENDOR_NAME;
   prependBrand(syncRecipientEl, SYNC_VENDOR_BRAND);

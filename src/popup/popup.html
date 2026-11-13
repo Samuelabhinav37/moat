@@ -52,6 +52,7 @@
       .fix-undo:hover {
         background: var(--hover-2);
       }
+      .share-buttons { display: inline-flex; gap: 6px; margin-left: 4px; }
       .fix-undo {
         margin-left: 6px;
         padding: 2px 9px;
@@ -673,6 +674,12 @@
       <!-- "Fix this site": what's relaxed here (shared/siteFixes.ts). -->
       <div class="site-note" id="fix-note" role="status" hidden>
         <span id="fix-text"></span><button type="button" class="fix-undo" id="fix-undo" data-i18n="popupFixUndo">Undo</button>
+      </div>
+
+      <!-- Asked once: send the trouble log (background/troubleSender.ts). -->
+      <div class="site-note" id="share-note" role="status" hidden>
+        <span data-i18n="popupShareAsk">Send what happened here so Moat gets fixed for everyone? Only this site's name and what Moat blocked.</span>
+        <span class="share-buttons"><button type="button" class="fix-undo" id="share-always" data-i18n="popupShareAlways">Always send</button><button type="button" class="fix-undo" id="share-never" data-i18n="popupShareNever">No thanks</button></span>
       </div>
 
       <!-- Moat's guess at what broke this page (shared/troubleSuspects.ts). -->

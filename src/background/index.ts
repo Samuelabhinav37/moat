@@ -19,7 +19,6 @@ import {
 import { startCookieClobber } from "./cookieClobber";
 import { recordUpdateSeen } from "./updateNotice";
 import { recordInstallTime } from "./checkin";
-import { goodbyeUrl } from "../shared/siteUrls";
 import { maybeOpenFirstRunTour } from "./firstRunTour";
 import { initPopupGuard } from "./popupGuard";
 import { initLiveUpdates } from "./liveUpdates";
@@ -39,6 +38,7 @@ import { reconcileCustomRuleStats } from "./customRuleStats";
 import { injectCosmeticsForCommit } from "./cosmeticInject";
 import { endProceed } from "./proceedRules";
 import { forgetTab as forgetFrameCspTab, startFrameCspTracking } from "./frameCsp";
+import { afterTrouble, initTroubleSender } from "./troubleSender";
 import { logTrouble, onPageCommitted, onPageCompleted, onTabRemoved as onTroubleTabRemoved } from "./troubleLog";
 
 initPopupGuard();
@@ -81,10 +81,10 @@ void initializeSettings();
 // (see filterPresets.ts); on every other reason, initializeSettings behaves
 // the same as the unconditional call above.
 // After Moat is removed the browser opens one page asking why (optional).
-// Set on every start, so it always names the version that was installed.
-void Promise.resolve()
-  .then(() => browser.runtime.setUninstallURL(goodbyeUrl(browser.runtime.getManifest().version)))
-  .catch(() => {});
+// Set on every start, so it always names the version that was installed
+// (and, while sharing is on, the latest trouble: troubleSender.ts).
+initTroubleSender();
+void afterTrouble();
 
 browser.runtime.onInstalled.addListener((details) => {
   void recordUpdateSeen(details.reason);

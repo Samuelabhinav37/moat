@@ -86,6 +86,7 @@ const BOOLEAN_RECORD_FIELDS = new Set(["filterGroups"]);
 const SELECTOR_MAP_FIELDS = new Set(["customCosmeticRules", "customGrayscaleRules", "siteAllows"]);
 const PER_SITE_OVERRIDE_FIELDS = new Set(["perSiteOverrides"]);
 const THEME_CHOICES = new Set(["system", "light", "dark"]);
+const SHARE_CHOICES = new Set(["ask", "always", "never"]);
 
 /** Hostname -> epoch-ms end time (Settings.pausedUntil). */
 function isPauseEndMap(value: unknown): value is Record<string, number> {
@@ -159,6 +160,8 @@ export function validateImportedSettings(value: unknown): Partial<Settings> | nu
       if (!isPauseInfoMap(actual)) return null;
     } else if (key === "theme") {
       if (typeof actual !== "string" || !THEME_CHOICES.has(actual)) return null;
+    } else if (key === "shareTrouble") {
+      if (typeof actual !== "string" || !SHARE_CHOICES.has(actual)) return null;
     } else if (typeof actual !== "boolean") {
       return null;
     }

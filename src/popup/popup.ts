@@ -3,6 +3,7 @@ import type {
   AllowPermissionGuardOriginMessage,
   FixSiteMessage,
   GetTroubleSuspectMessage,
+  SetSettingsPatchMessage,
   AllowOnSiteMessage,
   UndoSiteFixMessage,
   GetStatusMessage,
@@ -26,6 +27,7 @@ import { whatsNewUrl } from "../shared/siteUrls";
 import { initReportPanel } from "./reportPanel";
 import { maybeShowCheckin } from "./checkinCard";
 import { siteFixLevel } from "../shared/siteFixes";
+import { REPORT_ENDPOINT } from "../shared/reportEndpoint";
 
 // Firefox for Android opens the action popup as a full-width panel with no
 // toolbar anchor, so Moat's fixed 260px column reads as a narrow strip. Give
@@ -463,6 +465,7 @@ async function render(): Promise<void> {
     const message: FixSiteMessage = { type: "fix-site", hostname: status.hostname };
     const { level } = (await browser.runtime.sendMessage(message)) as { level: 1 | 2 | 3 | 4 };
     await reloadTab();
+    void showSuspect();
     if (level === 4) {
       toggle.checked = false;
       fixButton.hidden = true;
@@ -490,9 +493,12 @@ async function render(): Promise<void> {
   async function showSuspect(): Promise<void> {
     if (!status.enabled) return;
     const message: GetTroubleSuspectMessage = { type: "get-trouble-suspect", hostname: status.hostname };
-    const suspect = (await browser.runtime.sendMessage(message)) as { host: string } | null | undefined;
-    suspectNote.hidden = !suspect;
-    if (!suspect) return;
+    const trouble = (await browser.runtime.sendMessage(message)) as { host?: string } | null | undefined;
+    if (trouble) void askToShare();
+    const host = trouble?.host;
+    suspectNote.hidden = !host;
+    if (!host) return;
+    const suspect = { host };
     suspectText.textContent = msg("popupSuspect", `Moat blocked ${suspect.host} here. That may be what broke it.`, suspect.host);
     suspectAllow.hidden = false;
     suspectAllow.onclick = async () => {
@@ -522,6 +528,20 @@ async function render(): Promise<void> {
   }
   void showSuspect();
   toggle.addEventListener("change", () => void showSuspect());
+
+  // Once: may Moat send what happened? Asked only right after trouble here.
+  const shareNote = document.getElementById("share-note")!;
+  async function askToShare(): Promise<void> {
+    if (!REPORT_ENDPOINT || (await getEffectiveSettings()).shareTrouble !== "ask") return;
+    shareNote.hidden = false;
+  }
+  for (const [id, choice] of [["share-always", "always"], ["share-never", "never"]] as const) {
+    document.getElementById(id)!.addEventListener("click", () => {
+      const message: SetSettingsPatchMessage = { type: "set-settings-patch", patch: { shareTrouble: choice } };
+      void browser.runtime.sendMessage(message);
+      shareNote.hidden = true;
+    });
+  }
 
   // "6 blocked on this page" opens to the split and the companies.
   countToggle.addEventListener("click", () => {

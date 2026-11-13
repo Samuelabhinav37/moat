@@ -417,6 +417,12 @@
                       <span class="flow-to" data-i18n="optionsDisclosureReportsRecipient">Moat's developer, privately</span>
                       <span class="flow-state" data-i18n="optionsDisclosureReportsWhen">when you send</span>
                     </li>
+                    <li class="flow-row" data-flow="trouble" id="flow-trouble" hidden>
+                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.6-.6-2.3z" /></svg></span>
+                      <span class="flow-text"><b data-i18n="optionsShareTroubleName">When a site breaks</b><span data-i18n="aboutSentTrouble">The site's name and what Moat blocked there. Never an address.</span></span>
+                      <span class="flow-to" data-i18n="optionsDisclosureReportsRecipient">Moat's developer, privately</span>
+                      <span class="flow-end"><span class="flow-state" id="flow-state-trouble" data-i18n="commonOff">off</span><button type="button" class="linklike flow-change" data-reveal="share-trouble-label" data-i18n="aboutFlowChange">Change</button></span>
+                    </li>
                     <li class="flow-row" data-flow="checkin" id="flow-checkin" hidden>
                       <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8M8 12.5h5" /></svg></span>
                       <span class="flow-text"><b data-i18n="optionsDisclosureCheckinName">Check-in question</b><span data-i18n="aboutSentCheckin">Only when you answer. Never a site.</span></span>
@@ -532,6 +538,23 @@
                   </div>
                 </div>
                 <p class="hint" id="sync-status" hidden></p>
+                <div class="setting-rows inset" id="share-trouble-rows" hidden>
+                  <div class="setting-row">
+                    <span class="setting-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.6-.6-2.3z" /></svg></span>
+                    <div>
+                      <span class="setting-title" id="share-trouble-label" data-i18n="optionsShareTroubleLabel">Send what happened when a site breaks</span>
+                      <span class="setting-desc" data-i18n="aboutSentTrouble">The site's name and what Moat blocked there. Never an address.</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="share-trouble-toggle" aria-labelledby="share-trouble-label" />
+                      <span class="track"><span class="thumb"></span></span>
+                    </label>
+                  </div>
+                </div>
+                <details class="more" id="trouble-sent" hidden>
+                  <summary data-i18n="optionsShareSent">What Moat sent</summary>
+                  <ul class="trouble-sent-list" id="trouble-sent-list"></ul>
+                </details>
                 <details id="migration-import" class="more bk-import">
                   <summary><span class="setting-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h7M4 17h9M15 14l3 3 3-3M18 9v8" /></svg></span><span data-i18n="importFromBlocker">Import from another blocker</span></summary>
                   <p class="hint muted" data-i18n="importFromBlockerHint">Paste rules from uBlock Origin, AdGuard or a similar blocker.</p>

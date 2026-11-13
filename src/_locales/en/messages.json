@@ -164,6 +164,30 @@
       }
     }
   },
+  "popupShareAsk": {
+    "message": "Send what happened here so Moat gets fixed for everyone? Only this site's name and what Moat blocked."
+  },
+  "popupShareAlways": {
+    "message": "Always send"
+  },
+  "popupShareNever": {
+    "message": "No thanks"
+  },
+  "optionsShareTroubleName": {
+    "message": "When a site breaks"
+  },
+  "optionsShareTroubleLabel": {
+    "message": "Send what happened when a site breaks"
+  },
+  "aboutSentTrouble": {
+    "message": "The site's name and what Moat blocked there. Never an address."
+  },
+  "optionsShareSent": {
+    "message": "What Moat sent"
+  },
+  "optionsShareSentNone": {
+    "message": "Nothing yet."
+  },
   "popupFixSite": {
     "message": "Fix this site"
   },
