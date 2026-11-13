@@ -296,14 +296,27 @@ export async function fixSite(hostname: string): Promise<1 | 2 | 3 | 4> {
   return next;
 }
 
+/** "Allow it here": host loads on hostname's pages (Settings.siteAllows). */
+export function allowOnSite(hostname: string, host: string): Promise<Settings> {
+  return mutateSettings((current) => {
+    const hosts = current.siteAllows[hostname] ?? [];
+    if (hosts.includes(host)) return null;
+    return { siteAllows: { ...current.siteAllows, [hostname]: [...hosts, host] } };
+  });
+}
+
 /** Undoes every "Fix this site" step on hostname and its parent domains. */
 export function clearSiteFix(hostname: string): Promise<Settings> {
   return mutateSettings((current) => {
     const siteFixes = { ...current.siteFixes };
-    const hit = Object.keys(siteFixes).filter((host) => matchesDomainOrSubdomain(hostname, [host]));
+    const siteAllows = { ...current.siteAllows };
+    const hit = [...Object.keys(siteFixes), ...Object.keys(siteAllows)].filter((host) => matchesDomainOrSubdomain(hostname, [host]));
     if (!hit.length) return null;
-    for (const host of hit) delete siteFixes[host];
-    return { siteFixes };
+    for (const host of hit) {
+      delete siteFixes[host];
+      delete siteAllows[host];
+    }
+    return { siteFixes, siteAllows };
   });
 }
 

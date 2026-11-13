@@ -143,6 +143,27 @@
   "popupReloadPage": {
     "message": "Reload page"
   },
+  "popupAllowHere": {
+    "message": "Allow it here"
+  },
+  "popupSuspect": {
+    "message": "Moat blocked $HOST$ here. That may be what broke it.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "cdn.example.com"
+      }
+    }
+  },
+  "popupAllowedHere": {
+    "message": "$HOST$ loads here now. Everything else stays blocked.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "cdn.example.com"
+      }
+    }
+  },
   "popupFixSite": {
     "message": "Fix this site"
   },
@@ -4318,6 +4339,15 @@
       }
     },
     "description": "Exceptions row."
+  },
+  "exAllowedHere": {
+    "message": "Allowed here: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1",
+        "example": "cdn.example.com"
+      }
+    }
   },
   "exChangedOne": {
     "message": "1 setting changed here",

@@ -2,6 +2,8 @@ import browser from "webextension-polyfill";
 import type {
   AllowPermissionGuardOriginMessage,
   FixSiteMessage,
+  GetTroubleSuspectMessage,
+  AllowOnSiteMessage,
   UndoSiteFixMessage,
   GetStatusMessage,
   GetUiNoticesMessage,
@@ -478,6 +480,48 @@ async function render(): Promise<void> {
     showFix((fixLevel = 0));
     await reloadTab();
   });
+
+  // Moat's guess at what broke this page: only after the site gave trouble
+  // (a pause, a fix, a quick reload). "Allow it here" lets that one host
+  // load on this site and turns Moat back on here if it was paused.
+  const suspectNote = document.getElementById("suspect-note")!;
+  const suspectText = document.getElementById("suspect-text")!;
+  const suspectAllow = document.getElementById("suspect-allow") as HTMLButtonElement;
+  async function showSuspect(): Promise<void> {
+    if (!status.enabled) return;
+    const message: GetTroubleSuspectMessage = { type: "get-trouble-suspect", hostname: status.hostname };
+    const suspect = (await browser.runtime.sendMessage(message)) as { host: string } | null | undefined;
+    suspectNote.hidden = !suspect;
+    if (!suspect) return;
+    suspectText.textContent = msg("popupSuspect", `Moat blocked ${suspect.host} here. That may be what broke it.`, suspect.host);
+    suspectAllow.hidden = false;
+    suspectAllow.onclick = async () => {
+      suspectAllow.disabled = true;
+      const allow: AllowOnSiteMessage = { type: "allow-on-site", hostname: status.hostname, host: suspect.host };
+      await browser.runtime.sendMessage(allow);
+      if (!toggle.checked) {
+        const resume: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled: false, from: "popup" };
+        await browser.runtime.sendMessage(resume);
+        toggle.checked = true;
+        setPaused(false);
+        pauseLength.hidden = true;
+        fixButton.hidden = false;
+      }
+      await reloadTab();
+      suspectText.textContent = msg("popupAllowedHere", `${suspect.host} loads here now. Everything else stays blocked.`, suspect.host);
+      suspectAllow.disabled = false;
+      suspectAllow.textContent = msg("popupFixUndo", "Undo");
+      suspectAllow.onclick = async () => {
+        const undo: UndoSiteFixMessage = { type: "undo-site-fix", hostname: status.hostname };
+        await browser.runtime.sendMessage(undo);
+        suspectNote.hidden = true;
+        showFix((fixLevel = 0));
+        await reloadTab();
+      };
+    };
+  }
+  void showSuspect();
+  toggle.addEventListener("change", () => void showSuspect());
 
   // "6 blocked on this page" opens to the split and the companies.
   countToggle.addEventListener("click", () => {

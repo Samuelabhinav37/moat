@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.320
+
+### Added
+- **Moat guesses what broke a page.** After a site gives trouble (a pause, Fix this site, a quick
+  reload), Moat's icon names the blocked address most likely behind it, with **Allow it here**. That
+  one address then loads on that site only, everything else stays blocked, and a paused site turns
+  back on. Settings > Exceptions lists these with Undo.
+
 ## 0.11.319
 
 ### Added

@@ -188,3 +188,13 @@ describe("buildCustomAllowRules priority", () => {
     expect(rule!.priority).toBeLessThan(1 + SECURITY_PRIORITY_OFFSET);
   });
 });
+
+describe("buildSiteAllowRules", () => {
+  it("allows each site's hosts on that site only, skipping bad entries", async () => {
+    const { buildSiteAllowRules, SITE_ALLOW_ID_START } = await import("./customRules");
+    const rules = buildSiteAllowRules({ "shop.example": ["cdn.example", "cdn.example"], "bad site": ["x.example"], "empty.example": [] });
+    expect(rules).toEqual([
+      { id: SITE_ALLOW_ID_START, priority: expect.any(Number), action: { type: "allow" }, condition: { requestDomains: ["cdn.example"], initiatorDomains: ["shop.example"] } },
+    ]);
+  });
+});

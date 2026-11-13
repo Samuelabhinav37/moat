@@ -22,6 +22,8 @@ export interface ExceptionSite {
   changed: number;
   /** How far "Fix this site" has gone here (shared/siteFixes.ts). */
   fixed: 0 | SiteFixLevel;
+  /** Hosts allowed here from "Allow it here". */
+  allowed: string[];
 }
 
 /** Every site with something set, sorted by name. A site counts once even
@@ -31,7 +33,7 @@ export function exceptionSites(settings: Settings, note: (hostname: string) => s
   const site = (hostname: string) => {
     let entry = sites.get(hostname);
     if (!entry) {
-      entry = { hostname, state: "protected", note: null, hidden: 0, grayed: 0, changed: 0, fixed: 0 };
+      entry = { hostname, state: "protected", note: null, hidden: 0, grayed: 0, changed: 0, fixed: 0, allowed: [] };
       sites.set(hostname, entry);
     }
     return entry;
@@ -50,6 +52,7 @@ export function exceptionSites(settings: Settings, note: (hostname: string) => s
     if (count) site(h).changed = count;
   }
   for (const [h, level] of Object.entries(settings.siteFixes)) if (isSiteFixLevel(level)) site(h).fixed = level;
+  for (const [h, hosts] of Object.entries(settings.siteAllows ?? {})) if (hosts.length) site(h).allowed = [...hosts];
   const bare = (h: string) => h.replace(/^www\./i, "");
   return [...sites.values()].sort((a, b) => siteName(a.hostname).localeCompare(siteName(b.hostname)) || bare(a.hostname).localeCompare(bare(b.hostname)));
 }
@@ -58,7 +61,7 @@ export type ExceptionFilter = "all" | "paused" | "hidden" | "block" | "allow";
 
 export function matchesFilter(site: ExceptionSite, filter: ExceptionFilter): boolean {
   if (filter === "all") return true;
-  if (filter === "hidden") return site.hidden + site.grayed + site.changed + site.fixed > 0;
+  if (filter === "hidden") return site.hidden + site.grayed + site.changed + site.fixed + site.allowed.length > 0;
   return site.state === filter;
 }
 
@@ -69,6 +72,7 @@ export interface ExceptionLabels {
   grayed: (count: number) => string;
   changed: (count: number) => string;
   fixed: (level: SiteFixLevel) => string;
+  allowed: (hosts: string) => string;
   showAgain: string;
   reset: string;
   undoFix: string;
@@ -117,6 +121,7 @@ export function buildExceptionRow(
   if (site.hidden) lines.push(action(labels.hidden(site.hidden), labels.showAgain, () => handlers.showAgain(site)));
   if (site.grayed) lines.push(action(labels.grayed(site.grayed), labels.showAgain, () => handlers.showAgain(site)));
   if (site.changed) lines.push(action(labels.changed(site.changed), labels.reset, () => handlers.reset(site)));
+  if (site.allowed.length) lines.push(action(labels.allowed(site.allowed.join(", ")), labels.undoFix, () => handlers.undoFix(site)));
   if (site.fixed) lines.push(action(labels.fixed(site.fixed), labels.undoFix, () => handlers.undoFix(site)));
   if (lines.length) {
     const sub = doc.createElement("span");

@@ -1341,6 +1341,7 @@ const exLabels: ExceptionLabels = {
   changed: (n) => (n === 1 ? tFallback("exChangedOne", "1 setting changed here") : tFallback("exChangedMany", `${n} settings changed here`, String(n))),
   // The popup's sentences, without the full stop, ahead of " · Undo".
   fixed: (level) => tFallback(`popupFixed${level}`, "Fixed from Moat's icon").replace(/\.$/, ""),
+  allowed: (hosts) => tFallback("exAllowedHere", `Allowed here: ${hosts}`, hosts),
   showAgain: tFallback("exShowAgain", "Show again"),
   reset: tFallback("popupOverrideReset", "Reset"),
   undoFix: tFallback("popupFixUndo", "Undo"),

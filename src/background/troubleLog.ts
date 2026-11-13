@@ -7,6 +7,9 @@ import { getBlockedHosts } from "./liveBlocks";
 import { siteOf } from "../shared/siteOf";
 import { hostnameOf } from "../shared/trackerDomains";
 import { clearTabFromMaps } from "./tabMapCleanup";
+import { rankSuspects } from "../shared/troubleSuspects";
+import { loadTrackerTable } from "./trackerTable";
+import { getEffectiveSettings } from "./settings";
 
 export const TROUBLE_LOG_KEY = "troubleLog";
 
@@ -113,4 +116,29 @@ export function onTabRemoved(tabId: number): void {
     if (opener && popupHost) void logTrouble("popup-closed", { tabId: popup.openerTabId, hostname: hostnameOf(opener.url) }, { popupHost });
   }
   clearTabFromMaps(tabId, pageByTab, openedPopups);
+}
+
+/** How recent a site's trouble must be for Moat's icon to offer its guess. */
+const SUSPECT_WINDOW_MS = 30 * 60_000;
+
+/** The blocked host most likely to have broken this site's page, if the
+ * site gave trouble in the last half hour (shared/troubleSuspects.ts). */
+export async function troubleSuspectFor(hostname: string): Promise<{ host: string; company?: string } | null> {
+  try {
+    const site = siteOf(hostname);
+    const log = await readLog();
+    const now = Date.now();
+    const recent = log.filter((e) => e.site === site && now - e.at < SUSPECT_WINDOW_MS && e.signal !== "hide" && e.signal !== "popup-closed");
+    if (!recent.length) return null;
+    const tabId = await activeTabFor(hostname);
+    const live = tabId === undefined ? [] : blockedList(getBlockedHosts(tabId));
+    // After a pause nothing is blocked any more: use what was blocked then.
+    const blocked = live.length ? live : recent[recent.length - 1]!.blocked;
+    const [settings, table] = await Promise.all([getEffectiveSettings(), loadTrackerTable()]);
+    const allowed = new Set(settings.siteAllows[hostname] ?? []);
+    const [top] = rankSuspects(blocked.filter((h) => !allowed.has(h)), site, log, table);
+    return top ? { host: top.host, ...(top.company ? { company: top.company } : {}) } : null;
+  } catch {
+    return null;
+  }
 }

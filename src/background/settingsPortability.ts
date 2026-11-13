@@ -83,7 +83,7 @@ function isPerSiteOverrideMap(value: unknown): value is Settings["perSiteOverrid
 
 const STRING_ARRAY_FIELDS = new Set(["disabledSites", "customBlockedDomains", "customAllowedDomains"]);
 const BOOLEAN_RECORD_FIELDS = new Set(["filterGroups"]);
-const SELECTOR_MAP_FIELDS = new Set(["customCosmeticRules", "customGrayscaleRules"]);
+const SELECTOR_MAP_FIELDS = new Set(["customCosmeticRules", "customGrayscaleRules", "siteAllows"]);
 const PER_SITE_OVERRIDE_FIELDS = new Set(["perSiteOverrides"]);
 const THEME_CHOICES = new Set(["system", "light", "dark"]);
 

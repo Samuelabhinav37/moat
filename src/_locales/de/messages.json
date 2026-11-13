@@ -141,6 +141,27 @@
   "popupReloadPage": {
     "message": "Seite neu laden"
   },
+  "popupAllowHere": {
+    "message": "Hier erlauben"
+  },
+  "popupSuspect": {
+    "message": "Moat hat hier $HOST$ blockiert. Das könnte die Seite gestört haben.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "cdn.example.com"
+      }
+    }
+  },
+  "popupAllowedHere": {
+    "message": "$HOST$ lädt hier jetzt. Alles andere bleibt blockiert.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "cdn.example.com"
+      }
+    }
+  },
   "popupFixSite": {
     "message": "Diese Seite reparieren"
   },
@@ -4095,6 +4116,15 @@
       "count": {
         "content": "$1",
         "example": "2"
+      }
+    }
+  },
+  "exAllowedHere": {
+    "message": "Hier erlaubt: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1",
+        "example": "cdn.example.com"
       }
     }
   },

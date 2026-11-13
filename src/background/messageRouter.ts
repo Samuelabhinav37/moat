@@ -4,7 +4,7 @@
 // (messageRouter.test.ts); index.ts registers it.
 import { getBlockedHosts } from "./liveBlocks";
 import { noteTrouble } from "./checkin";
-import { activeTabFor, logTrouble } from "./troubleLog";
+import { activeTabFor, logTrouble, troubleSuspectFor } from "./troubleLog";
 import { topBlockedHosts } from "../shared/problemReport";
 import browser, { type Runtime } from "webextension-polyfill";
 import {
@@ -37,6 +37,7 @@ import {
   setSiteDisabled,
   fixSite,
   clearSiteFix,
+  allowOnSite,
 } from "./settings";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
@@ -254,6 +255,16 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         void logTrouble("fix", { tabId, hostname: message.hostname }, { step: level });
         return { level };
       });
+    }
+
+    case "get-trouble-suspect": {
+      if (!isValidMessageString(message.hostname) || !fromExtensionPage) return undefined;
+      return troubleSuspectFor(message.hostname);
+    }
+
+    case "allow-on-site": {
+      if (!isValidMessageString(message.hostname) || !isValidMessageString(message.host) || !fromExtensionPage) return undefined;
+      return allowOnSite(message.hostname, message.host.toLowerCase()).then(() => undefined);
     }
 
     case "undo-site-fix": {

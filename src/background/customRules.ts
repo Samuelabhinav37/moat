@@ -12,6 +12,9 @@ export const CUSTOM_ALLOW_ID_START = 810_000;
 export const PAUSE_RULE_ID = 815_000;
 /** "Fix this site" step 3 (shared/siteFixes.ts). */
 export const SITE_FIX_RULE_ID = 815_001;
+/** "Allow it here" rules, one per site (Settings.siteAllows). */
+export const SITE_ALLOW_ID_START = 815_100;
+export const MAX_SITE_ALLOW_RULES = 500;
 export const MANAGED_BLOCK_ID_START = 820_000;
 /** Rule ids reserved per list. Each rule carries up to DOMAINS_PER_RULE
  * domains, so a list holds up to 500,000 domains. */
@@ -199,4 +202,24 @@ export function buildManagedBlockRules(domains: readonly string[]): DeclarativeN
 
 export function allManagedBlockRuleIds(): number[] {
   return Array.from({ length: MAX_CUSTOM_RULES_PER_LIST }, (_, i) => MANAGED_BLOCK_ID_START + i);
+}
+
+/** "Allow it here" (popup, shared/troubleSuspects.ts): each site's chosen
+ * hosts load on that site's pages only. Same band as Fix this site step 3:
+ * below the lookalike warning, Never block, a pause and the security lists. */
+export function buildSiteAllowRules(siteAllows: Record<string, string[]>): DeclarativeNetRequest.Rule[] {
+  return Object.entries(siteAllows)
+    .map(([site, hosts]): [string[], string[]] => [[...filterValidDomains([site])], [...new Set(filterValidDomains(hosts))]])
+    .filter(([site, hosts]) => site.length === 1 && hosts.length > 0)
+    .slice(0, MAX_SITE_ALLOW_RULES)
+    .map(([site, hosts], i) => ({
+      id: SITE_ALLOW_ID_START + i,
+      priority: QUICK_FIX_PRIORITY + 1,
+      action: { type: "allow" as const },
+      condition: { requestDomains: hosts, initiatorDomains: site },
+    }));
+}
+
+export function allSiteAllowRuleIds(): number[] {
+  return Array.from({ length: MAX_SITE_ALLOW_RULES }, (_, i) => SITE_ALLOW_ID_START + i);
 }

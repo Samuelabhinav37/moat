@@ -10,6 +10,8 @@ import {
   buildSiteFixRule,
   PAUSE_RULE_ID,
   SITE_FIX_RULE_ID,
+  buildSiteAllowRules,
+  allSiteAllowRuleIds,
 } from "./customRules";
 import type { Settings } from "../types";
 import { sitesFixedTo } from "../shared/siteFixes";
@@ -30,12 +32,13 @@ export async function applyCustomRules(settings: Settings, managedBlockedDomains
     const pauseRule = buildPauseRule(settings.disabledSites);
     const siteFixRule = buildSiteFixRule(sitesFixedTo(settings, 3));
     await browser.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [...allCustomBlockRuleIds(), ...allCustomAllowRuleIds(), PAUSE_RULE_ID, SITE_FIX_RULE_ID, ...allManagedBlockRuleIds()],
+      removeRuleIds: [...allCustomBlockRuleIds(), ...allCustomAllowRuleIds(), PAUSE_RULE_ID, SITE_FIX_RULE_ID, ...allSiteAllowRuleIds(), ...allManagedBlockRuleIds()],
       addRules: [
         ...buildCustomBlockRules(settings.customBlockedDomains),
         ...buildCustomAllowRules(settings.customAllowedDomains, managedBlockedDomains),
         ...(pauseRule ? [pauseRule] : []),
         ...(siteFixRule ? [siteFixRule] : []),
+        ...buildSiteAllowRules(settings.siteAllows ?? {}),
         ...buildManagedBlockRules(managedBlockedDomains),
       ],
     });

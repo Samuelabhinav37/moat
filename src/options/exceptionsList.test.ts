@@ -11,3 +11,11 @@ describe("exceptions list", () => {
     expect(sites.find((s) => s.hostname === "paused.example")!.fixed).toBe(0);
   });
 });
+
+describe("exceptions list allows", () => {
+  it("lists hosts allowed on a site", () => {
+    const [site] = exceptionSites({ ...DEFAULT_SETTINGS, siteAllows: { "shop.example": ["cdn.example"] } }, () => null);
+    expect(site).toMatchObject({ hostname: "shop.example", allowed: ["cdn.example"] });
+    expect(matchesFilter(site!, "hidden")).toBe(true);
+  });
+});

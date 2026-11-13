@@ -12,6 +12,7 @@ const baseSettings: Settings = {
   disabledSites: [],
   pausedUntil: {},
   siteFixes: {},
+  siteAllows: {},
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,

@@ -172,6 +172,9 @@ export interface Settings {
   /** How far "Fix this site" has gone on each hostname (shared/siteFixes.ts):
    * 1 pop-ups allowed, 2 page protections off too, 3 requests allowed too. */
   siteFixes: Record<string, 1 | 2 | 3>;
+  /** Hosts allowed on one site from the popup's "Allow it here"
+   * (shared/troubleSuspects.ts): site hostname -> hosts. */
+  siteAllows: Record<string, string[]>;
 }
 
 /** Settings a per-site override can apply to -- see shared/perSiteOverrides.ts. */
@@ -196,6 +199,7 @@ export const DEFAULT_SETTINGS: Settings = {
   disabledSites: [],
   pausedUntil: {},
   siteFixes: {},
+  siteAllows: {},
   pauseInfo: {},
   enabled: true,
   webrtcLeakProtection: false,
@@ -308,6 +312,20 @@ export interface FixSiteMessage {
 export interface UndoSiteFixMessage {
   type: "undo-site-fix";
   hostname: string;
+}
+
+/** The blocked host most likely to have broken this site's page, from the
+ * trouble log (shared/troubleSuspects.ts). Answers with { host, company? } or null. */
+export interface GetTroubleSuspectMessage {
+  type: "get-trouble-suspect";
+  hostname: string;
+}
+
+/** "Allow it here": host loads on hostname's pages, nowhere else. */
+export interface AllowOnSiteMessage {
+  type: "allow-on-site";
+  hostname: string;
+  host: string;
 }
 
 /** Sent by the popup's per-site "Customize for this site" panel -- see
@@ -834,6 +852,8 @@ export type RuntimeMessage =
   | ToggleSiteMessage
   | FixSiteMessage
   | UndoSiteFixMessage
+  | GetTroubleSuspectMessage
+  | AllowOnSiteMessage
   | SetPerSiteOverrideMessage
   | AllowPermissionGuardOriginMessage
   | GetCompanyBreakdownMessage
