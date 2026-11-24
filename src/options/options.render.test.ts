@@ -804,9 +804,20 @@ describe("Overview: the week in a sentence, and a calm sidebar", () => {
   function week(stopAt: number): Record<string, unknown> {
     const d = new Date();
     const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const day = { date, total: 40, hostnames: ["news.example"], signals: {}, companies: { Google: { count: 30, hostnames: ["news.example"] } }, kinds: { ads: 10, trackers: 30, popups: 0 } };
+    const day = { date, total: 40, hostnames: ["news.example"], hostCounts: { "news.example": 40 }, signals: {}, companies: { Google: { count: 30, hostnames: ["news.example"] } }, kinds: { ads: 10, trackers: 30, popups: 0 } };
     return { usageStats: { days: { [date]: day }, pageStops: [{ hostname: "bad.example", time: stopAt }] } };
   }
+
+  it("lists top trackers and sites, and a site's menu pauses Moat there", async () => {
+    await renderOptions(undefined, week(Date.now()));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector("#ov-pair1 .db-row-name")?.textContent).toBe("Google");
+    expect(document.querySelector("#ov-pair2 .db-row-name")?.textContent).toBe("News");
+    expect(document.querySelector("#ov-pair2 .db-card:last-child .db-row-name")?.textContent).toBe("bad.example");
+    document.querySelector<HTMLButtonElement>("#ov-pair2 .db-more")!.click();
+    const items = [...document.querySelectorAll<HTMLElement>(".pop-menu .pop-item")];
+    expect(items.map((item) => item.textContent)).toEqual(["Pause on this site", "Open in Sites"]);
+  });
 
   it("puts a red dot on Security for a page stopped since it was last opened, and clears it there", async () => {
     localStorage.setItem("moat-security-seen", String(Date.now() - 60_000));

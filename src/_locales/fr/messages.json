@@ -4526,5 +4526,41 @@
         "example": "30"
       }
     }
+  },
+  "dbShowAll": {
+    "message": "Tout afficher"
+  },
+  "dbPurposeTitle": {
+    "message": "Traqueurs par objectif"
+  },
+  "dbTrackersUnit": {
+    "message": "traqueurs"
+  },
+  "dbNoTrackers": {
+    "message": "Aucun traqueur pour l’instant"
+  },
+  "dbSitesTitle": {
+    "message": "Sites les plus bloqués"
+  },
+  "dbNoSites": {
+    "message": "Aucun site pour l’instant"
+  },
+  "dbSiteMenu": {
+    "message": "Plus pour $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "YouTube"
+      }
+    }
+  },
+  "dbPause": {
+    "message": "Mettre en pause sur ce site"
+  },
+  "dbResume": {
+    "message": "Réactiver Moat"
+  },
+  "dbOpenInSites": {
+    "message": "Ouvrir dans Sites"
   }
 }

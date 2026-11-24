@@ -4826,5 +4826,51 @@
       }
     },
     "description": "Screen-reader name of the Dashboard chart."
+  },
+  "dbShowAll": {
+    "message": "Show all",
+    "description": "Dashboard card link to the full page."
+  },
+  "dbPurposeTitle": {
+    "message": "Trackers by purpose",
+    "description": "Dashboard card title over the half ring."
+  },
+  "dbTrackersUnit": {
+    "message": "trackers",
+    "description": "Under the number in the middle of the half ring."
+  },
+  "dbNoTrackers": {
+    "message": "No trackers yet",
+    "description": "Empty tracker cards on the Dashboard."
+  },
+  "dbSitesTitle": {
+    "message": "Most blocked sites",
+    "description": "Dashboard card title."
+  },
+  "dbNoSites": {
+    "message": "No sites yet",
+    "description": "Empty Most blocked sites card."
+  },
+  "dbSiteMenu": {
+    "message": "More for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "YouTube"
+      }
+    },
+    "description": "Screen-reader name of a site row's ⋯ button."
+  },
+  "dbPause": {
+    "message": "Pause on this site",
+    "description": "Site row menu item."
+  },
+  "dbResume": {
+    "message": "Turn Moat back on",
+    "description": "Site row menu item when Moat is paused there."
+  },
+  "dbOpenInSites": {
+    "message": "Open in Sites",
+    "description": "Site row menu item."
   }
 }

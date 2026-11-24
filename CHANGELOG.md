@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.326
+
+### Changed
+- **Dashboard cards you can act on.** Trackers by purpose is a half ring in shades of one blue.
+  Top trackers and Most blocked sites list five each with a share bar, and a site's menu pauses
+  Moat there or opens it in Sites. Pages Moat stopped lists the newest dangerous pages. These
+  replace the three Highlights cards.
+
 ## 0.11.325
 
 ### Changed

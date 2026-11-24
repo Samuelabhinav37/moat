@@ -4526,5 +4526,41 @@
         "example": "30"
       }
     }
+  },
+  "dbShowAll": {
+    "message": "Alle zeigen"
+  },
+  "dbPurposeTitle": {
+    "message": "Tracker nach Zweck"
+  },
+  "dbTrackersUnit": {
+    "message": "Tracker"
+  },
+  "dbNoTrackers": {
+    "message": "Noch keine Tracker"
+  },
+  "dbSitesTitle": {
+    "message": "Meist blockierte Websites"
+  },
+  "dbNoSites": {
+    "message": "Noch keine Websites"
+  },
+  "dbSiteMenu": {
+    "message": "Mehr für $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "YouTube"
+      }
+    }
+  },
+  "dbPause": {
+    "message": "Auf dieser Website pausieren"
+  },
+  "dbResume": {
+    "message": "Moat wieder einschalten"
+  },
+  "dbOpenInSites": {
+    "message": "In Websites öffnen"
   }
 }

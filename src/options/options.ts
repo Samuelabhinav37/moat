@@ -12,7 +12,7 @@ import { getUsageSummary } from "../background/usageStats";
 import { isDangerStop } from "../shared/usageStatsState";
 import { applyLongList, type LongListLabels } from "./longList";
 import { buildSiteIcon, faviconUrl } from "./siteIcon";
-import { buildGlyphTile, stopGlyph, type GlyphName } from "./glyphs";
+import { buildGlyphTile, stopGlyph } from "./glyphs";
 import { openPopMenu } from "./popMenu";
 import { buildExceptionRow, exceptionSites, matchesFilter, sharedNames, type ExceptionFilter, type ExceptionHandlers, type ExceptionLabels, type ExceptionSite, type SiteState } from "./exceptionsList";
 import { siteName } from "../shared/siteName";
@@ -31,8 +31,7 @@ import { TOPICS, initHelpPanel } from "./helpPanel";
 import { initKaiGuide } from "./kaiGuide";
 import { LEVELS, openCheckup, type Level } from "./checkup";
 import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
-import { buildHighlight, shareOf } from "./overviewView";
-import { buildDayChart, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
+import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
 import { buildPurposes, buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
 import { createSavedToast } from "./savedToast";
@@ -2045,7 +2044,7 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
   paint(false);
 
   renderSecurityDot(usage);
-  void renderOverviewTops(usage);
+  void renderOverviewTops(settings, usage);
 }
 
 const SECURITY_SEEN_KEY = "moat-security-seen";
@@ -2128,47 +2127,96 @@ function stopKindName(stop: UsageSummaryResponse["pageStops"][number]): string {
   }
 }
 
-/** Highlights: the top three trackers, sites and stopped pages, each card
- * with one short headline (Health's Highlights). */
-async function renderOverviewTops(usage: UsageSummaryResponse): Promise<void> {
+/** The Dashboard's lower cards: purposes, top trackers, most blocked sites
+ * (each with a menu to pause it) and dangerous pages stopped. */
+async function renderOverviewTops(settings: Settings, usage: UsageSummaryResponse): Promise<void> {
   const info = await loadCompanyInfo();
   const companies = [...usage.companiesThisWeek].sort((a, b) => b.count - a.count || b.hostnameCount - a.hostnameCount);
   const sites = groupSites(usage.topSites);
-  const weekTotal = usage.sparkline.reduce((sum, n) => sum + n, 0);
   // Only dangerous stops: the rest live folded on the Security page.
   const danger = usage.pageStops.filter(isDangerStop);
-  const tile = (glyph: GlyphName, danger = false) => buildGlyphTile(document, glyph, danger ? "glyph-tile tile-danger" : "glyph-tile");
-  const top = companies[0];
-  const site = sites[0];
-  document.getElementById("ov-tops")!.replaceChildren(
-    buildHighlight(
+  const empty = (text: string) => Object.assign(document.createElement("p"), { className: "db-empty", textContent: text });
+  const all = (href: string) => ({ label: tFallback("dbShowAll", "Show all"), href });
+  const toTrackers = () => (location.hash = "trackers");
+
+  // The three biggest purposes and the rest as Other: four shades at most.
+  const shares = purposeShares(usage.purposes);
+  const parts = shares.slice(0, 3).map((p) => ({ label: purposeLabel(p.category, tFallback).name, count: p.count, onPick: toTrackers }));
+  const rest = shares.slice(3).reduce((sum, p) => sum + p.count, 0);
+  if (rest) parts.push({ label: purposeLabel("misc", tFallback).name, count: rest, onPick: toTrackers });
+
+  document.getElementById("ov-pair1")!.replaceChildren(
+    buildCard(document, tFallback("dbPurposeTitle", "Trackers by purpose"), parts.length ? buildGauge(document, parts, tFallback("dbTrackersUnit", "trackers")) : empty(tFallback("dbNoTrackers", "No trackers yet"))),
+    buildCard(
       document,
-      tile("target"),
-      tFallback("navTrackers", "Trackers"),
-      top ? tFallback("hlTrackersTop", `${top.company} tracked you the most.`, top.company) : tFallback("ovTopTrackersEmpty", "No tracker companies this week yet."),
-      companies.slice(0, 3).map((c) => ({ icon: companyIcon(c.company, info), name: c.company, value: c.count.toLocaleString(), share: shareOf(c.count, weekTotal) })),
-      { href: "#trackers", label: tFallback("hlAllTrackers", "All trackers") }
-    ),
-    buildHighlight(
-      document,
-      tile("globe"),
-      tFallback("navInsightSites", "Sites"),
-      site ? tFallback("hlSitesTop", `${siteName(site.site)} had the most blocked.`, siteName(site.site)) : tFallback("ovTopSitesEmpty", "Browse a few sites and they show up here."),
-      sites.slice(0, 3).map((g) => ({ icon: siteIcon(g.members[0]!.hostname), name: siteName(g.site), value: g.count.toLocaleString(), share: shareOf(g.count, weekTotal), title: groupLabel(g) })),
-      { href: "#sites", label: tFallback("hlAllSites", "All sites") }
-    ),
-    buildHighlight(
-      document,
-      tile("shield", danger.length > 0),
-      tFallback("navSecurity", "Security"),
-      danger.length === 1
-        ? tFallback("hlStopsOne", "1 dangerous page stopped.")
-        : danger.length
-          ? tFallback("hlStopsMany", `${danger.length} dangerous pages stopped.`, String(danger.length))
-          : tFallback("hlStopsNone", "No dangerous pages this week."),
-      danger.slice(0, 3).map((stop) => ({ icon: stopIcon(stop), name: stopKindName(stop), value: relativeTime(stop.time), title: stop.hostname })),
-      { href: "#security", label: tFallback("hlSecurityDetails", "Details") }
+      tFallback("insTopTrackers", "Top trackers"),
+      companies.length
+        ? buildList(document, companies.slice(0, 5).map((c) => ({ icon: companyIcon(c.company, info), name: c.company, count: c.count, open: () => openCompanyOnTrackers(c.company) })))
+        : empty(tFallback("dbNoTrackers", "No trackers yet")),
+      companies.length > 5 ? all("#trackers") : undefined
     )
+  );
+  document.getElementById("ov-pair2")!.replaceChildren(
+    buildCard(
+      document,
+      tFallback("dbSitesTitle", "Most blocked sites"),
+      sites.length
+        ? buildList(
+            document,
+            sites.slice(0, 5).map((g) => {
+              const hostnames = g.members.map((m) => m.hostname);
+              const name = siteName(g.site);
+              return {
+                icon: siteIcon(hostnames[0]!),
+                name,
+                title: groupLabel(g),
+                count: g.count,
+                open: () => openSiteOnSites(hostnames[0]!),
+                menuLabel: tFallback("dbSiteMenu", `More for ${name}`, name),
+                menu: (button: HTMLButtonElement) => siteMenu(settings, button, name, hostnames),
+              };
+            })
+          )
+        : empty(tFallback("dbNoSites", "No sites yet")),
+      sites.length > 5 ? all("#sites") : undefined
+    ),
+    buildCard(
+      document,
+      tFallback("insStoppedTitle", "Pages Moat stopped"),
+      danger.length
+        ? buildList(document, danger.slice(0, 5).map((stop) => ({ icon: stopIcon(stop), name: stop.hostname, note: stopKindName(stop), title: relativeTime(stop.time), open: () => (location.hash = "security") })))
+        : empty(tFallback("dbNothingStopped", "Nothing stopped")),
+      danger.length > 5 ? all("#security") : undefined
+    )
+  );
+}
+
+/** A site's ⋯ menu on the Dashboard: pause Moat there (asking for how long,
+ * as the Sites switch does), turn it back on, or open it on Sites. */
+function siteMenu(settings: Settings, button: HTMLButtonElement, name: string, hostnames: string[]): void {
+  const paused = hostnames.every((h) => settings.disabledSites.includes(h));
+  const set = (disabled: boolean, until?: number) =>
+    void (async () => {
+      for (const h of hostnames) await setSiteDisabled(h, disabled, until, disabled ? "sites" : undefined);
+      await render();
+    })();
+  openPopMenu(
+    document,
+    button,
+    name,
+    [
+      paused ? { value: "resume" as const, label: tFallback("dbResume", "Turn Moat back on") } : { value: "pause" as const, label: tFallback("dbPause", "Pause on this site") },
+      { value: "open" as const, label: tFallback("dbOpenInSites", "Open in Sites") },
+    ],
+    null,
+    (choice) => {
+      if (choice === "open") openSiteOnSites(hostnames[0]!);
+      else if (choice === "resume") set(false);
+      else
+        openPauseMenu(document, button, pauseMenuLabels(name), (until) => {
+          if (until !== null) set(true, pauseEnd(until, Date.now()));
+        });
+    }
   );
 }
 
