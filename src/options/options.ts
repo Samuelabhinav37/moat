@@ -168,7 +168,11 @@ for (const [flow, brand] of [["updates", "github"], ["breach", "haveibeenpwned"]
   const to = document.querySelector<HTMLElement>(`.flow-row[data-flow="${flow}"] .flow-to`);
   if (to) prependBrand(to, brand);
 }
-initDashboard(window, explainerPanel.showScreen);
+initDashboard(window, (page) => {
+  // The Dashboard's title is a greeting by time of day, like Cluster's.
+  if (page === "overview") document.getElementById("page-title")!.textContent = greeting(new Date().getHours());
+  explainerPanel.showScreen(page);
+});
 const helpPanel = initHelpPanel(document, {
   t: tFallback,
   currentScreen: () => pageFromHash(window.location.hash),
@@ -1758,6 +1762,11 @@ function timeAgo(at: number, now: number): string {
   if (minutes > -60) return rel.format(minutes, "minute");
   if (minutes > -1440) return rel.format(Math.round(minutes / 60), "hour");
   return rel.format(Math.round(minutes / 1440), "day");
+}
+
+function greeting(hour: number): string {
+  if (hour < 12) return tFallback("greetMorning", "Good morning");
+  return hour < 18 ? tFallback("greetAfternoon", "Good afternoon") : tFallback("greetEvening", "Good evening");
 }
 
 function pauseMenuLabels(hostname: string) {

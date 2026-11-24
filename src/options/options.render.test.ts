@@ -802,7 +802,7 @@ describe("Overview: the week in a sentence, and a calm sidebar", () => {
     await renderOptions(undefined, week(Date.now()));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(document.querySelector("#ov-tops .ov-hl-say")?.textContent).toBe("Google tracked you the most.");
-    expect(document.getElementById("page-lead")?.textContent).toBe("");
+    expect(document.getElementById("page-lead")).toBeNull();
     expect(document.querySelector("#ov-chart .ovc-legend")?.textContent).toContain("Trackers30");
     expect(document.getElementById("ov-kpis")).toBeNull();
   });

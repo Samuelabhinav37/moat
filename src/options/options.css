@@ -4783,3 +4783,11 @@ details.more.bk-import[open] > summary::after { transform: rotate(45deg); }
 }
 @media (max-width: 700px) { .kg-launch { --kg-kai: 48px; } }
 @media (prefers-reduced-motion: reduce) { .kai-guide { transition: opacity 0.2s ease; } .kai-guide.kg-away:not(.open):not(.tag-on) { transform: none; } }
+
+/* ---------- 0.11.323: Settings behind a gear, tabs, no subtitles ---------- */
+.top-acts { display: flex; align-items: center; gap: 8px; justify-self: end; }
+.topbar .top-settings { padding: 0 10px; }
+.topbar .top-settings[aria-current="page"] { border-color: var(--tint-line); background: var(--tint-2); }
+.set-tabs { padding: 0; margin: 10px 0 4px; }
+.set-tabs .seg-ctl { width: max-content; max-width: 100%; }
+.seg-ctl button[aria-selected="true"] { background: var(--panel-3); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }

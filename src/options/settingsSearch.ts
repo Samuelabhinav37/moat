@@ -41,7 +41,7 @@ export function revealSetting(target: HTMLElement, page: PageKey, doc: Document 
 const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
 
 function pageName(doc: Document, page: string): string {
-  return text(doc.querySelector(`.dash-nav a[data-page="${page}"] .nav-name`));
+  return text(doc.querySelector(`a[data-page="${page}"] .nav-name`));
 }
 
 export function collectItems(doc: Document = document): SearchItem[] {

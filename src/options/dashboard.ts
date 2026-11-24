@@ -4,7 +4,7 @@
 // screen, and the CSS hides the rest. Same at every width: navMode.ts only
 // changes how the sidebar itself is shown.
 
-export const PAGE_KEYS = ["overview", "protection", "exceptions", "backup", "trackers", "sites", "security", "about"] as const;
+export const PAGE_KEYS = ["overview", "trackers", "sites", "security", "exceptions", "settings"] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 export const DEFAULT_PAGE: PageKey = "overview";
 
@@ -14,9 +14,13 @@ const MOVED: Record<string, { page: PageKey; anchor?: string; tab?: string }> = 
   paused: { page: "exceptions", tab: "paused" },
   hidden: { page: "exceptions", tab: "hidden" },
   rules: { page: "exceptions", tab: "rules" },
-  blocking: { page: "protection", anchor: "p-level" },
-  privacy: { page: "protection", anchor: "p-privacy" },
-  filters: { page: "protection", anchor: "p-lists" },
+  // Protection, Backup and sync and About are tabs of Settings (0.11.323).
+  protection: { page: "settings", tab: "protection" },
+  backup: { page: "settings", tab: "backup" },
+  about: { page: "settings", tab: "about" },
+  blocking: { page: "settings", tab: "protection", anchor: "p-level" },
+  privacy: { page: "settings", tab: "protection", anchor: "p-privacy" },
+  filters: { page: "settings", tab: "protection", anchor: "p-lists" },
 };
 
 /** A link to a Help topic, not a screen. */
@@ -102,7 +106,8 @@ export function showPage(key: PageKey, root: Document = document): void {
   }
 
   let link: HTMLElement | null = null;
-  for (const a of root.querySelectorAll<HTMLElement>(".dash-nav a[data-page]")) {
+  // The sidebar's links, and the Settings gear in the top bar.
+  for (const a of root.querySelectorAll<HTMLElement>("a[data-page]")) {
     const current = a.dataset.page === key;
     if (current) {
       a.setAttribute("aria-current", "page");
@@ -111,11 +116,9 @@ export function showPage(key: PageKey, root: Document = document): void {
       a.removeAttribute("aria-current");
     }
   }
+  // Just the title: no subtitle under it, the cards say the rest.
   const title = root.getElementById("page-title");
-  const lead = root.getElementById("page-lead");
   if (title) title.textContent = link?.querySelector(".nav-name")?.textContent ?? "";
-  const soloLead = visible.length === 1 ? visible[0]!.querySelector(".lead")?.textContent : null;
-  if (lead) lead.textContent = soloLead ?? link?.querySelector(".nav-lead")?.textContent ?? "";
 }
 
 /** `onShow` runs after each screen change (the "How it works" panel follows it). */

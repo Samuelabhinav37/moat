@@ -38,7 +38,10 @@
           <kbd class="search-key" aria-hidden="true">/</kbd>
           <ul class="search-results" id="search-results" role="listbox" hidden></ul>
         </div>
+        <div class="top-acts">
+        <a href="#settings" class="help top-settings" data-page="settings" title="Settings" data-i18n-title="settingsTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg><span class="nav-name sr-only" data-i18n="settingsTitle">Settings</span></a>
         <button type="button" class="help" id="help-button" aria-expanded="false" aria-controls="help-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17v.3" /></svg><span data-i18n="settingsHelp">Help</span></button>
+        </div>
       </header>
 
       <!-- One screen per task (see dashboard.ts). The nav is a full sidebar,
@@ -52,17 +55,11 @@
         <div class="hp-body"></div>
       </aside>
       <nav class="dash-nav" id="dash-nav" aria-label="Settings" data-i18n-aria-label="settingsTitle">
-        <a href="#overview" data-page="overview" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6z" /><path class="ni-up" d="M14 4h6v4h-6z" /><path class="ni-down" d="M4 20h6v-3H4z" /></svg><span class="nav-name" data-i18n="navOverview">Overview</span><span class="nav-lead" hidden></span></a>
-        <p class="nav-group" data-i18n="navGroupSettings">Settings</p>
-        <a href="#protection" data-page="protection" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16" /><circle class="ni-knob-l" cx="15" cy="7" r="2" /><circle class="ni-knob-r" cx="9" cy="17" r="2" /></svg><span class="nav-name" data-i18n="navGroupProtection">Protection</span><span class="nav-lead" hidden data-i18n="pageLeadProtection2">How much Moat blocks.</span></a>
-        <a href="#exceptions" data-page="exceptions" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ni-hand-wave" d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7-6.5 7-2.5 0-4-1.5-5.5-4l-2-3.5a1.5 1.5 0 0 1 2.6-1.5L8 13" /></svg><span class="nav-name" data-i18n="navExceptions">Exceptions</span><span class="nav-lead" hidden data-i18n="pageLeadExceptions2">Sites where Moat acts differently.</span><span class="count" id="nav-count-exceptions" hidden></span></a>
-        <a href="#backup" data-page="backup" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ni-lid" d="M3.5 5h17v4h-17z" /><path d="M5 9v10h14V9M10 13h4" /></svg><span class="nav-name" data-i18n="tabBackup">Backup and sync</span><span class="nav-lead" hidden data-i18n="backupLead2">Keep your settings safe, or take them to another computer.</span></a>
-        <p class="nav-group" data-i18n="navGroupInsights">Insights</p>
-        <a href="#trackers" data-page="trackers" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path class="ni-sweep" d="m12 12 5.5-5.5" /></svg><span class="nav-name" data-i18n="navTrackers">Trackers</span><span class="nav-lead" hidden data-i18n="pageLeadTrackers2">Who tried to follow you this week.</span></a>
-        <a href="#sites" data-page="sites" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path class="ni-meridian" d="M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17" /></svg><span class="nav-name" data-i18n="navInsightSites">Sites</span><span class="nav-lead" hidden data-i18n="pageLeadInsightSites2">Where Moat blocked the most this week.</span></a>
-        <a href="#security" data-page="security" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z" /><path class="ni-tick" d="M9 12l2 2 4-4" /></svg><span class="nav-name" data-i18n="navSecurity">Security</span><span class="nav-dot" id="nav-dot-security" hidden></span><span class="nav-lead" hidden data-i18n="pageLeadSecurity2">What keeps you safe, and what Moat stopped.</span></a>
-        <div class="nav-sep" aria-hidden="true"></div>
-        <a href="#about" data-page="about" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ni-dot" d="M12 8h.01" /><path d="M11 12h1v5h1M12 21a9 9 0 100-18 9 9 0 000 18z" /></svg><span class="nav-name" data-i18n="tabAbout">About</span><span class="nav-lead" hidden data-i18n="aboutLead2">Your version, and what leaves your device.</span></a>
+        <a href="#overview" data-page="overview" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6z" /><path class="ni-up" d="M14 4h6v4h-6z" /><path class="ni-down" d="M4 20h6v-3H4z" /></svg><span class="nav-name" data-i18n="navDashboard">Dashboard</span></a>
+        <a href="#trackers" data-page="trackers" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path class="ni-sweep" d="m12 12 5.5-5.5" /></svg><span class="nav-name" data-i18n="navTrackers">Trackers</span></a>
+        <a href="#sites" data-page="sites" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path class="ni-meridian" d="M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17" /></svg><span class="nav-name" data-i18n="navInsightSites">Sites</span></a>
+        <a href="#security" data-page="security" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z" /><path class="ni-tick" d="M9 12l2 2 4-4" /></svg><span class="nav-name" data-i18n="navSecurity">Security</span><span class="nav-dot" id="nav-dot-security" hidden></span></a>
+        <a href="#exceptions" data-page="exceptions" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ni-hand-wave" d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7-6.5 7-2.5 0-4-1.5-5.5-4l-2-3.5a1.5 1.5 0 0 1 2.6-1.5L8 13" /></svg><span class="nav-name" data-i18n="navExceptions">Exceptions</span><span class="count" id="nav-count-exceptions" hidden></span></a>
       </nav>
 
       <div class="toast" id="saved-toast" role="status" aria-live="polite" hidden>
@@ -82,7 +79,6 @@
               <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" /><path d="M10 9v4.6" /><circle class="ex-info-dot" cx="10" cy="6.4" r="0.9" /></svg>
             </button>
           </div>
-          <p id="page-lead"></p>
         </div>
 
         <!-- Wide screens: a picture of how a setting works, beside the
@@ -178,13 +174,12 @@
           </div>
         </section>
 
-        <section class="sec jump-sec" data-page="protection">
-          <nav class="jump" aria-label="On this page" data-i18n-aria-label="jumpLabel">
-            <a href="#p-level" data-jump="p-level" data-i18n="levelTitle">Level</a>
-            <a href="#p-privacy" data-jump="p-privacy" data-i18n="navPrivacy">Privacy</a>
-            <a href="#p-annoy" data-jump="p-annoy" data-i18n="featuresTitle">Annoyances</a>
-            <a href="#p-lists" data-jump="p-lists" data-i18n="secLists">Lists</a>
-          </nav>
+        <section class="sec set-tabs" data-page="settings">
+          <div class="seg-ctl" role="tablist" aria-label="Settings" data-i18n-aria-label="settingsTitle">
+            <button type="button" role="tab" data-tab-btn="protection" data-i18n="navGroupProtection">Protection</button>
+            <button type="button" role="tab" data-tab-btn="backup" data-i18n="tabBackup">Backup and sync</button>
+            <button type="button" role="tab" data-tab-btn="about" data-i18n="tabAbout">About</button>
+          </div>
         </section>
 
         <!-- Exceptions: one list of sites, each once, with one menu for what
@@ -237,7 +232,7 @@
           <!-- How much to block: three presets, each a radio card with a
                three-step meter and what it adds. Essential/Custom live under
                Advanced; a note appears here when one of those is active. -->
-          <section class="sec" data-page="protection" id="p-level">
+          <section class="sec" data-page="settings" data-tab="protection" id="p-level">
             <div>
               <h2 data-i18n="levelTitle">Level</h2>
             </div>
@@ -269,7 +264,7 @@
 
           <!-- Privacy extras -->
           <div class="panel">
-            <section class="sec" data-page="protection" id="p-privacy">
+            <section class="sec" data-page="settings" data-tab="protection" id="p-privacy">
               <div>
                 <h2 data-i18n="navPrivacy">Privacy</h2>
               </div>
@@ -279,7 +274,7 @@
 
           <!-- Annoyances -->
           <div class="panel">
-            <section class="sec" data-page="protection" id="p-annoy">
+            <section class="sec" data-page="settings" data-tab="protection" id="p-annoy">
               <div>
                 <h2 data-i18n="featuresTitle">Annoyances</h2>
               </div>
@@ -289,7 +284,7 @@
 
           <!-- Filter lists -->
           <div class="panel">
-            <section class="sec" data-page="protection" id="p-lists">
+            <section class="sec" data-page="settings" data-tab="protection" id="p-lists">
               <div>
                 <h2 data-i18n="secLists">Lists</h2>
                 <p class="lead" data-i18n="listsLead2">Turning a list on or off makes it your own mix.</p>
@@ -347,7 +342,7 @@
                paragraph. Keep it in sync with PRIVACY.md, in the same commit
                as any change to what the product sends. -->
           <div class="panel panel-bare">
-            <section class="sec" data-page="about" id="a-about">
+            <section class="sec" data-page="settings" data-tab="about" id="a-about">
               <div>
                 <h2 data-i18n="tabAbout">About</h2>
                 <p class="lead" data-i18n="aboutLead2">Your version, and what leaves your device.</p>
@@ -480,7 +475,7 @@
           <!-- Backup and sync. Grouped by where the data goes: the file stays
                on this device; sync is the one control that sends anything. -->
           <div class="panel">
-            <section class="sec" data-page="backup" id="a-backup">
+            <section class="sec" data-page="settings" data-tab="backup" id="a-backup">
               <div>
                 <h2 data-i18n="tabBackup">Backup and sync</h2>
                 <p class="lead" data-i18n="backupLead2">Keep your settings safe, or take them to another computer.</p>

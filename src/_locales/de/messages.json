@@ -4426,5 +4426,17 @@
   "tourOneLede": {
     "message": "Moat blockiert Werbung und Tracker auf jeder Website. Beantworte zwei Fragen, um es anzupassen, oder surfe einfach los.",
     "description": "First-run welcome (one screen): the line under \"Moat is already on\"."
+  },
+  "navDashboard": {
+    "message": "Dashboard"
+  },
+  "greetMorning": {
+    "message": "Guten Morgen"
+  },
+  "greetAfternoon": {
+    "message": "Guten Tag"
+  },
+  "greetEvening": {
+    "message": "Guten Abend"
   }
 }

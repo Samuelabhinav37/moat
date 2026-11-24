@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.323
+
+### Changed
+- **Settings has five places, like a dashboard.** The sidebar lists Dashboard, Trackers, Sites,
+  Security and Exceptions. Protection, Backup and sync and About are tabs of one Settings page,
+  behind the gear next to Help. Old links still open the right tab. Page titles have no subtitle.
+
 ## 0.11.322
 
 ### Changed

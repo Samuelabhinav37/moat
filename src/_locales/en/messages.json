@@ -4704,5 +4704,21 @@
   "tourOneLede": {
     "message": "It blocks ads and trackers on every site. Answer two questions to fit it to you, or just start browsing.",
     "description": "First-run welcome (one screen): the line under \"Moat is already on\"."
+  },
+  "navDashboard": {
+    "message": "Dashboard",
+    "description": "Sidebar entry for the first Settings screen: totals, chart and top lists."
+  },
+  "greetMorning": {
+    "message": "Good morning",
+    "description": "Dashboard page title before noon."
+  },
+  "greetAfternoon": {
+    "message": "Good afternoon",
+    "description": "Dashboard page title from noon to 6 pm."
+  },
+  "greetEvening": {
+    "message": "Good evening",
+    "description": "Dashboard page title after 6 pm."
   }
 }

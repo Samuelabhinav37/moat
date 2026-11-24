@@ -4426,5 +4426,17 @@
   "tourOneLede": {
     "message": "Il bloque les pubs et les traqueurs sur tous les sites. Répondez à deux questions pour l'adapter à vous, ou commencez à naviguer.",
     "description": "First-run welcome (one screen): the line under \"Moat is already on\"."
+  },
+  "navDashboard": {
+    "message": "Tableau de bord"
+  },
+  "greetMorning": {
+    "message": "Bonjour"
+  },
+  "greetAfternoon": {
+    "message": "Bon après-midi"
+  },
+  "greetEvening": {
+    "message": "Bonsoir"
   }
 }
