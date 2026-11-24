@@ -4450,5 +4450,81 @@
   },
   "range30": {
     "message": "30 jours"
+  },
+  "dbBlocked": {
+    "message": "Bloqué"
+  },
+  "dbPopups": {
+    "message": "Pop-ups"
+  },
+  "dbDanger": {
+    "message": "Pages dangereuses"
+  },
+  "dbNothingStopped": {
+    "message": "Rien d’arrêté"
+  },
+  "dbOpenSites": {
+    "message": "Ouvrir Sites"
+  },
+  "dbOpenTrackers": {
+    "message": "Ouvrir Traqueurs"
+  },
+  "dbOpenSecurity": {
+    "message": "Ouvrir Sécurité"
+  },
+  "dbShowOnChart": {
+    "message": "$NAME$ : afficher dans le graphique",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Trackers"
+      }
+    }
+  },
+  "dbVsBefore": {
+    "message": "vs les $DAYS$ jours d’avant",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "dbLastDays": {
+    "message": "$DAYS$ derniers jours",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "dbPerDay": {
+    "message": "Par jour"
+  },
+  "dbBusiestDay": {
+    "message": "Jour le plus chargé"
+  },
+  "dbPerDayTitle": {
+    "message": "$NAME$ par jour",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Blocked"
+      }
+    }
+  },
+  "dbChartLabel": {
+    "message": "$NAME$ par jour, $DAYS$ derniers jours",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Blocked"
+      },
+      "days": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
   }
 }

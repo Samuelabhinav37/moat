@@ -775,18 +775,28 @@ describe("Overview: this week or last week", () => {
     return { usageStats: { days } };
   }
 
-  it("says the number from last week, and can show last week's chart", async () => {
+  it("shows four tiles; with 7 days picked, compares with the 7 before", async () => {
     await renderOptions(undefined, twoWeeks());
-    expect(document.getElementById("ov-headline")?.textContent).toBe("↑200% more than the week before");
-    expect(document.getElementById("ov-period")?.hidden).toBe(false);
+    const tiles = () => [...document.querySelectorAll<HTMLElement>("#ov-tiles .db-tile")];
+    expect(tiles().map((t) => t.querySelector(".db-name")?.textContent)).toEqual(["Blocked", "Trackers", "Pop-ups", "Dangerous pages"]);
+    // 30 days: the 30 before were never counted, so no change is claimed.
+    expect(tiles()[0]!.querySelector(".db-num")?.textContent).toBe("280");
+    expect(tiles()[0]!.querySelector(".db-badge")).toBeNull();
+    expect(tiles()[3]!.querySelector(".db-foot")?.textContent).toBe("Nothing stopped");
+    expect(document.querySelectorAll("#ov-chart-card .db-bar")).toHaveLength(30);
 
-    document.querySelector<HTMLButtonElement>('#ov-period [data-period="last"]')!.click();
-    expect(document.getElementById("ov-week-title")?.textContent).toBe("Blocked last week");
-    expect(document.getElementById("ov-week-total")?.textContent).toBe("70");
-    expect(document.querySelectorAll("#ov-chart .ovc-col.today")).toHaveLength(0);
+    document.querySelector<HTMLButtonElement>('#range-ctl [data-range="7"]')!.click();
+    await settle();
+    expect(tiles()[0]!.querySelector(".db-num")?.textContent).toBe("210");
+    expect(tiles()[0]!.querySelector(".db-badge")?.textContent).toBe("↑ 200%");
+    expect(document.querySelectorAll("#ov-chart-card .db-bar")).toHaveLength(7);
+  });
 
-    document.querySelector<HTMLButtonElement>('#ov-period [data-period="this"]')!.click();
-    expect(document.getElementById("ov-week-total")?.textContent).toBe("210");
+  it("a tile picks what the chart shows", async () => {
+    await renderOptions(undefined, twoWeeks());
+    document.querySelectorAll<HTMLButtonElement>("#ov-tiles .db-pick")[2]!.click();
+    expect(document.querySelectorAll("#ov-tiles .db-tile")[2]!.classList.contains("is-on")).toBe(true);
+    expect(document.querySelector("#ov-chart-card h2")?.textContent).toBe("Pop-ups per day");
   });
 });
 
@@ -797,15 +807,6 @@ describe("Overview: the week in a sentence, and a calm sidebar", () => {
     const day = { date, total: 40, hostnames: ["news.example"], signals: {}, companies: { Google: { count: 30, hostnames: ["news.example"] } }, kinds: { ads: 10, trackers: 30, popups: 0 } };
     return { usageStats: { days: { [date]: day }, pageStops: [{ hostname: "bad.example", time: stopAt }] } };
   }
-
-  it("names the company seen most under the title, with the totals in the chart's legend and no percentage cards", async () => {
-    await renderOptions(undefined, week(Date.now()));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(document.querySelector("#ov-tops .ov-hl-say")?.textContent).toBe("Google tracked you the most.");
-    expect(document.getElementById("page-lead")).toBeNull();
-    expect(document.querySelector("#ov-chart .ovc-legend")?.textContent).toContain("Trackers30");
-    expect(document.getElementById("ov-kpis")).toBeNull();
-  });
 
   it("puts a red dot on Security for a page stopped since it was last opened, and clears it there", async () => {
     localStorage.setItem("moat-security-seen", String(Date.now() - 60_000));

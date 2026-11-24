@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.325
+
+### Changed
+- **The Dashboard opens with four tiles.** Blocked, Trackers, Pop-ups and Dangerous pages, each with
+  the change from the same number of days before when those were counted. Picking a tile shows it
+  per day on one chart, with the daily average and the busiest weekday. The arrow opens its page.
+  This replaces the week total, the This/Last week switch and the three-colour chart.
+
 ## 0.11.324
 
 ### Changed

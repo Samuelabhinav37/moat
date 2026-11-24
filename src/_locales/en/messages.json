@@ -4736,5 +4736,95 @@
   "range30": {
     "message": "30 days",
     "description": "Range switch: the last 30 days."
+  },
+  "dbBlocked": {
+    "message": "Blocked",
+    "description": "Dashboard tile: everything blocked."
+  },
+  "dbPopups": {
+    "message": "Pop-ups",
+    "description": "Dashboard tile: pop-ups stopped."
+  },
+  "dbDanger": {
+    "message": "Dangerous pages",
+    "description": "Dashboard tile: dangerous pages stopped."
+  },
+  "dbNothingStopped": {
+    "message": "Nothing stopped",
+    "description": "Under a 0 on the Dangerous pages tile, and an empty Pages stopped card."
+  },
+  "dbOpenSites": {
+    "message": "Open Sites",
+    "description": "Tile arrow button: go to the Sites page."
+  },
+  "dbOpenTrackers": {
+    "message": "Open Trackers",
+    "description": "Tile arrow button: go to the Trackers page."
+  },
+  "dbOpenSecurity": {
+    "message": "Open Security",
+    "description": "Tile arrow button: go to the Security page."
+  },
+  "dbShowOnChart": {
+    "message": "$NAME$: show on the chart",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Trackers"
+      }
+    },
+    "description": "Screen-reader name of a Dashboard tile, which picks what the chart shows."
+  },
+  "dbVsBefore": {
+    "message": "vs the $DAYS$ days before",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    },
+    "description": "After a tile's percent change badge."
+  },
+  "dbLastDays": {
+    "message": "last $DAYS$ days",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    },
+    "description": "Under a tile when there is no earlier period to compare with."
+  },
+  "dbPerDay": {
+    "message": "Per day",
+    "description": "Chart card stat: average per day."
+  },
+  "dbBusiestDay": {
+    "message": "Busiest day",
+    "description": "Chart card stat: the weekday with the most."
+  },
+  "dbPerDayTitle": {
+    "message": "$NAME$ per day",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Blocked"
+      }
+    },
+    "description": "Chart card title, named after the picked tile."
+  },
+  "dbChartLabel": {
+    "message": "$NAME$ per day, last $DAYS$ days",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Blocked"
+      },
+      "days": {
+        "content": "$2",
+        "example": "30"
+      }
+    },
+    "description": "Screen-reader name of the Dashboard chart."
   }
 }

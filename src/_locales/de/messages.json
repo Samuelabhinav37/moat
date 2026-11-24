@@ -4450,5 +4450,81 @@
   },
   "range30": {
     "message": "30 Tage"
+  },
+  "dbBlocked": {
+    "message": "Blockiert"
+  },
+  "dbPopups": {
+    "message": "Pop-ups"
+  },
+  "dbDanger": {
+    "message": "Gefährliche Seiten"
+  },
+  "dbNothingStopped": {
+    "message": "Nichts gestoppt"
+  },
+  "dbOpenSites": {
+    "message": "Websites öffnen"
+  },
+  "dbOpenTrackers": {
+    "message": "Tracker öffnen"
+  },
+  "dbOpenSecurity": {
+    "message": "Sicherheit öffnen"
+  },
+  "dbShowOnChart": {
+    "message": "$NAME$: im Diagramm zeigen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Trackers"
+      }
+    }
+  },
+  "dbVsBefore": {
+    "message": "ggü. den $DAYS$ Tagen davor",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "dbLastDays": {
+    "message": "letzte $DAYS$ Tage",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "dbPerDay": {
+    "message": "Pro Tag"
+  },
+  "dbBusiestDay": {
+    "message": "Stärkster Tag"
+  },
+  "dbPerDayTitle": {
+    "message": "$NAME$ pro Tag",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Blocked"
+      }
+    }
+  },
+  "dbChartLabel": {
+    "message": "$NAME$ pro Tag, letzte $DAYS$ Tage",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Blocked"
+      },
+      "days": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
   }
 }

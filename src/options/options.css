@@ -4796,3 +4796,42 @@ details.more.bk-import[open] > summary::after { transform: rotate(45deg); }
 .page-head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .page-head .page-title-line { flex: 1 1 auto; min-width: 0; }
 .range-ctl button { white-space: nowrap; }
+
+/* ---------- 0.11.325: Dashboard tiles and day chart (dashboardView.ts), after Cluster ---------- */
+.overview > * + * { margin-top: 16px; }
+.db-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.db-tile { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); transition: border-color 0.15s var(--ease), background 0.15s var(--ease); }
+.db-tile:hover { border-color: var(--line-2); }
+.db-tile.is-on { border-color: var(--tint-line); background: var(--tint-2); }
+.db-pick { position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.db-pick:focus-visible { outline: 2px solid var(--blue-lt); outline-offset: 2px; }
+.db-name { font-size: 13.5px; font-weight: 600; color: var(--muted); pointer-events: none; }
+.db-tile.is-on .db-name { color: var(--blue-lt); }
+.db-go { position: relative; display: grid; place-items: center; width: 26px; height: 26px; margin: -4px -6px 0 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.db-go:hover, .db-go:focus-visible { background: var(--panel-3); color: var(--fg); }
+.db-i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.db-num { grid-column: 1 / -1; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; pointer-events: none; }
+.db-tile.is-zero .db-num { color: var(--muted); }
+.db-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; pointer-events: none; }
+.db-badge { padding: 1px 7px; border-radius: 999px; background: var(--panel-3); color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.db-vs { overflow: hidden; text-overflow: ellipsis; }
+
+.db-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+.db-card-head h2 { margin: 0; }
+.db-stats { display: flex; gap: 24px; }
+.db-stats > div { display: flex; flex-direction: column; gap: 2px; }
+.db-stats span { font-size: 12px; color: var(--muted); }
+.db-stats b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.db-plot { position: relative; display: grid; align-items: end; gap: 4px; height: 200px; margin-right: 44px; }
+.db-grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--grid); pointer-events: none; }
+.db-y { position: absolute; right: -44px; width: 38px; transform: translateY(50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.db-bar { position: relative; align-self: end; min-height: 2px; padding: 0; border: 0; border-radius: 4px 4px 1px 1px; background: var(--blue); opacity: 0.55; cursor: default; transition: opacity 0.12s; }
+.db-bar.is-today, .db-bar:hover, .db-bar:focus-visible { opacity: 1; }
+.db-bar:focus-visible { outline: 2px solid var(--blue-lt); outline-offset: 2px; }
+.db-tip { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 1px; min-width: 96px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--tip-bg); font-size: 12px; color: var(--muted); transform: translate(-50%, calc(-100% - 8px)); pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.db-tip b { font-size: 15px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.db-x { display: flex; justify-content: space-between; margin: 8px 44px 0 0; font-size: 11.5px; color: var(--muted); }
+.ov-empty-block { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) { .db-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .db-vs { display: none; } .db-num { font-size: 26px; } .db-plot { height: 160px; } .db-stats { gap: 16px; } }
+@media (prefers-reduced-motion: reduce) { .db-tile, .db-bar { transition: none; } }

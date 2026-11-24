@@ -31,7 +31,8 @@ import { TOPICS, initHelpPanel } from "./helpPanel";
 import { initKaiGuide } from "./kaiGuide";
 import { LEVELS, openCheckup, type Level } from "./checkup";
 import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
-import { buildHighlight, buildWeekChart, changePercent, shareOf, type DayColumn } from "./overviewView";
+import { buildHighlight, shareOf } from "./overviewView";
+import { buildDayChart, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
 import { buildPurposes, buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
 import { createSavedToast } from "./savedToast";
@@ -1964,72 +1965,84 @@ function celebrateWeek(week: number): void {
   kaiGuide.moment({ name: "milestone", count: reached });
 }
 
-/** The week at a glance, from the same local counts the Trackers list
- * reads: usage.sparkline is 7 daily totals, oldest first, ending today. */
-let overviewPeriod: "this" | "last" = "this";
+/** The Dashboard, after Cluster's: four tiles pick what one bar chart shows.
+ * Everything covers usage.range days, ending today. */
+let pickedTile = 0;
 
 function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
-  // Last week can only be shown once there is one (14 days are kept).
-  const periodGroup = document.getElementById("ov-period") as HTMLElement;
-  periodGroup.hidden = !usage.previousWeek;
-  if (!usage.previousWeek) overviewPeriod = "this";
-  const last = overviewPeriod === "last" && usage.previousWeek ? usage.previousWeek : null;
-  for (const b of periodGroup.querySelectorAll<HTMLButtonElement>("[data-period]")) b.setAttribute("aria-pressed", String(b.dataset.period === overviewPeriod));
-  document.getElementById("ov-week-title")!.textContent = last
-    ? tFallback("ovWeekTitleLast", "Blocked last week")
-    : tFallback("ovWeekTitle", "Blocked this week");
-  const days = last ? last.daily : usage.sparkline.slice(-7);
-  const dailyKinds = last ? last.dailyKinds : usage.dailyKinds;
-  const week = days.reduce((sum, n) => sum + n, 0);
-  document.getElementById("ov-week-total")!.textContent = week.toLocaleString();
-  if (!last) celebrateWeek(week);
-  document.getElementById("ov-week-empty")!.hidden = week > 0;
-  (document.querySelector(".ov-hint") as HTMLElement).hidden = week === 0;
   const preset = detectPreset(settings);
   document.getElementById("ov-status-level")!.textContent =
     preset === "custom" ? tFallback("ovLevelCustomized", `${levelLabel(presetDifference(settings).base)}, customized`, levelLabel(presetDifference(settings).base)) : levelLabel(preset);
   overviewSettings = settings;
   renderOverviewStatus();
+  celebrateWeek(usage.sparkline.slice(-7).reduce((a, b) => a + b, 0));
 
-  // One comparison, the way Screen Time and Health say it: "↑ 85% more
-  // than the week before". The week itself is named once, by the picker
-  // above. Neutral either way: more blocked can just mean more browsing.
-  // Nothing older than last week is kept.
-  const headline = document.getElementById("ov-headline")!;
-  headline.replaceChildren();
-  const change = last ? null : changePercent(week, usage.previousWeek?.total);
-  if (change !== null && change !== 0 && week > 0) {
-    const up = change > 0;
-    headline.append(
-      Object.assign(document.createElement("span"), { className: "ov-arrow", textContent: up ? "↑" : "↓" }),
-      document.createTextNode(
-        up
-          ? tFallback("ovMoreThanBefore", `${change}% more than the week before`, String(change))
-          : tFallback("ovFewerThanBefore", `${Math.abs(change)}% fewer than the week before`, String(Math.abs(change)))
-      )
-    );
-  } else if (!last && week > 0 && !usage.previousWeek) {
-    headline.textContent = tFallback("ovAcrossSites", `across ${usage.weekSiteCount} sites`, String(usage.weekSiteCount));
-  }
-  headline.hidden = !headline.textContent;
-
+  const range = usage.range;
+  const before = usage.previousWeek;
+  const total = usage.sparkline.reduce((a, b) => a + b, 0);
+  document.getElementById("ov-week-empty")!.hidden = total > 0;
+  const tiles: Tile[] = [
+    { name: tFallback("dbBlocked", "Blocked"), days: usage.sparkline, before: before?.total, open: () => (location.hash = "sites"), openLabel: tFallback("dbOpenSites", "Open Sites") },
+    { name: tFallback("navTrackers", "Trackers"), days: usage.dailyKinds.map((k) => k.trackers), before: before?.kinds.trackers, open: () => (location.hash = "trackers"), openLabel: tFallback("dbOpenTrackers", "Open Trackers") },
+    { name: tFallback("dbPopups", "Pop-ups"), days: usage.dailyKinds.map((k) => k.popups), before: before?.kinds.popups, open: () => (location.hash = "sites"), openLabel: tFallback("dbOpenSites", "Open Sites") },
+    {
+      name: tFallback("dbDanger", "Dangerous pages"),
+      days: usage.dailyDanger,
+      before: before?.danger,
+      calm: tFallback("dbNothingStopped", "Nothing stopped"),
+      open: () => (location.hash = "security"),
+      openLabel: tFallback("dbOpenSecurity", "Open Security"),
+    },
+  ];
+  const today = new Date();
+  const dayAgo = (i: number) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() - (range - 1 - i));
+    return d;
+  };
   const todayLabel = tFallback("ovToday", "Today");
-  const columns: DayColumn[] = days.map((total, i) => {
-    const date = new Date();
-    date.setDate(date.getDate() - (days.length - 1 - i) - (last ? 7 : 0));
-    const kinds = dailyKinds[i] ?? { ads: 0, trackers: 0, popups: 0 };
-    const sorted = kinds.ads + kinds.trackers + kinds.popups;
-    const today = !last && i === days.length - 1;
-    return {
-      label: today ? todayLabel : date.toLocaleDateString(undefined, { weekday: "short" }),
-      date: date.toLocaleDateString(),
-      today,
-      kinds,
-      other: Math.max(0, total - sorted),
+  const paint = (focus: boolean) => {
+    const tile = tiles[pickedTile]!;
+    document.getElementById("ov-tiles")!.replaceChildren(
+      buildTiles(document, tiles, pickedTile, range, tFallback, (i) => {
+        pickedTile = i;
+        paint(true);
+      })
+    );
+    const days = tile.days.map((value, i) => {
+      const kinds = usage.dailyKinds[i];
+      // Under Blocked the tip splits the day by kind.
+      const detail =
+        pickedTile === 0 && kinds && value
+          ? [`${tFallback("ovKindAds", "Ads")} ${kinds.ads.toLocaleString()}`, `${tFallback("ovKindTrackers", "Trackers")} ${kinds.trackers.toLocaleString()}`, `${tFallback("ovKindPopups", "Pop-ups")} ${kinds.popups.toLocaleString()}`]
+          : undefined;
+      return { value, label: i === range - 1 ? todayLabel : dayAgo(i).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), detail };
+    });
+    const sum = tile.days.reduce((a, b) => a + b, 0);
+    const busy = busiestWeekday(tile.days, today);
+    const stat = (label: string, value: string) => {
+      const box = document.createElement("div");
+      box.append(Object.assign(document.createElement("span"), { textContent: label }), Object.assign(document.createElement("b"), { textContent: value }));
+      return box;
     };
-  });
-  const chart = document.getElementById("ov-chart") as HTMLElement;
-  chart.replaceChildren(...(week > 0 ? [buildWeekChart(document, columns, tFallback)] : []));
+    const stats = document.createElement("div");
+    stats.className = "db-stats";
+    stats.append(
+      stat(tFallback("dbPerDay", "Per day"), Math.round(sum / range).toLocaleString()),
+      // 2024-01-07 was a Sunday, so 7 + busy is that weekday.
+      stat(tFallback("dbBusiestDay", "Busiest day"), busy === null ? "–" : new Date(2024, 0, 7 + busy).toLocaleDateString(undefined, { weekday: "long" }))
+    );
+    const head = document.createElement("div");
+    head.className = "db-card-head";
+    head.append(Object.assign(document.createElement("h2"), { textContent: tFallback("dbPerDayTitle", `${tile.name} per day`, tile.name) }), stats);
+    const short = (i: number) => dayAgo(i).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    document.getElementById("ov-chart-card")!.replaceChildren(
+      head,
+      buildDayChart(document, days, tFallback("dbChartLabel", `${tile.name} per day, last ${range} days`, [tile.name, String(range)]), [short(0), short(Math.floor((range - 1) / 2)), todayLabel])
+    );
+    if (focus) document.querySelectorAll<HTMLButtonElement>("#ov-tiles .db-pick")[pickedTile]?.focus();
+  };
+  paint(false);
 
   renderSecurityDot(usage);
   void renderOverviewTops(usage);
@@ -2068,12 +2081,6 @@ window.addEventListener("hashchange", () => {
 });
 if (pageFromHash(location.hash) === "security") markSecuritySeen();
 
-for (const button of document.querySelectorAll<HTMLButtonElement>("#ov-period [data-period]")) {
-  button.addEventListener("click", () => {
-    overviewPeriod = button.dataset.period === "last" ? "last" : "this";
-    if (lastSettings && lastUsage) renderOverview(lastSettings, lastUsage);
-  });
-}
 
 /** Why a card is empty, plus the one thing to do about it: check Moat is
  * working (the Help panel's step-through). */
