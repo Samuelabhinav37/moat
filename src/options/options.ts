@@ -171,6 +171,7 @@ for (const [flow, brand] of [["updates", "github"], ["breach", "haveibeenpwned"]
 initDashboard(window, (page) => {
   // The Dashboard's title is a greeting by time of day, like Cluster's.
   if (page === "overview") document.getElementById("page-title")!.textContent = greeting(new Date().getHours());
+  (document.getElementById("range-ctl") as HTMLElement).hidden = !["overview", "trackers", "sites", "security"].includes(page);
   explainerPanel.showScreen(page);
 });
 const helpPanel = initHelpPanel(document, {
@@ -853,8 +854,29 @@ function renderProtectionGroups(settings: Settings, usage: UsageSummaryResponse)
   protectionGroupsEl.replaceChildren(...privacyRows);
 }
 
+/** Days Dashboard, Trackers, Sites and Security cover, ending today. One
+ * choice for all four, kept on this device. */
+const RANGE_KEY = "settingsRange";
+const RANGES = [7, 14, 30];
+let usageRange = 30;
+const rangeCtl = document.getElementById("range-ctl") as HTMLElement;
+function syncRangeButtons(): void {
+  for (const b of rangeCtl.querySelectorAll<HTMLButtonElement>("[data-range]")) b.setAttribute("aria-pressed", String(Number(b.dataset.range) === usageRange));
+}
+for (const b of rangeCtl.querySelectorAll<HTMLButtonElement>("[data-range]")) {
+  b.addEventListener("click", () => {
+    usageRange = Number(b.dataset.range);
+    syncRangeButtons();
+    void browser.storage.local.set({ [RANGE_KEY]: usageRange }).catch(() => {});
+    void render();
+  });
+}
+
 async function renderProtectionTab(settings: Settings): Promise<void> {
-  const usage = await getUsageSummary();
+  const stored = (await browser.storage.local.get(RANGE_KEY))[RANGE_KEY];
+  if (typeof stored === "number" && RANGES.includes(stored)) usageRange = stored;
+  syncRangeButtons();
+  const usage = await getUsageSummary(usageRange);
   lastSettings = settings;
   lastUsage = usage;
 

@@ -4720,5 +4720,21 @@
   "greetEvening": {
     "message": "Good evening",
     "description": "Dashboard page title after 6 pm."
+  },
+  "rangeLabel": {
+    "message": "Range",
+    "description": "Accessible name of the 7/14/30 days switch in the Dashboard header."
+  },
+  "range7": {
+    "message": "7 days",
+    "description": "Range switch: the last 7 days."
+  },
+  "range14": {
+    "message": "14 days",
+    "description": "Range switch: the last 14 days."
+  },
+  "range30": {
+    "message": "30 days",
+    "description": "Range switch: the last 30 days."
   }
 }

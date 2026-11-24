@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.324
+
+### Changed
+- **Pick 7, 14 or 30 days.** One switch at the top of Dashboard, Trackers, Sites and Security sets
+  how far back they look. It starts at 30 days.
+
 ## 0.11.323
 
 ### Changed

@@ -4438,5 +4438,17 @@
   },
   "greetEvening": {
     "message": "Bonsoir"
+  },
+  "rangeLabel": {
+    "message": "Période"
+  },
+  "range7": {
+    "message": "7 jours"
+  },
+  "range14": {
+    "message": "14 jours"
+  },
+  "range30": {
+    "message": "30 jours"
   }
 }
