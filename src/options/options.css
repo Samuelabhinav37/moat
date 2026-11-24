@@ -185,7 +185,6 @@ main.wrap:focus {
   margin-top: 10px;
 }
 
-
 /* ---------- Setting rows: icon, text, switch ---------- */
 .setting-rows {
   display: flex;
@@ -1074,29 +1073,7 @@ details.more[open] > :not(summary) {
   gap: 14px;
   margin-top: 12px;
 }
-.tracker-row .tr-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.tracker-row .tr-name {
-  font-weight: 600;
-}
-.tracker-row .tr-count {
-  font-size: 13px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.tracker-row .tr-desc {
-  margin: 3px 0 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+
 .backup-line {
   margin: 14px 0 0;
   font-size: 14.5px;
@@ -1842,10 +1819,6 @@ main.wrap > * {
   display: none;
 }
 
-
-
-
-
 /* ---------- Overview (overviewView.ts) ---------- */
 .overview:not(.dash-off) {
   display: grid;
@@ -1882,36 +1855,7 @@ main.wrap > * {
 .check-moat {
   padding: 7px 14px;
 }
-.ov-period {
-  display: inline-grid;
-  grid-auto-flow: column;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel-2);
-}
-.ov-period button {
-  min-height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.ov-period button[aria-pressed="true"] {
-  background: var(--panel);
-  color: var(--fg);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-}
-.ov-hint {
-  display: block;
-  margin-top: 10px;
-}
+
 .ov-status-on {
   display: contents;
 }
@@ -1945,10 +1889,7 @@ main.wrap > * {
   border-radius: 16px;
   background: var(--panel);
 }
-.ov-sub {
-  font-size: 13.5px;
-  color: var(--muted);
-}
+
 .ov-empty {
   margin: 12px 0 0;
   color: var(--muted);
@@ -1962,21 +1903,7 @@ main.wrap > * {
 .ov-week-head h2 {
   font-size: 17px;
 }
-.ov-big {
-  margin-top: 10px;
-  font-size: 48px;
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.ov-headline {
-  margin: 8px 0 0;
-  color: var(--muted);
-}
-.ov-headline b {
-  color: var(--fg);
-}
+
 /* Week chart: three hues told apart by people with any kind of colour
    vision (blue, magenta, amber; checked for colour-blind separation
    and 3:1 contrast in both themes), 2px gaps, faint grid with values.
@@ -1990,133 +1917,11 @@ main.wrap > * {
 .ovc {
   margin-top: 18px;
 }
-.ovc-plot {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  align-items: end;
-  height: 170px;
-  margin-left: 40px;
-  border-bottom: 1px solid var(--line);
-}
-.ovc-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.ovc-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--grid);
-}
-.ovc-line span {
-  position: absolute;
-  left: -40px;
-  top: -8px;
-  width: 32px;
-  text-align: right;
-  font-size: 12px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.ovc-col {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-}
-.ovc-cap {
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.ovc-stack {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
-  width: min(44px, 64%);
-  min-height: 0;
-  transform-origin: bottom;
-  animation: ovc-grow 0.52s var(--ease) both;
-  animation-delay: var(--dl, 0ms);
-  transition: opacity 0.16s, filter 0.16s;
-}
-.ovc-seg {
-  display: block;
-  min-height: 3px;
-  background: var(--k);
-}
-.ovc-stack .ovc-seg:last-child {
-  border-radius: 6px 6px 0 0;
-}
-.ovc-col.today .ovc-stack {
-  outline: 1px dashed var(--today-line);
-  outline-offset: 3px;
-  border-radius: 6px 6px 0 0;
-}
-.ovc-plot:hover .ovc-col:not(:hover) .ovc-stack {
-  opacity: 0.4;
-}
-.ovc-col:hover .ovc-stack {
-  filter: brightness(1.15);
-}
+
 @keyframes ovc-grow {
   from { transform: scaleY(0); }
 }
-.ovc-tip {
-  position: absolute;
-  z-index: 3;
-  bottom: calc(100% - 8px);
-  left: 50%;
-  display: grid;
-  gap: 2px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--tip-bg);
-  font-size: 12.5px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.16s, transform 0.16s var(--ease);
-}
-.ovc-col:nth-child(-n + 3) .ovc-tip {
-  left: 0;
-  transform: translate(0, 4px);
-}
-.ovc-col:nth-last-child(-n + 2) .ovc-tip {
-  left: auto;
-  right: 0;
-  transform: translate(0, 4px);
-}
-.ovc-col:hover .ovc-tip,
-.ovc-col:focus-visible .ovc-tip,
-.ovc-col.sel .ovc-tip {
-  opacity: 1;
-  transform: translate(-50%, -6px);
-}
-.ovc-col:nth-child(-n + 3):hover .ovc-tip,
-.ovc-col:nth-last-child(-n + 2):hover .ovc-tip,
-.ovc-col:nth-child(-n + 3):focus-visible .ovc-tip,
-.ovc-col:nth-last-child(-n + 2):focus-visible .ovc-tip,
-.ovc-col:nth-child(-n + 3).sel .ovc-tip,
-.ovc-col:nth-last-child(-n + 2).sel .ovc-tip {
-  transform: translate(0, -6px);
-}
-.ovc-col {
-  cursor: pointer;
-  border-radius: 8px;
-}
-.ovc-col:focus-visible {
-  outline: 2px solid var(--blue-lt);
-  outline-offset: 3px;
-}
+
 /* Read by screen readers, not shown. */
 .sr-only {
   position: absolute;
@@ -2126,11 +1931,7 @@ main.wrap > * {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.ovc-tip-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-}
+
 .key {
   display: inline-block;
   width: 10px;
@@ -2140,19 +1941,7 @@ main.wrap > * {
   background: var(--k);
   vertical-align: -1px;
 }
-.ovc-days {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  margin: 8px 0 0 40px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-}
-.ovc-days .today {
-  color: var(--fg);
-  font-weight: 600;
-}
+
 /* Loading stand-ins (IBM Carbon's skeleton pattern): grey bars the
    shape of what's coming, so the page doesn't jump when it arrives. */
 .skel-bar {
@@ -2164,12 +1953,7 @@ main.wrap > * {
   background-size: 200% 100%;
   animation: skel 1.4s ease-in-out infinite;
 }
-.skel-num {
-  width: 140px;
-  height: 44px;
-  margin: 4px 0;
-  border-radius: 8px;
-}
+
 .skel-card {
   min-height: 160px;
 }
@@ -2282,73 +2066,15 @@ main.wrap > * {
   gap: 10px;
   margin-top: 22px;
 }
-.ovc-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.ovc-legend b {
-  margin-left: 6px;
-  color: var(--fg);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-/* Number cards: label, value, change, trend line. */
-.ov-kpis {
+
+/* Number cards: label,
+value,
+change {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 16px;
 }
-.ov-kpi {
-  overflow: hidden;
-  padding: 18px 22px 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: linear-gradient(180deg, var(--panel) 55%, var(--kpi-fade));
-}
-.ov-kpi-label {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.ov-kpi-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-}
-.ov-kpi-value {
-  font-size: 30px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-.ov-kpi-delta {
-  font-size: 13px;
-  color: var(--muted);
-}
-.ov-kpi-delta b {
-  color: var(--fg);
-}
-.ov-spark {
-  display: block;
-  width: calc(100% + 44px);
-  height: 44px;
-  margin: 8px -22px 0;
-}
-.ov-spark-line {
-  fill: none;
-  stroke: var(--blue-lt);
-  stroke-width: 1.6;
-}
-.ov-spark-area {
-  fill: rgba(111, 155, 224, 0.12);
-}
-.ov-kpi:not(:has(.ov-spark)) {
-  padding-bottom: 18px;
-}
+
 /* Phones: the numbers share one compact row instead of three tall cards. */
 @media (max-width: 600px) {
   .ov-kpis {
@@ -2387,13 +2113,7 @@ main.wrap > * {
     margin: 4px -12px 0;
   }
 }
-/* Top-5 cards. */
-.ov-tops {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-  align-items: start;
-}
+
 .ov-top {
   display: grid;
   padding: 20px 22px;
@@ -2401,118 +2121,21 @@ main.wrap > * {
   border-radius: 16px;
   background: var(--panel);
 }
-.ov-top-head h2 {
-  font-size: 16px;
-}
-.ov-top-head p {
-  margin: 2px 0 12px;
-  font-size: 13.5px;
-  color: var(--muted);
-}
-.ov-rank {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ov-rank li {
-  display: grid;
-  grid-template-columns: 16px 28px minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-}
-.ov-rank li:first-child {
-  border-top: 0;
-}
-.ov-rank-pos {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
-  text-align: center;
-}
-.ov-rank .site-icon {
-  width: 28px;
-  height: 28px;
-}
-.ov-rank-name {
-  display: block;
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ov-rank-name--full {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.ov-rank-note {
-  display: block;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.ov-rank-bar {
-  display: block;
-  height: 6px;
-  margin-top: 5px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--track);
-}
-.ov-rank-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--blue-lt);
-  transform-origin: left;
-  animation: ov-growx 0.6s var(--ease) both;
-  animation-delay: var(--dl, 0ms);
-}
+
 @keyframes ov-growx {
   from { transform: scaleX(0); }
 }
-.ov-rank-value {
-  font-weight: 700;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.ov-rank-value small {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-}
+
 .ov-top-empty {
   margin: 0;
   color: var(--muted);
 }
-.ov-top-link {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  margin-top: 6px;
-  font-weight: 600;
-  font-size: 13.5px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ovc-stack,
-  .ov-rank-bar i {
-    animation: none;
-  }
-}
+
 /* Light theme (set by theme-boot.js). */
 :root[data-theme="light"] .ov-status[data-state="on"] {
   border-color: #b9dfb3;
   background: #edf8eb;
 }
-:root[data-theme="light"] .ovc-tip {
-  background: #fff;
-}
-:root[data-theme="light"] .ov-kpi {
-  background: var(--panel);
-}
-
 
 /* ---------- Insights pages ---------- */
 .ins-sec:not(.dash-off) {
@@ -2582,22 +2205,7 @@ main.wrap > * {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rr-track {
-  display: block;
-  height: 10px;
-  overflow: hidden;
-  border-radius: 5px;
-  background: var(--track);
-}
-.rr-track i {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-  background: var(--blue-lt);
-  transform-origin: left;
-  animation: ov-growx 0.64s var(--ease) both;
-  animation-delay: var(--dl, 0ms);
-}
+
 .rr-pct {
   font-size: 17px;
   font-weight: 750;
@@ -2639,8 +2247,7 @@ main.wrap > * {
 .rr[data-open="true"] .rr-inner {
   padding-bottom: 16px;
 }
-.rr-desc,
-.rr-blocks {
+.rr-desc {
   margin: 0;
   font-size: 13.5px;
   color: var(--muted);
@@ -2663,16 +2270,12 @@ tr.open td {
   font-size: 13px;
   color: var(--muted);
 }
-:root[data-theme="light"] .rr-track,
-:root[data-theme="light"] .ov-rank-bar {
-  background: #e3e7ef;
-}
+
 :root[data-theme="light"] .l0 { background: #eceef2; }
 :root[data-theme="light"] .l1 { background: #cddcf6; }
 :root[data-theme="light"] .l2 { background: #9dbcef; }
 :root[data-theme="light"] .l3 { background: #5b8ae0; }
 :root[data-theme="light"] .l4 { background: #2f57ad; }
-
 
 /* ---------- Help panel (helpPanel.ts) ---------- */
 .topbar .help {
@@ -3389,7 +2992,6 @@ section[id^="p-"] {
   background: #e8eefb;
 }
 
-
 /* ---------- Tabs (Exceptions page) ---------- */
 .tabs-sec {
   padding: 4px 0 !important;
@@ -3470,7 +3072,6 @@ section[id^="p-"] {
 :root[data-theme="light"] .seg .pill {
   background: #e8eefb;
 }
-
 
 /* About: the page title already says "About", so its card heading would repeat it. */
 #a-about > div:first-child {
@@ -4077,7 +3678,6 @@ body[data-nav="icons"].nav-open .dash-nav a:hover::after {
 
 @media (max-width: 480px) { .ov-hero { gap: 12px; padding: 12px 14px 12px 10px; } }
 
-
 /* Kai explains: the "How it works" caption is Kai's speech bubble. Kai
    nods when the caption changes (.talk, set by explainerPanel.ts). */
 .ex-say { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: end; margin-top: 16px; }
@@ -4136,9 +3736,6 @@ body { font-family: var(--font); font-size: 15px; letter-spacing: -0.008em; -web
 /* buttons: pills */
 .ab-btn { border-radius: 980px; padding: 8px 16px; transition: background .2s, border-color .2s; }
 .ab-btn:hover:not(:disabled) { background: var(--panel-3); }
-
-/* the big week number gets the site's weight */
-.ov-big { letter-spacing: -0.035em; font-weight: 600; }
 
 /* empty lists: icon and text, a little roomier */
 .empty-card { gap: 16px; padding: 8px 0; }
@@ -4283,8 +3880,7 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
 .rr-btn { grid-template-columns: 36px minmax(0, 1.2fr) minmax(80px, 1fr) 84px 14px; gap: 16px; padding: 12px; }
 .rr-btn .site-icon { width: 36px; height: 36px; }
 .rr-text, .sr-text { display: grid; gap: 2px; min-width: 0; }
-.rr-sub, .sr-sub { overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.rr-track { height: 6px; border-radius: 3px; }
+
 .rr-pct { font-size: 15px; font-weight: 650; }
 .rr-pct b { font-weight: 650; }
 .rr-pct small { font-size: 12px; }
@@ -4303,19 +3899,12 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
 @media (max-width: 640px) {
   .rr-btn { grid-template-columns: 32px minmax(0, 1fr) auto 12px; gap: 12px; padding: 12px 6px; }
   .rr-btn .site-icon { width: 32px; height: 32px; }
-  .rr-btn .rr-track { display: none; }
+
   .rr-inner { padding: 0 6px 0 50px; }
 }
 
 /* Why they tracked you: a row per purpose, each with its own bar. */
 .purp { display: grid; gap: 18px; }
-.purp-row { display: grid; gap: 6px; padding: 0; border: 0; }
-.purp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.purp-top b { font-weight: 650; }
-.purp-val { font-weight: 650; font-variant-numeric: tabular-nums; }
-.purp-track { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: var(--track); }
-.purp-track i { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--blue-lt) calc(100% - var(--s) * 14%), var(--track)); transform-origin: left; animation: ov-growx .64s var(--ease) both; }
-.purp-row small { color: var(--muted); font-size: 13px; }
 
 /* Sites: one row per site, its switch at the end. */
 .site-rows { display: grid; }
@@ -4379,7 +3968,7 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
   .sr-head { gap: 8px; }
   .sr-btn { grid-template-columns: 28px minmax(0, 1fr) auto; }
   .sr-btn .rr-chev { display: none; }
-  .sr-sub, .rr-sub { white-space: normal; }
+
   .stop-row { grid-template-columns: 32px minmax(0, 1fr); }
   .stop-row .stop-report { grid-column: 2; justify-self: start; }
 }
@@ -4573,44 +4162,12 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
 .pop-item b { font-size: 14px; font-weight: 600; }
 .pop-desc { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 
-/* Week card: the picker on top (Health), then the number with its unit,
-   then one comparison. */
-.ov-week .ov-period:not([hidden]) { display: flex; width: 100%; margin-bottom: 18px; position: relative; }
-.ov-week .ov-period button { flex: 1; transition: background 0.2s, color 0.2s, box-shadow 0.2s; }
-.ov-big { display: flex; align-items: baseline; gap: 8px; margin-top: 0; }
-.ov-unit { font-size: 20px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
-.ov-headline:not([hidden]) { display: flex; align-items: center; gap: 4px; margin: 8px 0 0; color: var(--muted); font-weight: 500; }
-.ov-arrow { font-weight: 700; }
+/* Week card: the picker on top (Health),
+then the number with its unit { display: flex; width: 100%; margin-bottom: 18px; position: relative; }
 
-.ov-section-title { margin: 20px 0 -4px 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
 #page-lead:empty { display: none; }
 
-/* Highlights (overviewView.ts buildHighlight). */
-.ov-tops { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); align-items: stretch; }
-.ov-hl {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px 22px;
-  border-radius: 22px;
-  background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: box-shadow 0.2s, transform 0.2s var(--ease);
-}
-.ov-hl:hover { box-shadow: inset 0 0 0 1px var(--line-2); }
-.ov-hl-kicker { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; }
-.ov-hl-kicker .glyph-tile { width: 22px; height: 22px; border-radius: 6px; }
-.ov-hl-kicker .glyph-tile svg { stroke-width: 2.3; }
-.ov-hl-say { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; text-wrap: balance; }
-.ov-hl-rows { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
-.ov-hl-rows li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; animation: rise 0.4s var(--ease) both; animation-delay: var(--dl, 0ms); }
-.ov-hl-rows .site-icon,
-.ov-hl-rows .glyph-tile { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; }
-.ov-hl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ov-hl-value { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Share of the week, in its own fixed column so the counts line up. */
-.ov-hl-share { min-width: 4ch; text-align: right; color: var(--muted); opacity: .75; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ov-hl-link { margin-top: auto; padding-top: 4px; color: var(--blue-lt); font-size: 14px; font-weight: 500; }
+/* Share of the week { min-width: 4ch; text-align: right; color: var(--muted); opacity: .75; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* The review card, as a settings row. */
 .ov-checkup { justify-content: flex-start; padding: 14px 18px; }
@@ -4620,7 +4177,8 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
 .ov-checkup .glyph-tile { width: 30px; height: 30px; border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pop-menu, .pop-menu.closing, .ov-hl-rows li { animation: none; }
+  .pop-menu,
+.pop-menu.closing { animation: none; }
 }
 
 /* Kai floats in the bottom right corner (kaiGuide.ts). Pages keep room for
@@ -4708,8 +4266,7 @@ main.wrap { padding-bottom: 128px; }
 /* Purpose: one bar split by share, then a key per purpose. Blue, teal,
    violet, amber, and grey for "Other". */
 .purp { display: grid; gap: 14px; }
-.purp-bar { display: flex; gap: 2px; height: 26px; overflow: hidden; border-radius: 7px; }
-.purp-seg { display: block; min-width: 4px; flex-basis: 0; transform-origin: left; animation: purp-grow 0.6s var(--ease) both; animation-delay: var(--dl, 0ms); }
+
 @keyframes purp-grow { from { transform: scaleX(0); } }
 .s-0 { background: #3987e5; }
 :root[data-theme="light"] .s-0 { background: #2a78d6; }
@@ -4717,15 +4274,8 @@ main.wrap { padding-bottom: 128px; }
 .s-2 { background: #8b6ff0; }
 .s-3 { background: #d69a2d; }
 .s-misc { background: var(--muted); }
-.purp-rows { display: grid; }
-.purp-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 0; }
-.purp-row + .purp-row { border-top: 1px solid var(--line); }
-.purp-key { width: 10px; height: 10px; border-radius: 3px; transform: translateY(1px); }
-.purp-text { display: grid; gap: 1px; }
-.purp-text b { font-weight: 500; }
-.purp-text small { color: var(--muted); font-size: 13px; }
-.purp-val { font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .rr, .purp-seg { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) { .rr { animation: none; } }
 
 /* ---- Security and Sites, clarity pass ---- */
 .check-row { grid-template-columns: 30px minmax(0, 1fr) auto; min-height: 52px; padding: 10px 4px; }

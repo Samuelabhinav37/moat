@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.328
+
+### Changed
+- **Smaller Settings stylesheet.** Styles left from the old Overview (Highlights, the stacked week
+  chart, the purpose bar and row sub-lines) are removed, about 12 KB.
+
 ## 0.11.327
 
 ### Changed
