@@ -1141,15 +1141,14 @@
     "message": "heute"
   },
   "ovWeekEmpty": {
-    "message": "Diese Woche wurde noch nichts blockiert. Besuche ein paar Websites, dann füllt sich das hier."
+    "message": "Noch nichts blockiert. Besuche ein paar Websites, dann füllt sich das hier."
   },
   "ovCheckMoat": {
     "message": "Prüfen, ob Moat funktioniert",
     "description": "Button under an empty Overview or Sites card. Opens Help's step-through for checking that Moat blocks things."
   },
   "insSitesEmpty": {
-    "message": "Diese Woche wurde auf keiner Website etwas blockiert. Öffne eine Website, die du oft nutzt, und komm dann zurück.",
-    "description": "Settings > Sites when nothing has been blocked on any site this week."
+    "message": "Noch nichts blockiert. Öffne eine Website, die du oft nutzt, und schau dann wieder vorbei."
   },
   "insStopsEmpty": {
     "message": "Diese Woche wurde nichts gestoppt. Moat prüft jede Seite, die du öffnest, mit seinen Gefahrenlisten.",

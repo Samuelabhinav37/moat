@@ -32,7 +32,7 @@ import { initKaiGuide } from "./kaiGuide";
 import { LEVELS, openCheckup, type Level } from "./checkup";
 import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
 import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
-import { buildPurposes, buildReachRows, purposeLabel, purposeShares } from "./insightsView";
+import { buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
@@ -43,11 +43,9 @@ import type {
   AddCustomDomainMessage,
   AddCustomDomainResponse,
   CheckForLiveUpdatesMessage,
-  CompanyBreakdownResponse,
   CustomDomainListField,
   ExportSettingsMessage,
   FilterListMatchesResponse,
-  GetCompanyBreakdownMessage,
   GetFilterListMatchesMessage,
   ImportCustomRulesMessage,
   ImportCustomRulesResponse,
@@ -71,7 +69,7 @@ import type {
   BlockKinds,
 } from "../types";
 import { STORAGE_KEY } from "../types";
-import { joinCompanyBreakdown, type CompanyInfo } from "./trackerView";
+import type { CompanyInfo } from "./trackerView";
 import { siteOverrideEntries, type SiteOverrideEntry } from "./siteOverrides";
 import { applyStaticI18n, getMessageOrFallback } from "../shared/i18n";
 import { parseFilterListImport } from "../shared/filterListImport";
@@ -246,12 +244,6 @@ const savedToast = createSavedToast(
 );
 browser.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && STORAGE_KEY in changes) savedToast.settingsChanged(tFallback("toastSaved", "Saved. Applies to pages you open or reload."));
-});
-
-// The per-tab tracker breakdown is fetched lazily, only once its own
-// disclosure is opened (it reads the last active tab's match data).
-document.getElementById("trackers-current")!.addEventListener("toggle", (event) => {
-  if ((event.currentTarget as HTMLDetailsElement).open) void renderTrackers();
 });
 
 // ---------- Protection tab ----------
@@ -1924,11 +1916,6 @@ document.getElementById("import-undo-button")?.addEventListener("click", () => v
 
 // ---------- Trackers tab ----------
 
-const trackerRows = document.getElementById("tracker-rows") as HTMLElement;
-const trackersSubhead = document.getElementById("trackers-subhead") as HTMLElement;
-const trackersEmpty = document.getElementById("trackers-empty") as HTMLElement;
-const trackersUnsupported = document.getElementById("trackers-unsupported") as HTMLElement;
-const trackersRefresh = document.getElementById("trackers-refresh") as HTMLAnchorElement;
 
 // ---------- Overview ----------
 
@@ -2137,16 +2124,9 @@ async function renderOverviewTops(settings: Settings, usage: UsageSummaryRespons
   const danger = usage.pageStops.filter(isDangerStop);
   const empty = (text: string) => Object.assign(document.createElement("p"), { className: "db-empty", textContent: text });
   const all = (href: string) => ({ label: tFallback("dbShowAll", "Show all"), href });
-  const toTrackers = () => (location.hash = "trackers");
-
-  // The three biggest purposes and the rest as Other: four shades at most.
-  const shares = purposeShares(usage.purposes);
-  const parts = shares.slice(0, 3).map((p) => ({ label: purposeLabel(p.category, tFallback).name, count: p.count, onPick: toTrackers }));
-  const rest = shares.slice(3).reduce((sum, p) => sum + p.count, 0);
-  if (rest) parts.push({ label: purposeLabel("misc", tFallback).name, count: rest, onPick: toTrackers });
 
   document.getElementById("ov-pair1")!.replaceChildren(
-    buildCard(document, tFallback("dbPurposeTitle", "Trackers by purpose"), parts.length ? buildGauge(document, parts, tFallback("dbTrackersUnit", "trackers")) : empty(tFallback("dbNoTrackers", "No trackers yet"))),
+    buildCard(document, tFallback("dbPurposeTitle", "Trackers by purpose"), purposeGauge(usage)),
     buildCard(
       document,
       tFallback("insTopTrackers", "Top trackers"),
@@ -2189,6 +2169,20 @@ async function renderOverviewTops(settings: Settings, usage: UsageSummaryRespons
       danger.length > 5 ? all("#security") : undefined
     )
   );
+}
+
+/** Trackers by purpose as a half ring: the three biggest and the rest as
+ * Other, so four shades at most. Each name's hover text says what it means. */
+function purposeGauge(usage: UsageSummaryResponse): HTMLElement {
+  const shares = purposeShares(usage.purposes);
+  if (!shares.length) return Object.assign(document.createElement("p"), { className: "db-empty", textContent: tFallback("dbNoTrackers", "No trackers yet") });
+  const toTrackers = () => {
+    if (pageFromHash(location.hash) !== "trackers") location.hash = "trackers";
+  };
+  const parts = shares.slice(0, 3).map((p) => ({ ...purposeLabel(p.category, tFallback), count: p.count }));
+  const rest = shares.slice(3).reduce((sum, p) => sum + p.count, 0);
+  if (rest) parts.push({ ...purposeLabel("misc", tFallback), count: rest });
+  return buildGauge(document, parts.map((p) => ({ label: p.name, title: p.desc, count: p.count, onPick: toTrackers })), tFallback("dbTrackersUnit", "trackers"));
 }
 
 /** A site's ⋯ menu on the Dashboard: pause Moat there (asking for how long,
@@ -2281,16 +2275,7 @@ async function renderInsights(settings: Settings, usage: UsageSummaryResponse): 
     whoList.replaceChildren(...reach.children);
     applyLongList(whoList, longListLabels);
   }
-  const shares = purposeShares(usage.purposes);
-  const topPurpose = shares[0] ? purposeLabel(shares[0].category, tFallback).name.toLowerCase() : "";
-  setTakeaway("t-what-take", [
-    !shares[0]
-      ? tFallback("insWhatEmpty", "Fills in as Moat blocks trackers.")
-      : shares[0].share >= 0.5
-        ? tFallback("insWhatMostly", `Mostly ${topPurpose}.`, topPurpose)
-        : tFallback("insWhatMost", `More for ${topPurpose} than anything else.`, topPurpose),
-  ]);
-  document.getElementById("t-what")?.replaceChildren(...(shares.length ? [buildPurposes(document, usage.purposes, tFallback)] : []));
+  document.getElementById("t-what")?.replaceChildren(purposeGauge(usage));
 
   renderSitesPage(settings, usage);
   await renderSecurityPage(settings, usage);
@@ -2310,7 +2295,7 @@ function renderSitesPage(settings: Settings, usage: UsageSummaryResponse): void 
   // no site could be named for, so they wouldn't add up to Overview's.
   setTakeaway("s-take", top ? [groups.length === 1 ? tFallback("insSitesOne", "1 site") : tFallback("insSitesMany", `${groups.length} sites`, String(groups.length))] : []);
   if (!groups.length) {
-    host.replaceChildren(emptyWithCheck(tFallback("insSitesEmpty", "No site has had anything blocked this week. Open a site you use often, then come back.")));
+    host.replaceChildren(emptyWithCheck(tFallback("insSitesEmpty", "Nothing blocked yet. Open a site you use often, then come back.")));
     return;
   }
   let rows = document.getElementById("s-rows");
@@ -2329,16 +2314,6 @@ type TopSite = UsageSummaryResponse["topSites"][number];
 function addKinds(members: readonly TopSite[]): BlockKinds | null {
   if (members.every((m) => !m.kinds)) return null;
   return members.reduce((sum, m) => ({ ads: sum.ads + (m.kinds?.ads ?? 0), trackers: sum.trackers + (m.kinds?.trackers ?? 0), popups: sum.popups + (m.kinds?.popups ?? 0) }), { ads: 0, trackers: 0, popups: 0 });
-}
-
-/** "141 ads · 142 trackers · 6 pop-ups", leaving out kinds with none. */
-function kindsLine(kinds: BlockKinds | null): string {
-  if (!kinds) return "";
-  const parts: string[] = [];
-  if (kinds.ads) parts.push(tFallback("siteKindAds", `${kinds.ads.toLocaleString()} ads`, kinds.ads.toLocaleString()));
-  if (kinds.trackers) parts.push(tFallback("siteKindTrackers", `${kinds.trackers.toLocaleString()} trackers`, kinds.trackers.toLocaleString()));
-  if (kinds.popups) parts.push(tFallback("siteKindPopups", `${kinds.popups.toLocaleString()} pop-ups`, kinds.popups.toLocaleString()));
-  return parts.join(" · ");
 }
 
 /** Moat's switch for a set of addresses: on unless every one is paused.
@@ -2399,9 +2374,7 @@ function buildSiteRow(settings: Settings, group: SiteGroup<TopSite>): HTMLElemen
   const title = Object.assign(document.createElement("span"), { className: "sr-name", id: labelId, textContent: name });
   open.title = groupLabel(group);
   const kinds = addKinds(group.members);
-  const sub = kindsLine(kinds) || (group.members.length > 1 ? tFallback("siteAddresses", `${group.members.length} addresses`, String(group.members.length)) : "");
   text.append(title);
-  if (sub) text.append(Object.assign(document.createElement("small"), { className: "sr-sub", textContent: sub }));
   const total = Object.assign(document.createElement("span"), { className: "sr-total", textContent: group.count.toLocaleString() });
   open.append(siteIcon(group.members[0]!.hostname), text, total, Object.assign(document.createElement("span"), { className: "rr-chev" }));
   head.append(open, siteSwitch(settings, hostnames, labelId, name, item));
@@ -2676,7 +2649,8 @@ async function renderSecurityPage(settings: Settings, usage: UsageSummaryRespons
   }
 
   const warnings = rows.filter((r) => r.dataset.state === "warn").length;
-  setTakeaway("sec-check-take", [warnings ? (warnings === 1 ? tFallback("checkTakeWarnOne", "One thing needs a look.") : tFallback("checkTakeWarnMany", `${warnings} things need a look.`, String(warnings))) : tFallback("checkTakeOk", "Everything that keeps you safe is on.")]);
+  // Silent when all is well: the rows already say so.
+  setTakeaway("sec-check-take", warnings ? [warnings === 1 ? tFallback("checkTakeWarnOne", "One thing needs a look.") : tFallback("checkTakeWarnMany", `${warnings} things need a look.`, String(warnings))] : []);
   document.getElementById("sec-check")?.replaceChildren(...rows);
   renderStops(usage.pageStops);
 }
@@ -2689,12 +2663,8 @@ function renderStops(stops: UsageSummaryResponse["pageStops"]): void {
   const danger = stops.filter(isDangerStop);
   const ads = stops.filter((s) => s.kind === "ads");
   const custom = stops.filter((s) => s.kind === "custom" || s.kind === "policy");
-  setTakeaway(
-    "sec-stops-take",
-    stops.length
-      ? [danger.length ? { bold: (danger.length === 1 ? tFallback("secStopsDangerOne", "1 dangerous page") : tFallback("secStopsDangerMany", `${danger.length} dangerous pages`, String(danger.length))) } : "", danger.length ? ` ${(danger.length === 1 ? tFallback("secStopsDangerTailOne", "was stopped this week.") : tFallback("secStopsDangerTail", "were stopped this week."))}` : tFallback("secStopsNoDanger", "No dangerous pages this week.")]
-      : [tFallback("insStopsEmpty", "Nothing stopped this week. Moat checks every page you open against its danger lists.")]
-  );
+  // A bare count on the card, like Sites' "19 sites".
+  setTakeaway("sec-stops-take", danger.length ? [danger.length === 1 ? tFallback("secStopsDangerOne", "1 dangerous page") : tFallback("secStopsDangerMany", `${danger.length} dangerous pages`, String(danger.length))] : []);
   const parts: HTMLElement[] = [];
   if (danger.length) {
     const group = document.createElement("div");
@@ -2716,7 +2686,7 @@ function renderStops(stops: UsageSummaryResponse["pageStops"]): void {
     for (const stop of items) details.append(stopRow(stop, false));
     parts.push(details);
   }
-  list.replaceChildren(...parts);
+  list.replaceChildren(...(parts.length ? parts : [Object.assign(document.createElement("p"), { className: "db-empty", textContent: tFallback("dbNothingStopped", "Nothing stopped") })]));
 }
 
 /** What a stopped page was, in a few words. */
@@ -2814,64 +2784,6 @@ async function loadCompanyInfo(): Promise<Record<string, CompanyInfo>> {
   }
   return companyInfoCache;
 }
-
-async function renderTrackers(): Promise<void> {
-  const message: GetCompanyBreakdownMessage = { type: "get-company-breakdown" };
-  const [status, info] = await Promise.all([
-    browser.runtime.sendMessage(message) as Promise<CompanyBreakdownResponse>,
-    loadCompanyInfo(),
-  ]);
-
-  trackersUnsupported.hidden = status.supported;
-  if (status.hostname) {
-    trackersSubhead.hidden = false;
-    trackersSubhead.textContent = tFallback(
-      "optionsTrackersSeenOn",
-      `Companies blocked on ${status.hostname}.`,
-      [status.hostname]
-    );
-  } else {
-    trackersSubhead.hidden = true;
-  }
-
-  const rows = joinCompanyBreakdown(status.companyBreakdown, info);
-  trackersEmpty.hidden = rows.length > 0;
-  trackerRows.replaceChildren(
-    ...rows.map((row) => {
-      const wrap = document.createElement("div");
-      wrap.className = "tracker-row";
-
-      const head = document.createElement("div");
-      head.className = "tr-head";
-      const name = document.createElement(row.url ? "a" : "span");
-      name.className = "tr-name";
-      name.textContent = row.company;
-      if (row.url && name instanceof HTMLAnchorElement) {
-        name.href = row.url;
-        name.target = "_blank";
-        name.rel = "noopener";
-      }
-      const count = document.createElement("span");
-      count.className = "tr-count";
-      count.textContent = tFallback("optionsTrackersCount", `${row.count} blocked`, String(row.count));
-      head.append(name, count);
-      wrap.append(head);
-
-      if (row.description) {
-        const desc = document.createElement("p");
-        desc.className = "tr-desc";
-        desc.textContent = row.description;
-        wrap.append(desc);
-      }
-      return wrap;
-    })
-  );
-}
-
-trackersRefresh.addEventListener("click", (event) => {
-  event.preventDefault();
-  void renderTrackers();
-});
 
 // Holds the parsed, already-validated payload between "file chosen" and
 // "Apply this import" clicked -- nothing is sent to the background, and

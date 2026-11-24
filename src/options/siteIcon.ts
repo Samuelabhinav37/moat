@@ -15,7 +15,8 @@
 //   white plate that's invisible, so a light icon gets a dark plate.
 //
 // Each icon sits on a rounded plate tinted with the icon's own colour, the
-// way an app icon carries its brand colour (plateTint).
+// way an app icon carries its brand colour (plateTint). A letter sits on a
+// plain grey plate, so only real logos bring colour into a list.
 import { siteName } from "../shared/siteName";
 
 /** The first letter or digit of the site's name ("M" for store.manutd.com). */
@@ -134,13 +135,6 @@ function defaultIconPixels(doc: Document, src: string): Promise<Uint8ClampedArra
   return defaultIcon;
 }
 
-/** One of six tile hues for a name, the same every time. */
-export function monogramHue(name: string): number {
-  let hash = 0;
-  for (const ch of name.replace(/^www\./i, "").toLowerCase()) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0;
-  return hash % 6;
-}
-
 const verdicts = new Map<string, "globe" | "light" | "ok">();
 const tints = new Map<string, string | null>();
 
@@ -149,7 +143,7 @@ export function buildSiteIcon(doc: Document, hostname: string, src: string | nul
   tile.className = "site-icon";
   tile.setAttribute("aria-hidden", "true");
   tile.textContent = siteInitial(hostname);
-  tile.dataset.hue = String(monogramHue(hostname));
+  tile.dataset.letter = "";
   if (src) {
     const img = doc.createElement("img");
     img.alt = "";
@@ -179,7 +173,7 @@ export function buildSiteIcon(doc: Document, hostname: string, src: string | nul
         const tint = verdict === "ok" ? tints.get(src) : null;
         if (tint) tile.style.setProperty("--plate", tint);
         tile.textContent = "";
-        delete tile.dataset.hue;
+        delete tile.dataset.letter;
         tile.classList.add("has-img");
         if (verdict === "light") tile.classList.add("light-img");
         tile.append(img);

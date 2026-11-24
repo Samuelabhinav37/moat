@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.327
+
+### Changed
+- **Calmer Trackers, Sites and Security.** Rows show a name and a number, with no line under it;
+  the details are still in the opened row. Purpose on Trackers is the Dashboard's half ring.
+  Security cards show a count, not a sentence, and nothing says "this week" now that the range
+  can be 7, 14 or 30 days.
+- **Icons.** A site the browser has no icon for gets its letter on a plain grey plate, so only
+  real logos bring colour into a list.
+
+### Removed
+- The "On the tab you last used" card on Trackers. The popup shows the same for the current tab.
+
 ## 0.11.326
 
 ### Changed

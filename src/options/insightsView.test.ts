@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { buildPurposes, buildReachRows, companyBlurb, purposeLabel, purposeShares } from "./insightsView";
+import { buildReachRows, companyBlurb, purposeLabel, purposeShares } from "./insightsView";
 
 const t = (_key: string, fallback: string) => fallback;
 const span = () => document.createElement("span");
@@ -16,15 +16,6 @@ describe("purposes", () => {
   it("names TrackerDB categories in plain words, and unknown ones as Other", () => {
     expect(purposeLabel("site_analytics", t).name).toBe("Analytics");
     expect(purposeLabel("something_new", t).name).toBe("Other");
-  });
-
-  it("splits one bar by purpose, with a row each, folding small ones into Other", () => {
-    const node = buildPurposes(document, { advertising: 50, site_analytics: 20, social_media: 10, consent: 8, audio_video_player: 7, hosting: 5 }, t);
-    const names = [...node.querySelectorAll(".purp-row b")].map((b) => b.textContent);
-    expect(names).toEqual(["Advertising", "Analytics", "Social", "Consent tools", "Other"]);
-    expect(node.querySelectorAll(".purp-bar .purp-seg")).toHaveLength(5);
-    expect(node.querySelector(".purp-bar .purp-seg:last-child")!.classList.contains("s-misc")).toBe(true);
-    expect(node.querySelector(".purp-row:last-child .purp-val")!.textContent).toBe("12%");
   });
 });
 
@@ -45,10 +36,10 @@ describe("companyBlurb", () => {
 });
 
 describe("buildReachRows", () => {
-  it("says where it was seen and how many blocked, and links to the company", () => {
+  it("says how many blocked, with no line under the name, and links to the company", () => {
     const seenOn = [{ hostname: "jack-reacher.fandom.com", icon: span() }, { hostname: "www.linkedin.com", icon: span() }];
     const node = buildReachRows(document, [{ company: "Google", icon: span(), sites: 2, ofSites: 7, blocks: 1335, description: "", seenOn, url: "https://about.google/" }], t);
-    expect(node.querySelector(".rr-sub")!.textContent).toBe("On Fandom and LinkedIn");
+    expect(node.querySelector(".rr-sub")).toBeNull();
     expect(node.querySelector(".rr-pct b")!.textContent).toBe("1,335");
     const learn = node.querySelector<HTMLAnchorElement>(".rr-learn")!;
     expect(learn.textContent).toBe("Learn more about Google");
@@ -67,6 +58,5 @@ describe("buildReachRows", () => {
     site.click();
     expect(opened).toEqual(["www.fandom.com"]);
     expect(node.querySelector(".rr-site-more")!.textContent).toBe("and 40 more");
-    expect(node.querySelector(".rr-sub")!.textContent).toBe("On Fandom and 40 more");
   });
 });

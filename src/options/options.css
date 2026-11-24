@@ -483,23 +483,6 @@ ul.site-list li {
   font-weight: 700;
   line-height: 1;
 }
-/* A site with no icon gets its letter on one of six calm hues, picked
-   from its name, so a list of them is still easy to scan. */
-.site-icon[data-hue] {
-  border-color: transparent;
-  background: hsl(var(--mono-h) 28% 24%);
-  color: hsl(var(--mono-h) 55% 80%);
-}
-:root[data-theme="light"] .site-icon[data-hue] {
-  background: hsl(var(--mono-h) 45% 91%);
-  color: hsl(var(--mono-h) 45% 30%);
-}
-.site-icon[data-hue="0"] { --mono-h: 215; }
-.site-icon[data-hue="1"] { --mono-h: 175; }
-.site-icon[data-hue="2"] { --mono-h: 260; }
-.site-icon[data-hue="3"] { --mono-h: 35; }
-.site-icon[data-hue="4"] { --mono-h: 330; }
-.site-icon[data-hue="5"] { --mono-h: 200; }
 .site-icon.has-img {
   background: #fff;
   border-color: transparent;
@@ -4475,14 +4458,14 @@ body:has(#explainer:not([hidden])) .kai-guide { display: none; }
   filter: drop-shadow(0 0.5px 0.5px rgba(0, 0, 0, 0.12));
 }
 .site-icon.light-img { --plate: #3a3a44; }
-/* Monogram: white letter on its hue, lit from the top. */
-.site-icon[data-hue],
-:root[data-theme="light"] .site-icon[data-hue] {
-  background: linear-gradient(180deg, hsl(var(--mono-h) 62% 62%), hsl(var(--mono-h) 55% 46%));
-  color: #fff;
+/* Monogram for a site the browser has no icon for: its letter on a quiet
+   grey plate, so real logos carry the colour in a list. */
+.site-icon[data-letter] {
+  background: linear-gradient(180deg, var(--panel-3), color-mix(in srgb, var(--panel-3) 80%, var(--line-2)));
+  color: var(--muted);
   font-weight: 700;
   font-size: 0.85em;
-  box-shadow: var(--tile-shadow);
+  box-shadow: inset 0 0 0 0.5px var(--line-2);
 }
 /* Glyph tiles (glyphs.ts): blue, or red for danger. */
 .glyph-tile {
@@ -4852,7 +4835,7 @@ details.more.bk-import[open] > summary::after { transform: rotate(45deg); }
 .db-g4 { stroke: color-mix(in srgb, var(--blue-lt) 28%, var(--panel)); background: color-mix(in srgb, var(--blue-lt) 28%, var(--panel)); }
 .db-g-num { fill: var(--fg); font-size: 34px; font-weight: 700; text-anchor: middle; letter-spacing: -0.03em; }
 .db-g-unit { fill: var(--muted); font-size: 13px; text-anchor: middle; }
-.db-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; margin-top: 14px; }
+.db-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; max-width: 520px; margin: 14px auto 0; }
 .db-legend button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--fg); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
 .db-legend button:hover, .db-legend button:focus-visible { background: var(--panel-2); }
 .db-legend b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }

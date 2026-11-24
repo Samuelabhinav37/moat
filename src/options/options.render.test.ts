@@ -599,7 +599,7 @@ describe("Security: pages Moat stopped", () => {
     expect(folds.map((f) => f.querySelector("summary")?.textContent)).toEqual(["1 ad or tracker page never loaded", "1 page on a block list you or your organization set"]);
     // Your own list isn't Moat's to correct.
     expect(folds[1]!.querySelector(".stop-report")).toBeNull();
-    expect(document.getElementById("sec-stops-take")?.textContent).toBe("2 dangerous pages were stopped this week.");
+    expect(document.getElementById("sec-stops-take")?.textContent).toBe("2 dangerous pages");
   });
 });
 
@@ -634,7 +634,7 @@ describe("Security: Safety check", () => {
     await renderOptions({ enabled: true, disabledSites: [], customAllowedDomains: [] });
     const rows = [...document.querySelectorAll<HTMLElement>("#sec-check .check-row")];
     expect(rows.filter((r) => r.dataset.state === "warn")).toHaveLength(0);
-    expect(document.getElementById("sec-check-take")?.textContent).toBe("Everything that keeps you safe is on.");
+    expect(document.getElementById("sec-check-take")?.textContent).toBe("");
   });
 
   it("flags danger lists switched off, paused sites and Never block, with a fix for each", async () => {
@@ -698,7 +698,8 @@ describe("Sites: one row per site", () => {
     const rows = [...document.querySelectorAll<HTMLElement>("#s-rows .sr")];
     expect(rows).toHaveLength(1);
     expect(rows[0]!.querySelector(".sr-name")?.textContent).toBe("News");
-    expect(rows[0]!.querySelector(".sr-sub")?.textContent).toBe("15 ads · 33 trackers · 2 pop-ups");
+    // No line under the name: the kinds are in the opened panel.
+    expect(rows[0]!.querySelector(".sr-sub")).toBeNull();
     const open = rows[0]!.querySelector<HTMLButtonElement>(".sr-btn")!;
     open.click();
     expect(open.getAttribute("aria-expanded")).toBe("true");

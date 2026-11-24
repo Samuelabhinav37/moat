@@ -154,6 +154,8 @@ export function buildDayChart(doc: Document, days: ChartDay[], ariaLabel: string
 
 export interface GaugePart {
   label: string;
+  /** Hover text for the legend entry. */
+  title?: string;
   count: number;
   onPick?: () => void;
 }
@@ -208,6 +210,7 @@ export function buildGauge(doc: Document, parts: GaugePart[], unit: string): HTM
   parts.forEach((part, i) => {
     const item = el(doc, "button", "");
     item.type = "button";
+    if (part.title) item.title = part.title;
     item.append(el(doc, "i", `db-dot db-g${(i % 4) + 1}`), doc.createTextNode(part.label), el(doc, "b", "", n(part.count)));
     const light = (on: boolean) => lines.forEach((l) => l.classList.toggle("is-dim", on && l.dataset.part !== String(i)));
     item.addEventListener("mouseenter", () => light(true));

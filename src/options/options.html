@@ -126,7 +126,7 @@
           <div id="ov-tiles"></div>
           <div class="ov-card db-card" id="ov-chart-card"></div>
           <div class="ov-card ov-empty-block" id="ov-week-empty" hidden>
-            <p class="ov-empty" data-i18n="ovWeekEmpty">Nothing blocked yet this week. Browse a few sites and this fills in.</p>
+            <p class="ov-empty" data-i18n="ovWeekEmpty">Nothing blocked yet. Browse a few sites and this fills in.</p>
             <button type="button" class="ab-btn check-moat" data-i18n="ovCheckMoat">Check Moat is working</button>
           </div>
           <!-- Filled by renderOverviewTops; grey stand-ins until then. -->
@@ -150,7 +150,7 @@
             <div class="ins-list-box"><div id="t-who"><span class="skel-bar" aria-hidden="true"></span><span class="skel-bar" aria-hidden="true"></span><span class="skel-bar" aria-hidden="true" style="width: 60%"></span></div></div>
           </div>
           <div class="ov-card">
-            <div class="ttl"><h2 data-i18n="insPurposeTitle">Purpose</h2><p id="t-what-take"></p></div>
+            <div class="ttl"><h2 data-i18n="insPurposeTitle">Purpose</h2></div>
             <div id="t-what"></div>
           </div>
         </section>
@@ -162,11 +162,11 @@
         </section>
         <section class="sec ins-sec" data-page="security">
           <div class="ov-card">
-            <div class="ttl"><h2 data-i18n="checkTitle">Safety check</h2><p id="sec-check-take"></p></div>
+            <div class="ttl ttl-row"><h2 data-i18n="checkTitle">Safety check</h2><p id="sec-check-take"></p></div>
             <div class="check-rows" id="sec-check"></div>
           </div>
           <div class="ov-card">
-            <div class="ttl"><h2 data-i18n="insStoppedTitle">Pages Moat stopped</h2><p id="sec-stops-take"></p></div>
+            <div class="ttl ttl-row"><h2 data-i18n="insStoppedTitle">Pages Moat stopped</h2><p id="sec-stops-take"></p></div>
             <div id="sec-list"></div>
           </div>
         </section>
@@ -312,24 +312,6 @@
                     <a href="#" id="filter-check-updates" data-i18n="aboutCheckFixes">Check for filter fixes</a>
                   </div>
                   <div class="pgroups" id="filter-list-rows"></div>
-                </details>
-              </div>
-            </section>
-          </div>
-
-          <!-- Trackers -->
-          <div class="panel">
-            <section class="sec" data-page="trackers" id="t-all">
-              <div>
-                <details class="more" id="trackers-current">
-                  <summary data-i18n="advTrackersOnTab">On the tab you last used</summary>
-                  <div class="list-head">
-                    <span id="trackers-subhead" hidden></span>
-                    <a href="#" id="trackers-refresh" data-i18n="optionsTrackersRefresh">Refresh</a>
-                  </div>
-                  <p class="hint muted" id="trackers-unsupported" hidden data-i18n="optionsTrackersUnsupported">This detailed tracker list only works in Chrome for now. Firefox doesn't support it yet.</p>
-                  <div id="tracker-rows"></div>
-                  <p class="empty-state" id="trackers-empty" hidden data-i18n="optionsTrackersEmpty">No trackers found on the last tab you had open.</p>
                 </details>
               </div>
             </section>
