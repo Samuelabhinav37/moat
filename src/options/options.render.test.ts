@@ -799,6 +799,22 @@ describe("Overview: this week or last week", () => {
     expect(document.querySelectorAll("#ov-tiles .db-tile")[2]!.classList.contains("is-on")).toBe(true);
     expect(document.querySelector("#ov-chart-card h2")?.textContent).toBe("Pop-ups per day");
   });
+
+  it("averages only the days Moat has counted, and names a busiest day once there is a week", async () => {
+    await renderOptions(undefined, twoWeeks());
+    // 14 counted days of 280 blocks: 20 a day, not 280 spread over 30.
+    const stats = () => [...document.querySelectorAll("#ov-chart-card .db-stats > div")].map((d) => d.textContent);
+    expect(stats()[0]).toBe("Per day20");
+    expect(stats()).toHaveLength(2);
+  });
+
+  it("leaves out the busiest day for a new install", async () => {
+    const d = new Date();
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    await renderOptions(undefined, { usageStats: { days: { [date]: { date, total: 23, hostnames: [], signals: {}, companies: {}, kinds: { ads: 3, trackers: 20, popups: 0 } } } } });
+    const stats = [...document.querySelectorAll("#ov-chart-card .db-stats > div")].map((el) => el.textContent);
+    expect(stats).toEqual(["Per day23"]);
+  });
 });
 
 describe("Overview: the week in a sentence, and a calm sidebar", () => {

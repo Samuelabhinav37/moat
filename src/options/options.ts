@@ -2005,7 +2005,10 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
       return { value, label: i === range - 1 ? todayLabel : dayAgo(i).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), detail };
     });
     const sum = tile.days.reduce((a, b) => a + b, 0);
-    const busy = busiestWeekday(tile.days, today);
+    // Count from the first day Moat blocked anything, so a new install's
+    // average isn't spread over days it wasn't there.
+    const counted = range - Math.max(0, usage.sparkline.findIndex((n) => n > 0));
+    const busy = counted >= 7 ? busiestWeekday(tile.days.slice(-counted), today) : null;
     const stat = (label: string, value: string) => {
       const box = document.createElement("div");
       box.append(Object.assign(document.createElement("span"), { textContent: label }), Object.assign(document.createElement("b"), { textContent: value }));
@@ -2014,9 +2017,9 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
     const stats = document.createElement("div");
     stats.className = "db-stats";
     stats.append(
-      stat(tFallback("dbPerDay", "Per day"), Math.round(sum / range).toLocaleString()),
+      stat(tFallback("dbPerDay", "Per day"), Math.round(sum / counted).toLocaleString()),
       // 2024-01-07 was a Sunday, so 7 + busy is that weekday.
-      stat(tFallback("dbBusiestDay", "Busiest day"), busy === null ? "–" : new Date(2024, 0, 7 + busy).toLocaleDateString(undefined, { weekday: "long" }))
+      ...(busy === null ? [] : [stat(tFallback("dbBusiestDay", "Busiest day"), new Date(2024, 0, 7 + busy).toLocaleDateString(undefined, { weekday: "long" }))])
     );
     const head = document.createElement("div");
     head.className = "db-card-head";

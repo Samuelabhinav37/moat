@@ -212,8 +212,9 @@ async function sendFromOptions(browser, id, message) {
   await settings.goto(`chrome-extension://${id}/options.html#overview`);
   await sleep(1500);
   await settings.screenshot({ path: join(shots, "4-settings-overview.png") });
-  const weekTotal = await settings.$eval("#ov-week-total", (el) => el.textContent);
-  record("Settings Overview renders with this browser's counts", /\d/.test(weekTotal ?? ""), `week total ${weekTotal}`);
+  const blockedTile = await settings.$eval("#ov-tiles .db-num", (el) => el.textContent);
+  const bars = await settings.$$eval("#ov-chart-card .db-bar", (els) => els.length);
+  record("Settings Dashboard renders with this browser's counts", /\d/.test(blockedTile ?? "") && bars >= 7, `Blocked ${blockedTile}, ${bars} bars`);
   await settings.goto(`chrome-extension://${id}/options.html#about`);
   await sleep(1200);
   await settings.screenshot({ path: join(shots, "5-settings-about.png") });

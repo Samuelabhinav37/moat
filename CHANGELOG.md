@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.329
+
+### Fixed
+- **Honest daily numbers on a new install.** The chart's Per day counts only the days since Moat
+  first blocked something, not the whole range, and Busiest day shows once a week has been counted.
+
 ## 0.11.328
 
 ### Changed
