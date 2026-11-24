@@ -26,6 +26,13 @@ export const SIGNAL_KEYS: readonly UsageSignal[] = [
  * at local midnight. */
 export const RETENTION_DAYS = 14;
 
+/** Days older than RETENTION_DAYS move, slimmed by compactDay, into a
+ * separate history kept this long: enough for "last 30 days vs the 30
+ * before". It is written about once a day, so page-load writes stay small. */
+export const HISTORY_DAYS = 60;
+/** A compacted day keeps this many companies and sites. */
+export const COMPACT_TOP = 40;
+
 // Bounding, not precision -- see settingsPortability.ts's MAX_ARRAY_LENGTH /
 // cnameUncloak.ts's MAX_CACHE_ENTRIES for the same "cap it, don't try to be
 // clever about eviction" posture elsewhere in this codebase. A hostname (or
@@ -58,6 +65,9 @@ export interface UsageDay {
   hours?: number[];
   /** Tracker blocks by TrackerDB purpose. From 0.11.204. */
   purposes?: Record<string, number>;
+  /** Dangerous pages stopped that day. Only on compacted history days; recent
+   * days count them from pageStops. From 0.11.322. */
+  danger?: number;
 }
 
 /** Which list stopped a page, and what kind of stop it was (from 0.11.231;
@@ -71,6 +81,9 @@ export interface PageStop extends Partial<PageStopReason> {
   hostname: string;
   time: number;
 }
+
+/** Compacted days older than RETENTION_DAYS, by date (see compactDay). */
+export type UsageHistory = Record<string, UsageDay>;
 
 export interface UsageStatsState {
   days: Record<string, UsageDay>;
@@ -215,6 +228,53 @@ export function recordSignalEvent(
   });
 }
 
+/** A stop worth warning about. Ad pages and a block list you or your
+ * organization set aren't; a stop recorded before kinds were kept is. */
+export function isDangerStop(stop: Pick<PageStop, "kind">): boolean {
+  return !stop.kind || stop.kind === "danger" || stop.kind === "unknown" || stop.kind === "lookalike";
+}
+
+function topEntries<T>(record: Record<string, T> | undefined, size: (value: T) => number): [string, T][] {
+  return Object.entries(record ?? {})
+    .sort((a, b) => size(b[1]) - size(a[1]) || a[0].localeCompare(b[0]))
+    .slice(0, COMPACT_TOP);
+}
+
+/** A day slimmed for the long history: totals and kinds kept, the top
+ * companies and sites kept, signals and the full site list dropped. */
+export function compactDay(day: UsageDay, danger: number): UsageDay {
+  const hostCounts = Object.fromEntries(topEntries(day.hostCounts, (n) => n));
+  const hostKinds = day.hostKinds ? Object.fromEntries(Object.keys(hostCounts).flatMap((h) => (day.hostKinds![h] ? [[h, day.hostKinds![h]!]] : []))) : undefined;
+  return {
+    date: day.date,
+    total: day.total,
+    hostnames: Object.keys(hostCounts),
+    signals: {},
+    companies: Object.fromEntries(topEntries(day.companies, (c) => c.count).map(([name, c]) => [name, { count: c.count, hostnames: c.hostnames.slice(0, 3) }])),
+    ...(day.kinds ? { kinds: day.kinds } : {}),
+    hostCounts,
+    ...(hostKinds ? { hostKinds } : {}),
+    ...(day.purposes ? { purposes: day.purposes } : {}),
+    danger,
+  };
+}
+
+/** Moves days that are about to be pruned from `state` into `history`,
+ * compacted, and drops history older than HISTORY_DAYS. Returns `history`
+ * unchanged (same reference) when there was nothing to move or drop. */
+export function ageIntoHistory(state: UsageStatsState, history: UsageHistory, when: number): UsageHistory {
+  const cutoff = shiftDateKey(when, -RETENTION_DAYS);
+  const oldest = shiftDateKey(when, -HISTORY_DAYS);
+  const aging = Object.values(state.days).filter((day) => day.date < cutoff && day.date >= oldest);
+  const stale = Object.keys(history).some((date) => date < oldest);
+  if (aging.length === 0 && !stale) return history;
+  const danger = new Map<string, number>();
+  for (const stop of state.pageStops ?? []) if (isDangerStop(stop)) danger.set(dateKey(stop.time), (danger.get(dateKey(stop.time)) ?? 0) + 1);
+  const next: UsageHistory = Object.fromEntries(Object.entries(history).filter(([date]) => date >= oldest));
+  for (const day of aging) next[day.date] = compactDay(day, danger.get(day.date) ?? 0);
+  return next;
+}
+
 /** Drops any day older than RETENTION_DAYS -- date keys are lexicographically
  * ordered same as chronological, so this is a cheap string comparison.
  * Returns `state` unchanged (same reference) when nothing was actually
@@ -225,7 +285,9 @@ export function pruneOldDays(state: UsageStatsState, when: number): UsageStatsSt
   const cutoff = shiftDateKey(when, -RETENTION_DAYS);
   const entries = Object.entries(state.days);
   const stops = state.pageStops ?? [];
-  const keptStops = stops.filter((stop) => dateKey(stop.time) >= cutoff);
+  // Stops are capped at MAX_PAGE_STOPS anyway, so they can live as long as the history.
+  const stopCutoff = shiftDateKey(when, -HISTORY_DAYS);
+  const keptStops = stops.filter((stop) => dateKey(stop.time) >= stopCutoff);
   if (entries.every(([date]) => date >= cutoff) && keptStops.length === stops.length) return state;
   return {
     ...state,
@@ -250,17 +312,32 @@ function trailingDateKeys(when: number, count: number): string[] {
   return Array.from({ length: count }, (_, i) => shiftDateKey(when, i - (count - 1)));
 }
 
-export function summarize(state: UsageStatsState, when: number): UsageSummaryResponse {
+/** The numbers behind Settings. `range` is how many days, ending today, the
+ * totals, lists and charts cover (7, 14 or 30); the "previous" figures cover
+ * the same number of days before it. `history` adds the compacted days
+ * older than RETENTION_DAYS. Signals and companiesTrend stay 7 days. */
+export function summarize(recent: UsageStatsState, when: number, range = 7, history: UsageHistory = {}): UsageSummaryResponse {
+  const state: UsageStatsState = { ...recent, days: { ...history, ...recent.days } };
   const last7 = trailingDateKeys(when, 7);
+  const lastN = trailingDateKeys(when, range);
   const today = dayOrEmpty(state, last7[last7.length - 1]!);
 
   const lastWeekKey = shiftDateKey(when, -7);
-  const haveLastWeek = lastWeekKey in state.days;
-  const lastWeekSameWeekday = haveLastWeek ? { total: dayOrEmpty(state, lastWeekKey).total } : null;
+  const lastWeekSameWeekday = lastWeekKey in state.days ? { total: dayOrEmpty(state, lastWeekKey).total } : null;
 
-  const sparkline = last7.map((date) => dayOrEmpty(state, date).total);
+  const prevN = trailingDateKeys(shiftTime(when, -range), range);
+  // Days with no blocks aren't stored, so the earliest stored day is when counting began.
+  const earliest = Object.keys(state.days).sort()[0];
+  const havePrev = earliest !== undefined && earliest <= prevN[0]!;
+
+  const stopDanger = new Map<string, number>();
+  for (const stop of state.pageStops ?? []) if (isDangerStop(stop)) stopDanger.set(dateKey(stop.time), (stopDanger.get(dateKey(stop.time)) ?? 0) + 1);
+  const dangerOn = (date: string) => Math.max(stopDanger.get(date) ?? 0, state.days[date]?.danger ?? 0);
+
+  const sparkline = lastN.map((date) => dayOrEmpty(state, date).total);
+  const dailyDanger = lastN.map(dangerOn);
   const weekKinds = { ...NO_KINDS };
-  for (const date of last7) {
+  for (const date of lastN) {
     const kinds = dayOrEmpty(state, date).kinds;
     if (!kinds) continue;
     weekKinds.ads += kinds.ads;
@@ -290,7 +367,7 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
   }
 
   const companyTotals = new Map<string, { count: number; hostnames: Set<string> }>();
-  for (const date of last7) {
+  for (const date of lastN) {
     for (const [company, bucket] of Object.entries(dayOrEmpty(state, date).companies)) {
       const existing = companyTotals.get(company);
       if (existing) {
@@ -313,14 +390,13 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
   // else here needs.
   const companiesTrend = last7.map((date) => Object.keys(dayOrEmpty(state, date).companies).length);
 
-  const dailyKinds = last7.map((date) => ({ ...NO_KINDS, ...dayOrEmpty(state, date).kinds }));
-  const prev7 = trailingDateKeys(shiftTime(when, -7), 7);
+  const dailyKinds = lastN.map((date) => ({ ...NO_KINDS, ...dayOrEmpty(state, date).kinds }));
   let previousWeek: UsageSummaryResponse["previousWeek"] = null;
-  if (haveLastWeek) {
+  if (havePrev) {
     const kinds = { ...NO_KINDS };
     const companies = new Set<string>();
     let total = 0;
-    for (const date of prev7) {
+    for (const date of prevN) {
       const day = dayOrEmpty(state, date);
       total += day.total;
       if (day.kinds) {
@@ -334,22 +410,23 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
       total,
       kinds,
       companies: companies.size,
-      daily: prev7.map((date) => dayOrEmpty(state, date).total),
-      dailyKinds: prev7.map((date) => ({ ...NO_KINDS, ...dayOrEmpty(state, date).kinds })),
+      daily: prevN.map((date) => dayOrEmpty(state, date).total),
+      dailyKinds: prevN.map((date) => ({ ...NO_KINDS, ...dayOrEmpty(state, date).kinds })),
+      danger: prevN.reduce((sum, date) => sum + dangerOn(date), 0),
     };
   }
 
   const sites = new Set<string>();
   const siteCounts = new Map<string, number>();
   const purposes: Record<string, number> = {};
-  for (const date of last7) {
+  for (const date of lastN) {
     const day = dayOrEmpty(state, date);
     for (const hostname of day.hostnames) sites.add(hostname);
     for (const [hostname, count] of Object.entries(day.hostCounts ?? {})) siteCounts.set(hostname, (siteCounts.get(hostname) ?? 0) + count);
     for (const [purpose, count] of Object.entries(day.purposes ?? {})) purposes[purpose] = (purposes[purpose] ?? 0) + count;
   }
   const siteKinds = new Map<string, BlockKinds>();
-  for (const date of last7) {
+  for (const date of lastN) {
     for (const [hostname, k] of Object.entries(dayOrEmpty(state, date).hostKinds ?? {})) {
       const sum = siteKinds.get(hostname) ?? { ...NO_KINDS };
       sum.ads += k.ads;
@@ -368,7 +445,7 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
     .sort((a, b) => b.count - a.count || a.hostname.localeCompare(b.hostname))
     .slice(0, 20)
     .map((site) => ({ ...site, kinds: siteKinds.get(site.hostname) ?? null, companies: companiesBySite.get(site.hostname) ?? [] }));
-  const weekStart = last7[0]!;
+  const weekStart = lastN[0]!;
   const pageStops = (state.pageStops ?? [])
     .filter((stop) => dateKey(stop.time) >= weekStart)
     .reverse()
@@ -381,6 +458,8 @@ export function summarize(state: UsageStatsState, when: number): UsageSummaryRes
   for (const { hostnames } of companyTotals.values()) for (const hostname of hostnames) trackerSites.add(hostname);
 
   return {
+    range,
+    dailyDanger,
     today: { total: today.total, hostnameCount: today.hostnames.length },
     lastWeekSameWeekday,
     sparkline,

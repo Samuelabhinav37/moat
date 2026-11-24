@@ -769,7 +769,12 @@ export interface UsageSummaryResponse {
   /** The 7 days before this week, for "vs last week" and the Last week
    * chart. Null until 8 days of history exist. `daily` and `dailyKinds`
    * run oldest first, like sparkline and dailyKinds above. */
-  previousWeek: { total: number; kinds: BlockKinds; companies: number; daily: number[]; dailyKinds: BlockKinds[] } | null;
+  previousWeek: { total: number; kinds: BlockKinds; companies: number; daily: number[]; dailyKinds: BlockKinds[]; danger: number } | null;
+  /** Days the "week" fields cover, ending today: 7 by default, 14 or 30 when
+   * Settings asks (see summarize). From 0.11.322. */
+  range: number;
+  /** Dangerous pages stopped per day over the range, oldest first. */
+  dailyDanger: number[];
   /** Distinct sites with a block this week. */
   weekSiteCount: number;
   /** Sites with the most blocks this week (from 0.11.204 on), most first. */

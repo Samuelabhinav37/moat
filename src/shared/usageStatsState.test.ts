@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  COMPACT_TOP,
+  ageIntoHistory,
+  compactDay,
   recordPageStop,
   recordPurposes,
   EMPTY_STATE,
@@ -237,21 +240,74 @@ describe("Insights counters (0.11.204)", () => {
     state = recordPageStop(state, "paypa1-secure.top", at(10) + 5_000);
     state = recordPageStop(state, "free-robux.gift", at(11));
     expect(summarize(state, at(12)).pageStops.map((s) => s.hostname)).toEqual(["free-robux.gift", "paypa1-secure.top"]);
-    const later = pruneOldDays(state, at(12, 20));
-    expect(later.pageStops).toEqual([]);
+    // Stops last as long as the 60-day history, not the 14 detailed days.
+    expect(pruneOldDays(state, at(12, 20)).pageStops).toHaveLength(2);
+    expect(pruneOldDays(state, at(12, 70)).pageStops).toEqual([]);
   });
 
-  it("gives each day's kinds for the chart, and last week's totals once there are 8 days", () => {
+  it("gives each day's kinds for the chart, and last week's totals once the whole week before was counted", () => {
     let state = recordBlockKinds(EMPTY_STATE, { ads: 2, trackers: 1 }, at(10));
     expect(summarize(state, at(11)).dailyKinds[6]).toEqual({ ads: 2, trackers: 1, popups: 0 });
     expect(summarize(state, at(11)).previousWeek).toBeNull();
     state = recordBlockedTotal(state, "old.example", 9, at(10, -8));
+    // Counting began mid-week before: no comparison, it would be made up.
+    expect(summarize(state, at(11)).previousWeek).toBeNull();
+    state = recordBlockKinds(state, { ads: 0, trackers: 0, popups: 0 }, at(10, -13));
+    state = recordBlockedTotal(state, "first.example", 0, at(10, -13));
+    state = recordSignalEvent(state, "fingerprint", "first.example", 1, at(10, -13));
     state = recordBlockedTotal(state, "x.example", 1, at(10, -7));
     const prev = summarize(state, at(11)).previousWeek!;
     expect(prev).toMatchObject({ total: 10, kinds: { ads: 0, trackers: 0, popups: 0 }, companies: 0 });
     // Last week day by day, oldest first, for the Last week chart.
     expect(prev.daily).toEqual([0, 0, 0, 0, 0, 9, 1]);
     expect(prev.dailyKinds).toHaveLength(7);
+  });
+
+  it("covers 30 days from the compacted history, with the 30 before to compare", () => {
+    let recent = EMPTY_STATE;
+    for (let d = -59; d <= 0; d++) {
+      recent = recordBlockedTotal(recent, "fandom.com", 10, at(10, d));
+      recent = recordBlockKinds(recent, { ads: 6, trackers: 4 }, at(10, d), "fandom.com");
+      recent = recordCompanyMatches(recent, "fandom.com", { Google: 4 }, at(10, d));
+    }
+    recent = recordPageStop(recent, "paypa1-secure.top", at(10, -20), { list: "phishing-urls", kind: "danger" });
+    recent = recordPageStop(recent, "ads.example", at(10, -2), { list: "ads", kind: "ads" });
+    let history = {};
+    // Ages each day out the way the background writer does, one day at a time.
+    for (let d = -45; d <= 0; d++) history = ageIntoHistory(recent, history, at(10, d));
+    recent = pruneOldDays(recent, at(10));
+    expect(Object.keys(recent.days)).toHaveLength(15);
+    const s30 = summarize(recent, at(11), 30, history);
+    expect(s30.range).toBe(30);
+    expect(s30.sparkline).toHaveLength(30);
+    expect(s30.sparkline.every((n) => n === 10)).toBe(true);
+    expect(s30.weekKinds).toEqual({ ads: 180, trackers: 120, popups: 0 });
+    expect(s30.companiesThisWeek[0]).toMatchObject({ company: "Google", count: 120 });
+    expect(s30.topSites[0]).toMatchObject({ hostname: "fandom.com", count: 300 });
+    expect(s30.previousWeek?.total).toBe(300);
+    // Only the dangerous stop counts, on its own day.
+    expect(s30.dailyDanger.reduce((a, b) => a + b, 0)).toBe(1);
+    expect(s30.dailyDanger[9]).toBe(1);
+    // Signals keep their 7 days.
+    expect(s30.companiesTrend).toHaveLength(7);
+  });
+
+  it("compacts a day to its top companies and sites and drops history past 60 days", () => {
+    let state = EMPTY_STATE;
+    for (let i = 0; i < 60; i++) {
+      state = recordBlockedTotal(state, `s${i}.example`, i + 1, at(10, -20));
+      state = recordCompanyMatches(state, `s${i}.example`, { [`Co${i}`]: i + 1 }, at(10, -20));
+    }
+    const day = compactDay(state.days[dateKey(at(10, -20))]!, 2);
+    expect(Object.keys(day.companies)).toHaveLength(COMPACT_TOP);
+    expect(day.companies.Co59).toEqual({ count: 60, hostnames: ["s59.example"] });
+    expect(Object.keys(day.hostCounts!)).toHaveLength(COMPACT_TOP);
+    expect(day.signals).toEqual({});
+    expect(day.danger).toBe(2);
+    const history = ageIntoHistory(state, {}, at(10));
+    expect(Object.keys(history)).toEqual([dateKey(at(10, -20))]);
+    expect(ageIntoHistory(EMPTY_STATE, history, at(10))).toBe(history);
+    expect(ageIntoHistory(EMPTY_STATE, history, at(10, 45))).toEqual({});
   });
 
   it("lists up to eight sites for each company, most blocks first", () => {

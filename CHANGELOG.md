@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.322
+
+### Changed
+- **Settings can look back 30 days.** Days older than two weeks are kept on your device in a
+  slimmer form (totals, top companies and sites, dangerous pages) for 60 days, so Settings can
+  compare the last 30 days with the 30 before. Nothing is sent.
+
 ## 0.11.320
 
 ### Added

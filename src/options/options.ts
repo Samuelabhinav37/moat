@@ -9,6 +9,7 @@ import { isSupported as isCnameUncloakChromeSupported } from "../background/cnam
 import { detectPreset, isGroupOn, presetDifference, presetPatch, type PresetName } from "../shared/filterPresets";
 import { summarizeFilterLists, type RulesetManifestEntry } from "../shared/rulesetManifest";
 import { getUsageSummary } from "../background/usageStats";
+import { isDangerStop } from "../shared/usageStatsState";
 import { applyLongList, type LongListLabels } from "./longList";
 import { buildSiteIcon, faviconUrl } from "./siteIcon";
 import { buildGlyphTile, stopGlyph, type GlyphName } from "./glyphs";
@@ -2019,12 +2020,6 @@ function renderSecurityDot(usage: UsageSummaryResponse): void {
   }
   const onSecurity = pageFromHash(location.hash) === "security";
   dot.hidden = onSecurity || !usage.pageStops.some((stop) => isDangerStop(stop) && stop.time > seen);
-}
-
-/** A stop worth warning about. Ad pages and a block list you or your
- * organization set aren't; a stop recorded before kinds were kept is. */
-function isDangerStop(stop: UsageSummaryResponse["pageStops"][number]): boolean {
-  return !stop.kind || stop.kind === "danger" || stop.kind === "unknown" || stop.kind === "lookalike";
 }
 
 function markSecuritySeen(): void {

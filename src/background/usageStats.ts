@@ -6,6 +6,7 @@
 import browser from "webextension-polyfill";
 import {
   EMPTY_STATE,
+  ageIntoHistory,
   pruneOldDays,
   recordBlockKinds as recordBlockKindsPure,
   recordBlockedTotal as recordBlockedTotalPure,
@@ -14,16 +15,25 @@ import {
   recordPurposes as recordPurposesPure,
   recordSignalEvent as recordSignalEventPure,
   summarize,
+  type UsageHistory,
   type UsageStatsState,
 } from "../shared/usageStatsState";
 import type { BlockKinds, UsageSignal, UsageSummaryResponse } from "../types";
 import type { PageStopReason } from "../shared/usageStatsState";
 
 const USAGE_STATS_KEY = "usageStats";
+/** Compacted days older than the 14 kept in USAGE_STATS_KEY. Its own key so
+ * the write after every page load doesn't carry it. */
+const USAGE_HISTORY_KEY = "usageHistory";
 
 async function readState(): Promise<UsageStatsState> {
   const stored = await browser.storage.local.get(USAGE_STATS_KEY);
   return (stored[USAGE_STATS_KEY] as UsageStatsState | undefined) ?? EMPTY_STATE;
+}
+
+async function readHistory(): Promise<UsageHistory> {
+  const stored = await browser.storage.local.get(USAGE_HISTORY_KEY);
+  return (stored[USAGE_HISTORY_KEY] as UsageHistory | undefined) ?? {};
 }
 
 // Same single-file-queue reasoning as settings.ts's `pending`: a rapid
@@ -63,7 +73,17 @@ export function flushUsageStats(): Promise<void> {
     if (batch.length === 0) return;
     const current = await readState();
     let next = current;
-    for (const { updater, when } of batch) next = pruneOldDays(updater(next, when), when);
+    for (const { updater, when } of batch) {
+      const updated = updater(next, when);
+      const pruned = pruneOldDays(updated, when);
+      // A day about to be pruned goes into the long history first (about once a day).
+      if (pruned !== updated) {
+        const history = await readHistory();
+        const aged = ageIntoHistory(updated, history, when);
+        if (aged !== history) await browser.storage.local.set({ [USAGE_HISTORY_KEY]: aged });
+      }
+      next = pruned;
+    }
     if (next !== current) await browser.storage.local.set({ [USAGE_STATS_KEY]: next });
   });
   pending = result.catch(() => {});
@@ -98,8 +118,9 @@ export function recordSignalEvent(signal: UsageSignal, hostname: string, count =
   return mutate((state, when) => recordSignalEventPure(state, signal, hostname, count, when));
 }
 
-export async function getUsageSummary(): Promise<UsageSummaryResponse> {
+/** `range`: days the totals and lists cover, ending today (7, 14 or 30). */
+export async function getUsageSummary(range = 7): Promise<UsageSummaryResponse> {
   await flushUsageStats().catch(() => {});
-  const state = await readState();
-  return summarize(state, Date.now());
+  const [state, history] = await Promise.all([readState(), range > 7 ? readHistory() : Promise.resolve({})]);
+  return summarize(state, Date.now(), range, history);
 }
