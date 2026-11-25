@@ -4404,3 +4404,17 @@ details.more.bk-import[open] > summary::after { transform: rotate(45deg); }
 .db-more .db-i { stroke-width: 3; }
 @media (max-width: 900px) { .db-pair { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .db-gauge line { transition: none; } }
+
+/* ---------- 0.11.330: no blue on the Dashboard parts; greys from the text colour ---------- */
+.db-tile.is-on { border-color: color-mix(in srgb, var(--fg) 45%, transparent); background: var(--panel-2); }
+.db-tile.is-on .db-name { color: var(--fg); }
+.db-pick:focus-visible, .db-bar:focus-visible { outline-color: var(--fg); }
+.db-bar { background: var(--fg); opacity: 0.22; }
+.db-bar.is-today, .db-bar:hover, .db-bar:focus-visible { opacity: 0.8; }
+.db-share { background: var(--fg); opacity: 0.28; }
+.db-card-head .db-all { color: var(--muted); }
+.db-card-head .db-all:hover { color: var(--fg); text-decoration: none; }
+.db-g1 { stroke: color-mix(in srgb, var(--fg) 85%, var(--panel)); background: color-mix(in srgb, var(--fg) 85%, var(--panel)); }
+.db-g2 { stroke: color-mix(in srgb, var(--fg) 55%, var(--panel)); background: color-mix(in srgb, var(--fg) 55%, var(--panel)); }
+.db-g3 { stroke: color-mix(in srgb, var(--fg) 32%, var(--panel)); background: color-mix(in srgb, var(--fg) 32%, var(--panel)); }
+.db-g4 { stroke: color-mix(in srgb, var(--fg) 18%, var(--panel)); background: color-mix(in srgb, var(--fg) 18%, var(--panel)); }

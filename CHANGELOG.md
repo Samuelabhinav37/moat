@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.330
+
+### Changed
+- **No blue on the Dashboard.** The picked tile, the chart, the purpose ring, the share bars and
+  Show all use greys from the text colour. Red stays for dangerous pages.
+
 ## 0.11.329
 
 ### Fixed
