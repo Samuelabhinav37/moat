@@ -127,6 +127,28 @@ button { cursor: pointer; }
 .swap { opacity: 0; filter: blur(8px); }
 [data-fade] { transition: opacity .3s, filter .3s; }
 
+
+/* popup: Kai, one sentence, one button */
+.pops { display: flex; gap: 40px; justify-content: center; padding: 56px 24px; background: #e4e6e9; border-radius: 14px; }
+.pop { width: 340px; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.04); overflow: hidden; display: flex; flex-direction: column; }
+.pop-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 0; color: var(--quiet); font-size: 13px; }
+.pop-top .logo { font-size: 15px; gap: 7px; color: var(--ink); }
+.pop-top .logo svg { width: 18px; height: 18px; }
+.pop-body { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 24px 24px; }
+.pop .kai { --kai-w: 76px; margin-bottom: 18px; }
+.pop h3 { font: 300 28px/1.15 var(--sans); letter-spacing: -.025em; }
+.pop .host { margin-top: 6px; color: var(--quiet); font-size: 14px; }
+.pop .act { margin-top: 22px; height: 40px; padding: 0 20px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; transition: background .25s, box-shadow .25s; }
+.pop .act:hover { background: var(--fill); box-shadow: none; }
+.pop.off .act { background: var(--ink); color: #fff; box-shadow: none; }
+.pop .help { margin-top: 12px; font-size: 13px; color: var(--quiet); }
+.pop .help:hover { color: var(--ink); }
+.pop-foot { text-decoration: none; margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--quiet); }
+.pop-foot:hover { color: var(--ink); background: #fafafa; }
+.pop-foot svg { width: 14px; height: 14px; }
+.pop h3, .pop .host { transition: opacity .3s, filter .3s; }
+.pop.swap h3, .pop.swap .host { opacity: 0; filter: blur(6px); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .hero { transform: none !important; filter: none !important; } }
 </style>
 </head>
@@ -229,6 +251,41 @@ button { cursor: pointer; }
           <div class="rows"><div class="row"><span>Block ads here</span><button class="sw" role="switch" aria-checked="true"></button></div></div>
         </div>
       </div>
+    </div>
+  </section>
+  <section id="popup">
+    <div class="note" style="margin-bottom:24px"><h1>Popup</h1><p>Kai, one sentence about this page, one button. When only one kind was blocked the sentence names it. Press the button to see Kai go to sleep.</p></div>
+    <div class="pops">
+    <div class="pop" data-pop>
+      <div class="pop-top"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+      <div class="pop-body">
+        <div class="kai-slot"></div>
+        <h3>2 trackers blocked</h3><p class="host">google.com</p>
+        <button class="act" data-pop-toggle>Turn off for this site</button>
+        <button class="help">Something not right?</button>
+      </div>
+      <a class="pop-foot" href="#home"><span>9,163 this week</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="pop" data-pop>
+      <div class="pop-top"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+      <div class="pop-body">
+        <div class="kai-slot"></div>
+        <h3>Nothing to block</h3><p class="host">wikipedia.org</p>
+        <button class="act" data-pop-toggle>Turn off for this site</button>
+        <button class="help">Something not right?</button>
+      </div>
+      <a class="pop-foot" href="#home"><span>9,163 this week</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="pop off" data-pop>
+      <div class="pop-top"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+      <div class="pop-body">
+        <div class="kai-slot"></div>
+        <h3>Moat is off here</h3><p class="host">reddit.com</p>
+        <button class="act" data-pop-toggle>Turn back on</button>
+        <button class="help">Something not right?</button>
+      </div>
+      <a class="pop-foot" href="#home"><span>9,163 this week</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+    </div>
     </div>
   </section>
 </div>
@@ -366,6 +423,25 @@ function showKind(t) {
     chart($("[data-plot2]"), $("[data-axis2]"), KIND_DAYS[name]);
   }, 220);
 }
+
+// Popup: Kai is fully alive (floats, breathes, looks at the pointer) and says hello on open
+document.querySelectorAll("[data-pop]").forEach((pop) => {
+  const kai = window.Kai?.(pop.querySelector(".kai-slot"), { src: "../../../src/ui/characters/", imgWidth: 160, auto: true });
+  const off = () => pop.classList.contains("off");
+  if (off()) kai?.setMood("asleep"); else setTimeout(() => kai?.react("hello"), 600);
+  const was = [pop.querySelector("h3").textContent, pop.querySelector(".host").textContent];
+  pop.querySelector("[data-pop-toggle]").addEventListener("click", (e) => {
+    pop.classList.add("swap");
+    setTimeout(() => {
+      pop.classList.toggle("off");
+      const h = pop.querySelector("h3");
+      h.textContent = off() ? "Moat is off here" : (was[0] === "Moat is off here" ? "Nothing to block" : was[0]);
+      e.target.textContent = off() ? "Turn back on" : "Turn off for this site";
+      if (off()) kai?.setMood("asleep"); else { kai?.setMood("happy", 1500); kai?.do("hop"); }
+      pop.classList.remove("swap");
+    }, 250);
+  });
+});
 paintHome();
 showKind($('[data-t="Trackers"]'));
 showSite(SITES[0]);
