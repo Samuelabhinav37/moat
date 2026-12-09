@@ -189,6 +189,36 @@ details p { animation: focusIn .45s var(--ease) both; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; filter: none; transform: none; }
 }
+
+/* ---------- round 2c ---------- */
+/* Home: the headline and Kai side by side, on one line, centred together */
+.hero { justify-content: center; gap: 28px; }
+.hero .kai { --kai-w: 118px; margin-top: -54px; }
+.hero-text { display: flex; flex-direction: column; }
+.hero-text .seg { align-self: flex-start; }
+
+/* bars: fine diagonal lines instead of a flat grey; the latest day is solid */
+.bars i, .spark i {
+  opacity: 1;
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.2px, transparent 1.2px 6px);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.bars i:last-child { background: var(--ink); }
+.spark i { box-shadow: inset 0 0 0 1px rgba(0,0,0,.45); background: repeating-linear-gradient(135deg, rgba(0,0,0,.45) 0 1px, transparent 1px 4px); }
+.bars i:hover { background: var(--ink); }
+
+/* detail: close button, and the four kinds as tabs with a sliding line */
+.closebtn { width: 44px; height: 44px; margin-right: -10px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); box-shadow: 0 0 0 1px var(--line); transition: box-shadow .3s var(--ease), transform .3s var(--ease); }
+.closebtn:hover { box-shadow: 0 0 0 1px var(--ink); transform: rotate(90deg); }
+.closebtn .ic { width: 18px; height: 18px; }
+.kinds { position: relative; display: flex; gap: 36px; width: 100%; max-width: 1120px; margin: 28px auto 0; padding: 0 32px; border-bottom: 1px solid var(--line); }
+.kinds button { padding: 0 0 14px; color: var(--quiet); font-size: 15px; transition: color .25s; }
+.kinds button:hover, .kinds button[aria-current="page"] { color: var(--ink); }
+.kinds-line { position: absolute; bottom: -1px; left: 0; height: 2px; background: var(--ink); transition: transform .45s var(--ease), width .45s var(--ease); }
+.panel h1 { margin-top: 0; }
+.panel .say { font-size: 17px; }
+[data-detail-name], [data-detail-n], [data-detail-say] { transition: opacity .3s, filter .3s; }
+.swap { opacity: 0; filter: blur(8px); }
 </style>
 </head>
 <body>
@@ -256,6 +286,17 @@ details p { animation: focusIn .45s var(--ease) both; }
   <section id="detail">
     <div class="window">
       <div class="chrome"><span></span><span></span><span></span><em>Moat: Trackers</em></div>
+      <div class="appbar">
+        <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg><span class="wm">MOAT</span></span>
+        <button class="closebtn" aria-label="Close" data-jump="home"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <nav class="kinds" aria-label="What Moat stopped">
+        <button data-k="Ads" data-n="1,378 stopped this week" data-say="Ads Moat removed before the page showed them.">Ads</button>
+        <button data-k="Trackers" data-n="672 stopped this week" data-say="Trackers follow you from site to site. Moat stops them." aria-current="page">Trackers</button>
+        <button data-k="Pop-ups" data-n="54 stopped this week" data-say="Tabs a site tried to open on its own. Moat kept them shut.">Pop-ups</button>
+        <button data-k="Scam sites" data-n="2 stopped this week" data-say="Sites that try to steal passwords or card details. Moat warned you first.">Scam sites</button>
+        <span class="kinds-line" aria-hidden="true"></span>
+      </nav>
       <div class="detail">
         <div class="gallery">
           <div class="tile">
@@ -275,15 +316,14 @@ details p { animation: focusIn .45s var(--ease) both; }
           </div>
         </div>
         <aside class="panel">
-          <button class="back" data-jump="home"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Home</button>
-          <h1>Trackers</h1>
-          <p class="count">672 stopped this week</p>
-          <p class="say">Hidden parts of a page that note what you read and buy, so companies can follow you from site to site. Moat stops them before they load.</p>
+          <h1 data-detail-name>Trackers</h1>
+          <p class="count" data-detail-n>672 stopped this week</p>
+          <p class="say" data-detail-say>Trackers follow you from site to site. Moat stops them.</p>
           <span class="seg" role="radiogroup"><button role="radio" aria-checked="true">This week</button><button role="radio" aria-checked="false">This month</button></span>
           <div class="rows">
             <div class="row"><span>Block trackers</span><button class="sw" role="switch" aria-checked="true"></button></div>
-            <details><summary>What Moat does</summary><p>It checks each part of a page against lists of known trackers and stops the ones on them. The page still loads.</p></details>
-            <details><summary>Will sites break?</summary><p>Almost never. If one does, open Moat on that site and choose Something not right.</p></details>
+            <details><summary>What Moat does</summary><p>It stops known trackers. The page still loads.</p></details>
+            <details><summary>Will sites break?</summary><p>Almost never. If one does, open Moat and press Something not right.</p></details>
           </div>
         </aside>
       </div>
@@ -437,6 +477,18 @@ list.addEventListener("click", (e) => {
 renderAllowed(false);
 paint();
 addEventListener("resize", () => { placePill($("[data-period]")); placeMark(); });
+
+// ---------- round 2c: detail tabs ----------
+function placeLine() { const on = document.querySelector('.kinds [aria-current="page"]'), line = document.querySelector(".kinds-line"); if (on && line) { line.style.width = on.offsetWidth + "px"; line.style.transform = `translateX(${on.offsetLeft}px)`; } }
+document.querySelector(".kinds").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll(".kinds button").forEach((x) => x.toggleAttribute("aria-current", x === b)); b.setAttribute("aria-current", "page");
+  placeLine();
+  const els = ["[data-detail-name]", "[data-detail-n]", "[data-detail-say]"].map((q) => $(q));
+  els.forEach((el) => el.classList.add("swap"));
+  setTimeout(() => { els[0].textContent = b.dataset.k; els[1].textContent = b.dataset.n; els[2].textContent = b.dataset.say; els.forEach((el) => el.classList.remove("swap")); regrow($("[data-bars2]")); }, 260);
+});
+placeLine(); addEventListener("resize", placeLine);
 window.Kai?.(document.getElementById("kai-home"), { src: "../../../src/ui/characters/", imgWidth: 320, auto: true });
 </script>
 </body>
