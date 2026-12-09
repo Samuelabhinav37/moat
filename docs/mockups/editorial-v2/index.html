@@ -203,7 +203,6 @@ details p { animation: focusIn .45s var(--ease) both; }
   background: repeating-linear-gradient(135deg, var(--ink) 0 1.2px, transparent 1.2px 6px);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
-.bars i:last-child { background: var(--ink); }
 .spark i { box-shadow: inset 0 0 0 1px rgba(0,0,0,.45); background: repeating-linear-gradient(135deg, rgba(0,0,0,.45) 0 1px, transparent 1px 4px); }
 .bars i:hover { background: var(--ink); }
 
@@ -219,6 +218,36 @@ details p { animation: focusIn .45s var(--ease) both; }
 .panel .say { font-size: 17px; }
 [data-detail-name], [data-detail-n], [data-detail-say] { transition: opacity .3s, filter .3s; }
 .swap { opacity: 0; filter: blur(8px); }
+
+/* ---------- round 3: charts ---------- */
+.chart { display: flex; flex-direction: column; flex: 1; margin-top: 20px; }
+.readout { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; row-gap: 4px; min-height: 64px; padding-right: 32px; }
+.readout.in { animation: focusIn .35s var(--ease) both; }
+.readout b { font: 400 18px/1.3 var(--sans); grid-column: 1 / -1; }
+.readout span { color: var(--quiet); grid-column: 1; }
+.readout em { font-style: normal; font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--fill); justify-self: start; }
+.readout em.up { background: var(--ink); color: #fff; }
+.readout small { grid-column: 1 / -1; color: var(--quiet); font-size: 13px; }
+.unpin { position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 17px; line-height: 1; }
+.unpin:hover { color: var(--ink); }
+.plot { position: relative; flex: 1; min-height: 170px; margin-top: 16px; }
+.plot .bars { position: absolute; inset: 0; margin: 0; min-height: 0; gap: 6px; }
+.cbar { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0; border-radius: 6px; }
+.cbar i { display: block; width: 100%; max-width: 48px; height: var(--h); border-radius: 4px 4px 0 0; transform-origin: bottom;
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.2px, transparent 1.2px 6px); box-shadow: inset 0 0 0 1px var(--ink);
+  transition: opacity .25s, background .25s; }
+.bars.grow .cbar i { animation: grow .7s var(--ease) both; }
+.bars.many .cbar i { max-width: 20px; }
+.cbar.on i { background: var(--ink); }
+.bars.picking .cbar:not(.on) i { opacity: .35; }
+.cbar:hover i { opacity: 1 !important; }
+.cbar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cbar[aria-pressed="true"] i { background: var(--ink); }
+.avg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(0,0,0,.45); z-index: 1; pointer-events: none; transition: bottom .5s var(--ease); }
+.avg span { position: absolute; right: 0; bottom: 4px; padding: 1px 8px; border-radius: 99px; background: var(--paper); color: var(--quiet); font-size: 12px; }
+.axis.week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.gallery .tile { min-height: 420px; }
+.open { padding: 0; }
 </style>
 </head>
 <body>
@@ -254,12 +283,11 @@ details p { animation: focusIn .45s var(--ease) both; }
         <div class="screen">
           <div class="bento-wrap">
             <div class="bento">
-              <button class="tile big reveal" data-jump="detail" aria-label="Open Ads">
-                <div class="tile-top"><h3 data-big-name>Ads</h3><span class="open">Open<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>
+              <div class="tile big reveal">
+                <div class="tile-top"><h3 data-big-name>Ads</h3><button class="open" data-jump="detail">Open<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
                 <div class="n" data-big-n>1,378</div>
-                <div class="bars" data-bars></div>
-                <div class="axis" data-axis></div>
-              </button>
+                <div class="chart" data-chart="home"></div>
+              </div>
               <button class="tile small reveal" data-jump="detail"><div class="k">Busiest day</div><div class="v" data-busy>Tuesday</div><div class="spark" data-spark1></div></button>
               <button class="tile small reveal" data-jump="detail"><div class="k">Most on</div><div class="v">Simplyrecipes</div><div class="spark" data-spark2></div></button>
               <button class="tile small reveal" data-jump="detail"><div class="k">Each day</div><div class="v" data-avg>About 197</div><div class="spark" data-spark3></div></button>
@@ -300,9 +328,8 @@ details p { animation: focusIn .45s var(--ease) both; }
       <div class="detail">
         <div class="gallery">
           <div class="tile">
-            <div class="tile-top"><h3>Trackers each day</h3><span class="open">This week</span></div>
-            <div class="bars" data-bars2></div>
-            <div class="axis"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+            <div class="tile-top"><h3 data-detail-chart-h>Trackers each day</h3><span class="open">This week</span></div>
+            <div class="chart" data-chart="detail"></div>
           </div>
           <div class="tile">
             <div class="tile-top"><h3>Where they tried most</h3></div>
@@ -383,17 +410,94 @@ const KINDS = { ads: ["Ads", "1,378", 1], trk: ["Trackers", "672", .5], pop: ["P
 let period = "week", kind = "ads";
 const $ = (s) => document.querySelector(s);
 const bars = (el, vals) => { const m = Math.max(...vals); el.replaceChildren(...vals.map((v) => { const i = document.createElement("i"); i.style.height = Math.max(2, v / m * 100) + "%"; return i; })); };
+// ---------- round 3: bars that answer questions ----------
+// Research: say the takeaway in words, draw the usual level as a line, pick out one bar
+// instead of colouring them all, and let a tapped bar explain itself (Screen Time).
+const DETAIL = { "Ads": [210, 388, 302, 260, 341, 290, 313], "Trackers": [92, 120, 96, 81, 104, 88, 91], "Pop-ups": [6, 11, 8, 5, 9, 7, 8], "Scam sites": [0, 1, 0, 0, 1, 0, 0] };
+const TOP = ["Simplyrecipes", "Daily Mail", "Weather", "YouTube", "CNN", "Fandom", "Reddit"];
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+function dayName(i, n, long) {
+  if (n === 7) return long ? WEEKDAYS[i] : WEEKDAYS[i].slice(0, 3);
+  const d = new Date(2026, 11, 9); d.setDate(d.getDate() - (n - 1 - i));
+  return d.toLocaleDateString(undefined, long ? { weekday: "long", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
+}
+function chart(el, { values, prev, unit, period }) {
+  const n = values.length, sum = values.reduce((a, b) => a + b, 0), avg = sum / n, max = Math.max(1, ...values);
+  const top = values.indexOf(Math.max(...values));
+  const change = prev ? Math.round((sum - prev) / prev * 100) : 0;
+  const one = unit.replace(/s$/, "");
+  el.innerHTML = "";
+  const read = document.createElement("div"); read.className = "readout"; read.setAttribute("aria-live", "polite");
+  const plot = document.createElement("div"); plot.className = "plot";
+  const line = document.createElement("div"); line.className = "avg"; line.style.bottom = (avg / max * 100) + "%";
+  const tag = document.createElement("span"); tag.textContent = "Usual " + Math.round(avg).toLocaleString(); line.append(tag);
+  const row = document.createElement("div"); row.className = "bars grow" + (n > 7 ? " many" : ""); row.setAttribute("role", "group"); row.setAttribute("aria-label", unit + " each day");
+  const axis = document.createElement("div"); axis.className = "axis";
+  let pinned = null;
+  const btns = values.map((v, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cbar";
+    b.style.setProperty("--h", Math.max(1.5, v / max * 100) + "%");
+    b.setAttribute("aria-label", `${dayName(i, n, true)}: ${v.toLocaleString()} ${v === 1 ? one : unit}`);
+    b.append(document.createElement("i"));
+    b.addEventListener("pointerenter", () => { if (pinned === null) show(i, true); });
+    b.addEventListener("pointerleave", () => { if (pinned === null) show(null); });
+    b.addEventListener("focus", () => { if (pinned === null) show(i, true); });
+    b.addEventListener("click", () => { pinned = pinned === i ? null : i; show(pinned); });
+    b.addEventListener("keydown", (e) => {
+      const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
+      if (to !== null && btns[to]) { e.preventDefault(); btns[to].focus(); if (pinned !== null) { pinned = to; show(to); } }
+      if (e.key === "Escape") { pinned = null; show(null); }
+    });
+    return b;
+  });
+  row.append(...btns);
+  const ticks = n === 7 ? values.map((_, i) => dayName(i, n)) : [dayName(0, n), dayName(Math.floor(n / 2), n), "Today"];
+  axis.className = "axis" + (n === 7 ? " week" : "");
+  axis.append(...ticks.map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+  plot.append(line, row);
+  el.append(read, plot, axis);
+  function show(i, preview) {
+    btns.forEach((b, j) => { b.classList.toggle("on", j === (i ?? top)); b.setAttribute("aria-pressed", String(j === pinned)); });
+    row.classList.toggle("picking", i !== null);
+    read.classList.remove("in"); void read.offsetWidth; read.classList.add("in");
+    if (i === null) {
+      // the takeaway, in words: the standout day and the trend
+      const trend = change === 0 ? "About the same as last " + (period === "week" ? "week" : "month") : `${Math.abs(change)}% ${change > 0 ? "more" : "fewer"} than last ${period === "week" ? "week" : "month"}`;
+      read.innerHTML = "";
+      read.append(
+        Object.assign(document.createElement("b"), { textContent: max <= 1 && sum <= 2 ? `Quiet ${period}` : `${dayName(top, n, true)} had the most` }),
+        Object.assign(document.createElement("span"), { textContent: trend }),
+        Object.assign(document.createElement("small"), { textContent: "Tap a bar for that day" })
+      );
+      return;
+    }
+    const v = values[i], diff = Math.round(v - avg);
+    const vs = Math.abs(diff) < Math.max(1, avg * 0.05) ? "A usual day" : `${Math.abs(diff).toLocaleString()} ${diff > 0 ? "more" : "fewer"} than usual`;
+    read.innerHTML = "";
+    const big = document.createElement("b"); big.textContent = `${v.toLocaleString()} ${v === 1 ? one : unit}`;
+    const when = document.createElement("span"); when.textContent = dayName(i, n, true);
+    const cmp = document.createElement("em"); cmp.className = diff > 0 ? "up" : "down"; cmp.textContent = vs;
+    read.append(big, when, cmp);
+    if (v > 0) read.append(Object.assign(document.createElement("small"), { textContent: "Most on " + TOP[i % TOP.length] }));
+    if (!preview && pinned !== null) {
+      const x = document.createElement("button"); x.className = "unpin"; x.setAttribute("aria-label", "Back to the week"); x.textContent = "×";
+      x.addEventListener("click", () => { pinned = null; show(null); btns[i].focus(); });
+      read.append(x);
+    }
+  }
+  show(null);
+}
+
 let paint = function () {
   const d = DATA[period], k = KINDS[kind];
   $("[data-total]").textContent = d.total + " ads blocked";
   $("[data-big-name]").textContent = k[0];
   $("[data-big-n]").textContent = k[1];
   $(".side .pill").textContent = "Open " + k[0];
-  bars($("[data-bars]"), d.days.map((v, i) => Math.max(0, v * k[2] + (kind === "scam" ? (i % 3 === 0 ? 1 : 0) : 0))));
-  $("[data-axis]").replaceChildren(...d.axis.map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+  const vals = d.days.map((v, i) => Math.round(Math.max(0, v * k[2] + (kind === "scam" ? (i % 3 === 0 ? 1 : 0) : 0))));
+  chart($('[data-chart="home"]'), { values: vals, prev: Math.round(vals.reduce((a, b) => a + b, 0) * 0.89), unit: k[0].toLowerCase(), period });
   bars($("[data-spark1]"), [3,5,4,6,8,5,4]); bars($("[data-spark2]"), [9,7,5,4,3,2,2]); bars($("[data-spark3]"), [4,5,5,6,5,6,6]);
 }
-bars($("[data-bars2]"), [92, 120, 96, 81, 104, 88, 91]);
 document.addEventListener("click", (e) => {
   const r = e.target.closest("[data-p]"); if (r) { period = r.dataset.p; r.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === r))); paint(); }
   const o = e.target.closest(".opt"); if (o) { kind = o.dataset.kind; document.querySelectorAll(".opt").forEach((b) => b.setAttribute("aria-selected", String(b === o))); paint(); }
@@ -426,7 +530,7 @@ paint = function () {
   basePaint();
   countTo($("[data-total]"), num(DATA[period].total));
   countTo($("[data-big-n]"), num(KINDS[kind][1]));
-  regrow($("[data-bars]"));
+  regrow($('[data-chart="home"] .bars'));
   placePill($("[data-period]")); placeMark();
 };
 
@@ -435,7 +539,7 @@ const io = new IntersectionObserver((entries) => entries.forEach((en) => {
   if (!en.isIntersecting) return;
   const all = [...document.querySelectorAll(".reveal")]; const i = all.indexOf(en.target);
   en.target.style.transitionDelay = (i * 0.07) + "s"; en.target.classList.add("in");
-  if (en.target.classList.contains("big")) regrow($("[data-bars]"));
+  if (en.target.classList.contains("big")) regrow($('[data-chart="home"] .bars'));
   setTimeout(() => (en.target.style.transitionDelay = ""), 900);
   io.unobserve(en.target);
 }), { root: home, threshold: .25 });
@@ -478,7 +582,10 @@ renderAllowed(false);
 paint();
 addEventListener("resize", () => { placePill($("[data-period]")); placeMark(); });
 
+
 // ---------- round 2c: detail tabs ----------
+chart($('[data-chart="detail"]'), { values: DETAIL.Trackers, prev: 692, unit: "trackers", period: "week" });
+
 function placeLine() { const on = document.querySelector('.kinds [aria-current="page"]'), line = document.querySelector(".kinds-line"); if (on && line) { line.style.width = on.offsetWidth + "px"; line.style.transform = `translateX(${on.offsetLeft}px)`; } }
 document.querySelector(".kinds").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -486,7 +593,7 @@ document.querySelector(".kinds").addEventListener("click", (e) => {
   placeLine();
   const els = ["[data-detail-name]", "[data-detail-n]", "[data-detail-say]"].map((q) => $(q));
   els.forEach((el) => el.classList.add("swap"));
-  setTimeout(() => { els[0].textContent = b.dataset.k; els[1].textContent = b.dataset.n; els[2].textContent = b.dataset.say; els.forEach((el) => el.classList.remove("swap")); regrow($("[data-bars2]")); }, 260);
+  setTimeout(() => { els[0].textContent = b.dataset.k; els[1].textContent = b.dataset.n; els[2].textContent = b.dataset.say; els.forEach((el) => el.classList.remove("swap")); chart($('[data-chart="detail"]'), { values: DETAIL[b.dataset.k], prev: Math.round(DETAIL[b.dataset.k].reduce((a, c) => a + c, 0) * 1.08), unit: b.dataset.k.toLowerCase(), period: "week" }); $("[data-detail-chart-h]").textContent = b.dataset.k + " each day"; }, 260);
 });
 placeLine(); addEventListener("resize", placeLine);
 window.Kai?.(document.getElementById("kai-home"), { src: "../../../src/ui/characters/", imgWidth: 320, auto: true });
