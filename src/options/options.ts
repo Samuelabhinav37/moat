@@ -2037,6 +2037,7 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
   renderSecurityDot(usage);
   void renderOverviewTops(settings, usage);
   renderHome(document, { range, kinds: usage.dailyKinds, sites: groupSites(usage.topSites).map((g) => ({ name: siteName(g.site), count: g.count })), enabled: settings.enabled }, tFallback);
+  homeKai?.setMood(settings.enabled ? "happy" : "asleep");
   renderIdSettings(settings);
 }
 
@@ -2078,6 +2079,8 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
 (document.getElementById("id-how") as HTMLAnchorElement).href = SITE_URLS.support;
 document.getElementById("id-report")!.addEventListener("click", () => void browser.tabs.create({ url: browser.runtime.getURL("report.html") }));
 const idMore = document.getElementById("id-more")!;
+// Home's Kai: the real one, following the pointer; asleep while Moat is off.
+const homeKai = window.Kai?.(document.getElementById("id-kai") as HTMLElement, { src: "characters/", imgWidth: 320, auto: true });
 idMore.addEventListener("click", () => {
   const open = document.documentElement.classList.toggle("id-more");
   idMore.setAttribute("aria-expanded", String(open));

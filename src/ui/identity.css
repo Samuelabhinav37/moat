@@ -1,14 +1,9 @@
 /* Moat's visual identity (docs/mockups/editorial/index.html, chosen 2026-12-09).
+   The system font for text (the user preferred it); Marcellus only for the wordmark.
    Loaded last on every page, so it wins over theme.css, components.css and
    each page's own styles. Calm grey page, true-black ink, one light sans,
    a Marcellus wordmark, no colour except red for real danger. */
 
-@font-face {
-  font-family: "Hanken Grotesk";
-  src: url("fonts/hanken-grotesk.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
 @font-face {
   font-family: "Marcellus";
   src: url("fonts/marcellus.woff2") format("woff2");
@@ -26,7 +21,7 @@
   --id-fill: #e8eaed;
   --id-danger: #c4302b;
   --id-on-ink: #ffffff;
-  --id-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --id-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif;
   --id-mark: "Marcellus", Georgia, serif;
   --id-ease: cubic-bezier(.66, 0, .2, 1);
 
@@ -89,7 +84,7 @@
 
 body {
   font-family: var(--id-sans);
-  font-weight: 300;
+  font-weight: 400;
   background: var(--id-page);
   color: var(--id-ink);
   -webkit-font-smoothing: antialiased;
@@ -114,18 +109,6 @@ button.primary:hover { background: var(--primary-hover); border-color: var(--pri
   letter-spacing: .08em;
 }
 
-/* Kai as an object (not the animated rig in kai.css): body art and two eyes
-   that close when Moat is off. Width comes from --k. */
-.kai-obj { position: relative; display: block; width: var(--k, 120px); aspect-ratio: 1; flex: none; }
-.kai-obj img { display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(20, 24, 32, .16)); pointer-events: none; }
-.kai-obj i {
-  position: absolute; top: 39%; width: 9%; height: 18%; border-radius: 99px; background: #fff;
-  transition: height .4s var(--id-ease), top .4s var(--id-ease), background .4s;
-}
-.kai-obj i:first-of-type { left: 33%; }
-.kai-obj i:last-of-type { right: 33%; }
-.is-paused .kai-obj i { height: 2.5%; top: 47%; background: #8b8e95; }
-@media (prefers-reduced-motion: reduce) { .kai-obj i { transition: none; } }
 
 /* Pill buttons: one solid (the main thing to do), one outlined. */
 .id-pill {
@@ -147,7 +130,8 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .notice { background: var(--s1); border: 0; border-radius: 12px; color: var(--t2); font-size: 13px; }
 
 .popup-page #site-card { background: none; border: 0; padding: 0; text-align: center; box-shadow: none; }
-.popup-page .kai-btn { display: block; margin: 32px auto 24px; padding: 0; border: 0; background: none; border-radius: 28%; cursor: pointer; transition: transform .5s var(--id-ease); }
+.popup-page #kai-pop { --kai-w: 64px; }
+.popup-page .kai-btn { display: block; margin: 20px auto 14px; padding: 0; border: 0; background: none; border-radius: 28%; cursor: pointer; transition: transform .5s var(--id-ease); }
 .popup-page .kai-btn:hover { transform: translateY(-3px); }
 .popup-page .kai-btn:active { transform: scale(.97); }
 .popup-page .kai-btn:disabled { cursor: default; transform: none; }
@@ -207,7 +191,8 @@ main.wrap > .head { display: none; }
 .overview > :not(.id-home):not(#ov-week-empty) { display: none !important; }
 .overview:not(.dash-off) { display: block !important; }
 #ov-week-empty { display: none !important; }
-.id-hero { display: flex; justify-content: space-between; align-items: center; gap: 48px; min-height: 520px; }
+.id-hero { display: flex; justify-content: space-between; align-items: center; gap: 48px; min-height: 420px; }
+#id-kai { --kai-w: 120px; }
 .id-home .id-statement { margin: 0; max-width: 8.5em; font: 300 76px/1.02 var(--id-sans); letter-spacing: -.035em; text-wrap: balance; }
 .id-seg { display: inline-flex; margin-top: 40px; padding: 3px; border-radius: 99px; background: var(--id-fill); }
 .id-seg button { padding: 6px 16px; border: 0; border-radius: 99px; background: none; color: var(--id-quiet); font: 400 13px/1.4 var(--id-sans); }
@@ -259,7 +244,7 @@ main.wrap > .head { display: none; }
 
 @media (max-width: 720px) {
   .id-hero { flex-direction: column-reverse; align-items: flex-start; min-height: 0; padding-top: 40px; }
-  .id-hero .kai-obj { --k: 160px !important; }
+  #id-kai { --kai-w: 88px; }
   .id-statement { font-size: 52px; }
   .id-stopped { grid-template-columns: 1fr; gap: 32px; }
   .id-sec { margin-top: 112px; }
@@ -296,3 +281,4 @@ main.wrap > .head { display: none; }
 .id-welcome #next.primary { border: 0; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; box-shadow: none; }
 .id-welcome #next.primary:hover { background: var(--primary-hover); }
 .id-blocked .actions button, .id-blocked .by, .id-warning .actions button, .id-warning .badge { font-weight: 400 !important; }
+.id-more-sites { margin-top: 14px; }

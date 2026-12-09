@@ -81,9 +81,16 @@ export function renderHome(doc: Document, data: HomeData, t: Translate, today = 
 /** Sites where Moat is off, each with a button that turns it back on there. */
 export function renderAllowedSites(doc: Document, hosts: readonly string[], name: (host: string) => string, t: Translate, onBlock: (host: string) => void): void {
   const list = doc.getElementById("id-allowed")!;
+  const open = list.dataset.open === "true";
+  const SHOWN = 4;
+  const more = Object.assign(doc.createElement("button"), { type: "button", className: "id-link id-more-sites", textContent: t("idShowAllSites", `Show all ${hosts.length}`, String(hosts.length)) });
+  more.addEventListener("click", () => {
+    list.dataset.open = "true";
+    renderAllowedSites(doc, hosts, name, t, onBlock);
+  });
   list.replaceChildren(
     ...(hosts.length
-      ? hosts.map((host) => {
+      ? (open ? hosts : hosts.slice(0, SHOWN)).map((host) => {
           const row = doc.createElement("div");
           row.className = "id-row";
           const label = Object.assign(doc.createElement("span"), { textContent: name(host), title: host });
@@ -92,6 +99,7 @@ export function renderAllowedSites(doc: Document, hosts: readonly string[], name
           row.append(label, button);
           return row;
         })
-      : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idAllowedNone", "None. Moat blocks ads everywhere.") })])
+      : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idAllowedNone", "None. Moat blocks ads everywhere.") })]),
+    ...(!open && hosts.length > SHOWN ? [more] : [])
   );
 }

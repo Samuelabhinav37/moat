@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.334
+
+### Changed
+- **The real Kai, smaller.** The popup and Home show the live Kai (it blinks, looks around and
+  sleeps while Moat is off) at a smaller size. Text is back in the system font; Marcellus stays for
+  the wordmark only. Home drops the lines under the three numbers, and Settings shows four allowed
+  sites with "Show all" for the rest.
+
 ## 0.11.333
 
 ### Changed

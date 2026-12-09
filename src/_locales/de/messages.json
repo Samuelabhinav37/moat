@@ -4591,15 +4591,6 @@
   "idStoppedTitle": {
     "message": "Was Moat gestoppt hat"
   },
-  "idAdsDesc": {
-    "message": "Weg, bevor die Seite lud"
-  },
-  "idTrackersDesc": {
-    "message": "Firmen, die dir nicht folgen konnten"
-  },
-  "idPopupsDesc": {
-    "message": "Tabs, die nie aufgingen"
-  },
   "idYourWeek": {
     "message": "Deine Woche"
   },
@@ -4684,5 +4675,13 @@
   },
   "idWelcomeLede": {
     "message": "Moat blockiert ab jetzt Werbung auf jeder Seite."
+  },
+  "idShowAllSites": {
+    "message": "Alle $COUNT$ anzeigen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

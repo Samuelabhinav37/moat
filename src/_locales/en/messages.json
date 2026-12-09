@@ -4903,15 +4903,6 @@
   "idStoppedTitle": {
     "message": "What Moat stopped"
   },
-  "idAdsDesc": {
-    "message": "Gone before the page loaded"
-  },
-  "idTrackersDesc": {
-    "message": "Companies that couldn't follow you"
-  },
-  "idPopupsDesc": {
-    "message": "Tabs that never opened"
-  },
   "idYourWeek": {
     "message": "Your week"
   },
@@ -4996,5 +4987,13 @@
   },
   "idWelcomeLede": {
     "message": "Moat blocks ads on every site from now on."
+  },
+  "idShowAllSites": {
+    "message": "Show all $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

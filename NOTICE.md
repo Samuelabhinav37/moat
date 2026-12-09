@@ -225,7 +225,6 @@ cleaner (`src/content/googleLinkCleaner.ts`) its `js/firstparties/google.js`.
 
 ## Fonts -- SIL Open Font License 1.1
 
-Hanken Grotesk (Copyright 2021 The Hanken Grotesk Project Authors) and
-Marcellus (Copyright 2012 Brian J. Bonislawsky, Astigmatic) are bundled in
-`src/ui/fonts/` with their licences (`OFL-hanken-grotesk.txt`,
-`OFL-marcellus.txt`), from Google Fonts.
+Marcellus (Copyright 2012 Brian J. Bonislawsky, Astigmatic), used for the
+wordmark, is bundled in `src/ui/fonts/` with its licence
+(`OFL-marcellus.txt`), from Google Fonts.

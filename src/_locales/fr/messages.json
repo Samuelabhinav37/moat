@@ -4591,15 +4591,6 @@
   "idStoppedTitle": {
     "message": "Ce que Moat a arrêté"
   },
-  "idAdsDesc": {
-    "message": "Disparues avant le chargement de la page"
-  },
-  "idTrackersDesc": {
-    "message": "Des entreprises qui n'ont pas pu vous suivre"
-  },
-  "idPopupsDesc": {
-    "message": "Des onglets qui ne se sont jamais ouverts"
-  },
   "idYourWeek": {
     "message": "Votre semaine"
   },
@@ -4684,5 +4675,13 @@
   },
   "idWelcomeLede": {
     "message": "Moat bloque désormais les publicités sur tous les sites."
+  },
+  "idShowAllSites": {
+    "message": "Tout afficher ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

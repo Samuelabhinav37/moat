@@ -1,3 +1,4 @@
+import "../ui/kai/kaiLife.js";
 import browser from "webextension-polyfill";
 import type {
   AllowPermissionGuardOriginMessage,
@@ -376,7 +377,10 @@ async function render(): Promise<void> {
   const siteAction = document.getElementById("site-action") as HTMLButtonElement;
   kaiToggle.disabled = toggle.disabled;
   siteAction.disabled = toggle.disabled;
-  kaiToggle.addEventListener("click", () => toggle.click());
+  kaiToggle.addEventListener("click", () => {
+    toggle.click();
+    if (toggle.checked) kai?.do("hop");
+  });
   siteAction.addEventListener("click", () => toggle.click());
 
   // justPaused: paused from this popup just now, so the open page still has
@@ -390,6 +394,7 @@ async function render(): Promise<void> {
     if (paused) renderPausedSentence(pausedText, shownHost, justPaused);
     siteState.classList.toggle("paused", paused);
     siteCard.classList.toggle("is-paused", paused);
+    kai?.setMood(paused ? "asleep" : "happy");
     siteAction.classList.toggle("solid", paused);
     siteAction.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
@@ -657,6 +662,9 @@ freshStartButton.addEventListener("click", async () => {
 });
 
 initReportPanel(document);
+
+// The real Kai (kaiLife.js): awake while Moat blocks here, asleep when it's off.
+const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, calm: true });
 
 void render().catch(() => {
   document.getElementById("site-card")!.textContent = getMessageOrFallback(

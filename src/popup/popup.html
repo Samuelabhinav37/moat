@@ -580,6 +580,7 @@
       .week-link b { color: var(--t1); font-weight: 600; }
       @media (prefers-reduced-motion: reduce) { #stats { animation: none; } .count-row .chev, .actions .chev { transition: none; } }
     </style>
+    <link rel="stylesheet" href="kai.css" />
     <link rel="stylesheet" href="identity.css" />
   </head>
   <body class="popup-page">
@@ -640,7 +641,7 @@
          blocked here, which opens to the split and the companies. -->
     <div class="card" id="site-card">
       <!-- Kai is the switch: eyes open while Moat blocks here, closed when it's off. -->
-      <button type="button" class="kai-btn" id="kai-toggle" tabindex="-1" aria-hidden="true"><span class="kai-obj" style="--k: 128px"><img src="characters/kai-body.w320.webp" alt="" /><i></i><i></i></span></button>
+      <button type="button" class="kai-btn" id="kai-toggle" tabindex="-1" aria-hidden="true"><span id="kai-pop"></span></button>
       <button type="button" class="count-row" id="count-toggle" aria-expanded="false" aria-controls="stats" hidden>
         <b id="count">0</b><span data-i18n="popupBlockedHere">blocked on this page</span>
         <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" /></svg>
