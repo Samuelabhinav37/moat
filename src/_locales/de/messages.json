@@ -4570,5 +4570,113 @@
   },
   "popupSomethingWrong": {
     "message": "Stimmt etwas nicht?"
+  },
+  "idDone": {
+    "message": "Fertig"
+  },
+  "idAdsBlocked": {
+    "message": "$COUNT$ Werbeanzeigen blockiert",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "idThisWeek": {
+    "message": "Diese Woche"
+  },
+  "idThisMonth": {
+    "message": "Dieser Monat"
+  },
+  "idStoppedTitle": {
+    "message": "Was Moat gestoppt hat"
+  },
+  "idAdsDesc": {
+    "message": "Weg, bevor die Seite lud"
+  },
+  "idTrackersDesc": {
+    "message": "Firmen, die dir nicht folgen konnten"
+  },
+  "idPopupsDesc": {
+    "message": "Tabs, die nie aufgingen"
+  },
+  "idYourWeek": {
+    "message": "Deine Woche"
+  },
+  "idYourMonth": {
+    "message": "Dein Monat"
+  },
+  "idBusiestDay": {
+    "message": "Am $DAY$ gab es die meiste Werbung",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      }
+    }
+  },
+  "idBusiestCount": {
+    "message": "Dein stärkster Tag hatte $COUNT$ Anzeigen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "idSitesTitle": {
+    "message": "Wo Moat am meisten blockiert hat"
+  },
+  "idNothingYet": {
+    "message": "Noch nichts blockiert. Besuche ein paar Seiten, dann füllt sich das hier."
+  },
+  "idBlocking": {
+    "message": "Blockieren"
+  },
+  "idBlockAds": {
+    "message": "Werbung blockieren"
+  },
+  "idCookies": {
+    "message": "Cookie-Fenster ausblenden"
+  },
+  "idNewTabs": {
+    "message": "Seiten keine neuen Tabs öffnen lassen"
+  },
+  "idScams": {
+    "message": "Vor Betrugsseiten warnen"
+  },
+  "idAllowedTitle": {
+    "message": "Werbung erlaubt auf diesen Seiten"
+  },
+  "idBlockAgain": {
+    "message": "Wieder blockieren"
+  },
+  "idAllowedNone": {
+    "message": "Keine. Moat blockiert Werbung überall."
+  },
+  "idLook": {
+    "message": "Aussehen"
+  },
+  "idColours": {
+    "message": "Farben"
+  },
+  "idAuto": {
+    "message": "Automatisch"
+  },
+  "idHowItWorks": {
+    "message": "So funktioniert Moat"
+  },
+  "idReport": {
+    "message": "Problem melden"
+  },
+  "idAllSettings": {
+    "message": "Alle Einstellungen"
+  },
+  "idAds": {
+    "message": "Werbung"
+  },
+  "idTrackers": {
+    "message": "Tracker"
+  },
+  "idPopups": {
+    "message": "Pop-ups"
   }
 }

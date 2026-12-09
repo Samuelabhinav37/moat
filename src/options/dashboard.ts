@@ -84,6 +84,8 @@ export function anchorFromHash(hash: string): string | null {
  * off, and points the sidebar and page heading at it. */
 export function showPage(key: PageKey, root: Document = document): void {
   const sections = Array.from(root.querySelectorAll<HTMLElement>("section[data-page]"));
+  // The new look keys its top bar and the short Settings off this (identity.css).
+  root.documentElement.dataset.page = key;
   const tabs = tabsOf(root, key);
   const tab = tabs.length ? (tabs.includes(currentTab.get(key) ?? "") ? currentTab.get(key)! : tabs[0]!) : undefined;
   for (const section of sections) {

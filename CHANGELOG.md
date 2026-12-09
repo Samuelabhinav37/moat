@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.332
+
+### Changed
+- **Home and a short Settings screen.** The dashboard opens on Home: ads blocked this week or this
+  month beside Kai, then what Moat stopped, a bar per day and the five sites with the most blocked.
+  The gear opens Settings: four switches (ads, cookie pop-ups, new tabs, scam sites), the sites where
+  ads are allowed with "Block ads again", Light/Dark/Auto and Help. "All settings" shows the full set.
+
 ## 0.11.331
 
 ### Changed

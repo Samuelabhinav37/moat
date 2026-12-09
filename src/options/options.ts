@@ -34,6 +34,7 @@ import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
 import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
 import { buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
+import { renderAllowedSites, renderHome } from "./identityView";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
 import { validateImportedSettings } from "../background/settingsPortability";
@@ -2035,7 +2036,52 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
 
   renderSecurityDot(usage);
   void renderOverviewTops(settings, usage);
+  renderHome(document, { range, kinds: usage.dailyKinds, sites: groupSites(usage.topSites).map((g) => ({ name: siteName(g.site), count: g.count })), enabled: settings.enabled }, tFallback);
+  renderIdSettings(settings);
 }
+
+// The short Settings: each switch is one or more lists (and a setting) at once.
+const ID_SWITCHES: Record<string, { groups: string[]; key?: "cookieBannerAutoReject" }> = {
+  ads: { groups: ["ads"] },
+  cookies: { groups: ["cookie-notices"], key: "cookieBannerAutoReject" },
+  tabs: { groups: ["popups"] },
+  scams: { groups: ["malicious-urls", "phishing-urls", "scam"] },
+};
+let idSettings: Settings | null = null;
+function idSwitchOn(settings: Settings, name: string): boolean {
+  const def = ID_SWITCHES[name]!;
+  return def.groups.every((g) => isGroupOn(settings.filterGroups, g)) && (!def.key || settings[def.key]);
+}
+function renderIdSettings(settings: Settings): void {
+  idSettings = settings;
+  for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) sw.setAttribute("aria-checked", String(idSwitchOn(settings, sw.dataset.idSwitch!)));
+  for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) b.setAttribute("aria-checked", String(b.dataset.idTheme === settings.theme));
+  renderAllowedSites(document, settings.disabledSites, siteName, tFallback, (hostname) => {
+    void setSiteDisabled(hostname, false).then(() => render());
+  });
+}
+for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) {
+  sw.addEventListener("click", () => {
+    if (!idSettings) return;
+    const def = ID_SWITCHES[sw.dataset.idSwitch!]!;
+    const next = !idSwitchOn(idSettings, sw.dataset.idSwitch!);
+    sw.setAttribute("aria-checked", String(next));
+    void setSettings({ filterGroups: { ...idSettings.filterGroups, ...Object.fromEntries(def.groups.map((g) => [g, next])) }, ...(def.key ? { [def.key]: next } : {}) }).then(() => render());
+  });
+}
+for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) {
+  b.addEventListener("click", () => document.querySelector<HTMLInputElement>(`.theme-choice input[value="${b.dataset.idTheme}"]`)?.click());
+}
+for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
+  b.addEventListener("click", () => rangeCtl.querySelector<HTMLButtonElement>(`[data-range="${b.dataset.homeRange}"]`)?.click());
+}
+(document.getElementById("id-how") as HTMLAnchorElement).href = SITE_URLS.support;
+document.getElementById("id-report")!.addEventListener("click", () => void browser.tabs.create({ url: browser.runtime.getURL("report.html") }));
+const idMore = document.getElementById("id-more")!;
+idMore.addEventListener("click", () => {
+  const open = document.documentElement.classList.toggle("id-more");
+  idMore.setAttribute("aria-expanded", String(open));
+});
 
 const SECURITY_SEEN_KEY = "moat-security-seen";
 

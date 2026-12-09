@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="kai.css" />
     <script src="theme-boot.js"></script>
     <link rel="stylesheet" href="options.css" />
+    <link rel="stylesheet" href="identity.css" />
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
@@ -18,7 +19,7 @@
           <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="dash-nav" aria-expanded="true" aria-label="Collapse menu" data-i18n-aria-label="navCollapse">
             <svg viewBox="0 0 24 24" aria-hidden="true"><line class="b1" x1="4" y1="7" x2="20" y2="7" /><line class="b2" x1="4" y1="12" x2="20" y2="12" /><line class="b3" x1="4" y1="17" x2="20" y2="17" /></svg>
           </button>
-          <img src="icons/icon48.png" alt="" /><span>Moat</span>
+          <img src="icons/icon48.png" alt="" /><span>Moat</span><a href="#overview" class="id-homelink" aria-label="Home" data-i18n-aria-label="navDashboard"></a>
         </div>
         <div class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" /></svg>
@@ -39,6 +40,7 @@
           <ul class="search-results" id="search-results" role="listbox" hidden></ul>
         </div>
         <div class="top-acts">
+        <a href="#overview" class="id-done" data-i18n="idDone">Done</a>
         <a href="#settings" class="help top-settings" data-page="settings" title="Settings" data-i18n-title="settingsTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg><span class="nav-name sr-only" data-i18n="settingsTitle">Settings</span></a>
         <button type="button" class="help" id="help-button" aria-expanded="false" aria-controls="help-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17v.3" /></svg><span data-i18n="settingsHelp">Help</span></button>
         </div>
@@ -122,6 +124,38 @@
             <button type="button" class="ab-btn" id="ov-status-action" hidden></button>
           </div>
           </header>
+          <!-- The new Home (identityView.ts renderHome). The tiles, chart and
+               cards below stay for the old pages' links and are hidden. -->
+          <article class="id-home" id="id-home">
+            <div class="id-hero">
+              <div>
+                <h1 class="id-statement" id="id-total"></h1>
+                <div class="id-seg" role="radiogroup" aria-label="Range" data-i18n-aria-label="rangeLabel">
+                  <button type="button" role="radio" aria-checked="false" data-home-range="7" data-i18n="idThisWeek">This week</button>
+                  <button type="button" role="radio" aria-checked="false" data-home-range="30" data-i18n="idThisMonth">This month</button>
+                </div>
+              </div>
+              <span class="kai-obj" style="--k: 240px" aria-hidden="true"><img src="characters/kai-body.w640.webp" alt="" /><i></i><i></i></span>
+            </div>
+            <section class="id-sec">
+              <h2 class="id-sec-h" data-i18n="idStoppedTitle">What Moat stopped</h2>
+              <div class="id-stopped">
+                <div><b id="id-n-ads">0</b><h3 data-i18n="idAds">Ads</h3><p data-i18n="idAdsDesc">Gone before the page loaded</p></div>
+                <div><b id="id-n-trackers">0</b><h3 data-i18n="idTrackers">Trackers</h3><p data-i18n="idTrackersDesc">Companies that couldn't follow you</p></div>
+                <div><b id="id-n-popups">0</b><h3 data-i18n="idPopups">Pop-ups</h3><p data-i18n="idPopupsDesc">Tabs that never opened</p></div>
+              </div>
+            </section>
+            <section class="id-sec">
+              <h2 class="id-sec-h" id="id-chart-h"></h2>
+              <p class="id-sec-sub" id="id-busiest"></p>
+              <div class="id-days" id="id-days" role="img"></div>
+              <div class="id-axis" id="id-axis"></div>
+            </section>
+            <section class="id-sec">
+              <h2 class="id-sec-h" data-i18n="idSitesTitle">Where Moat blocked most</h2>
+              <div class="id-part" id="id-sites"></div>
+            </section>
+          </article>
           <!-- Four tiles pick what the chart shows (dashboardView.ts). -->
           <div id="ov-tiles"></div>
           <div class="ov-card db-card" id="ov-chart-card"></div>
@@ -168,6 +202,38 @@
           <div class="ov-card">
             <div class="ttl ttl-row"><h2 data-i18n="insStoppedTitle">Pages Moat stopped</h2><p id="sec-stops-take"></p></div>
             <div id="sec-list"></div>
+          </div>
+        </section>
+
+        <!-- The short Settings (identityView.ts). "All settings" opens the full set below. -->
+        <section class="sec id-settings" data-page="settings">
+          <header><h1 class="id-title" data-i18n="settingsTitle">Settings</h1></header>
+          <div class="id-part">
+            <h2 data-i18n="idBlocking">Blocking</h2>
+                <div class="id-row"><span id="id-l-ads" data-i18n="idBlockAds">Block ads</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-ads" data-id-switch="ads"></button></div>
+                <div class="id-row"><span id="id-l-cookies" data-i18n="idCookies">Hide cookie pop-ups</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-cookies" data-id-switch="cookies"></button></div>
+                <div class="id-row"><span id="id-l-tabs" data-i18n="idNewTabs">Stop sites opening new tabs</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-tabs" data-id-switch="tabs"></button></div>
+                <div class="id-row"><span id="id-l-scams" data-i18n="idScams">Warn me about scam sites</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-scams" data-id-switch="scams"></button></div>
+          </div>
+          <div class="id-part">
+            <h2 data-i18n="idAllowedTitle">Ads allowed on these sites</h2>
+            <div id="id-allowed"></div>
+          </div>
+          <div class="id-part">
+            <h2 data-i18n="idLook">Look</h2>
+            <div class="id-row"><span id="id-l-colours" data-i18n="idColours">Colours</span>
+              <span class="id-seg" role="radiogroup" aria-labelledby="id-l-colours">
+                <button type="button" role="radio" aria-checked="false" data-id-theme="light" data-i18n="aboutThemeLight">Light</button>
+                <button type="button" role="radio" aria-checked="false" data-id-theme="dark" data-i18n="aboutThemeDark">Dark</button>
+                <button type="button" role="radio" aria-checked="false" data-id-theme="system" data-i18n="idAuto">Auto</button>
+              </span>
+            </div>
+          </div>
+          <div class="id-part">
+            <h2 data-i18n="settingsHelp">Help</h2>
+            <a class="id-row id-rowlink" id="id-how" href="#" target="_blank" rel="noopener" data-i18n="idHowItWorks">How Moat works</a>
+            <button type="button" class="id-row id-rowlink" id="id-report" data-i18n="idReport">Report a problem</button>
+            <button type="button" class="id-row id-rowlink" id="id-more" aria-expanded="false" data-i18n="idAllSettings">All settings</button>
           </div>
         </section>
 

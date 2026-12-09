@@ -4570,5 +4570,113 @@
   },
   "popupSomethingWrong": {
     "message": "¿Algo no va bien?"
+  },
+  "idDone": {
+    "message": "Listo"
+  },
+  "idAdsBlocked": {
+    "message": "$COUNT$ anuncios bloqueados",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "idThisWeek": {
+    "message": "Esta semana"
+  },
+  "idThisMonth": {
+    "message": "Este mes"
+  },
+  "idStoppedTitle": {
+    "message": "Lo que Moat detuvo"
+  },
+  "idAdsDesc": {
+    "message": "Desaparecieron antes de cargar la página"
+  },
+  "idTrackersDesc": {
+    "message": "Empresas que no pudieron seguirte"
+  },
+  "idPopupsDesc": {
+    "message": "Pestañas que nunca se abrieron"
+  },
+  "idYourWeek": {
+    "message": "Tu semana"
+  },
+  "idYourMonth": {
+    "message": "Tu mes"
+  },
+  "idBusiestDay": {
+    "message": "El $DAY$ tuvo más anuncios",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      }
+    }
+  },
+  "idBusiestCount": {
+    "message": "Tu día con más anuncios tuvo $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "idSitesTitle": {
+    "message": "Dónde Moat bloqueó más"
+  },
+  "idNothingYet": {
+    "message": "Nada bloqueado todavía. Visita algunos sitios y esto se llenará."
+  },
+  "idBlocking": {
+    "message": "Bloqueo"
+  },
+  "idBlockAds": {
+    "message": "Bloquear anuncios"
+  },
+  "idCookies": {
+    "message": "Ocultar avisos de cookies"
+  },
+  "idNewTabs": {
+    "message": "Impedir que los sitios abran pestañas"
+  },
+  "idScams": {
+    "message": "Avisarme de sitios fraudulentos"
+  },
+  "idAllowedTitle": {
+    "message": "Anuncios permitidos en estos sitios"
+  },
+  "idBlockAgain": {
+    "message": "Volver a bloquear"
+  },
+  "idAllowedNone": {
+    "message": "Ninguno. Moat bloquea anuncios en todas partes."
+  },
+  "idLook": {
+    "message": "Aspecto"
+  },
+  "idColours": {
+    "message": "Colores"
+  },
+  "idAuto": {
+    "message": "Automático"
+  },
+  "idHowItWorks": {
+    "message": "Cómo funciona Moat"
+  },
+  "idReport": {
+    "message": "Informar de un problema"
+  },
+  "idAllSettings": {
+    "message": "Todos los ajustes"
+  },
+  "idAds": {
+    "message": "Anuncios"
+  },
+  "idTrackers": {
+    "message": "Rastreadores"
+  },
+  "idPopups": {
+    "message": "Ventanas emergentes"
   }
 }

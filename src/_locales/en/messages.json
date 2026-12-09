@@ -4882,5 +4882,113 @@
   },
   "popupSomethingWrong": {
     "message": "Something not right?"
+  },
+  "idDone": {
+    "message": "Done"
+  },
+  "idAdsBlocked": {
+    "message": "$COUNT$ ads blocked",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "idThisWeek": {
+    "message": "This week"
+  },
+  "idThisMonth": {
+    "message": "This month"
+  },
+  "idStoppedTitle": {
+    "message": "What Moat stopped"
+  },
+  "idAdsDesc": {
+    "message": "Gone before the page loaded"
+  },
+  "idTrackersDesc": {
+    "message": "Companies that couldn't follow you"
+  },
+  "idPopupsDesc": {
+    "message": "Tabs that never opened"
+  },
+  "idYourWeek": {
+    "message": "Your week"
+  },
+  "idYourMonth": {
+    "message": "Your month"
+  },
+  "idBusiestDay": {
+    "message": "$DAY$ had the most ads",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      }
+    }
+  },
+  "idBusiestCount": {
+    "message": "Your busiest day had $COUNT$ ads",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "idSitesTitle": {
+    "message": "Where Moat blocked most"
+  },
+  "idNothingYet": {
+    "message": "Nothing blocked yet. Browse a few sites and this fills in."
+  },
+  "idBlocking": {
+    "message": "Blocking"
+  },
+  "idBlockAds": {
+    "message": "Block ads"
+  },
+  "idCookies": {
+    "message": "Hide cookie pop-ups"
+  },
+  "idNewTabs": {
+    "message": "Stop sites opening new tabs"
+  },
+  "idScams": {
+    "message": "Warn me about scam sites"
+  },
+  "idAllowedTitle": {
+    "message": "Ads allowed on these sites"
+  },
+  "idBlockAgain": {
+    "message": "Block ads again"
+  },
+  "idAllowedNone": {
+    "message": "None. Moat blocks ads everywhere."
+  },
+  "idLook": {
+    "message": "Look"
+  },
+  "idColours": {
+    "message": "Colours"
+  },
+  "idAuto": {
+    "message": "Auto"
+  },
+  "idHowItWorks": {
+    "message": "How Moat works"
+  },
+  "idReport": {
+    "message": "Report a problem"
+  },
+  "idAllSettings": {
+    "message": "All settings"
+  },
+  "idAds": {
+    "message": "Ads"
+  },
+  "idTrackers": {
+    "message": "Trackers"
+  },
+  "idPopups": {
+    "message": "Pop-ups"
   }
 }
