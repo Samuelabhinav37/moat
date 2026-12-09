@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moat, simple</title>
+<!-- mockup only: the extension will bundle these as woff2 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mist:#F2F3F5; --paper:#FFFFFF; --ink:#000000; --graphite:#64666C; --haze:#DADDE2; --signal:#C4302B;
+  --sans:"Hanken Grotesk", system-ui, sans-serif; --mark:"Marcellus", Georgia, serif;
+  --ease:cubic-bezier(.66,0,.2,1);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--mist); color:var(--ink); font:300 15px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:4px; border-radius:4px; }
+
+/* board around the screens (not part of the product) */
+.board { max-width:1280px; margin:0 auto; padding:96px 40px 160px; }
+.board > header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:120px; }
+.wm { font:22px/1 var(--mark); letter-spacing:.08em; }
+.note { color:var(--graphite); max-width:44ch; }
+.stage { display:flex; flex-wrap:wrap; gap:64px; align-items:flex-start; margin-bottom:160px; }
+.cap { margin-top:20px; color:var(--graphite); font-size:13px; max-width:36ch; }
+
+/* ---------- Kai ---------- */
+.kai { position:relative; width:var(--k,168px); aspect-ratio:1; display:block; transition:transform .5s var(--ease); }
+.kai img { width:100%; display:block; filter:drop-shadow(0 28px 32px rgba(20,24,32,.16)); pointer-events:none; }
+.kai i { position:absolute; top:39%; width:9%; height:18%; border-radius:99px; background:#fff;
+  transition:transform .4s var(--ease), height .4s var(--ease), top .4s var(--ease); }
+.kai i:first-of-type { left:33%; } .kai i:last-of-type { right:33%; }
+.off .kai i { height:2.5%; top:47%; background:#8B8E95; }
+button.kai:hover { transform:translateY(-3px); }
+button.kai:active { transform:scale(.97); }
+
+/* ---------- popup ---------- */
+.popup { width:360px; background:var(--paper); border-radius:14px; padding:20px 24px 24px;
+  box-shadow:0 0 0 1px var(--haze); text-align:center; }
+.popup .top { display:flex; justify-content:space-between; align-items:center; text-align:left; }
+.popup .top .wm { font-size:15px; }
+.popup .logo { gap:8px; }
+.popup .logo svg { width:22px; height:22px; }
+.popup .top button { color:var(--graphite); font-size:13px; }
+.popup .kai { margin:40px auto 28px; }
+.popup h2 { font:300 28px/1.15 var(--sans); letter-spacing:-.01em; }
+.popup .site { color:var(--graphite); margin-top:6px; }
+.pill { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 24px;
+  border-radius:99px; font-weight:400; transition:background .3s, color .3s; }
+.pill.solid { background:var(--ink); color:var(--paper); }
+.pill.line { box-shadow:inset 0 0 0 1px var(--haze); }
+.pill.line:hover { box-shadow:inset 0 0 0 1px var(--ink); }
+.popup .pill { width:100%; margin-top:36px; }
+
+/* ---------- Moat pages (home + settings) ---------- */
+.window { width:100%; background:var(--paper); border-radius:14px; box-shadow:0 0 0 1px var(--haze); overflow:hidden; }
+.chrome { height:36px; display:flex; align-items:center; gap:8px; padding:0 16px; background:var(--mist); border-bottom:1px solid var(--haze); }
+.chrome span { width:10px; height:10px; border-radius:50%; background:var(--haze); }
+.chrome em { margin-left:16px; font:normal 12px var(--sans); color:var(--graphite); }
+.appbar { display:flex; justify-content:space-between; align-items:center; max-width:880px; margin:0 auto; padding:24px 24px 0; }
+.appbar .iconbtn { margin-right:-10px; }
+.logo { display:flex; align-items:center; gap:12px; }
+.logo svg { width:28px; height:28px; display:block; }
+.logo .wm { font-size:18px; }
+.iconbtn { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:var(--ink); }
+.iconbtn:hover { background:var(--mist); }
+.iconbtn svg { width:22px; height:22px; }
+.page { max-width:880px; margin:0 auto; padding:40px 24px 88px; }
+.hero { display:flex; justify-content:space-between; align-items:center; gap:40px; }
+.statement { font:300 56px/1.02 var(--sans); letter-spacing:-.03em; }
+.hero .period { display:flex; margin-top:28px; }
+.seg { display:inline-flex; padding:3px; border-radius:99px; background:var(--mist); }
+.seg button { padding:6px 16px; border-radius:99px; color:var(--graphite); font-size:13px; }
+.seg button[aria-checked="true"] { background:var(--paper); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.split { display:grid; grid-template-columns:repeat(3,1fr); margin-top:64px; border-top:1px solid var(--haze); }
+.split p { padding-top:16px; color:var(--graphite); font-size:13px; }
+.split b { display:block; font:300 32px/1.1 var(--sans); letter-spacing:-.02em; color:var(--ink); }
+.days { display:flex; align-items:flex-end; gap:10px; height:140px; margin-top:56px; }
+.days.month { gap:5px; }
+.days.week, .axis.week { display:grid; grid-template-columns:repeat(7,1fr); }
+.days.week i { width:36px; justify-self:center; }
+.days i { flex:1; background:var(--ink); border-radius:3px 3px 0 0; opacity:.55; transition:opacity .2s, height .5s var(--ease); }
+.days i:hover { opacity:1; }
+.axis { display:flex; justify-content:space-between; margin-top:10px; color:var(--graphite); font-size:12px; }
+.axis.week span { text-align:center; }
+.part { margin-top:64px; }
+.part h3 { font:400 15px/1 var(--sans); padding-bottom:14px; border-bottom:1px solid var(--haze); }
+.row { display:flex; justify-content:space-between; align-items:center; gap:24px; min-height:56px; border-bottom:1px solid var(--haze); }
+.row small { display:block; color:var(--graphite); font-size:13px; line-height:1.4; }
+.n { color:var(--graphite); font-variant-numeric:tabular-nums; }
+.share { flex:1; display:flex; align-items:center; gap:16px; }
+.share .bar { flex:1; max-width:220px; height:3px; background:var(--haze); border-radius:2px; margin-left:auto; }
+.share .bar i { display:block; height:3px; background:var(--ink); border-radius:2px; }
+.link { color:var(--ink); text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--haze); }
+.link:hover { text-decoration-color:var(--ink); }
+.empty { color:var(--graphite); padding:18px 0; }
+.sw { width:44px; height:26px; border-radius:99px; background:var(--haze); position:relative; flex:none; transition:background .3s; }
+.sw::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .3s var(--ease); }
+.sw[aria-checked="true"] { background:var(--ink); }
+.sw[aria-checked="true"]::after { transform:translateX(18px); }
+.title { font:300 56px/1.02 var(--sans); letter-spacing:-.03em; }
+.rowlink { width:100%; text-align:left; }
+.rowlink::after { content:"›"; color:var(--graphite); }
+.done { height:40px; padding:0 20px; border-radius:99px; background:var(--ink); color:var(--paper); font-weight:400; }
+
+
+/* ---------- home v3: editorial spacing ---------- */
+#home .page { max-width:880px; padding:0 24px 160px; }
+#home .appbar { max-width:880px; }
+.hero3 { display:flex; justify-content:space-between; align-items:center; gap:48px; min-height:560px; }
+.hero3 .statement { font-size:76px; }
+.saved { font:300 20px/1.4 var(--sans); color:var(--graphite); margin-top:20px; }
+.hero3 .period { margin-top:40px; }
+.sec { margin-top:160px; }
+.sec-h { font:300 36px/1.15 var(--sans); letter-spacing:-.02em; text-align:center; }
+.sec-sub { text-align:center; color:var(--graphite); margin-top:12px; }
+.stopped { display:grid; grid-template-columns:repeat(3,1fr); gap:48px; margin-top:72px; }
+.stopped div { border-left:1px solid var(--ink); padding:4px 0 4px 24px; }
+.stopped b { display:block; font:300 48px/1 var(--sans); letter-spacing:-.03em; }
+.stopped h4 { font:400 16px/1.3 var(--sans); margin-top:20px; }
+.stopped p { color:var(--graphite); margin-top:6px; font-size:14px; line-height:1.5; }
+#home .days { height:180px; margin-top:72px; }
+#home .part { margin-top:72px; }
+
+/* ---------- welcome + scam ---------- */
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:40px; width:100%; }
+.tab { min-height:520px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:64px 40px; }
+.tab h2 { font:300 40px/1.1 var(--sans); letter-spacing:-.02em; margin-top:40px; }
+.tab p { color:var(--graphite); margin-top:12px; max-width:34ch; text-wrap:balance; }
+.tab .pill { margin-top:40px; min-width:160px; }
+.scam { background:var(--paper); }
+.scam .mark { width:64px; height:64px; border-radius:50%; background:var(--signal); color:#fff; display:grid; place-items:center; font:400 32px/1 var(--sans); }
+.scam h2 { color:var(--signal); margin-top:32px; }
+.scam .quiet { margin-top:20px; color:var(--graphite); font-size:13px; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--haze); }
+
+@media (max-width:900px) {
+  .hero, .hero3 { flex-direction:column-reverse; align-items:flex-start; min-height:0; padding-top:40px; }
+  .stopped { grid-template-columns:1fr; gap:32px; }
+  .hero3 .statement { font-size:52px; }
+  .statement, .title { font-size:44px; }
+  .appbar { padding:20px 24px; }
+  .pair { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) { * , *::after { transition:none !important; } }
+</style>
+</head>
+<body>
+<main class="board">
+  <header>
+    <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg><span class="wm">MOAT</span></span>
+    <p class="note">Moat blocks ads on every site. People only touch it when a site looks broken, so every screen has one thing to do.</p>
+  </header>
+
+  <!-- popup -->
+  <div class="stage">
+    <div>
+      <div class="popup" data-popup>
+        <div class="top"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg><span class="wm">MOAT</span></span><button>Settings</button></div>
+        <button class="kai" style="--k:152px" aria-label="Turn Moat off for this site" data-toggle><img src="../../../src/ui/characters/kai-body.w320.webp" alt=""><i></i><i></i></button>
+        <h2 data-head>29 ads blocked</h2>
+        <p class="site">on simplyrecipes.com</p>
+        <button class="pill line" data-toggle data-btn>Turn off for this site</button>
+      </div>
+      <p class="cap">A normal visit. Tap Kai or the button if the site looks broken.</p>
+    </div>
+    <div>
+      <div class="popup off" data-popup>
+        <div class="top"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg><span class="wm">MOAT</span></span><button>Settings</button></div>
+        <button class="kai" style="--k:152px" aria-label="Turn Moat back on for this site" data-toggle><img src="../../../src/ui/characters/kai-body.w320.webp" alt=""><i></i><i></i></button>
+        <h2 data-head>Moat is off here</h2>
+        <p class="site">on simplyrecipes.com</p>
+        <button class="pill solid" data-toggle data-btn>Turn back on</button>
+      </div>
+      <p class="cap">Turned off. Kai closes its eyes, the page reloads with ads.</p>
+    </div>
+  </div>
+
+  <!-- Moat pages -->
+  <div class="stage" id="home">
+    <div class="window">
+      <div class="chrome"><span></span><span></span><span></span><em>Moat</em></div>
+      <div class="appbar">
+        <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg><span class="wm">MOAT</span></span>
+        <button class="iconbtn" aria-label="Settings" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>
+      </div>
+      <div class="page">
+        <div class="hero3">
+          <div>
+            <h1 class="statement" data-total>2,104 ads<br>blocked</h1>
+            <p class="saved" data-saved>About 1 hour 10 minutes saved</p>
+            <div class="period"><span class="seg" role="radiogroup" aria-label="Period" data-period>
+              <button role="radio" aria-checked="true" data-p="week">This week</button><button role="radio" aria-checked="false" data-p="month">This month</button>
+            </span></div>
+          </div>
+          <span class="kai" style="--k:240px"><img src="../../../src/ui/characters/kai-body.w640.webp" alt=""><i></i><i></i></span>
+        </div>
+
+        <section class="sec">
+          <h2 class="sec-h">What Moat stopped</h2>
+          <div class="stopped">
+            <div><b data-n="ads">1,378</b><h4>Ads</h4><p>Gone before the page loaded</p></div>
+            <div><b data-n="trk">672</b><h4>Trackers</h4><p>Companies that couldn't follow you</p></div>
+            <div><b data-n="pop">54</b><h4>Pop-ups</h4><p>Tabs that never opened</p></div>
+          </div>
+        </section>
+
+        <section class="sec">
+          <h2 class="sec-h" data-chart-h>Your week</h2>
+          <p class="sec-sub" data-busiest>Tuesday had the most ads</p>
+          <div class="days" data-days aria-label="Ads blocked each day"></div>
+          <div class="axis week" data-axis></div>
+        </section>
+
+        <section class="sec">
+          <h2 class="sec-h">Where the ads were</h2>
+          <div class="part">
+            <div class="row"><span class="share">simplyrecipes.com<span class="bar"><i style="width:100%"></i></span></span><span class="n">312</span></div>
+            <div class="row"><span class="share">dailymail.co.uk<span class="bar"><i style="width:81%"></i></span></span><span class="n">254</span></div>
+            <div class="row"><span class="share">weather.com<span class="bar"><i style="width:52%"></i></span></span><span class="n">163</span></div>
+            <div class="row"><span class="share">youtube.com<span class="bar"><i style="width:42%"></i></span></span><span class="n">131</span></div>
+            <div class="row"><span class="share">cnn.com<span class="bar"><i style="width:32%"></i></span></span><span class="n">100</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="cap">Home. What Moat did, in plain words, with room to breathe. The gear opens Settings.</p>
+  </div>
+
+  <div class="stage" id="settings">
+    <div class="window">
+      <div class="chrome"><span></span><span></span><span></span><em>Moat settings</em></div>
+      <div class="appbar">
+        <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#000"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg><span class="wm">MOAT</span></span>
+        <button class="done" data-go="home">Done</button>
+      </div>
+      <div class="page">
+        <h1 class="title">Settings</h1>
+
+        <section class="part">
+          <h3>Blocking</h3>
+          <div class="row"><span>Block ads</span><button class="sw" role="switch" aria-checked="true" aria-label="Block ads"></button></div>
+          <div class="row"><span>Hide cookie pop-ups</span><button class="sw" role="switch" aria-checked="true" aria-label="Hide cookie pop-ups"></button></div>
+          <div class="row"><span>Stop sites opening new tabs</span><button class="sw" role="switch" aria-checked="true" aria-label="Stop sites opening new tabs"></button></div>
+          <div class="row"><span>Warn me about scam sites</span><button class="sw" role="switch" aria-checked="true" aria-label="Warn me about scam sites"></button></div>
+        </section>
+
+        <section class="part">
+          <h3>Ads allowed on these sites</h3>
+          <div data-offlist>
+            <div class="row"><span>simplyrecipes.com</span><button class="link" data-on>Block ads again</button></div>
+            <div class="row"><span>mybank.com</span><button class="link" data-on>Block ads again</button></div>
+          </div>
+          <p class="empty" hidden data-empty>None. Moat blocks ads everywhere.</p>
+        </section>
+
+        <section class="part">
+          <h3>Look</h3>
+          <div class="row"><span>Colours</span>
+            <span class="seg" role="radiogroup" aria-label="Colours"><button role="radio" aria-checked="true">Light</button><button role="radio" aria-checked="false">Dark</button><button role="radio" aria-checked="false">Auto</button></span>
+          </div>
+        </section>
+
+        <section class="part">
+          <h3>Help</h3>
+          <button class="row rowlink">How Moat works</button>
+          <button class="row rowlink">Report a problem</button>
+        </section>
+      </div>
+    </div>
+    <p class="cap">Settings. Switches for on and off, plain names, the most used first.</p>
+  </div>
+
+  <!-- first run + scam -->
+  <div class="stage">
+    <div class="pair">
+      <div>
+        <div class="window">
+          <div class="chrome"><span></span><span></span><span></span><em>Welcome</em></div>
+          <div class="tab">
+            <span class="kai" style="--k:160px"><img src="../../../src/ui/characters/kai-body.w320.webp" alt=""><i></i><i></i></span>
+            <h2>You're all set</h2>
+            <p>Moat blocks ads on every site from now on.</p>
+            <button class="pill solid">Done</button>
+          </div>
+        </div>
+        <p class="cap">After install. Nothing to choose.</p>
+      </div>
+      <div>
+        <div class="window">
+          <div class="chrome"><span></span><span></span><span></span><em>fake-paypal-login.top</em></div>
+          <div class="tab scam">
+            <span class="mark" aria-hidden="true">!</span>
+            <h2>This site is a scam</h2>
+            <p>It tries to steal passwords and card details.</p>
+            <button class="pill solid">Go back</button>
+            <button class="quiet">Open anyway</button>
+          </div>
+        </div>
+        <p class="cap">The only place red appears.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// popup: Kai and the button both toggle this site
+for (const p of document.querySelectorAll("[data-popup]")) {
+  p.addEventListener("click", e => {
+    if (!e.target.closest("[data-toggle]")) return;
+    const off = p.classList.toggle("off");
+    p.querySelector("[data-head]").textContent = off ? "Moat is off here" : "29 ads blocked";
+    const b = p.querySelector("[data-btn]");
+    b.textContent = off ? "Turn back on" : "Turn off for this site";
+    b.className = "pill " + (off ? "solid" : "line");
+    p.querySelector(".kai").setAttribute("aria-label", off ? "Turn Moat back on for this site" : "Turn Moat off for this site");
+  });
+}
+// fake data: week = 7 days, month = 30 days
+const DATA = {
+  week: { saved:"About 1 hour 10 minutes saved", head:"Your week", total:"2,104", n:{ads:"1,378", trk:"672", pop:"54"}, days:[260,412,301,355,288,190,298], axis:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] },
+  month:{ saved:"About 10 hours saved", head:"Your month", total:"18,402", n:{ads:"12,040", trk:"5,914", pop:"448"}, days:Array.from({length:30},(_, d)=>260+Math.round(260*Math.sin(d/3.2)**2+140*((d*7919)%13)/13)), axis:["10 Nov","Today"] },
+};
+function showPeriod(p) {
+  const d = DATA[p];
+  document.querySelector("[data-total]").innerHTML = d.total + " ads<br>blocked";
+  document.querySelector("[data-saved]").textContent = d.saved;
+  document.querySelector("[data-chart-h]").textContent = d.head;
+  const top = d.days.indexOf(Math.max(...d.days));
+  document.querySelector("[data-busiest]").textContent = p === "week" ? ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][top] + " had the most ads" : "Your busiest day had " + Math.max(...d.days) + " ads";
+  for (const k in d.n) document.querySelector(`[data-n="${k}"]`).textContent = d.n[k];
+  const days = document.querySelector("[data-days]"), max = Math.max(...d.days);
+  days.className = "days " + p; days.replaceChildren();
+  for (const v of d.days) { const i = document.createElement("i"); i.style.height = (v / max * 100) + "%"; i.title = v + " ads"; days.append(i); }
+  const axis = document.querySelector("[data-axis]");
+  axis.className = "axis " + p; axis.replaceChildren(...d.axis.map(t => Object.assign(document.createElement("span"), {textContent:t})));
+}
+showPeriod("week");
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g) document.getElementById(g.dataset.go).scrollIntoView({behavior:"smooth"});
+  const r = e.target.closest(".seg [role=radio]");
+  if (r) {
+    for (const x of r.parentElement.children) x.setAttribute("aria-checked", x === r);
+    if (r.dataset.p) showPeriod(r.dataset.p);
+  }
+  const s = e.target.closest(".sw");
+  if (s) s.setAttribute("aria-checked", s.getAttribute("aria-checked") !== "true");
+  const on = e.target.closest("[data-on]");
+  if (on) {
+    on.closest(".row").remove();
+    const list = document.querySelector("[data-offlist]");
+    document.querySelector("[data-empty]").hidden = list.children.length > 0;
+  }
+});
+</script>
+</body>
+</html>
