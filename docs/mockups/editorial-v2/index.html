@@ -94,7 +94,7 @@ button.tile.big { display: flex; }
 .panel { position: sticky; top: 24px; align-self: start; }
 .back { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); font-size: 14px; }
 .panel h1 { font: 300 56px/1.02 var(--sans); letter-spacing: -.03em; margin-top: 32px; }
-.panel .count { font: 300 22px/1.3 var(--sans); color: var(--quiet); margin-top: 12px; }
+.panel .count { font: 300 22px/1.3 var(--sans); color: var(--quiet); margin-top: 8px; font-variant-numeric: tabular-nums; }
 .panel .say { margin-top: 28px; font-size: 16px; line-height: 1.55; }
 .panel .seg { margin-top: 28px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--line); }
@@ -248,12 +248,44 @@ details p { animation: focusIn .45s var(--ease) both; }
 .axis.week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .gallery .tile { min-height: 420px; }
 .open { padding: 0; }
+
+/* ---------- round 4: calmer ---------- */
+/* bars: a soft track, a black pill inside it; the biggest day is solid, the rest are lighter */
+.plot { min-height: 190px; margin-top: 8px; }
+.plot .bars { gap: 10px; }
+.cbar { position: relative; }
+.cbar::before { content: ""; position: absolute; bottom: 0; width: 100%; max-width: 22px; height: 100%; border-radius: 99px; background: var(--fill); }
+.cbar i { position: relative; max-width: 22px; border-radius: 99px; background: #b4b7bd; box-shadow: none; transition: background .25s, height .5s var(--ease); }
+.cbar.top i, .cbar:hover i, .cbar:focus-visible i { background: var(--ink); }
+.bars.many .cbar i, .bars.many .cbar::before { max-width: 12px; }
+.bars.grow .cbar i { animation: grow .8s var(--ease) both; }
+.bars.grow .cbar:nth-child(2) i { animation-delay: .04s } .bars.grow .cbar:nth-child(3) i { animation-delay: .08s } .bars.grow .cbar:nth-child(4) i { animation-delay: .12s }
+.bars.grow .cbar:nth-child(5) i { animation-delay: .16s } .bars.grow .cbar:nth-child(6) i { animation-delay: .2s } .bars.grow .cbar:nth-child(7) i { animation-delay: .24s }
+.cbar:focus-visible { outline: 0; }
+.tip { position: absolute; transform: translate(-50%, 4px); padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.7); backdrop-filter: blur(12px) saturate(1.6); -webkit-backdrop-filter: blur(12px) saturate(1.6); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 18px -8px rgba(0,0,0,.3); font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0; pointer-events: none; transition: opacity .2s, transform .25s var(--ease), left .25s var(--ease), bottom .25s var(--ease); z-index: 2; }
+.tip.on { opacity: 1; transform: translate(-50%, 0); }
+.axis { margin-top: 12px; }
+
+/* no bento grid: the three small boxes go, the chart has the whole column */
+.bento { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.bento .tile.small { display: none; }
+
+/* sites: a plain list, the number is the only measure */
+.site { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.site:last-child { border-bottom: 0; }
+.site span:not(.fav) { flex: 1; }
+.site b { font: 300 22px/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* allowed sites: every one in a short scroll that fades out, no Show all */
+[data-allowed] { max-height: 264px; overflow-y: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); padding-bottom: 32px; }
+[data-allowed]::-webkit-scrollbar { display: none; }
+[data-more] { display: none !important; }
 </style>
 </head>
 <body>
 <div class="board">
   <header>
-    <h1>Moat, round 2</h1>
+    <h1>Moat, round 4</h1>
     <p>Home is two screens. The first is the headline and Kai, nothing else. One scroll down shows the graphs on the left and the list on the right, like a Gentle Monster product page. Each graph opens its own page that explains it.</p>
   </header>
 
@@ -294,7 +326,6 @@ details p { animation: focusIn .45s var(--ease) both; }
             </div>
             <aside class="side reveal">
               <h2>What Moat stopped</h2>
-              <p>Pick one to see it on the left.</p>
               <div class="opts" role="listbox" aria-label="What Moat stopped"><span class="opt-mark" aria-hidden="true"></span>
                 <button class="opt" role="option" aria-selected="true" data-kind="ads"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 15l2.2-6 2.2 6M8.3 13h2.8M14.5 9v6h1.3a2.2 2.2 0 0 0 0-6z"/></svg><span>Ads</span><b>1,378</b></button>
                 <button class="opt" role="option" aria-selected="false" data-kind="trk"><svg class="ic" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20L20 4"/></svg><span>Trackers</span><b>672</b></button>
@@ -319,10 +350,10 @@ details p { animation: focusIn .45s var(--ease) both; }
         <button class="closebtn" aria-label="Close" data-jump="home"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <nav class="kinds" aria-label="What Moat stopped">
-        <button data-k="Ads" data-n="1,378 stopped this week" data-say="Ads Moat removed before the page showed them.">Ads</button>
-        <button data-k="Trackers" data-n="672 stopped this week" data-say="Trackers follow you from site to site. Moat stops them." aria-current="page">Trackers</button>
-        <button data-k="Pop-ups" data-n="54 stopped this week" data-say="Tabs a site tried to open on its own. Moat kept them shut.">Pop-ups</button>
-        <button data-k="Scam sites" data-n="2 stopped this week" data-say="Sites that try to steal passwords or card details. Moat warned you first.">Scam sites</button>
+        <button data-k="Ads" data-n="1,378" data-say="Ads Moat removed before the page showed them.">Ads</button>
+        <button data-k="Trackers" data-n="672" data-say="Trackers follow you from site to site. Moat stops them." aria-current="page">Trackers</button>
+        <button data-k="Pop-ups" data-n="54" data-say="Tabs a site tried to open on its own. Moat kept them shut.">Pop-ups</button>
+        <button data-k="Scam sites" data-n="2" data-say="Sites that try to steal passwords or card details. Moat warned you first.">Scam sites</button>
         <span class="kinds-line" aria-hidden="true"></span>
       </nav>
       <div class="detail">
@@ -332,20 +363,20 @@ details p { animation: focusIn .45s var(--ease) both; }
             <div class="chart" data-chart="detail"></div>
           </div>
           <div class="tile">
-            <div class="tile-top"><h3>Where they tried most</h3></div>
+            <div class="tile-top"><h3>Top sites</h3></div>
             <div style="margin-top:20px">
-              <div class="share-row"><span>Simplyrecipes</span><span class="bar"><i style="width:100%"></i></span><b>142</b></div>
-              <div class="share-row"><span>Daily Mail</span><span class="bar"><i style="width:78%"></i></span><b>111</b></div>
-              <div class="share-row"><span>Weather</span><span class="bar"><i style="width:52%"></i></span><b>74</b></div>
-              <div class="share-row"><span>YouTube</span><span class="bar"><i style="width:40%"></i></span><b>57</b></div>
-              <div class="share-row" style="border:0"><span>CNN</span><span class="bar"><i style="width:31%"></i></span><b>44</b></div>
+              <div class="site"><span class="fav">S</span><span>Simplyrecipes</span><b>142</b></div>
+              <div class="site"><span class="fav">D</span><span>Daily Mail</span><b>111</b></div>
+              <div class="site"><span class="fav">W</span><span>Weather</span><b>74</b></div>
+              <div class="site"><span class="fav">Y</span><span>YouTube</span><b>57</b></div>
+              <div class="site"><span class="fav">C</span><span>CNN</span><b>44</b></div>
             </div>
           </div>
         </div>
         <aside class="panel">
           <h1 data-detail-name>Trackers</h1>
-          <p class="count" data-detail-n>672 stopped this week</p>
-          <p class="say" data-detail-say>Trackers follow you from site to site. Moat stops them.</p>
+          <p class="count" data-detail-n>672</p>
+          <p class="say" data-detail-say hidden></p>
           <span class="seg" role="radiogroup"><button role="radio" aria-checked="true">This week</button><button role="radio" aria-checked="false">This month</button></span>
           <div class="rows">
             <div class="row"><span>Block trackers</span><button class="sw" role="switch" aria-checked="true"></button></div>
@@ -396,7 +427,7 @@ details p { animation: focusIn .45s var(--ease) both; }
         </div>
       </div>
     </div>
-    <p class="cap">Settings with one line icon per row, grouped on white cards. The allowed list shows four sites, a Find box, and Show all for the rest, so it never runs long.</p>
+    <p class="cap">Settings with one line icon per row, grouped on white cards. The allowed list has a Find box and scrolls inside its card, fading at the bottom, so it never runs long.</p>
   </section>
 </div>
 
@@ -421,71 +452,30 @@ function dayName(i, n, long) {
   const d = new Date(2026, 11, 9); d.setDate(d.getDate() - (n - 1 - i));
   return d.toLocaleDateString(undefined, long ? { weekday: "long", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
 }
-function chart(el, { values, prev, unit, period }) {
-  const n = values.length, sum = values.reduce((a, b) => a + b, 0), avg = sum / n, max = Math.max(1, ...values);
-  const top = values.indexOf(Math.max(...values));
-  const change = prev ? Math.round((sum - prev) / prev * 100) : 0;
+function chart(el, { values, unit }) {
+  // round 4: no readout text; bars are pills on a track, a hover shows only the number
+  const n = values.length, max = Math.max(1, ...values), top = values.indexOf(Math.max(...values));
   const one = unit.replace(/s$/, "");
   el.innerHTML = "";
-  const read = document.createElement("div"); read.className = "readout"; read.setAttribute("aria-live", "polite");
   const plot = document.createElement("div"); plot.className = "plot";
-  const line = document.createElement("div"); line.className = "avg"; line.style.bottom = (avg / max * 100) + "%";
-  const tag = document.createElement("span"); tag.textContent = "Usual " + Math.round(avg).toLocaleString(); line.append(tag);
   const row = document.createElement("div"); row.className = "bars grow" + (n > 7 ? " many" : ""); row.setAttribute("role", "group"); row.setAttribute("aria-label", unit + " each day");
-  const axis = document.createElement("div"); axis.className = "axis";
-  let pinned = null;
-  const btns = values.map((v, i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "cbar";
-    b.style.setProperty("--h", Math.max(1.5, v / max * 100) + "%");
+  const tip = document.createElement("div"); tip.className = "tip"; tip.setAttribute("aria-live", "polite");
+  values.forEach((v, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cbar" + (i === top ? " top" : "");
+    b.style.setProperty("--h", Math.max(4, v / max * 100) + "%");
     b.setAttribute("aria-label", `${dayName(i, n, true)}: ${v.toLocaleString()} ${v === 1 ? one : unit}`);
     b.append(document.createElement("i"));
-    b.addEventListener("pointerenter", () => { if (pinned === null) show(i, true); });
-    b.addEventListener("pointerleave", () => { if (pinned === null) show(null); });
-    b.addEventListener("focus", () => { if (pinned === null) show(i, true); });
-    b.addEventListener("click", () => { pinned = pinned === i ? null : i; show(pinned); });
-    b.addEventListener("keydown", (e) => {
-      const to = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
-      if (to !== null && btns[to]) { e.preventDefault(); btns[to].focus(); if (pinned !== null) { pinned = to; show(to); } }
-      if (e.key === "Escape") { pinned = null; show(null); }
-    });
-    return b;
+    const on = () => { tip.textContent = v.toLocaleString(); tip.style.left = (b.offsetLeft + b.offsetWidth / 2) + "px"; tip.style.bottom = `calc(${Math.max(4, v / max * 100)}% + 10px)`; tip.classList.add("on"); };
+    const off = () => tip.classList.remove("on");
+    b.addEventListener("pointerenter", on); b.addEventListener("pointerleave", off);
+    b.addEventListener("focus", on); b.addEventListener("blur", off);
+    row.append(b);
   });
-  row.append(...btns);
+  const axis = document.createElement("div"); axis.className = "axis" + (n === 7 ? " week" : "");
   const ticks = n === 7 ? values.map((_, i) => dayName(i, n)) : [dayName(0, n), dayName(Math.floor(n / 2), n), "Today"];
-  axis.className = "axis" + (n === 7 ? " week" : "");
   axis.append(...ticks.map((t) => Object.assign(document.createElement("span"), { textContent: t })));
-  plot.append(line, row);
-  el.append(read, plot, axis);
-  function show(i, preview) {
-    btns.forEach((b, j) => { b.classList.toggle("on", j === (i ?? top)); b.setAttribute("aria-pressed", String(j === pinned)); });
-    row.classList.toggle("picking", i !== null);
-    read.classList.remove("in"); void read.offsetWidth; read.classList.add("in");
-    if (i === null) {
-      // the takeaway, in words: the standout day and the trend
-      const trend = change === 0 ? "About the same as last " + (period === "week" ? "week" : "month") : `${Math.abs(change)}% ${change > 0 ? "more" : "fewer"} than last ${period === "week" ? "week" : "month"}`;
-      read.innerHTML = "";
-      read.append(
-        Object.assign(document.createElement("b"), { textContent: max <= 1 && sum <= 2 ? `Quiet ${period}` : `${dayName(top, n, true)} had the most` }),
-        Object.assign(document.createElement("span"), { textContent: trend }),
-        Object.assign(document.createElement("small"), { textContent: "Tap a bar for that day" })
-      );
-      return;
-    }
-    const v = values[i], diff = Math.round(v - avg);
-    const vs = Math.abs(diff) < Math.max(1, avg * 0.05) ? "A usual day" : `${Math.abs(diff).toLocaleString()} ${diff > 0 ? "more" : "fewer"} than usual`;
-    read.innerHTML = "";
-    const big = document.createElement("b"); big.textContent = `${v.toLocaleString()} ${v === 1 ? one : unit}`;
-    const when = document.createElement("span"); when.textContent = dayName(i, n, true);
-    const cmp = document.createElement("em"); cmp.className = diff > 0 ? "up" : "down"; cmp.textContent = vs;
-    read.append(big, when, cmp);
-    if (v > 0) read.append(Object.assign(document.createElement("small"), { textContent: "Most on " + TOP[i % TOP.length] }));
-    if (!preview && pinned !== null) {
-      const x = document.createElement("button"); x.className = "unpin"; x.setAttribute("aria-label", "Back to the week"); x.textContent = "×";
-      x.addEventListener("click", () => { pinned = null; show(null); btns[i].focus(); });
-      read.append(x);
-    }
-  }
-  show(null);
+  plot.append(row, tip);
+  el.append(plot, axis);
 }
 
 let paint = function () {
@@ -553,7 +543,7 @@ function esc(t) { return t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;
 function renderAllowed(animate) {
   const q = findInput.value.trim().toLowerCase();
   const hits = q ? allowed.filter((n) => n.toLowerCase().includes(q)) : allowed;
-  const shown = q || showAll ? hits : hits.slice(0, 4);
+  const shown = hits;
   list.replaceChildren(...shown.map((name) => {
     const row = document.createElement("div"); row.className = "srow" + (animate ? " enter" : ""); row.dataset.name = name;
     const i = q ? name.toLowerCase().indexOf(q) : -1;
