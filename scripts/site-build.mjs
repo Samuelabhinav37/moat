@@ -94,6 +94,7 @@ export function buildSite() {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+  cpSync(join(root, "src", "ui", "fonts"), join(OUT, "css", "fonts"), { recursive: true });
   write(join(OUT, "css", "docs.css"), ["src/ui/theme.css", "src/ui/components.css", "src/docs/doc.css", "site/_parts/docs-site.css"].map((p) => read(join(root, p))).join("\n"));
   write(join(OUT, "js", "docs.js"), transformSync(read(join(root, "src", "docs", "docs.ts")), { loader: "ts", format: "esm", minify: true }).code);
 

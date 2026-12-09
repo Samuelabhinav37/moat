@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.331
+
+### Changed
+- **New look, starting with the popup.** Moat now uses a calm grey page, black ink and one light
+  font (Hanken Grotesk, with a Marcellus wordmark), bundled in the extension. The popup leads with
+  Kai and the count; tap Kai or "Turn off for this site" to turn Moat off here, and Kai closes its
+  eyes. Fix this site, Hide something, Report a problem and Site settings sit under "Something not
+  right?". Mockup: `docs/mockups/editorial/index.html`.
+
 ## 0.11.330
 
 ### Changed

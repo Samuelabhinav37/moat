@@ -371,6 +371,13 @@ async function render(): Promise<void> {
   });
   toggle.checked = !status.siteDisabled;
   toggle.disabled = !status.enabled;
+  // Kai and the button under the count both flip this site's switch.
+  const kaiToggle = document.getElementById("kai-toggle") as HTMLButtonElement;
+  const siteAction = document.getElementById("site-action") as HTMLButtonElement;
+  kaiToggle.disabled = toggle.disabled;
+  siteAction.disabled = toggle.disabled;
+  kaiToggle.addEventListener("click", () => toggle.click());
+  siteAction.addEventListener("click", () => toggle.click());
 
   // justPaused: paused from this popup just now, so the open page still has
   // Moat running until it reloads. Opened on an already-paused site, the
@@ -382,6 +389,13 @@ async function render(): Promise<void> {
     reloadButton.hidden = !justPaused;
     if (paused) renderPausedSentence(pausedText, shownHost, justPaused);
     siteState.classList.toggle("paused", paused);
+    siteCard.classList.toggle("is-paused", paused);
+    siteAction.classList.toggle("solid", paused);
+    siteAction.textContent = getMessageOrFallback(
+      (key) => browser.i18n.getMessage(key),
+      paused ? "popupTurnBackOn" : "popupTurnOffHere",
+      paused ? "Turn back on" : "Turn off for this site"
+    );
     siteStateText.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
       paused ? "popupPaused" : "popupProtected",

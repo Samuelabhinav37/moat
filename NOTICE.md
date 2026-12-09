@@ -222,3 +222,10 @@ script-cookie guard (`src/content/cookieClobber.ts`) follows its
 (`scripts/lib/linkRules.mjs`) follow its `data/dnr/bypass_redirects.json` and
 `data/dnr/gen204.json` (mv3-chrome branch), and the Gmail and Docs link
 cleaner (`src/content/googleLinkCleaner.ts`) its `js/firstparties/google.js`.
+
+## Fonts -- SIL Open Font License 1.1
+
+Hanken Grotesk (Copyright 2021 The Hanken Grotesk Project Authors) and
+Marcellus (Copyright 2012 Brian J. Bonislawsky, Astigmatic) are bundled in
+`src/ui/fonts/` with their licences (`OFL-hanken-grotesk.txt`,
+`OFL-marcellus.txt`), from Google Fonts.

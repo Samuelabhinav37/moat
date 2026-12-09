@@ -4561,5 +4561,14 @@
   },
   "dbOpenInSites": {
     "message": "In Websites öffnen"
+  },
+  "popupTurnOffHere": {
+    "message": "Auf dieser Seite ausschalten"
+  },
+  "popupTurnBackOn": {
+    "message": "Wieder einschalten"
+  },
+  "popupSomethingWrong": {
+    "message": "Stimmt etwas nicht?"
   }
 }

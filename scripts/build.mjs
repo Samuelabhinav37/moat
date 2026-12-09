@@ -222,7 +222,10 @@ function copyStaticAssets() {
   });
   cpSync(resolve(root, "src/ui/theme.css"), resolve(outDir, "theme.css"));
   cpSync(resolve(root, "src/ui/components.css"), resolve(outDir, "components.css"));
+  cpSync(resolve(root, "src/ui/identity.css"), resolve(outDir, "identity.css"));
   cpSync(resolve(root, "src/ui/kai/kai.css"), resolve(outDir, "kai.css"));
+  // Hanken Grotesk and Marcellus (OFL, licences travel with them): extension pages may not load web fonts.
+  cpSync(resolve(root, "src/ui/fonts"), resolve(outDir, "fonts"), { recursive: true });
   cpSync(resolve(root, "src/popup/popup.html"), resolve(outDir, "popup.html"));
   cpSync(resolve(root, "src/options/options.html"), resolve(outDir, "options.html"));
   cpSync(resolve(root, "src/options/options.css"), resolve(outDir, "options.css"));

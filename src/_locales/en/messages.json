@@ -4873,5 +4873,14 @@
   "dbOpenInSites": {
     "message": "Open in Sites",
     "description": "Site row menu item."
+  },
+  "popupTurnOffHere": {
+    "message": "Turn off for this site"
+  },
+  "popupTurnBackOn": {
+    "message": "Turn back on"
+  },
+  "popupSomethingWrong": {
+    "message": "Something not right?"
   }
 }

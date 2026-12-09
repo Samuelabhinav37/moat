@@ -1,0 +1,181 @@
+/* Moat's visual identity (docs/mockups/editorial/index.html, chosen 2026-12-09).
+   Loaded last on every page, so it wins over theme.css, components.css and
+   each page's own styles. Calm grey page, true-black ink, one light sans,
+   a Marcellus wordmark, no colour except red for real danger. */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("fonts/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Marcellus";
+  src: url("fonts/marcellus.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --id-page: #f2f3f5;
+  --id-paper: #ffffff;
+  --id-ink: #000000;
+  --id-quiet: #64666c;
+  --id-line: #dadde2;
+  --id-fill: #e8eaed;
+  --id-danger: #c4302b;
+  --id-on-ink: #ffffff;
+  --id-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --id-mark: "Marcellus", Georgia, serif;
+  --id-ease: cubic-bezier(.66, 0, .2, 1);
+
+  /* theme.css */
+  --bg: var(--id-page);
+  --card: var(--id-paper);
+  --fg: var(--id-ink);
+  --muted: var(--id-quiet);
+  --accent: var(--id-ink);
+  --on: var(--id-ink);
+  --on-fg: var(--id-on-ink);
+  --primary: var(--id-ink);
+  --primary-hover: #2b2b2e;
+  --danger: var(--id-danger);
+  --danger-fg: #ffffff;
+  --border: var(--id-line);
+  --hairline: #e6e8eb;
+  --selected: var(--id-ink);
+  /* options.css */
+  --page: var(--id-page);
+  --panel: var(--id-paper);
+  --panel-2: var(--id-page);
+  --panel-3: var(--id-fill);
+  --line: var(--id-line);
+  --line-2: #c9ccd2;
+  --blue: var(--id-ink);
+  --blue-deep: #2b2b2e;
+  --blue-lt: var(--id-ink);
+  --font: var(--id-sans);
+  /* popup */
+  --s1: rgba(0, 0, 0, .04);
+  --s2: rgba(0, 0, 0, .07);
+  --edge: var(--id-line);
+  --t1: var(--id-ink);
+  --t2: #3d3f44;
+  --t3: var(--id-quiet);
+  --track-off: var(--id-line);
+  --hover-2: rgba(0, 0, 0, .1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --id-page: #121314;
+  --id-paper: #1b1c1e;
+  --id-ink: #eeeff1;
+  --id-quiet: #9a9ca2;
+  --id-line: #2c2e32;
+  --id-fill: #26282b;
+  --id-danger: #ef5a54;
+  --id-on-ink: #121314;
+  --primary-hover: #d4d6da;
+  --hairline: #25272a;
+  --line-2: #3a3c41;
+  --blue-deep: #d4d6da;
+  --s1: rgba(255, 255, 255, .05);
+  --s2: rgba(255, 255, 255, .09);
+  --t2: #c9cbcf;
+  --hover-2: rgba(255, 255, 255, .12);
+}
+
+body {
+  font-family: var(--id-sans);
+  font-weight: 300;
+  background: var(--id-page);
+  color: var(--id-ink);
+  -webkit-font-smoothing: antialiased;
+}
+b, strong, h1, h2, h3, h4, th { font-weight: 400; }
+button { font-family: inherit; }
+a { color: var(--id-ink); text-decoration-color: var(--id-line); text-underline-offset: 4px; }
+a:hover { text-decoration-color: var(--id-ink); }
+button:focus-visible, a:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--id-ink);
+  outline-offset: 3px;
+}
+button.primary { background: var(--id-ink); border-color: var(--id-ink); color: var(--id-on-ink); font-weight: 400; border-radius: 99px; }
+button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+/* The wordmark: MOAT in Marcellus beside the mark, on every page. */
+.moat-brand > span,
+.moat-brand span:not([class]) {
+  font-family: var(--id-mark);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+/* Kai as an object (not the animated rig in kai.css): body art and two eyes
+   that close when Moat is off. Width comes from --k. */
+.kai-obj { position: relative; display: block; width: var(--k, 120px); aspect-ratio: 1; flex: none; }
+.kai-obj img { display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(20, 24, 32, .16)); pointer-events: none; }
+.kai-obj i {
+  position: absolute; top: 39%; width: 9%; height: 18%; border-radius: 99px; background: #fff;
+  transition: height .4s var(--id-ease), top .4s var(--id-ease), background .4s;
+}
+.kai-obj i:first-of-type { left: 33%; }
+.kai-obj i:last-of-type { right: 33%; }
+.is-paused .kai-obj i { height: 2.5%; top: 47%; background: #8b8e95; }
+@media (prefers-reduced-motion: reduce) { .kai-obj i { transition: none; } }
+
+/* Pill buttons: one solid (the main thing to do), one outlined. */
+.id-pill {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px;
+  border-radius: 99px; border: 0; background: none; color: var(--id-ink); font: 400 15px/1 var(--id-sans);
+  box-shadow: inset 0 0 0 1px var(--id-line); cursor: pointer; transition: background .3s, color .3s, box-shadow .3s;
+}
+.id-pill:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--id-ink); }
+.id-pill.solid { background: var(--id-ink); color: var(--id-on-ink); box-shadow: none; }
+.id-pill.solid:hover:not(:disabled) { background: var(--primary-hover); }
+.id-pill:disabled { opacity: .45; cursor: default; }
+
+/* ---------------------------------------------------------------- popup */
+body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
+.popup-page .popup-head { margin-bottom: 0; }
+.popup-page .moat-brand--sm { gap: 8px; font-size: 15px; }
+.popup-page .moat-brand--sm svg rect { fill: #000; }
+.popup-page .gear { color: var(--id-ink); }
+.popup-page .notice { background: var(--s1); border: 0; border-radius: 12px; color: var(--t2); font-size: 13px; }
+
+.popup-page #site-card { background: none; border: 0; padding: 0; text-align: center; box-shadow: none; }
+.popup-page .kai-btn { display: block; margin: 32px auto 24px; padding: 0; border: 0; background: none; border-radius: 28%; cursor: pointer; transition: transform .5s var(--id-ease); }
+.popup-page .kai-btn:hover { transform: translateY(-3px); }
+.popup-page .kai-btn:active { transform: scale(.97); }
+.popup-page .kai-btn:disabled { cursor: default; transform: none; }
+.popup-page #count-toggle {
+  display: flex; align-items: baseline; justify-content: center; gap: .28em; width: 100%; margin: 0; padding: 0;
+  border: 0; background: none; color: var(--id-ink); font: 300 22px/1.2 var(--id-sans); letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
+}
+.popup-page #count-toggle[hidden] { display: none; }
+.popup-page #count-toggle b { font-weight: 300; }
+.popup-page #count-toggle .chev { width: 7px; height: 11px; margin: 0 0 0 2px; stroke: var(--id-quiet); align-self: center; }
+.popup-page #site-card > .row { justify-content: center; margin-top: 6px; }
+.popup-page .site-head { gap: 6px; justify-content: center; }
+.popup-page .site-favicon { display: none; }
+.popup-page .host { color: var(--id-quiet); font-size: 14px; font-weight: 300; }
+.popup-page .site-state,
+.popup-page #site-card .switch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.popup-page .site-note { margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--s1); color: var(--t2); font-size: 13px; text-align: left; }
+.popup-page #stats { margin-top: 16px; text-align: left; }
+.popup-page .site-action { width: 100%; margin-top: 28px; }
+.popup-page .reload { width: 100%; margin-top: 10px; }
+
+.popup-page details.actions { display: block; margin-top: 20px; padding: 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
+.popup-page .more-sum { list-style: none; display: flex; justify-content: center; padding: 14px 0 0; color: var(--id-quiet); font-size: 13px; cursor: pointer; }
+.popup-page .more-sum::-webkit-details-marker { display: none; }
+.popup-page .more-sum:hover { color: var(--id-ink); }
+.popup-page .actions[open] .more-sum { padding-bottom: 6px; }
+.popup-page .actions .tile { background: none !important; color: var(--id-ink); }
+.popup-page #week-link { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--id-line); justify-content: center; color: var(--id-quiet); font-size: 12.5px; }
+.popup-page .week-link b { color: var(--id-ink); font-weight: 400; }
+.popup-page .ck-answers button[aria-pressed="true"], .popup-page .ck-send { background: var(--id-ink); color: var(--id-on-ink); }
+.popup-page .checkin { background: var(--s1); }

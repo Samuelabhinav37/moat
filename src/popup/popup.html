@@ -580,8 +580,9 @@
       .week-link b { color: var(--t1); font-weight: 600; }
       @media (prefers-reduced-motion: reduce) { #stats { animation: none; } .count-row .chev, .actions .chev { transition: none; } }
     </style>
+    <link rel="stylesheet" href="identity.css" />
   </head>
-  <body>
+  <body class="popup-page">
     <header class="moat-header popup-head">
       <h1 class="moat-brand moat-brand--sm">
         <svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="geometricPrecision">
@@ -638,6 +639,12 @@
     <!-- The site: its icon and name, Moat's switch for it, and how much was
          blocked here, which opens to the split and the companies. -->
     <div class="card" id="site-card">
+      <!-- Kai is the switch: eyes open while Moat blocks here, closed when it's off. -->
+      <button type="button" class="kai-btn" id="kai-toggle" tabindex="-1" aria-hidden="true"><span class="kai-obj" style="--k: 128px"><img src="characters/kai-body.w320.webp" alt="" /><i></i><i></i></span></button>
+      <button type="button" class="count-row" id="count-toggle" aria-expanded="false" aria-controls="stats" hidden>
+        <b id="count">0</b><span data-i18n="popupBlockedHere">blocked on this page</span>
+        <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" /></svg>
+      </button>
       <div class="row">
         <div class="site-head">
           <span class="site-favicon" id="site-favicon" aria-hidden="true"></span>
@@ -647,7 +654,7 @@
           </div>
         </div>
         <label class="switch switch--sm">
-          <input type="checkbox" id="site-toggle" aria-labelledby="hostname" />
+          <input type="checkbox" id="site-toggle" aria-labelledby="hostname" tabindex="-1" aria-hidden="true" />
           <span class="track"><span class="thumb"></span></span>
         </label>
       </div>
@@ -674,10 +681,6 @@
         <span id="suspect-text"></span><button type="button" class="fix-undo" id="suspect-allow" data-i18n="popupAllowHere">Allow it here</button>
       </div>
 
-      <button type="button" class="count-row" id="count-toggle" aria-expanded="false" aria-controls="stats" hidden>
-        <b id="count">0</b><span data-i18n="popupBlockedHere">blocked on this page</span>
-        <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" /></svg>
-      </button>
       <div id="stats" hidden>
         <div class="breakdown">
           <div class="seg"><span class="l"><i class="dot ads"></i><span data-i18n="popupAds">Ads</span></span><span class="n" id="count-ads">0</span></div>
@@ -691,6 +694,7 @@
           <ul id="company-list"></ul>
         </details>
       </div>
+      <button type="button" class="id-pill site-action" id="site-action" data-i18n="popupTurnOffHere">Turn off for this site</button>
     </div>
 
     <div class="notice" id="permission-guard-notice" hidden>
@@ -724,10 +728,11 @@
       <p class="ck-thanks" id="ck-thanks" hidden data-i18n="checkinThanks">Thanks. It helps decide what to fix next.</p>
     </div>
 
-    <button id="reload-page" class="reload" hidden data-i18n="popupReloadPage">Reload page</button>
+    <button id="reload-page" class="reload id-pill" hidden data-i18n="popupReloadPage">Reload page</button>
 
-    <!-- The three things people do here, as rows (iOS Settings). -->
-    <div class="actions">
+    <!-- Fixing, hiding, reporting and per-site settings wait behind one line. -->
+    <details class="actions" id="more-actions">
+      <summary class="more-sum" data-i18n="popupSomethingWrong">Something not right?</summary>
       <button id="fix-site" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.6-.6-2.3z" /></svg></span><span data-i18n="popupFixSite">Fix this site</span></button>
       <button id="start-picker" class="act"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.9M6.6 6.6C4.5 8 3.1 10 2.5 12c1 2.5 4.5 7 9.5 7 1.6 0 3-.4 4.3-1" /></svg></span><span data-i18n="popupHideSomething">Hide something</span></button>
       <button id="report-problem" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5c4-2 7 2 11 0 1-.5 2-.5 3 0v9c-1-.5-2-.5-3 0-4 2-7-2-11 0" /></svg></span><span data-i18n="popupReportShort">Report a problem</span></button>
@@ -745,7 +750,7 @@
           </button>
         </div>
       </details>
-    </div>
+    </details>
 
     <a href="#" class="week-link" id="week-link" hidden></a>
     </main>
