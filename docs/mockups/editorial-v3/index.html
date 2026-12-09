@@ -66,7 +66,7 @@ button { cursor: pointer; }
 .rise { animation: focusIn .9s .28s var(--ease) both; }
 @keyframes focusIn { from { opacity: 0; filter: blur(12px); transform: translateY(14px); } }
 
-.sheet { min-height: 788px; background: var(--paper); border-radius: 28px 28px 0 0; padding: 40px 0; scroll-snap-align: start; }
+.sheet { min-height: 788px; background: var(--paper); padding: 40px 0; scroll-snap-align: start; box-shadow: 0 -1px 0 var(--line); }
 .sheet h2.title { font: 300 32px/1.1 var(--sans); letter-spacing: -.02em; margin-bottom: 20px; }
 .reveal { opacity: 0; filter: blur(10px); transform: translateY(24px); transition: opacity .8s var(--ease), filter .8s var(--ease), transform .8s var(--ease); }
 .reveal.in { opacity: 1; filter: none; transform: none; }
@@ -77,8 +77,8 @@ button { cursor: pointer; }
 .chart-head b { font: 300 40px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .chart-head span { color: var(--quiet); }
 .plot { position: relative; height: 380px; margin-top: 40px; }
-.sheet .plot { height: 230px; margin-top: 36px; }
-.bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 8px; }
+.sheet .plot { height: 250px; margin-top: 12px; }
+.bars { position: absolute; inset: 34px 0 0 0; display: flex; align-items: flex-end; gap: 8px; }
 .many { gap: 4px; }
 .cbar { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px; }
 .cbar i { display: block; width: 100%; height: var(--h); border-radius: 4px 4px 0 0; background: var(--ink); opacity: .18; transform-origin: bottom; transition: opacity .25s; }
@@ -94,9 +94,9 @@ button { cursor: pointer; }
 .axis.week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 
 /* the four kinds, in big type: no boxes, no table */
-.kinds { display: flex; flex-direction: column; padding-top: 52px; }
-.kind { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 11px 0; text-align: left; color: #b3b6bc; transition: color .3s var(--ease); }
-.kind span { font: 300 30px/1.1 var(--sans); letter-spacing: -.025em; }
+.kinds { display: flex; flex-direction: column; justify-content: center; }
+.kind { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0; text-align: left; color: #b3b6bc; transition: color .3s var(--ease); }
+.kind span { font: 300 34px/1.1 var(--sans); letter-spacing: -.025em; }
 .kind b { font-weight: 400; font-size: 15px; font-variant-numeric: tabular-nums; }
 .kind:hover { color: #6b6e75; }
 .kind[aria-selected="true"] { color: var(--ink); }
@@ -107,7 +107,7 @@ button { cursor: pointer; }
 /* site and kind pages: name and number, a chart, one switch */
 .page { max-width: 1120px; margin: 0 auto; padding: 40px 40px 80px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 72px; }
 .page h1 { font: 300 60px/1 var(--sans); letter-spacing: -.035em; }
-.page .num { margin-top: 14px; font-size: 18px; color: var(--quiet); }
+
 .side { padding-top: 8px; }
 .row { display: flex; justify-content: space-between; align-items: center; min-height: 60px; border-bottom: 1px solid var(--line); }
 .rows { margin-top: 40px; border-top: 1px solid var(--line); }
@@ -122,6 +122,10 @@ button { cursor: pointer; }
 .logo-img { width: 22px; height: 22px; border-radius: 6px; flex: none; background: var(--fill); object-fit: contain; }
 .list button:hover { padding-left: 4px; transition: padding .25s var(--ease); }
 .list .empty { color: var(--quiet); padding: 12px 0; }
+.list h2 { display: flex; justify-content: space-between; }
+.scrolly { max-height: 236px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.sheet .scrolly { max-height: 205px; }
+.scrolly.more { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .sheet .list { margin-top: 28px; }
 .sheet .list button { padding: 9px 0; }
 .tabs { display: flex; gap: 32px; max-width: 1120px; margin: 8px auto 0; padding: 0 40px; position: relative; }
@@ -130,10 +134,12 @@ button { cursor: pointer; }
 .tabs i { position: absolute; bottom: 0; left: 0; height: 2px; background: var(--ink); transition: transform .45s var(--ease), width .45s var(--ease); }
 .closebtn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); box-shadow: 0 0 0 1px var(--line); transition: transform .3s var(--ease); }
 .closebtn:hover { transform: rotate(90deg); }
-.siteicon { width: 52px; height: 52px; border-radius: 14px; align-self: center; object-fit: contain; background: var(--paper); padding: 8px; box-shadow: 0 0 0 1px var(--line); }
-.page-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 20px; }
-.page-head .num { margin: 0; }
-.side .rows { margin-top: 0; }
+.siteicon { display: block; width: 52px; height: 52px; border-radius: 14px; object-fit: contain; background: var(--paper); padding: 8px; box-shadow: 0 0 0 1px var(--line); }
+.side h1 { font-size: 52px; }
+.stat { margin-top: 28px; }
+.stat b { display: block; font: 300 40px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 6px; color: var(--quiet); font-size: 14px; }
+.side .siteicon { margin-bottom: 20px; }
 .swap { opacity: 0; filter: blur(8px); }
 [data-fade] { transition: opacity .3s, filter .3s; }
 
@@ -197,7 +203,7 @@ button { cursor: pointer; }
               <div class="chart-head" data-head></div>
               <div class="plot" data-plot></div>
               <div class="axis" data-axis></div>
-              <div class="list" data-sites-list><h2 data-sites-h>Sites</h2><div data-sites></div></div>
+              <div class="list"><h2><span data-sites-h>Sites</span><span data-sites-n></span></h2><div class="scrolly" data-sites></div></div>
             </div>
             <div class="kinds reveal" role="listbox" aria-label="What Moat stopped">
               <button class="kind" role="option" aria-selected="true" data-kind="ads"><span>Ads</span><b>1,378</b></button>
@@ -222,20 +228,15 @@ button { cursor: pointer; }
       </header>
       <nav class="tabs" data-tabs><button data-t="Ads">Ads</button><button data-t="Trackers" aria-current="page">Trackers</button><button data-t="Pop-ups">Pop-ups</button><button data-t="Scam sites">Scam sites</button><i aria-hidden="true"></i></nav>
       <div class="page">
-        <div class="page-head"><h1 data-fade data-kname>Trackers</h1><p class="num" data-fade data-knum>672 this week</p></div>
         <div>
           <div class="plot" data-plot2 style="margin-top:8px"></div>
           <div class="axis week" data-axis2></div>
         </div>
         <div class="side">
+          <h1 data-fade data-kname>Trackers</h1>
+          <p class="stat" data-fade><b data-knum>672</b><span>Blocked this week</span></p>
           <div class="rows"><div class="row"><span data-kswitch>Block trackers</span><button class="sw" role="switch" aria-checked="true"></button></div></div>
-          <div class="list"><h2>Sites</h2>
-            <button data-site="simplyrecipes.com"><img class="logo-img" alt="" src="https://www.google.com/s2/favicons?domain=simplyrecipes.com&amp;sz=64">Simplyrecipes<b>142</b></button>
-            <button data-site="dailymail.co.uk"><img class="logo-img" alt="" src="https://www.google.com/s2/favicons?domain=dailymail.co.uk&amp;sz=64">Daily Mail<b>111</b></button>
-            <button data-site="weather.com"><img class="logo-img" alt="" src="https://www.google.com/s2/favicons?domain=weather.com&amp;sz=64">Weather<b>74</b></button>
-            <button data-site="youtube.com"><img class="logo-img" alt="" src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=64">YouTube<b>57</b></button>
-            <button data-site="cnn.com"><img class="logo-img" alt="" src="https://www.google.com/s2/favicons?domain=cnn.com&amp;sz=64">CNN<b>44</b></button>
-          </div>
+          <div class="list"><h2>Sites</h2><div class="scrolly" data-ksites></div></div>
         </div>
       </div>
     </div>
@@ -250,12 +251,14 @@ button { cursor: pointer; }
         <button class="closebtn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </header>
       <div class="page">
-        <div class="page-head"><img class="siteicon" data-sicon alt=""><h1 data-sname>Google</h1><p class="num" data-snum>312 blocked this week</p></div>
         <div>
           <div class="plot" data-plot3 style="margin-top:8px"></div>
           <div class="axis week" data-axis3></div>
         </div>
         <div class="side">
+          <img class="siteicon" data-sicon alt="">
+          <h1 data-sname>Google</h1>
+          <p class="stat"><b data-snum>312</b><span>Blocked this week</span></p>
           <div class="rows"><div class="row"><span data-sswitch>Block ads on Google</span><button class="sw" role="switch" aria-checked="true"></button></div></div>
         </div>
       </div>
@@ -309,7 +312,7 @@ const DATA = {
 };
 const KINDS = { ads: ["Ads", 1378, 1], trk: ["Trackers", 672, .5], pop: ["Pop-ups", 54, .06], scam: ["Scam sites", 2, .005] };
 const icon = (host) => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
-const SITES = [["google.com", "Google", 312], ["mail.google.com", "Gmail", 41], ["news.google.com", "Google News", 96], ["youtube.com", "YouTube", 131], ["simplyrecipes.com", "Simplyrecipes", 312], ["dailymail.co.uk", "Daily Mail", 254], ["weather.com", "Weather", 163], ["cnn.com", "CNN", 100], ["reddit.com", "Reddit", 88], ["github.com", "GitHub", 0]];
+const SITES = [["google.com", "Google", 312], ["mail.google.com", "Gmail", 41], ["news.google.com", "Google News", 96], ["youtube.com", "YouTube", 131], ["simplyrecipes.com", "Simplyrecipes", 312], ["dailymail.co.uk", "Daily Mail", 254], ["weather.com", "Weather", 163], ["cnn.com", "CNN", 100], ["reddit.com", "Reddit", 88], ["amazon.com", "Amazon", 76], ["nytimes.com", "New York Times", 64], ["bbc.com", "BBC", 52], ["espn.com", "ESPN", 47], ["imdb.com", "IMDb", 33], ["twitch.tv", "Twitch", 21], ["github.com", "GitHub", 0]];
 let period = "week", kind = "ads";
 
 function dayLabel(i, n) {
@@ -323,7 +326,7 @@ function dayLabel(i, n) {
 function chart(plot, axis, values, onPick) {
   const n = values.length, max = Math.max(1, ...values), avg = values.reduce((a, b) => a + b, 0) / n;
   const top = values.indexOf(Math.max(...values));
-  const usual = document.createElement("div"); usual.className = "usual"; usual.style.bottom = (avg / max * 100) + "%";
+  const usual = document.createElement("div"); usual.className = "usual"; usual.style.bottom = `calc((100% - 34px) * ${avg / max})`;
   const row = document.createElement("div"); row.className = "bars grow" + (n > 7 ? " many" : "");
   let picked = top;
   const btns = values.map((v, i) => {
@@ -347,6 +350,23 @@ function chart(plot, axis, values, onPick) {
   }
   pick(top);
 }
+// Split a bar's number across sites. Fake data: each site's share wobbles a little from day to day.
+function sitesFor(total, day = 0) {
+  const pool = SITES.filter((x) => x[2] > 0 && !/^(mail|news)\./.test(x[0]));
+  const w = pool.map(([host, , n], j) => n * (0.6 + ((Math.sin((day + 1) * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1 * 0.8));
+  const sum = w.reduce((a, b) => a + b, 0);
+  return pool.map(([host, name], j) => [host, name, Math.round(total * w[j] / sum)]).filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]);
+}
+function renderSites(box, list) {
+  box.replaceChildren(...(list.length ? list.map(([host, name, n]) => {
+    const b = document.createElement("button"); b.dataset.site = host;
+    b.append(Object.assign(document.createElement("img"), { className: "logo-img", alt: "", src: icon(host) }), name, Object.assign(document.createElement("b"), { textContent: n.toLocaleString() }));
+    return b;
+  }) : [Object.assign(document.createElement("p"), { className: "empty", textContent: "None" })]));
+  box.scrollTop = 0; fade(box);
+}
+function fade(box) { box.classList.toggle("more", box.scrollHeight - box.scrollTop - box.clientHeight > 4); }
+document.addEventListener("scroll", (e) => { if (e.target.classList?.contains("scrolly")) fade(e.target); }, true);
 function countTo(el, to) {
   const from = Number(el.dataset.v || 0); el.dataset.v = to;
   const t0 = performance.now();
@@ -360,17 +380,16 @@ function paintHome() {
   countTo($("[data-total]"), d.total);
   const vals = d.days.map((v) => Math.round(v * k[2] + (kind === "scam" && v % 3 === 0 ? 1 : 0)));
   chart($("[data-plot]"), $("[data-axis]"), vals, (i, v) => {
-    $("[data-head]").replaceChildren(Object.assign(document.createElement("b"), { textContent: v.toLocaleString() }), Object.assign(document.createElement("span"), { textContent: period === "today" ? dayLabel(i, 24) : (period === "week" ? ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][i] : dayLabel(i, vals.length)) }));
+    const when = period === "today" ? dayLabel(i, 24) : (period === "week" ? ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][i] : dayLabel(i, vals.length));
+    $("[data-head]").replaceChildren(Object.assign(document.createElement("b"), { textContent: v.toLocaleString() }), Object.assign(document.createElement("span"), { textContent: when }));
+    // the sites behind the picked bar
+    $("[data-sites-h]").textContent = (period === "today" ? "Sites at " : "Sites on ") + when;
+    const list = sitesFor(v, i);
+    $("[data-sites-n]").textContent = list.length > 5 ? list.length + " sites" : "";
+    renderSites($("[data-sites]"), list);
   });
   $(".open-link").firstChild.textContent = "Open " + k[0];
   $("[data-title]").textContent = k[0] + " " + { today: "today", week: "this week", month: "this month" }[period];
-  // the sites behind these numbers, for the same period and kind
-  const share = { today: 287 / 2104, week: 1, month: 8960 / 2104 }[period] * k[2];
-  const top = SITES.filter((x) => x[2] > 0 && x[0].split(".").length === 2).sort((a, b) => b[2] - a[2]).slice(0, 5)
-    .map(([host, name, n]) => [host, name, Math.max(kind === "scam" ? 0 : 1, Math.round(n * share))]).filter((x) => x[2] > 0);
-  $("[data-sites]").replaceChildren(...(top.length ? top.map(([host, name, n]) => {
-    const b = document.createElement("button"); b.dataset.site = host; b.append(Object.assign(document.createElement("img"), { className: "logo-img", alt: "", src: icon(host) }), name, Object.assign(document.createElement("b"), { textContent: n.toLocaleString() })); return b;
-  }) : [Object.assign(document.createElement("p"), { className: "empty", textContent: "None" })]));
   const seg = $("[data-period]"); placeUnder(seg, $('[aria-checked="true"]', seg), $("i", seg));
 }
 document.addEventListener("click", (e) => {
@@ -418,7 +437,7 @@ document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".search
 function showSite([host, name, n]) {
   results.hidden = true;
   $("[data-sicon]").src = icon(host); $("[data-sname]").textContent = name; $("[data-sswitch]").textContent = "Block ads on " + name;
-  $("[data-snum]").textContent = n ? n.toLocaleString() + " blocked this week" : "Nothing blocked yet";
+  $("[data-snum]").textContent = n.toLocaleString();
   const per = [.12, .2, .14, .13, .16, .11, .14].map((f) => Math.round(n * f));
   chart($("[data-plot3]"), $("[data-axis3]"), per);
   $("#site").scrollIntoView({ behavior: "smooth" });
@@ -430,7 +449,7 @@ function showKind(t) {
   const name = t.dataset.t, total = KIND_DAYS[name].reduce((a, b) => a + b, 0);
   const els = [$("[data-kname]"), $("[data-knum]")]; els.forEach((el) => el.classList.add("swap"));
   setTimeout(() => {
-    els[0].textContent = name; els[1].textContent = total.toLocaleString() + " this week";
+    els[0].textContent = name; els[1].textContent = total.toLocaleString(); renderSites($("[data-ksites]"), sitesFor(total));
     $("[data-kswitch]").textContent = name === "Scam sites" ? "Warn me about scam sites" : "Block " + name.toLowerCase();
     els.forEach((el) => el.classList.remove("swap"));
     chart($("[data-plot2]"), $("[data-axis2]"), KIND_DAYS[name]);
