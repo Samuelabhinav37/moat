@@ -4678,5 +4678,11 @@
   },
   "idPopups": {
     "message": "Ventanas emergentes"
+  },
+  "idWelcomeTitle": {
+    "message": "Todo listo"
+  },
+  "idWelcomeLede": {
+    "message": "Moat bloquea anuncios en todos los sitios a partir de ahora."
   }
 }

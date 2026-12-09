@@ -4990,5 +4990,11 @@
   },
   "idPopups": {
     "message": "Pop-ups"
+  },
+  "idWelcomeTitle": {
+    "message": "You're all set"
+  },
+  "idWelcomeLede": {
+    "message": "Moat blocks ads on every site from now on."
   }
 }

@@ -58,7 +58,7 @@ describe("welcome.html (first-run, one screen)", () => {
     await renderWelcome();
     expect(caughtErrors).toEqual([]);
     expect(findInvisibleText(document.body)).toEqual([]);
-    expect(document.querySelector("h1")?.textContent).toBe("Moat is already on");
+    expect(document.querySelector("h1")?.textContent).toBe("You're all set");
     expect(document.querySelectorAll("[data-answer]")).toHaveLength(1);
   });
 

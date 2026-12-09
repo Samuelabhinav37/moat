@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.333
+
+### Changed
+- **Welcome, block and warning pages in the new look.** Welcome is Kai, "You're all set" and Done;
+  the two setup questions no longer show there. Block pages use black pill buttons, and red only
+  when a site is dangerous.
+
 ## 0.11.332
 
 ### Changed

@@ -104,18 +104,19 @@
         *, *::before, *::after { animation: none !important; transition: none !important; }
       }
     </style>
+    <link rel="stylesheet" href="identity.css" />
   </head>
-  <body>
+  <body class="id-welcome">
     <main class="wrap">
       <section class="rail">
         <header class="moat-header"><span class="moat-brand"><img src="icons/icon48.png" alt="" /><span>Moat</span></span></header>
         <div class="wl-kai" aria-hidden="true"><div id="kai"></div></div>
-        <h1 data-i18n="tourSeeTitle">Moat is already on</h1>
-        <p class="lede" data-i18n="tourOneLede">It blocks ads and trackers on every site. Answer two questions to fit it to you, or just start browsing.</p>
+        <h1 data-i18n="idWelcomeTitle">You're all set</h1>
+        <p class="lede" data-i18n="idWelcomeLede">Moat blocks ads on every site from now on.</p>
         <p class="level-saved" id="level-saved" role="status" hidden data-i18n="tourLevelSaved">Saved. It applies to pages you open from now on.</p>
         <div class="rail-actions">
           <div class="actions">
-            <button class="primary" id="next" data-i18n="tourFinish">Start browsing</button>
+            <button class="primary" id="next" data-i18n="idDone">Done</button>
             <button class="ghost" id="skip" data-i18n="tourOpenSettings">Open Settings</button>
           </div>
         </div>

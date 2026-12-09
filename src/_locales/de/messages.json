@@ -4678,5 +4678,11 @@
   },
   "idPopups": {
     "message": "Pop-ups"
+  },
+  "idWelcomeTitle": {
+    "message": "Alles bereit"
+  },
+  "idWelcomeLede": {
+    "message": "Moat blockiert ab jetzt Werbung auf jeder Seite."
   }
 }
