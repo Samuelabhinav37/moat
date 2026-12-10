@@ -209,7 +209,7 @@ function choose(kind, k) {
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.matches(".opt[data-k]")) choose(STEPS[at].kind, t.dataset.k);
-  if (t.matches("[data-next]")) show(at === 4 ? 0 : at + 1);
+  if (t.matches("[data-next]")) { if (at === 4) location.href = `tour.html?look=${me.look}&name=${encodeURIComponent(nm())}`; else show(at + 1); }
   if (t.matches("[data-back]")) show(at - 1);
   if (t.matches("[data-skip]")) show(4);
   if (t.matches("[data-prev]")) setLook(KEYS[(KEYS.indexOf(me.look) + KEYS.length - 1) % KEYS.length]);
