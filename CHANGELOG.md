@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.342
+
+### Changed
+- **All settings and Report a problem in the new look.** No boxed cards or coloured icon tiles, black
+  switches and pills, light titles, underlined tabs.
+- Home is exactly two screens: scrolling stops when the second one is in place.
+
 ## 0.11.341
 
 ### Added

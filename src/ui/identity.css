@@ -444,3 +444,67 @@ main.wrap > .head { display: none; }
 .id-results b { font-weight: 400; color: var(--id-quiet); font-variant-numeric: tabular-nums; }
 .id-results p { margin: 0; padding: 12px; color: var(--id-quiet); font-size: 14px; }
 @media (max-width: 720px) { .topbar.moat-header { grid-template-columns: auto 1fr auto; padding: 12px 16px; } }
+/* Home is exactly two screens: no section padding around them, so screen two ends at the bottom. */
+:root[data-page="overview"] .overview { margin: 0 !important; padding: 0 !important; }
+:root[data-page="overview"] .id-home { margin: 0; }
+:root[data-page="overview"] { scroll-snap-type: y mandatory; }
+:root[data-page="overview"]:has(.id-home.in-detail) { scroll-snap-type: none; }
+
+/* ------------------------------------------------------ All settings
+   The full settings under "All settings" in the same quiet look as the
+   short Settings: no cards, no coloured icon tiles, black switches,
+   section names as small headings over a line, tabs underlined. */
+:root { --switch-on: var(--id-ink); --switch-focus: var(--id-ink); }
+:root.id-more .panel { margin-top: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+:root.id-more .sec { padding: 0; margin-top: 72px; gap: 16px; }
+:root.id-more .sec + .sec { border-top: 0; }
+:root.id-more .panel .sec h2, :root.id-more .sec > div > h2 { padding-bottom: 14px; border-bottom: 1px solid var(--id-line); font: 400 15px/1 var(--id-sans); letter-spacing: 0; }
+:root.id-more .sec .lead { color: var(--id-quiet); font-size: 14px; }
+:root.id-more .setting-icon { display: none !important; }
+:root.id-more .setting-row, :root.id-more .setting-rows.inset > .setting-row { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; min-height: 56px; padding: 10px 0; }
+:root.id-more .setting-rows.inset { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+:root.id-more .setting-rows > .setting-row { border-bottom: 1px solid var(--id-line); }
+:root.id-more .setting-row + .setting-row { border-top: 0; }
+:root.id-more .setting-title, :root.id-more .setting-rows.inset .setting-title { font-weight: 400; font-size: 15px; }
+:root.id-more .setting-desc { color: var(--id-quiet); font-size: 13px; }
+:root.id-more .pgroup .sub-h { margin: 28px 0 4px; color: var(--id-quiet); font: 500 13px/1 var(--id-sans); text-transform: none; letter-spacing: 0; }
+:root.id-more .level { border-radius: 14px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); border: 0; }
+:root.id-more .level[aria-checked="true"] { background: none; box-shadow: inset 0 0 0 1.5px var(--id-ink); }
+:root.id-more .level-name { font-weight: 500; }
+:root.id-more .level-meter i, :root.id-more .level-meter span { background: var(--id-line); }
+:root.id-more .level-meter .on { background: var(--id-ink); }
+:root.id-more .set-tabs { margin-top: 96px; }
+:root.id-more .set-tabs .seg-ctl { display: flex; gap: 32px; padding: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--id-line); }
+:root.id-more .set-tabs .seg-ctl button { min-height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--id-quiet); font: 400 15px/1 var(--id-sans); }
+:root.id-more .set-tabs .seg-ctl button[aria-selected="true"], :root.id-more .set-tabs .seg-ctl button[aria-pressed="true"] { color: var(--id-ink); box-shadow: inset 0 -2px 0 var(--id-ink); }
+:root.id-more .sec button.primary, :root.id-more .sec .ab-btn { border-radius: 99px; font-weight: 400; }
+:root.id-more .sec .chip, :root.id-more .sec .perm-chip { border-radius: 99px; font-weight: 400; }
+:root.id-more .set-tabs .seg-ctl button[aria-selected="true"] { color: var(--id-ink); box-shadow: inset 0 -2px 0 var(--id-ink); }
+:root.id-more .level-name, :root.id-more .level-line b, :root.id-more .level-line strong, :root.id-more .sec .linklike, :root.id-more .sec .more, :root.id-more .sec summary { font-weight: 400 !important; }
+:root.id-more .sec .linklike, :root.id-more .sec .more { text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+:root.id-more .set-tabs .seg-ctl .pill { display: none; }
+
+/* ------------------------------------------------------ Report a problem
+   Same quiet look: a light title, no boxed card, outlined pills that turn
+   black when picked, a black Send pill. */
+.id-report h1 { font: 300 48px/1.05 var(--id-sans); letter-spacing: -.035em; }
+.id-report .lead { color: var(--id-quiet); }
+.id-report .card { padding: 0; gap: 32px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.id-report .label, .id-report label.label { font-weight: 400; color: var(--id-quiet); font-size: 13px; }
+.id-report .choice { border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); font-weight: 400; }
+.id-report .choice:has(input:checked) { background: var(--id-ink); color: var(--id-on-ink); box-shadow: none; border: 0; }
+.id-report .choice input { accent-color: var(--id-ink); }
+.id-report .choice:has(input:checked) input { accent-color: var(--id-on-ink); }
+.id-report input[type="text"], .id-report input:not([type]), .id-report textarea { border: 0; border-radius: 12px; background: var(--id-fill); color: var(--id-ink); }
+.id-report details summary { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+.id-report button { border-radius: 99px; font-weight: 400; }
+.id-report button.primary { min-height: 44px; padding: 0 24px; background: var(--id-ink); border-color: var(--id-ink); color: var(--id-on-ink); }
+.id-report button:not(.primary) { background: none; box-shadow: inset 0 0 0 1px var(--id-line); border: 0; color: var(--id-ink); }
+.id-report .moat-brand span { font-family: var(--id-sans); font-weight: 600; }
+.id-report legend, .id-report .label, .id-report h2 { font-weight: 400 !important; color: var(--id-quiet); font-size: 13px; }
+.id-report .choice { position: relative; }
+.id-report .choice input { position: absolute; opacity: 0; pointer-events: none; }
+.id-report .choice:has(input:focus-visible) { outline: 2px solid var(--id-ink); outline-offset: 2px; }
+:root.id-more .sec b, :root.id-more .sec strong, :root.id-more .sec .level-line button { font-weight: 500 !important; }
+.switch input:checked + .track .thumb { background: var(--id-on-ink); }
+.id-report .moat-header { padding-top: 28px; margin-bottom: 24px; }
