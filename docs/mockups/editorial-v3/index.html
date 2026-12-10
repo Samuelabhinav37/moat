@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Moat: Home, round 4</title>
 <link rel="stylesheet" href="../../../src/ui/kai/kai.css" />
+<link rel="stylesheet" href="../kai-studio/kaiExtras.mock.css" />
 <style>
 @font-face { font-family: "Inter"; src: url("../../../site/fonts/inter-latin-wght.woff2") format("woff2"); font-weight: 100 900; }
 :root {
@@ -62,6 +63,10 @@ button { cursor: pointer; }
 .seg button[aria-checked="true"] { color: var(--ink); }
 .seg i { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 99px; background: var(--paper); box-shadow: 0 1px 2px rgba(0,0,0,.08); transition: transform .45s var(--ease), width .45s var(--ease); }
 .w { display: inline-block; animation: focusIn .9s var(--ease) both; }
+[data-total] { transition: opacity .22s, filter .22s, transform .22s; }
+[data-total].blur-out { opacity: 0; filter: blur(10px); transform: translateY(-8px); }
+.dg { display: inline-block; animation: digitIn .6s var(--ease) both; }
+@keyframes digitIn { from { opacity: 0; filter: blur(10px); transform: translateY(12px); } }
 .w:nth-child(2) { animation-delay: .08s; } .w:nth-child(3) { animation-delay: .16s; }
 .rise { animation: focusIn .9s .28s var(--ease) both; }
 @keyframes focusIn { from { opacity: 0; filter: blur(12px); transform: translateY(14px); } }
@@ -138,8 +143,8 @@ button { cursor: pointer; }
 .side h1 { font-size: 52px; }
 #site .page { align-items: center; }
 #kind .side { padding-top: 34px; }
-.kindicon { display: grid; place-items: center; padding: 0; }
-.kindicon svg { width: 26px; height: 26px; }
+.kindicon { display: grid; place-items: center; padding: 0; background: var(--ink); color: #fff; box-shadow: none; transition: transform .4s var(--ease); }
+.kindicon svg { width: 26px; height: 26px; stroke-width: 1.8; animation: digitIn .5s var(--ease) both; }
 .page > div:first-child { display: flex; flex-direction: column; }
 .plot.fill { flex: 1; min-height: 380px; margin-top: 0; }
 .stat { margin-top: 28px; }
@@ -304,7 +309,8 @@ button { cursor: pointer; }
   </section>
 </div>
 
-<script src="../../../src/ui/kai/kaiLife.js"></script>
+<script src="../kai-studio/kaiLife.mock.js"></script>
+<script src="../kai-studio/kaiExtras.mock.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -370,6 +376,16 @@ function renderSites(box, list) {
 }
 function fade(box) { box.classList.toggle("more", box.scrollHeight - box.scrollTop - box.clientHeight > 4); }
 document.addEventListener("scroll", (e) => { if (e.target.classList?.contains("scrolly")) fade(e.target); }, true);
+function blurNumber(el, text) {
+  if (el.dataset.v === text) return;
+  const first = !el.dataset.v; el.dataset.v = text;
+  const build = () => {
+    el.replaceChildren(...[...text].map((ch, i) => { const d = document.createElement("span"); d.className = "dg"; d.style.animationDelay = (first ? 0 : i * 45) + "ms"; d.textContent = ch; return d; }));
+  };
+  if (first) { el.textContent = text; return; }
+  el.classList.add("blur-out");
+  setTimeout(() => { el.classList.remove("blur-out"); build(); }, 220);
+}
 function countTo(el, to) {
   const from = Number(el.dataset.v || 0); el.dataset.v = to;
   const t0 = performance.now();
@@ -380,7 +396,7 @@ function placeUnder(container, on, line) { line.style.width = on.offsetWidth + "
 
 function paintHome() {
   const d = DATA[period], k = KINDS[kind];
-  countTo($("[data-total]"), d.total);
+  blurNumber($("[data-total]"), d.total.toLocaleString());
   const vals = d.days.map((v) => Math.round(v * k[2] + (kind === "scam" && v % 3 === 0 ? 1 : 0)));
   chart($("[data-plot]"), $("[data-axis]"), vals, (i, v) => {
     const when = period === "today" ? dayLabel(i, 24) : (period === "week" ? ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][i] : dayLabel(i, vals.length));
@@ -443,11 +459,12 @@ function showSite([host, name, n]) {
   chart($("[data-plot3]"), $("[data-axis3]"), per);
   $("#site").scrollIntoView({ behavior: "smooth" });
 }
+// Lucide icons (ISC licence): megaphone, eye-off, picture-in-picture, shield-alert
 const KIND_ICONS = {
-  "Ads": '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7.5 15l2-6 2 6M8.2 13h2.6M14 9v6h1.5a3 3 0 0 0 0-6Z"/>',
-  "Trackers": '<path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/>',
-  "Pop-ups": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/>',
-  "Scam sites": '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6Z"/><path d="M12 8v5M12 16v.01"/>',
+  "Ads": '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  "Trackers": '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+  "Pop-ups": '<path d="M8 4.5v5H3m-1-6 6 6m13 0v-3c0-1.16-.84-2-2-2h-7m-9 9v2c0 1.05.95 2 2 2h3"/><rect width="10" height="7" x="12" y="13.5" ry="2"/>',
+  "Scam sites": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
 };
 const KIND_DAYS = { "Ads": [210, 388, 302, 260, 341, 290, 313], "Trackers": [92, 120, 96, 81, 104, 88, 91], "Pop-ups": [6, 11, 8, 5, 9, 7, 8], "Scam sites": [0, 1, 0, 0, 1, 0, 0] };
 function showKind(t) {
@@ -467,7 +484,7 @@ function showKind(t) {
 document.querySelectorAll("[data-pop]").forEach((pop) => {
   const kai = window.Kai?.(pop.querySelector(".kai-slot"), { src: "../../../src/ui/characters/", imgWidth: 160, auto: true });
   const off = () => pop.classList.contains("off");
-  if (off()) kai?.setMood("asleep"); else setTimeout(() => kai?.react("hello"), 600);
+  if (off()) setTimeout(() => kai?.setOff(true), 300); else setTimeout(() => kai?.react("hello"), 600);
   const was = [pop.querySelector("h3").textContent, pop.querySelector(".host").textContent];
   pop.querySelector("[data-pop-toggle]").addEventListener("click", (e) => {
     pop.classList.add("swap");
@@ -476,7 +493,7 @@ document.querySelectorAll("[data-pop]").forEach((pop) => {
       const h = pop.querySelector("h3");
       h.textContent = off() ? "Moat is off here" : (was[0] === "Moat is off here" ? "Nothing to block" : was[0]);
       e.target.textContent = off() ? "Turn back on" : "Turn off";
-      if (off()) kai?.setMood("asleep"); else { kai?.setMood("happy", 1500); kai?.do("hop"); }
+      kai?.setOff(off());
       pop.classList.remove("swap");
     }, 250);
   });

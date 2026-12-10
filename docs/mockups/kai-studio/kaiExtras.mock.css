@@ -1,0 +1,8 @@
+/* Mockup only: styles for kaiExtras.mock.js */
+.kai-outfit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.kai-face .glowing, .kai-face .bar { transition: opacity .35s ease; }
+.kai-x { opacity: 0; transform: scale(.6); transform-origin: 500px 489px; transition: opacity .35s ease, transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.kai-x rect { fill: #ff453a; }
+.kai.kai-off .kai-face .glowing { opacity: 0; }
+.kai.kai-off .kai-face .bar { visibility: hidden; }
+.kai.kai-off .kai-x { opacity: 1; transform: none; }
