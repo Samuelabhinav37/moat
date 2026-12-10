@@ -7,7 +7,7 @@ import {
   type PauseSource,
   type Settings,
 } from "../types";
-import { PRESETS } from "../shared/filterPresets";
+import { STRICT_LISTS } from "../shared/filterPresets";
 import { applyPrivacySettings } from "./privacySettings";
 import { applyFilterGroupState } from "./filterGroups";
 import { applyCustomRules } from "./applyCustomRules";
@@ -192,7 +192,7 @@ export function applyFreshInstallDefaults(): Promise<void> {
     const local = await browser.storage.local.get(STORAGE_KEY);
     if (STORAGE_KEY in local) return;
     await browser.storage.local.set({
-      [STORAGE_KEY]: { ...DEFAULT_SETTINGS, filterGroups: PRESETS.standard.filterGroups },
+      [STORAGE_KEY]: { ...DEFAULT_SETTINGS, filterGroups: STRICT_LISTS },
     });
   });
 }
@@ -220,6 +220,11 @@ export async function runMigrations(): Promise<void> {
   if (!done.feedAdsOn) {
     await mutateSettings((current) => (current.aggressiveFeedAdRemoval ? null : { aggressiveFeedAdRemoval: true }));
     done.feedAdsOn = true;
+  }
+  // 0.11.354: one level, every list on (strict blocking plan).
+  if (!done.strictLists) {
+    await mutateSettings((current) => ({ filterGroups: { ...current.filterGroups, ...STRICT_LISTS } }));
+    done.strictLists = true;
   }
   await browser.storage.local.set({ [MIGRATIONS_KEY]: done });
 }

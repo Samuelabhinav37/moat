@@ -9,7 +9,7 @@ import { createPublicKey, verify as edVerify } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { LIVE_MANIFEST_PUBLIC_KEY } from "../src/shared/liveSigningKey.ts";
-import { PRESETS } from "../src/shared/filterPresets.ts";
+import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
 import { effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
 import { BUNDLED_NON_SECURITY_MAX_PRIORITY, ENTERPRISE_PRIORITY, NEVER_BLOCK_PRIORITY, PAUSE_PRIORITY } from "../src/shared/rulePriorities.ts";
 
@@ -114,10 +114,10 @@ const FRESH_INSTALL_RULE_CEILING = 320_000;
 for (const [name, preset] of Object.entries(PRESETS)) {
   console.log(`preset ${name}: ${enabledRuleCount(manifest, preset.filterGroups)} rules`);
 }
-const freshInstallRules = enabledRuleCount(manifest, PRESETS.standard.filterGroups);
+const freshInstallRules = enabledRuleCount(manifest, STRICT_LISTS);
 if (freshInstallRules > FRESH_INSTALL_RULE_CEILING) {
   console.error(
-    `The fresh-install preset (standard) needs ${freshInstallRules} rules, over the ${FRESH_INSTALL_RULE_CEILING} ceiling -- ` +
+    `The fresh-install lists (all on) need ${freshInstallRules} rules, over the ${FRESH_INSTALL_RULE_CEILING} ceiling -- ` +
       "Chrome would drop filter lists on every new install. Trim a list or change the preset."
   );
   ok = false;
@@ -137,7 +137,7 @@ const FIREFOX_STATIC_RULE_LIMIT = 30_000;
     g.ruleCount += entry.ruleCount;
     groupRules.set(entry.group, g);
   }
-  const state = effectiveFilterGroupState(true, PRESETS.standard.filterGroups, [...groupRules.keys()]);
+  const state = effectiveFilterGroupState(true, STRICT_LISTS, [...groupRules.keys()]);
   const wantOn = [...groupRules.values()].filter((g) => state[g.group]);
   const { kept, dropped } = fillByImportance(wantOn, FIREFOX_STATIC_RULE_LIMIT);
   const used = wantOn.filter((g) => kept.includes(g.group)).reduce((sum, g) => sum + g.ruleCount, 0);

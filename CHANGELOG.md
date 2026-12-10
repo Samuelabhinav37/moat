@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.354
+
+### Changed
+- One level: every list is on for everyone, including cookie notices, annoyances, social widgets and whole ad and
+  tracker pages. The Light / Balanced / Strict cards are gone from Settings; single lists can still be turned off
+  under All settings. Existing installs move over once.
+- 0.11.353 was skipped: Chrome already blocks pop-ups opened without a click on every site.
+
 ## 0.11.352
 
 ### Changed

@@ -92,6 +92,14 @@ export const PRESETS: Record<"lite" | "essential" | "standard" | "strict", Prese
   },
 };
 
+/** Moat's one level since 0.11.354: every list on, including whole ad and
+ * tracker pages. Fresh installs start here and older installs are moved
+ * here once (background/settings.ts). Single lists can still be turned
+ * off under All settings. */
+export const STRICT_LISTS: Record<string, boolean> = Object.fromEntries(
+  [...ALL_TOGGLEABLE_GROUPS, ...OFF_UNTIL_ASKED].map((group) => [group, true])
+);
+
 export type PresetName = "off" | keyof typeof PRESETS;
 
 /** Applies cleanly to a Partial<Settings> patch for setSettings(). "off" only flips the master switch. */

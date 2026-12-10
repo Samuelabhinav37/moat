@@ -329,7 +329,8 @@
           <!-- How much to block: three presets, each a radio card with a
                three-step meter and what it adds. Essential/Custom live under
                Advanced; a note appears here when one of those is active. -->
-          <section class="sec" data-page="settings" data-tab="protection" id="p-level">
+          <!-- shortcut: hidden, not deleted (options.ts still renders it); delete with its code when the old settings page goes. -->
+          <section class="sec" data-page="settings" data-tab="protection" id="p-level" hidden>
             <div>
               <h2 data-i18n="levelTitle">Level</h2>
             </div>
@@ -391,7 +392,7 @@
                   <p data-i18n="optionsFilterBudgetWarning">Some of Moat's lists couldn't turn on. Your browser caps how many blocking rules all extensions can share, and another ad blocker may be using most of them. Turn that one off, or turn off a list here.</p>
                   <p id="filter-budget-detail" hidden></p>
                 </div>
-                <p class="level-line" id="level-line">
+                <p class="level-line" id="level-line" hidden>
                   <span id="level-line-text"></span>
                   <a href="#blocking" id="level-line-change" data-i18n="filtersLevelChange">Change level</a>
                   <button type="button" class="linklike" id="level-line-reset" hidden data-i18n="filtersLevelReset">Reset to Balanced</button>

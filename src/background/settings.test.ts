@@ -95,7 +95,7 @@ const {
   importCustomRules,
   runMigrations,
 } = await import("./settings");
-const { PRESETS } = await import("../shared/filterPresets");
+const { PRESETS, STRICT_LISTS } = await import("../shared/filterPresets");
 
 beforeEach(async () => {
   await (browser.storage.local as unknown as { clear(): Promise<void> }).clear();
@@ -168,6 +168,15 @@ describe("runMigrations", () => {
     await setSettings({ blockThirdPartyCookies: true });
     await runMigrations();
     expect((await getSettings()).blockThirdPartyCookies).toBe(true);
+  });
+
+  it("turns every list on once, and a list the owner turns off later stays off", async () => {
+    await setSettings({ filterGroups: { ...PRESETS.standard.filterGroups } });
+    await runMigrations();
+    expect((await getSettings()).filterGroups).toEqual(STRICT_LISTS);
+    await setSettings({ filterGroups: { ...STRICT_LISTS, annoyances: false } });
+    await runMigrations();
+    expect((await getSettings()).filterGroups.annoyances).toBe(false);
   });
 
   it("leaves everything else alone", async () => {
@@ -607,9 +616,10 @@ describe("seedFromSyncIfEmpty", () => {
 });
 
 describe("applyFreshInstallDefaults", () => {
-  it("seeds the standard preset's filter groups when local is genuinely empty", async () => {
+  it("turns every list on when local is genuinely empty", async () => {
     await applyFreshInstallDefaults();
-    expect((await getSettings()).filterGroups).toEqual(PRESETS.standard.filterGroups);
+    expect((await getSettings()).filterGroups).toEqual(STRICT_LISTS);
+    expect(STRICT_LISTS["ad-pages"]).toBe(true);
   });
 
   it("does nothing when local settings already exist (e.g. seedFromSyncIfEmpty already ran)", async () => {
