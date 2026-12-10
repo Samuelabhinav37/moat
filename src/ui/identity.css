@@ -149,8 +149,20 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .host { color: var(--id-quiet); font-size: 14px; font-weight: 300; }
 .popup-page .site-state,
 .popup-page #site-card .switch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.popup-page .site-note { margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--s1); color: var(--t2); font-size: 13px; text-align: left; }
+.popup-page .site-note { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; padding: 0; border: 0; background: none; color: var(--id-quiet); font-size: 13px; line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+.popup-page .site-note[hidden] { display: none; }
+.popup-page .fix-undo { display: inline-flex; align-items: center; height: 32px; margin: 0; padding: 0 14px; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font-weight: 400; font-size: 13px; }
+.popup-page .fix-undo:hover { background: none; box-shadow: inset 0 0 0 1px var(--id-ink); }
+.popup-page .fix-undo:disabled { opacity: .5; cursor: default; }
 .popup-page #stats { margin-top: 16px; text-align: left; }
+.popup-page #stats .breakdown { display: block; margin: 0; padding: 0; background: none; border: 0; }
+.popup-page #stats .seg { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--id-line); color: var(--id-ink); font-size: 14px; font-weight: 400; }
+.popup-page #stats .seg .n { font-weight: 300; font-variant-numeric: tabular-nums; }
+.popup-page #stats .dot { display: none; }
+.popup-page #stats .company-line, .popup-page #stats .unsorted { margin: 12px 0 0; color: var(--id-quiet); font-size: 13px; }
+.popup-page #company-details summary { list-style: none; margin-top: 10px; color: var(--id-quiet); font-size: 13px; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; cursor: pointer; }
+.popup-page #company-details summary::-webkit-details-marker { display: none; }
+.popup-page #company-details summary:hover { color: var(--id-ink); }
 .popup-page .site-action { width: auto; min-width: 0; margin: 22px auto 0; padding: 0 20px; height: 40px; }
 /* Off here: Reload (when the open page still has Moat), Turn back on, and a quiet
    "Back on in 1 hour / 1 day" line. No box, no second sentence. */

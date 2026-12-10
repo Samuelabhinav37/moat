@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.348
+
+### Fixed
+- Popup: the "Allow it here" and "Undo" notes, the site details list and the By company link use
+  the new look (centred quiet text, outlined buttons, no coloured dots).
+
 ## 0.11.347
 
 ### Fixed
