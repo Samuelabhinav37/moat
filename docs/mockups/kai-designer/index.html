@@ -25,21 +25,21 @@ button { cursor: pointer; }
 .skip:hover { color: var(--ink); }
 
 /* words left, Kai right. The left column always starts at the same height */
-.stage { display: grid; grid-template-columns: 440px 1fr; gap: 40px; padding: 28px 64px 40px 80px; }
-.copy { display: flex; flex-direction: column; padding-top: 36px; }
+.stage { display: grid; grid-template-columns: 380px 380px; justify-content: center; align-items: center; gap: 96px; padding: 0 48px 56px; }
+.copy { display: flex; flex-direction: column; min-height: 330px; justify-content: center; }
 .copy > * { transition: opacity .3s var(--ease), filter .3s var(--ease), transform .3s var(--ease); }
 .swap .copy > * { opacity: 0; filter: blur(6px); transform: translateY(6px); }
-.copy h2 { font: 300 44px/1.08 var(--sans); letter-spacing: -.035em; }
+.copy h2 { font: 300 46px/1.08 var(--sans); white-space: nowrap; letter-spacing: -.035em; }
 .copy .lead { margin-top: 12px; max-width: 34ch; color: var(--quiet); font-size: 16px; }
-.actions { display: flex; align-items: center; gap: 8px; margin-top: 36px; }
+.actions { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
 .next { height: 44px; padding: 0 24px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 15px; }
 .back { height: 44px; padding: 0 16px; color: var(--quiet); font-size: 15px; }
 .back:hover { color: var(--ink); }
 .back[hidden] { display: none; }
 
 /* a choice is plain text: grey until picked, then black with a short dash in front */
-.list { display: grid; margin-top: 28px; }
-.list.cols { grid-template-columns: repeat(3, 1fr); column-gap: 16px; }
+.list { display: grid; margin-top: 24px; }
+.list.cols { grid-template-columns: repeat(3, 1fr); column-gap: 8px; }
 .opt { position: relative; display: block; padding: 7px 0 7px 18px; text-align: left; color: var(--quiet); font-size: 15px; transition: color .2s; }
 .opt::before { content: ""; position: absolute; left: 0; top: 50%; width: 0; height: 1.5px; background: var(--ink); transition: width .3s var(--ease); }
 .opt:hover { color: var(--ink); }
@@ -65,7 +65,7 @@ button { cursor: pointer; }
 .bubble:empty { visibility: hidden; }
 .bubble.pop { animation: pop .4s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(6px); } }
-.caption { width: 300px; min-height: 70px; }
+.caption { width: 300px; min-height: 70px; display: grid; justify-items: center; text-align: center; }
 .dashes { display: flex; gap: 4px; margin-bottom: 14px; }
 .dashes i { width: 12px; height: 1.5px; background: var(--line); transition: background .2s; }
 .dashes i.on { background: var(--ink); }
@@ -129,9 +129,9 @@ const LOOKS = {
 };
 const KEYS = Object.keys(LOOKS);
 const MOODS = {
-  quiet:  ["Quiet", "I stay still and let you work", ["Got it. I'll keep it low."], () => kai.do("nodSmall")],
-  chatty: ["Chatty", "I wave and cheer when we stop an ad", ["Yay! We'll cheer together."], () => { kai.do("wave"); setTimeout(() => kai.do("hop"), 1400); }],
-  cheeky: ["Cheeky", "I wink and joke about the ads", ["Heh. The ads won't like this."], () => { kai.do("wink"); setTimeout(() => kai.do("wiggle"), 700); }],
+  quiet:  ["Quiet", "Stays still", ["Got it. I'll keep it low."], () => kai.do("nodSmall")],
+  chatty: ["Chatty", "Cheers when we block one", ["Yay! We'll cheer together."], () => { kai.do("wave"); setTimeout(() => kai.do("hop"), 1400); }],
+  cheeky: ["Cheeky", "Jokes about the ads", ["Heh. The ads won't like this."], () => { kai.do("wink"); setTimeout(() => kai.do("wiggle"), 700); }],
 };
 const NAMES = ["Kai", "Pixel", "Mochi", "Bolt"];
 const SYL = ["mo", "ki", "pi", "zu", "bo", "la", "ne", "to", "ru", "chi", "pa", "fu"];
@@ -141,15 +141,15 @@ const hour = new Date().getHours();
 const hello = hour < 5 ? "Up late too?" : hour < 12 ? "Good morning!" : hour < 18 ? "Good afternoon!" : "Good evening!";
 
 const STEPS = [
-  { title: "Hi, I'm Kai", lead: "Ads are loud. Together we can make the web quiet again. You browse, I'll keep watch.", btn: "Let's start",
+  { title: "Hi, I'm Kai", lead: "Let's take on ads together.", btn: "Let's start",
     say: () => [`${hello} I'm Kai.`, "Hi! Nice to meet you.", "Oh, hello! Partners?"], act: "wave" },
-  { title: "Pick my look", lead: "What should I wear while we work? You can change it later.", kind: "look", btn: "Next",
+  { title: "Pick my look", lead: "You can change it later.", kind: "look", btn: "Next",
     say: () => ["Dress me up!", "Who should I be?"], act: "tilt" },
-  { title: "How should I keep you company?", lead: "I'll sit in the corner of your browser.", kind: "mood", btn: "Next",
+  { title: "Pick my mood", lead: "How lively should I be?", kind: "mood", btn: "Next",
     say: () => L().hi, act: "nod" },
-  { title: "What should you call me?", lead: "Pick a name, or keep Kai.", kind: "name", btn: "Done",
+  { title: "Name me", lead: "Or keep Kai.", kind: "name", btn: "Done",
     say: () => ["Names are hard. Try Dice.", "Something short is nice."], act: "shy" },
-  { title: () => `${nm()} is ready`, lead: "From here on we block ads on every site you visit. If a page looks wrong, tell me and we'll fix it together.", kind: "done", btn: "Start browsing",
+  { title: () => `${nm()} is ready`, lead: "We're blocking ads on every site now.", kind: "done", btn: "Start browsing",
     say: () => [L().bye], act: "celebrate" },
 ];
 
@@ -165,7 +165,7 @@ function say(pool, act) {
 function caption() {
   const i = KEYS.indexOf(me.look);
   $("[data-dashes]").innerHTML = KEYS.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("");
-  $("[data-cname]").textContent = at === 0 ? "Kai" : me.name && at > 2 ? `${me.name}, the ${L().name.toLowerCase()}` : L().name;
+  $("[data-cname]").textContent = at === 0 ? "Kai" : me.name && at > 2 ? me.name : L().name;
   $("[data-ctag]").textContent = L().tag;
 }
 function confetti() {
@@ -177,7 +177,7 @@ function body(kind) {
   if (kind === "look") return `<div class="list cols" role="radiogroup">${KEYS.map((k) => o(k, k === "plain" ? "Plain" : LOOKS[k].name, me.look)).join("")}</div>`;
   if (kind === "mood") return `<div class="list rows" role="radiogroup">${Object.entries(MOODS).map(([k, v]) => o(k, `${v[0]}<small>${v[1]}</small>`, me.mood)).join("")}</div>`;
   if (kind === "name") return `<label class="name"><input data-name maxlength="16" placeholder="Kai" value="${me.name}" aria-label="Name" /><button data-dice>Dice</button></label><div class="list" role="radiogroup">${NAMES.map((n) => o(n, n, nm())).join("")}</div>`;
-  if (kind === "done") return `<dl class="sum"><dt>Name</dt><dd>${nm()}</dd><dt>Look</dt><dd>${me.look === "plain" ? "Plain" : L().name}</dd><dt>Company</dt><dd>${MOODS[me.mood][0]}</dd></dl>`;
+  if (kind === "done") return `<dl class="sum"><dt>Name</dt><dd>${nm()}</dd><dt>Look</dt><dd>${me.look === "plain" ? "Plain" : L().name}</dd><dt>Mood</dt><dd>${MOODS[me.mood][0]}</dd></dl>`;
   return "";
 }
 function show(i) {
