@@ -582,7 +582,9 @@
       // the pointer has been still a while: look back at the visitor
       if (pointer && now - lastMove > 3500 && !self.focusEl && kai.gazeTarget) { kai.lookAt(null); if (Math.random() < .5) kai.blink(); }
       if (now > nextFidget && !self.typing && !kai.action && kai.base === 'neutral' && !kai.thinking && now >= kai.talkUntil) {
-        kai.do(pick(['lookAround', 'tilt', 'wiggle', 'stretch', 'lookAround', 'blink']));
+        // temper is the personality picked on the welcome page: quiet only blinks
+        var t = kai.temper;
+        if (t !== 'quiet') kai.do(pick(t === 'cheeky' ? ['wink', 'wiggle', 'lookAround', 'wink'] : t === 'chatty' ? ['wave', 'hop', 'lookAround', 'tilt', 'wiggle'] : ['lookAround', 'tilt', 'wiggle', 'stretch', 'lookAround', 'blink']));
         nextFidget = now + rand(20000, 40000);
       }
     }, 250);

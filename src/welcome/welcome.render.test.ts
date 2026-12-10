@@ -2,11 +2,10 @@
 //
 // Renders the real welcome.html + welcome.ts against a mocked browser, the
 // same way popup.render.test.ts does for the popup: no crash, no invisible
-// text, the questions save, and both buttons close the tab.
+// text, the Kai picks save, and the last step closes the tab.
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockBrowser } from "../shared/mockExtensionBrowser";
-import type { Settings } from "../types";
 import { loadPageFixture } from "../shared/loadPageFixture";
 import { findInvisibleText } from "../shared/findInvisibleText";
 
@@ -22,6 +21,9 @@ beforeEach(() => {
   vi.resetModules();
   caughtErrors = [];
   removeTab.mockClear();
+  // jsdom has neither; Kai's costumes use both (kaiCostumes.js).
+  window.matchMedia = ((query: string) => ({ matches: false, media: query })) as unknown as typeof window.matchMedia;
+  Element.prototype.animate = (() => ({})) as unknown as typeof Element.prototype.animate;
   window.addEventListener("error", (e) => caughtErrors.push(e.error ?? e.message));
   window.addEventListener("unhandledrejection", (e) => caughtErrors.push(e.reason));
 });
@@ -53,50 +55,44 @@ async function renderWelcome() {
   return mock.storageLocalData;
 }
 
-describe("welcome.html (first-run, one screen)", () => {
+const click = (sel: string) => document.querySelector<HTMLElement>(sel)!.click();
+const visibleStep = () => document.querySelector<HTMLElement>("[data-step]:not([hidden])")?.dataset.step;
+
+describe("welcome.html (make Kai yours, then the tour)", () => {
   it("renders without errors or invisible text", async () => {
     await renderWelcome();
     expect(caughtErrors).toEqual([]);
     expect(findInvisibleText(document.body)).toEqual([]);
-    expect(document.querySelector("h1")?.textContent).toBe("You're all set");
-    expect(document.querySelectorAll("[data-answer]")).toHaveLength(1);
+    expect(visibleStep()).toBe("hello");
+    expect(document.querySelectorAll("#looks .opt")).toHaveLength(12);
   });
 
-  it("shows the current level and saves a pick", async () => {
-    await renderWelcome();
-    const checkedLevel = () => document.querySelector<HTMLElement>('.level-card[aria-checked="true"]')?.dataset.level;
-    // The shared mock is a changed level closest to Strict, so Strict shows.
-    expect(checkedLevel()).toBe("strict");
-    expect(document.getElementById("level-saved")?.hidden).toBe(true);
-    document.querySelector<HTMLButtonElement>('.level-card[data-level="lite"]')!.click();
-    await settle();
-    expect(checkedLevel()).toBe("lite");
-    expect(document.getElementById("level-saved")?.hidden).toBe(false);
-  });
-
-  it("keeps the device disguise off for people who get bot checks", async () => {
-    await renderWelcome();
-    document.querySelector<HTMLButtonElement>('[data-answer="botChecks"] [data-value="yes"]')!.click();
-    await settle();
-    const patch = mock.sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)?.patch as Partial<Settings>;
-    expect(patch).toMatchObject({ fingerprintResistance: false, blockThirdPartyCookies: false });
-    expect(document.querySelector('[data-answer="botChecks"] [data-value="yes"]')?.getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("Start browsing marks onboarding seen and closes its own tab", async () => {
+  it("walks every step and saves the look, mood and name", async () => {
     const storage = await renderWelcome();
-    (document.getElementById("next") as HTMLButtonElement).click();
+    const seen: (string | undefined)[] = [visibleStep()];
+    for (let i = 0; i < 7; i++) {
+      if (visibleStep() === "look") click('#looks [data-k="pirate"]');
+      if (visibleStep() === "mood") click('#moods [data-k="cheeky"]');
+      if (visibleStep() === "name") click('#names [data-k="Mochi"]');
+      click("#next");
+      await settle();
+      await new Promise((r) => setTimeout(r, 250));
+      seen.push(visibleStep());
+    }
+    expect(seen).toEqual(["hello", "look", "mood", "name", "pin", "watch", "break", "done"]);
+    expect(storage.kaiStyle).toEqual({ look: "pirate", temper: "cheeky", name: "Mochi" });
+    expect(caughtErrors).toEqual([]);
+  });
+
+  it("Skip goes to the last step, and its button marks onboarding seen and closes the tab", async () => {
+    const storage = await renderWelcome();
+    click("#skip");
+    await new Promise((r) => setTimeout(r, 250));
+    expect(visibleStep()).toBe("done");
+    click("#next");
     await settle();
     expect((storage.uiState as { hasSeenOnboarding?: boolean }).hasSeenOnboarding).toBe(true);
     expect(removeTab).toHaveBeenCalledWith(7);
     expect(opened).toBe(0);
-  });
-
-  it("Open Settings opens Settings, then closes the tab", async () => {
-    await renderWelcome();
-    (document.getElementById("skip") as HTMLButtonElement).click();
-    await settle();
-    expect(opened).toBe(1);
-    expect(removeTab).toHaveBeenCalledWith(7);
   });
 });

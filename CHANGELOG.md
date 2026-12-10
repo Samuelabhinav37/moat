@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.344
+
+### Changed
+- The welcome page is now Kai's: pick its look (12 costumes), mood and name, then a three-stop
+  tour (pin Moat, watch ads fold away on a made-up news site, turn Moat off on a broken site).
+  The look and mood follow Kai into the popup and Home. The two setup questions are gone from
+  first run; they were already hidden.
+
 ## 0.11.343
 
 ### Changed

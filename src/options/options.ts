@@ -1,4 +1,6 @@
 import browser, { type Manifest } from "webextension-polyfill";
+import "../ui/kai/kaiCostumes.js";
+import { wearSavedKaiStyle } from "../ui/kai/kaiStyle";
 import { getEffectiveSettings, getSyncStatus } from "../background/settings";
 import { getManagedPolicy, isLocked } from "../background/managedPolicy";
 import { getLiveUpdateStatus, getYoutubeQuickFixesStatus } from "../background/liveUpdates";
@@ -2203,6 +2205,8 @@ document.getElementById("id-report")!.addEventListener("click", () => void brows
 const idMore = document.getElementById("id-more")!;
 // Home's Kai: the real one, following the pointer; asleep while Moat is off.
 const homeKai = window.Kai?.(document.getElementById("id-kai") as HTMLElement, { src: "characters/", imgWidth: 320, auto: true });
+// The costume and personality picked on the welcome page.
+wearSavedKaiStyle(homeKai);
 idMore.addEventListener("click", () => {
   const open = document.documentElement.classList.toggle("id-more");
   idMore.setAttribute("aria-expanded", String(open));

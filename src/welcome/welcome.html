@@ -8,150 +8,290 @@
     <link rel="stylesheet" href="components.css" />
     <link rel="stylesheet" href="kai.css" />
     <script src="theme-boot.js"></script>
+    <link rel="stylesheet" href="identity.css" />
     <style>
-      /* First-run welcome. Opened once, in its own tab, on a fresh install
-         (background/firstRunTour.ts). One screen since the 2026-11 field
-         review: Moat is already on, two optional questions, then go. Text on
-         the left, the questions on the right, stacking on narrow windows. */
-      :root {
-        --raised: #2d2a32;
-        --primary-hover-bg: #fff;
-        --site-blue: #3f6fd1;
-        --site-blue-deep: #2f57ad;
-        --ease: cubic-bezier(.66, 0, .2, 1);
-        --stage-bg: radial-gradient(80% 90% at 85% 0%, rgba(63, 111, 209, .42), transparent 60%), linear-gradient(160deg, #0f1a36 0%, #0a1022 55%, #07090f 100%);
-        --stage-line: rgba(111, 155, 224, .2);
-      }
-      :root[data-theme="light"] {
-        --raised: #e9e6ee;
-        --primary-hover-bg: #3d3943;
-        --stage-bg: radial-gradient(80% 90% at 85% 0%, rgba(63, 111, 209, .22), transparent 60%), linear-gradient(160deg, #eef2fb 0%, #e6ebf7 100%);
-        --stage-line: rgba(63, 111, 209, .18);
-      }
-      body {
-        font-size: 15px; line-height: 1.5; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, "Segoe UI", sans-serif;
-      }
-      :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      /* First-run welcome (docs/mockups/kai-designer, approved 2026-12-09).
+         Opened once, in its own tab, on a fresh install (background/firstRunTour.ts).
+         Moat already blocks before this loads. Make Kai yours (look, mood, name),
+         then three tour stops: pin, watch it work, if a site breaks.
+         Words left, Kai right; one Kai the whole way, large while you dress it,
+         small beside the tour pictures. */
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; background: var(--id-page); color: var(--id-ink); font: 400 15px/1.5 var(--id-sans); -webkit-font-smoothing: antialiased; }
+      button, input { font: inherit; color: inherit; background: none; border: 0; }
+      button { cursor: pointer; }
+      :focus-visible { outline: 1.5px solid var(--id-ink); outline-offset: 4px; }
       [hidden] { display: none !important; }
 
-      .wrap {
-        display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px;
-        max-width: 1320px; min-height: 100vh; margin: 0 auto; padding: 36px 48px; box-sizing: border-box;
-      }
-      .rail { display: flex; flex-direction: column; }
-      /* Logo at the top; the text and buttons centered in the rest. */
-      .rail > .moat-header { margin-bottom: auto; }
-      .rail-actions { margin: 32px 0 auto; }
-      .wl-kai { margin-top: 24px; }
-      .wl-kai .kai { --kai-w: 96px; }
-      h1 { font-size: clamp(32px, 3.2vw, 44px); line-height: 1.07; font-weight: 600; letter-spacing: -0.02em; margin: 12px 0 14px; text-wrap: balance; }
-      .lede { font-size: 19px; line-height: 1.38; font-weight: 600; color: var(--muted); margin: 0; max-width: 40ch; }
-      .level-saved { margin: 16px 0 0; color: var(--on); font-weight: 600; }
+      .top { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; }
+      .moat-brand { display: inline-flex; align-items: center; gap: 9px; font: 400 20px/1 var(--id-mark); }
+      .moat-brand img { width: 28px; height: 28px; border-radius: 7px; }
+      #skip { color: var(--id-quiet); font-size: 14px; }
+      #skip:hover { color: var(--id-ink); }
+      .at-done #skip { visibility: hidden; }
 
-      .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-      /* One line each: a long label (French "Commencer à naviguer") moves the
-         other button to the next line instead of breaking in two. */
-      .actions .primary, .actions .ghost { white-space: nowrap; }
-      .actions .primary {
-        flex: 1; min-width: 180px; border: 0; border-radius: 980px; padding: 13px 24px;
-        background: var(--site-blue); color: #fff; font-weight: 500; font-size: 17px;
-      }
-      .actions .primary:hover { background: var(--site-blue-deep); }
-      .actions .ghost { border: 0; color: #2997ff; font-size: 17px; padding: 13px 6px; }
-      .actions .ghost::after { content: " ›"; }
-      .actions .ghost:hover { text-decoration: underline; }
-      :root[data-theme="light"] .actions .ghost { color: #0066cc; }
+      .stage { display: grid; grid-template-columns: 380px 520px; justify-content: center; align-items: center; gap: 88px; padding: 0 48px 56px; }
+      .copy { display: flex; flex-direction: column; justify-content: center; min-height: 330px; }
+      .copy > *, .show { transition: opacity .3s var(--id-ease), filter .3s var(--id-ease), transform .3s var(--id-ease); }
+      .swap .copy > *, .swap .show { opacity: 0; filter: blur(6px); transform: translateY(6px); }
+      .step h1 { margin: 0; font: 300 46px/1.08 var(--id-sans); letter-spacing: -.035em; text-wrap: balance; }
+      .lead { margin: 12px 0 0; max-width: 34ch; color: var(--id-quiet); font-size: 16px; }
+      .tour-dashes { display: flex; gap: 4px; margin-bottom: 24px; }
+      .actions { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
+      #next { height: 44px; padding: 0 24px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-size: 15px; white-space: nowrap; }
+      #back { height: 44px; padding: 0 16px; color: var(--id-quiet); font-size: 15px; }
+      #back:hover { color: var(--id-ink); }
 
-      .stage {
-        display: flex; flex-direction: column; justify-content: center; min-width: 0; align-self: center;
-        padding: 34px; border-radius: 32px; background: var(--stage-bg); box-shadow: inset 0 0 0 1px var(--stage-line);
-      }
-      .ask { display: grid; gap: 12px; }
-      .ask + .ask { margin-top: 26px; }
-      .ask-q { font-weight: 600; font-size: 15px; }
-      .ask-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-      .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-      .level-card {
-        display: grid; align-content: start; gap: 10px; padding: 18px; text-align: left; font: inherit; color: var(--fg);
-        background: var(--card); border: 1px solid var(--border); border-radius: 22px; cursor: pointer;
-      }
-      .level-card b { font-size: 17px; }
-      .level-card > span:last-child { color: var(--muted); font-size: 14px; line-height: 1.5; }
-      .level-card[aria-checked="true"] { border-color: var(--site-blue); box-shadow: inset 0 0 0 1px var(--site-blue); }
-      .level-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-      .lc-meter { display: flex; gap: 4px; }
-      .lc-meter i { flex: 1; height: 4px; border-radius: 2px; background: var(--border); }
-      .lc-meter i.on { background: var(--site-blue); }
-      .seg { display: inline-flex; background: #141a2b; border-radius: 999px; padding: 3px; }
-      .seg button { border: 0; padding: 6px 14px; border-radius: 999px; font-size: 13.5px; color: var(--muted); }
-      .seg button[aria-pressed="true"] { background: #262d40; color: var(--fg); }
-      :root[data-theme="light"] .seg { background: #dde3f1; }
-      :root[data-theme="light"] .seg button[aria-pressed="true"] { background: #fff; }
+      /* a choice is plain text: quiet until picked, then ink with a short dash in front */
+      .list { display: grid; margin-top: 24px; }
+      .list.cols { grid-template-columns: repeat(3, 1fr); column-gap: 8px; }
+      .opt { position: relative; display: block; padding: 7px 0 7px 18px; text-align: left; color: var(--id-quiet); font-size: 15px; transition: color .2s; }
+      .opt::before { content: ""; position: absolute; left: 0; top: 50%; width: 0; height: 1.5px; background: var(--id-ink); transition: width .3s var(--id-ease); }
+      .opt:hover, .opt[aria-checked="true"], .opt[aria-pressed="true"] { color: var(--id-ink); }
+      .opt[aria-checked="true"]::before, .opt[aria-pressed="true"]::before { width: 10px; }
+      .opt small { display: block; color: var(--id-quiet); font-size: 13px; }
+      .list.rows .opt { padding: 10px 0 10px 18px; }
+      .list.rows .opt::before { top: 21px; }
+      .name { margin-top: 28px; display: flex; align-items: center; gap: 12px; border-bottom: 1.5px solid var(--id-ink); }
+      .name input { flex: 1; min-width: 0; height: 52px; outline: 0; font: 300 30px/1 var(--id-sans); letter-spacing: -.02em; }
+      .name input::placeholder { color: var(--id-line); }
+      #dice { color: var(--id-quiet); font-size: 14px; }
+      #dice:hover { color: var(--id-ink); }
+      .name + .list { margin-top: 14px; grid-template-columns: repeat(4, auto); justify-content: start; column-gap: 24px; }
 
-      .rail > *, .stage { animation: step-in .66s var(--ease) both; }
-      .stage { animation-delay: .08s; }
-      @keyframes step-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      .dashes { display: flex; gap: 4px; }
+      .dashes i { width: 12px; height: 1.5px; background: var(--id-line); transition: background .2s; }
+      .dashes i.on { background: var(--id-ink); }
 
-      @media (max-width: 920px) {
-        .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 22px 16px; min-height: 0; }
-        .rail-actions { margin-top: 20px; }
-        .stage { padding: 16px; border-radius: 24px; }
+      /* right side: the tour picture, and Kai with a speech bubble */
+      .show { position: relative; height: 440px; display: grid; align-items: center; justify-items: center; }
+      .buddy { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      #kai { --kai-w: 210px; position: relative; cursor: pointer; margin-top: 64px; }
+      /* a hat rises above Kai's head; keep it clear of the bubble */
+      .bubble { max-width: 340px; min-height: 40px; margin: 0; padding: 10px 16px; border-radius: 16px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+      .bubble:empty { visibility: hidden; }
+      .bubble.pop { animation: pop .4s cubic-bezier(.3,1.5,.5,1) both; }
+      @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(6px); } }
+      .caption { min-height: 64px; display: grid; justify-items: center; gap: 2px; text-align: center; }
+      .caption .dashes { margin-bottom: 10px; visibility: hidden; }
+      .at-look .caption .dashes { visibility: visible; }
+      #cap-tag { color: var(--id-quiet); font-size: 14px; }
+      .arrows { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+      .arrows button { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; color: var(--id-quiet); }
+      .arrows button:hover { color: var(--id-ink); }
+      .arrows svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+      .show:not(.at-look) .arrows { display: none; }
+      /* on a tour stop Kai steps aside, small, at the bottom right */
+      .touring .buddy { position: absolute; right: 0; bottom: 10px; width: 170px; align-items: flex-end; z-index: 2; }
+      .touring #kai { --kai-w: 92px; margin-top: 28px; }
+      .touring .bubble { max-width: 170px; font-size: 13.5px; }
+      .touring .caption { display: none; }
+      .panel { justify-self: start; }
+      .confetti { position: absolute; inset: 0; pointer-events: none; }
+      .confetti i { position: absolute; left: 50%; top: 50%; width: 6px; height: 10px; border-radius: 1px; animation: fly 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
+      @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+      /* stop 1: the extensions menu, with a line reaching up to the real one */
+      .reach { position: fixed; right: 92px; top: 0; width: 1.5px; height: 140px; background: linear-gradient(var(--id-ink), transparent); transform-origin: top; animation: draw 1s var(--id-ease) both; }
+      @keyframes draw { from { transform: scaleY(0); } }
+      .menu { width: 280px; padding: 10px 0; border-radius: 12px; background: var(--id-paper); box-shadow: 0 16px 40px rgba(0,0,0,.08); font-size: 14px; }
+      .menu p { margin: 0; padding: 6px 18px 10px; color: var(--id-quiet); font-size: 12px; }
+      .menu .row { display: flex; align-items: center; gap: 12px; padding: 9px 18px; }
+      .menu .row img { width: 20px; height: 20px; border-radius: 5px; }
+      .menu .row span { flex: 1; }
+      .menu .pin { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--id-quiet); }
+      .menu .pin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+      .menu .row.moat .pin { color: var(--id-ink); box-shadow: 0 0 0 1.5px var(--id-ink); }
+      .pinned .menu .row.moat .pin { background: var(--id-ink); color: var(--id-on-ink); }
+      .menu .row.dim { color: var(--id-quiet); }
+      .menu .row.dim i { width: 20px; height: 20px; border-radius: 5px; background: var(--id-fill); }
+
+      /* stop 2: a made-up news site full of silly scam ads, Kai in the photos.
+         Loud on purpose (its own colours, not Moat's); Moat folds the ads away. */
+      .site { position: relative; width: 430px; height: 430px; border-radius: 10px; overflow: hidden; background: #fff; color: #111; box-shadow: 0 20px 50px rgba(0,0,0,.1); font-family: Georgia, "Times New Roman", serif; }
+      .site .bar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; background: #eceef1; font: 400 11px/1 var(--id-sans); color: #64666c; }
+      .site .bar i { width: 8px; height: 8px; border-radius: 50%; background: #d3d5da; }
+      .site .bar span { margin-left: 8px; padding: 4px 10px; border-radius: 99px; background: #fff; }
+      .site .page { height: 400px; padding: 12px 18px; overflow: hidden; }
+      .site .mast { margin: 0; text-align: center; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+      .site .date { display: flex; justify-content: space-between; margin: 4px 0 0; padding: 4px 0; border-top: 1px solid #111; border-bottom: 3px double #111; font: 400 9px/1 var(--id-sans); letter-spacing: .06em; text-transform: uppercase; }
+      .site .story { display: grid; grid-template-columns: 1fr 120px; gap: 12px; margin-top: 10px; }
+      .site h4 { margin: 0; font-size: 17px; line-height: 1.15; font-weight: 700; }
+      .site p { margin: 0; }
+      .site .by { margin-top: 6px; font: italic 10px/1.3 Georgia, serif; color: #555; }
+      .site .col { margin-top: 6px; font-size: 10px; line-height: 1.45; color: #333; }
+      .photo { position: relative; height: 104px; display: grid; place-items: end center; background: linear-gradient(#d9d9d9, #f2f2f2); filter: grayscale(1) contrast(1.1); overflow: hidden; }
+      .photo .mini { --kai-w: 74px; margin-bottom: -6px; }
+      .photo-cap { margin-top: 3px; font: italic 8.5px/1.2 Georgia, serif; color: #666; }
+      .site .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #ddd; }
+      .site .row2 b { display: block; font-size: 12px; line-height: 1.2; }
+      .scam { overflow: hidden; max-height: 120px; font-family: var(--id-sans); transition: max-height .6s var(--id-ease), opacity .4s, margin .6s var(--id-ease), padding .6s var(--id-ease); }
+      .scam.top { margin-top: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffe600; color: #d10000; font: 800 11px/1.2 var(--id-sans); animation: flash 1s steps(1) infinite; }
+      .scam.top em { font-style: normal; padding: 4px 8px; background: #d10000; color: #fff; border-radius: 3px; white-space: nowrap; }
+      @keyframes flash { 50% { background: #fff36b; } }
+      .scam.box { margin-top: 8px; padding: 7px; display: flex; gap: 8px; align-items: center; background: #f4fbf3; box-shadow: inset 0 0 0 1px #9ad48f; font-size: 10px; line-height: 1.25; color: #222; }
+      .scam.box .mini { --kai-w: 34px; flex: none; transform: rotate(180deg); }
+      .scam.box b { color: #0a7d00; }
+      .scam.dl { margin-top: 8px; padding: 6px; text-align: center; background: #18a316; color: #fff; font: 800 12px/1 var(--id-sans); border-radius: 4px; }
+      .scam.pop { max-height: 220px; position: absolute; right: 16px; bottom: 16px; width: 170px; padding: 12px; margin: 0; background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 2px #ff3d8b; font-size: 11px; line-height: 1.3; text-align: center; color: #222; }
+      .scam.pop .x { position: absolute; right: 6px; top: 3px; color: #aaa; }
+      .scam.pop b { display: block; color: #ff3d8b; font-size: 13px; }
+      .scam.pop .mini { --kai-w: 40px; margin: 6px auto; }
+      .scam.pop u { display: inline-block; margin-top: 4px; padding: 4px 10px; border-radius: 99px; background: #ff3d8b; color: #fff; text-decoration: none; font-weight: 700; }
+      .clean .scam { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; animation: none; }
+      .blocked-pill { position: absolute; right: 8px; top: 4px; display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 10px 0 4px; border-radius: 99px; background: #000; color: #fff; font: 400 11px/1 var(--id-sans); opacity: 0; transform: translateY(-6px); transition: opacity .4s var(--id-ease) .3s, transform .4s var(--id-ease) .3s; }
+      .blocked-pill img { width: 15px; height: 15px; border-radius: 4px; }
+      .clean .blocked-pill { opacity: 1; transform: none; }
+      .flip { display: flex; gap: 20px; margin-top: 16px; }
+      .flip .opt { padding: 0 0 0 16px; font-size: 14px; }
+
+      /* stop 3: the popup, everything quiet except the one button */
+      .popup { width: 320px; padding: 20px 22px 22px; border-radius: 14px; background: var(--id-paper); box-shadow: 0 20px 50px rgba(0,0,0,.1); }
+      .popup .ph { display: flex; align-items: center; gap: 8px; font: 400 17px/1 var(--id-mark); }
+      .popup .ph img { width: 20px; height: 20px; border-radius: 5px; }
+      .popup .host { display: flex; align-items: center; gap: 12px; margin-top: 26px; font-size: 15px; }
+      .popup .host b { width: 36px; height: 36px; border-radius: 10px; background: #1b1c21; color: #fff; display: grid; place-items: center; font-weight: 600; }
+      .popup .state { margin: 22px 0 0; font: 300 30px/1.1 var(--id-sans); letter-spacing: -.02em; }
+      #toggle { position: relative; width: 100%; height: 44px; margin-top: 18px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--id-ink); font-size: 14px; }
+      #toggle::after { content: ""; position: absolute; inset: -6px; border-radius: 99px; box-shadow: 0 0 0 1px var(--id-ink); opacity: 0; animation: ring 2s var(--id-ease) infinite; }
+      .popup.off #toggle { background: var(--id-ink); color: var(--id-on-ink); }
+      .popup.off #toggle::after { animation: none; }
+      @keyframes ring { 0% { opacity: .5; transform: scale(.98); } 100% { opacity: 0; transform: scale(1.06); } }
+      .popup .rest { margin-top: 18px; display: grid; gap: 10px; color: var(--id-quiet); font-size: 13px; opacity: .6; }
+
+      @media (max-width: 980px) {
+        .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 0 20px 40px; }
+        .copy { min-height: 0; }
+        .reach { display: none; }
+        .show { height: auto; min-height: 340px; }
+        .touring .buddy { position: static; width: auto; align-items: center; margin-top: 16px; }
+        .panel { justify-self: center; }
+        .site { width: min(430px, 100%); }
       }
-      @media (max-width: 860px) { .levels { grid-template-columns: minmax(0, 1fr); } }
-      @media (max-width: 600px) { .stage { padding: 12px; } h1 { font-size: 30px; } .lede { font-size: 17px; } }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
       }
     </style>
-    <link rel="stylesheet" href="identity.css" />
   </head>
-  <body class="id-welcome">
-    <main class="wrap">
-      <section class="rail">
-        <header class="moat-header"><span class="moat-brand"><img src="icons/icon48.png" alt="" /><span>Moat</span></span></header>
-        <div class="wl-kai" aria-hidden="true"><div id="kai"></div></div>
-        <h1 data-i18n="idWelcomeTitle">You're all set</h1>
-        <p class="lede" data-i18n="idWelcomeLede">Moat blocks ads on every site from now on.</p>
-        <p class="level-saved" id="level-saved" role="status" hidden data-i18n="tourLevelSaved">Saved. It applies to pages you open from now on.</p>
-        <div class="rail-actions">
-          <div class="actions">
-            <button class="primary" id="next" data-i18n="idDone">Done</button>
-            <button class="ghost" id="skip" data-i18n="tourOpenSettings">Open Settings</button>
+  <body class="kd">
+    <header class="top moat-header">
+      <span class="moat-brand"><img src="icons/icon48.png" alt="" /><span>Moat</span></span>
+      <button id="skip" data-i18n="kdSkip">Skip</button>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="copy">
+        <div class="tour-dashes dashes" id="tour-dashes" aria-hidden="true"><i></i><i></i><i></i></div>
+
+        <div class="step" data-step="hello">
+          <h1 data-i18n="kdHelloTitle">Hi, I'm Kai</h1>
+          <p class="lead" data-i18n="kdHelloLead">Let's take on ads together.</p>
+        </div>
+
+        <div class="step" data-step="look" hidden>
+          <h1 id="look-title" data-i18n="kdLookTitle">Pick my look</h1>
+          <p class="lead" data-i18n="kdLookLead">You can change it later.</p>
+          <div class="list cols" role="radiogroup" aria-labelledby="look-title" id="looks"></div>
+        </div>
+
+        <div class="step" data-step="mood" hidden>
+          <h1 id="mood-title" data-i18n="kdMoodTitle">Pick my mood</h1>
+          <div class="list rows" role="radiogroup" aria-labelledby="mood-title" id="moods">
+            <button type="button" class="opt" role="radio" aria-checked="false" data-k="quiet"><span data-i18n="kdMoodQuiet">Quiet</span><small data-i18n="kdMoodQuietSub">Stays still</small></button>
+            <button type="button" class="opt" role="radio" aria-checked="false" data-k="chatty"><span data-i18n="kdMoodChatty">Chatty</span><small data-i18n="kdMoodChattySub">Waves and hops</small></button>
+            <button type="button" class="opt" role="radio" aria-checked="false" data-k="cheeky"><span data-i18n="kdMoodCheeky">Cheeky</span><small data-i18n="kdMoodCheekySub">Winks and wiggles</small></button>
           </div>
+        </div>
+
+        <div class="step" data-step="name" hidden>
+          <h1 data-i18n="kdNameTitle">Name me</h1>
+          <p class="lead" data-i18n="kdNameLead">Or keep Kai.</p>
+          <label class="name"><input id="name" maxlength="16" placeholder="Kai" autocomplete="off" data-i18n-aria-label="kdNameLabel" aria-label="Name" /><button type="button" id="dice" data-i18n="kdDice">Dice</button></label>
+          <div class="list" role="radiogroup" data-i18n-aria-label="kdNameLabel" aria-label="Name" id="names"></div>
+        </div>
+
+        <div class="step" data-step="pin" hidden>
+          <h1 data-i18n="tourPinTitle">Pin me</h1>
+          <p class="lead" data-i18n="tourPinLead">Click the puzzle piece at the top, then the pin.</p>
+        </div>
+
+        <div class="step" data-step="watch" hidden>
+          <h1 data-i18n="tourWatchTitle">Watch this</h1>
+          <p class="lead" data-i18n="tourWatchLead">Same page, with and without me.</p>
+        </div>
+
+        <div class="step" data-step="break" hidden>
+          <h1 data-i18n="tourBreakTitle">If a site breaks</h1>
+          <p class="lead" data-i18n="tourBreakLead">Turn me off for that site. Everything else stays protected.</p>
+        </div>
+
+        <div class="step" data-step="done" hidden>
+          <h1 data-i18n="tourSetTitle">You're all set</h1>
+          <p class="lead" id="done-lead"></p>
+        </div>
+
+        <div class="actions">
+          <button id="next" data-i18n="kdStart">Let's start</button>
+          <button id="back" data-i18n="kdBack" hidden>Back</button>
         </div>
       </section>
 
-      <!-- Two questions, each setting something real (welcome/answers.ts).
-           Nothing changes until one is answered. -->
-      <section class="stage">
-        <div class="ask">
-          <span class="ask-q" id="level-group-label" data-i18n="tourAskWant">What do you want most?</span>
-          <div class="levels" role="radiogroup" aria-labelledby="level-group-label">
-            <button type="button" class="level-card" role="radio" aria-checked="false" data-level="lite">
-              <span class="lc-meter" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
-              <b data-i18n="tourAnswerSafe">Just stay safe</b>
-              <span><span data-i18n="presetLite">Light</span>. <span data-i18n="levelMenuLight">Blocks ads. Fewest broken sites.</span></span>
-            </button>
-            <button type="button" class="level-card" role="radio" aria-checked="false" data-level="standard">
-              <span class="lc-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>
-              <b data-i18n="tourAnswerFewerAds">Fewer ads</b>
-              <span><span data-i18n="presetStandard">Balanced</span>. <span data-i18n="levelMenuBalanced">Also blocks trackers. Best for most people.</span></span>
-            </button>
-            <button type="button" class="level-card" role="radio" aria-checked="false" data-level="strict">
-              <span class="lc-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span>
-              <b data-i18n="tourAnswerPrivacy">More privacy</b>
-              <span><span data-i18n="presetStrict">Strict</span>. <span data-i18n="levelMenuStrict">Also hides cookie banners. Some sites may break.</span></span>
-            </button>
+      <section class="show" id="show">
+        <div class="panel" data-panel="pin" hidden>
+          <span class="reach" aria-hidden="true"></span>
+          <div class="menu" id="menu">
+            <p data-i18n="tourPinMenu">Extensions</p>
+            <div class="row moat"><img src="icons/icon48.png" alt="" /><span>Moat</span><button type="button" class="pin" id="pin" data-i18n-aria-label="tourPinTitle" aria-label="Pin me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></button></div>
+            <div class="row dim" aria-hidden="true"><i></i><span data-i18n="tourPinOther">Other extension</span><span class="pin"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></span></div>
           </div>
         </div>
-        <div class="ask ask-row">
-          <span class="ask-q" id="ask-checks" data-i18n="tourAskChecks">Do you often get "Verify you're human" checks?</span>
-          <div class="seg" role="group" aria-labelledby="ask-checks" data-answer="botChecks">
-            <button type="button" aria-pressed="false" data-value="yes" data-i18n="tourYes">Yes</button>
-            <button type="button" aria-pressed="false" data-value="no" data-i18n="tourNo">No</button>
+
+        <div class="panel" data-panel="watch" hidden>
+          <div class="site" id="news" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i><span>dailybyte.news</span></div>
+            <div class="page">
+              <p class="mast" data-i18n="dbMast">The Daily Byte</p>
+              <p class="date"><span data-i18n="dbDay">Tuesday</span><span data-i18n="dbEdition">Late edition</span><span data-i18n="dbFree">Free*</span></p>
+              <div class="scam top"><span data-i18n="dbPrize">★ Congratulations! You are visitor 1,000,000!</span><em data-i18n="dbClaim">Claim prize</em></div>
+              <div class="story">
+                <div><h4 data-i18n="dbHeadline">Local robot blocks its millionth ad</h4><p class="by" data-i18n="dbBy">By our robot correspondent</p><p class="col" data-i18n="dbBody"></p></div>
+                <div><div class="photo"><span class="mini" data-mini="king"></span></div><p class="photo-cap" data-i18n="dbCaption">Kai, crowned on Tuesday.</p></div>
+              </div>
+              <div class="scam box"><span class="mini" data-mini="plain"></span><span><b data-i18n="dbDoctors">Doctors HATE him!</b> <span data-i18n="dbDoctorsSub"></span></span></div>
+              <div class="row2"><div><b data-i18n="dbS1"></b><p class="col" data-i18n="dbS1b"></p></div><div><b data-i18n="dbS2"></b><p class="col" data-i18n="dbS2b"></p></div></div>
+              <div class="scam dl" data-i18n="dbDownload">Download now ▼</div>
+              <div class="row2"><div><b data-i18n="dbS3"></b><p class="col" data-i18n="dbS3b"></p></div><div><b data-i18n="dbS4"></b><p class="col" data-i18n="dbS4b"></p></div></div>
+              <div class="row2"><div><b data-i18n="dbS5"></b><p class="col" data-i18n="dbS5b"></p></div><div><b data-i18n="dbS6"></b><p class="col" data-i18n="dbS6b"></p></div></div>
+            </div>
+            <div class="scam pop"><span class="x">×</span><b data-i18n="dbSingles">Single robots in your area!</b><span class="mini" data-mini="hero"></span><span data-i18n="dbSinglesSub">They want to chat now</span><br /><u data-i18n="dbMeet">Meet them</u></div>
+            <span class="blocked-pill"><img src="icons/icon48.png" alt="" /><span id="tally"></span></span>
+          </div>
+          <div class="flip">
+            <button type="button" class="opt" aria-pressed="true" data-ads="on" data-i18n="tourWithAds">With ads</button>
+            <button type="button" class="opt" aria-pressed="false" data-ads="off" data-i18n="tourWithMoat">With Moat</button>
           </div>
         </div>
+
+        <div class="panel" data-panel="break" hidden>
+          <div class="popup" id="popup">
+            <div class="ph"><img src="icons/icon48.png" alt="" />Moat</div>
+            <div class="host" aria-hidden="true"><b>D</b><span>dailybyte.news</span></div>
+            <p class="state" id="state" data-i18n="tourBlocking">Blocking ads</p>
+            <button type="button" id="toggle" data-i18n="tourTurnOff">Turn off on this site</button>
+            <div class="rest" aria-hidden="true"><span data-i18n="tourReport">Report a problem</span><span data-i18n="tourOpenMoat">Open Moat</span></div>
+          </div>
+        </div>
+
+        <div class="buddy">
+          <p class="bubble" id="bubble" aria-live="polite"></p>
+          <div id="kai"></div>
+          <div class="caption"><div class="dashes" id="look-dashes" aria-hidden="true"></div><span id="cap-name">Kai</span><span id="cap-tag"></span></div>
+        </div>
+        <div class="arrows">
+          <button type="button" id="prev-look" data-i18n-aria-label="kdPrevLook" aria-label="Previous look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="next-look" data-i18n-aria-label="kdNextLook" aria-label="Next look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="confetti" id="confetti"></div>
       </section>
     </main>
     <script src="welcome.js"></script>

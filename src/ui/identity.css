@@ -336,18 +336,6 @@ main.wrap > .head { display: none; }
 /* Home already has Kai in the middle of the page. */
 :root[data-page="overview"] .kai-guide { display: none; }
 
-/* --------------------------------------------------------------- welcome */
-/* Kai, one sentence, Done. The two setup questions stay off this screen. */
-.id-welcome .stage, .id-welcome #skip, .id-welcome .level-saved { display: none !important; }
-.id-welcome .wrap { display: grid !important; place-items: center; min-height: 100vh; max-width: none; padding: 48px 24px; grid-template-columns: 1fr !important; }
-.id-welcome .rail { display: flex; flex-direction: column; align-items: center; max-width: 520px; text-align: center; background: none; border: 0; box-shadow: none; padding: 0; position: static; }
-.id-welcome .moat-header { position: fixed; top: 24px; left: 24px; margin: 0; }
-.id-welcome .moat-brand img { width: 32px; height: 32px; border-radius: 7px; }
-.id-welcome h1 { margin: 40px 0 0; font: 300 56px/1.05 var(--id-sans); letter-spacing: -.03em; }
-.id-welcome .lede { margin: 20px 0 0; color: var(--id-quiet); font: 300 20px/1.45 var(--id-sans); text-wrap: balance; }
-.id-welcome .rail-actions, .id-welcome .actions { justify-content: center; margin-top: 40px; }
-.id-welcome #next { min-height: 48px; padding: 0 40px; font-size: 16px; }
-
 /* ------------------------------------------------------ block and warning */
 .id-blocked main, .id-warning main { max-width: 560px; background: none; border: 0; box-shadow: none; text-align: center; }
 .id-blocked .mark { color: var(--id-ink); }
@@ -361,8 +349,6 @@ main.wrap > .head { display: none; }
 /* Danger is the one place Moat uses red. */
 .id-blocked[data-kind="danger"] .mark, .id-blocked[data-kind="danger"] .by { color: var(--id-danger); }
 .id-blocked[data-kind="danger"] .actions button.primary { background: var(--id-danger); color: #fff; }
-.id-welcome #next.primary { border: 0; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; box-shadow: none; }
-.id-welcome #next.primary:hover { background: var(--primary-hover); }
 .id-blocked .actions button, .id-blocked .by, .id-warning .actions button, .id-warning .badge { font-weight: 400 !important; }
 .id-more-sites { margin-top: 14px; }
 

@@ -1,4 +1,6 @@
 import "../ui/kai/kaiLife.js";
+import "../ui/kai/kaiCostumes.js";
+import { wearSavedKaiStyle } from "../ui/kai/kaiStyle";
 import "../ui/kai/kaiExtras.js";
 import browser from "webextension-polyfill";
 import type {
@@ -682,6 +684,8 @@ initReportPanel(document);
 
 // The real Kai (kaiLife.js), fully alive: floats, breathes, follows the pointer.
 const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, auto: true });
+// The costume and personality picked on the welcome page.
+wearSavedKaiStyle(kai);
 
 /* One sentence for this page: "Blocked 2 Trackers" when only one kind was
  * blocked, "Blocked 14" when several were, "Nothing to block", or "Moat is

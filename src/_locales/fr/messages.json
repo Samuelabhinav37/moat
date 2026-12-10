@@ -4838,5 +4838,313 @@
         "content": "$1"
       }
     }
+  },
+  "kdHelloTitle": {
+    "message": "Salut, je suis Kai"
+  },
+  "kdHelloLead": {
+    "message": "Affrontons la pub ensemble."
+  },
+  "kdStart": {
+    "message": "C'est parti"
+  },
+  "kdLookTitle": {
+    "message": "Choisis mon look"
+  },
+  "kdLookLead": {
+    "message": "Tu pourras le changer plus tard."
+  },
+  "kdMoodTitle": {
+    "message": "Choisis mon humeur"
+  },
+  "kdMoodQuiet": {
+    "message": "Calme"
+  },
+  "kdMoodQuietSub": {
+    "message": "Reste immobile"
+  },
+  "kdMoodChatty": {
+    "message": "Bavard"
+  },
+  "kdMoodChattySub": {
+    "message": "Salue et sautille"
+  },
+  "kdMoodCheeky": {
+    "message": "Espiègle"
+  },
+  "kdMoodCheekySub": {
+    "message": "Fait des clins d'œil et se tortille"
+  },
+  "kdNameTitle": {
+    "message": "Donne-moi un nom"
+  },
+  "kdNameLead": {
+    "message": "Ou garde Kai."
+  },
+  "kdNameLabel": {
+    "message": "Nom"
+  },
+  "kdDice": {
+    "message": "Dé"
+  },
+  "kdNext": {
+    "message": "Suivant"
+  },
+  "kdBack": {
+    "message": "Retour"
+  },
+  "kdSkip": {
+    "message": "Passer"
+  },
+  "kdDone": {
+    "message": "Terminé"
+  },
+  "kdPrevLook": {
+    "message": "Look précédent"
+  },
+  "kdNextLook": {
+    "message": "Look suivant"
+  },
+  "kdSayHello": {
+    "message": "Salut ! Ravi de te rencontrer.|Oh, salut ! Partenaires ?"
+  },
+  "kdSayLook": {
+    "message": "Habille-moi !|Qui devrais-je être ?"
+  },
+  "kdSaySame": {
+    "message": "Je le porte déjà !|Ça me va bien, non ?"
+  },
+  "kdSayFlip": {
+    "message": "Tant de tenues. Prends ton temps.|Tu hésites ? Moi aussi."
+  },
+  "kdSayQuiet": {
+    "message": "Compris. Je me fais discret."
+  },
+  "kdSayChatty": {
+    "message": "Youpi ! Amusons-nous."
+  },
+  "kdSayCheeky": {
+    "message": "Héhé. La pub ne va pas aimer ça."
+  },
+  "kdSayName": {
+    "message": "Les noms, c'est dur. Essaie le dé.|Un nom court, c'est bien."
+  },
+  "kdSayNamed": {
+    "message": "$NAME$ ? J'adore.|$NAME$. Ça sonne bien.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "kdSayDice": {
+    "message": "$NAME$ ! Le dé a parlé.|$NAME$ ? Je vais m'y faire.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tourPinTitle": {
+    "message": "Épingle-moi"
+  },
+  "tourPinLead": {
+    "message": "Clique sur la pièce de puzzle en haut, puis sur l'épingle."
+  },
+  "tourPinMenu": {
+    "message": "Extensions"
+  },
+  "tourPinOther": {
+    "message": "Autre extension"
+  },
+  "tourPinned": {
+    "message": "Me voilà, tout en haut !"
+  },
+  "tourWatchTitle": {
+    "message": "Regarde"
+  },
+  "tourWatchLead": {
+    "message": "La même page, avec et sans moi."
+  },
+  "tourWithAds": {
+    "message": "Avec pubs"
+  },
+  "tourWithMoat": {
+    "message": "Avec Moat"
+  },
+  "tourAdsBlocked": {
+    "message": "$COUNT$ pubs bloquées",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tourFlipIt": {
+    "message": "Vas-y, bascule."
+  },
+  "tourAdsBack": {
+    "message": "Et les revoilà. Tu vois la différence ?"
+  },
+  "tourBreakTitle": {
+    "message": "Si un site bugue"
+  },
+  "tourBreakLead": {
+    "message": "Désactive-moi sur ce site. Tout le reste reste protégé."
+  },
+  "tourBlocking": {
+    "message": "Bloque les pubs"
+  },
+  "tourOffHere": {
+    "message": "Désactivé sur ce site"
+  },
+  "tourTurnOff": {
+    "message": "Désactiver sur ce site"
+  },
+  "tourTurnOn": {
+    "message": "Réactiver"
+  },
+  "tourReport": {
+    "message": "Signaler un problème"
+  },
+  "tourOpenMoat": {
+    "message": "Ouvrir Moat"
+  },
+  "tourSitOut": {
+    "message": "D'accord, je reste en retrait ici."
+  },
+  "tourBackOn": {
+    "message": "Réactivé. Comme neuf."
+  },
+  "tourSetTitle": {
+    "message": "Tout est prêt"
+  },
+  "tourSetLead": {
+    "message": "$NAME$ est prêt. C'est parti.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "dbMast": {
+    "message": "Le Byte Quotidien"
+  },
+  "dbDay": {
+    "message": "Mardi"
+  },
+  "dbEdition": {
+    "message": "Édition du soir"
+  },
+  "dbFree": {
+    "message": "Gratuit*"
+  },
+  "dbPrize": {
+    "message": "★ Félicitations ! Tu es le visiteur 1 000 000 !"
+  },
+  "dbClaim": {
+    "message": "Réclamer"
+  },
+  "dbHeadline": {
+    "message": "Un robot du quartier bloque sa millionième pub : « je faisais juste mon travail »"
+  },
+  "dbBy": {
+    "message": "Par notre correspondant robot"
+  },
+  "dbBody": {
+    "message": "Le petit robot noir, qui veut qu'on l'appelle Kai, a refusé une médaille. « Je préfère une page calme », a-t-il dit, avant de cligner deux fois des yeux."
+  },
+  "dbCaption": {
+    "message": "Kai, couronné mardi."
+  },
+  "dbDoctors": {
+    "message": "Les médecins le DÉTESTENT !"
+  },
+  "dbDoctorsSub": {
+    "message": "Une astuce d'antenne bizarre pour perdre 10 Mo vite"
+  },
+  "dbDownload": {
+    "message": "Télécharger ▼"
+  },
+  "dbSingles": {
+    "message": "Robots célibataires près de chez toi !"
+  },
+  "dbSinglesSub": {
+    "message": "Ils veulent discuter"
+  },
+  "dbMeet": {
+    "message": "Les rencontrer"
+  },
+  "dbS1": {
+    "message": "Un sorcier aperçu dans le navigateur, les pubs disparaissent"
+  },
+  "dbS1b": {
+    "message": "Des témoins parlent d'un chapeau pointu."
+  },
+  "dbS2": {
+    "message": "Ton bloqueur de pop-ups est-il détective ?"
+  },
+  "dbS2b": {
+    "message": "Les experts disent : sans doute."
+  },
+  "dbS3": {
+    "message": "Un chef sert une soupe sans pub"
+  },
+  "dbS3b": {
+    "message": "Les clients la trouvent « étrangement calme »."
+  },
+  "dbS4": {
+    "message": "Un pirate rend les pubs à la mer"
+  },
+  "dbS4b": {
+    "message": "« Elles n'ont jamais été à nous », a-t-il dit."
+  },
+  "dbS5": {
+    "message": "Météo : ciel clair, pas de pop-ups"
+  },
+  "dbS5b": {
+    "message": "Quelques traqueurs au nord."
+  },
+  "dbS6": {
+    "message": "Courrier : « Qui est ce Kai ? »"
+  },
+  "dbS6b": {
+    "message": "Les lecteurs veulent en savoir plus."
+  },
+  "kaiLookPlain": {
+    "message": "Simple|L'original|Juste moi. Simple et efficace.|Hé, c'est mon écran.|Épingle-moi là-haut. Je serai à un clic.|Regarde. Pubs, envolées.|Si une page fait des siennes, désactive-moi ici.|C'est tout. On y va."
+  },
+  "kaiLookPirate": {
+    "message": "Pirate|Navigue sur le web, coule les pubs|Arrr ! Pas de pub sur ces mers.|Attention au chapeau, moussaillon !|Cloue-moi au mât, matelot.|Quatre pubs par-dessus bord !|Si une page coule, désactive-moi ici. On la réparera.|Hissez les voiles !"
+  },
+  "kaiLookKing": {
+    "message": "Roi|Règne sur les pop-ups|Par décret royal, plus de pubs.|On ne touche pas le roi.|Un trône là-haut, ce serait bien. Tu m'épingles ?|Par décret royal, disparues.|Si une page se tient mal, je m'efface ici.|Vive le web tranquille."
+  },
+  "kaiLookDetective": {
+    "message": "Détective|Trouve chaque traqueur|Élémentaire. C'était un traqueur.|Aha ! Un suspect.|Épingle-moi, je serai toujours sur l'affaire.|Quatre suspects écartés.|Page bizarre ? Désactive-moi ici et on enquête.|Affaire ouverte. On y va."
+  },
+  "kaiLookChef": {
+    "message": "Chef|Sert des pages sans pub|Plat du jour : zéro pub.|Pas touche à la moustache !|Épingle-moi là-haut, près de la cuisine.|Pubs raclées. Bon appétit.|Si un plat rate, désactive-moi ici.|Service !"
+  },
+  "kaiLookWizard": {
+    "message": "Sorcier|Fait disparaître les pubs|Abracadabra, disparaissez les pubs !|Attention, je suis magique.|Épingle-moi là-haut. Les sorciers aiment les hauteurs.|Pouf. Plus rien.|Si un sort rate, désactive-moi ici.|Que la magie commence."
+  },
+  "kaiLookCowboy": {
+    "message": "Cow-boy|Garde le web propre|Salut, partenaire.|Ho là !|Attache-moi là-haut, partenaire.|Quatre pubs rassemblées.|Si une page rue, désactive-moi ici.|En selle."
+  },
+  "kaiLookAstronaut": {
+    "message": "Astronaute|Flotte au-dessus du fouillis|Houston, on n'a pas de pub.|Toc toc. Contrôle au sol ?|Épingle-moi en orbite là-haut.|Pubs envoyées dans l'espace.|Si une page dévie, désactive-moi ici.|Décollage !"
+  },
+  "kaiLookNinja": {
+    "message": "Ninja|Bloque sans un bruit|Tu ne m'as pas vu bloquer ça.|Tu m'as trouvé. Impressionnant.|Épingle-moi. Je me cacherai là-haut.|Tu n'as rien vu.|Si une page bugue, je disparais ici.|..."
+  },
+  "kaiLookHero": {
+    "message": "Héros|Sauve ton écran|N'aie crainte, Kai est là !|Tu es mon acolyte maintenant.|Épingle-moi. Les héros ont besoin d'un poste de guet.|Sauvé ! Quatre pubs en moins.|Si une page bugue, rappelle-moi ici.|Ensemble !"
+  },
+  "kaiLookCaptain": {
+    "message": "Capitaine|Évite les arnaques|Capitaine Kai, au rapport.|Tout le monde sur le pont !|Épingle-moi sur la passerelle.|Quatre pubs par-dessus bord.|Si une page s'échoue, désactive-moi ici.|En avant toute."
+  },
+  "kaiLookViking": {
+    "message": "Viking|Pille les pop-ups|Cornes en place. Pubs dehors.|Ha ! Audacieux.|Épingle-moi là-haut, près des boucliers.|Pillées. Quatre pubs en moins.|Si une page bugue, je me retire ici.|Au web !"
   }
 }

@@ -53,6 +53,8 @@ export interface KaiInstance {
   scanPage?(): void;
   /** kaiExtras.js: put on an outfit, or none. */
   wear?(outfit: KaiOutfit | ""): void;
+  /** The personality picked on the welcome page; changes what Kai does when idle. */
+  temper?: "quiet" | "chatty" | "cheeky";
 }
 
 export interface KaiFactory {
@@ -64,5 +66,8 @@ export interface KaiFactory {
 declare global {
   interface Window {
     Kai: KaiFactory;
+    /** kaiCostumes.js: put a costume on a Kai, or take it off with null. */
+    dressKai?: (kai: KaiInstance, look: string | null) => void;
+    KAI_COSTUMES?: string[];
   }
 }

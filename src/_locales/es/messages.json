@@ -4838,5 +4838,313 @@
         "content": "$1"
       }
     }
+  },
+  "kdHelloTitle": {
+    "message": "Hola, soy Kai"
+  },
+  "kdHelloLead": {
+    "message": "Enfrentemos juntos a los anuncios."
+  },
+  "kdStart": {
+    "message": "Empecemos"
+  },
+  "kdLookTitle": {
+    "message": "Elige mi look"
+  },
+  "kdLookLead": {
+    "message": "Puedes cambiarlo después."
+  },
+  "kdMoodTitle": {
+    "message": "Elige mi humor"
+  },
+  "kdMoodQuiet": {
+    "message": "Tranquilo"
+  },
+  "kdMoodQuietSub": {
+    "message": "Se queda quieto"
+  },
+  "kdMoodChatty": {
+    "message": "Charlatán"
+  },
+  "kdMoodChattySub": {
+    "message": "Saluda y salta"
+  },
+  "kdMoodCheeky": {
+    "message": "Pícaro"
+  },
+  "kdMoodCheekySub": {
+    "message": "Guiña y se menea"
+  },
+  "kdNameTitle": {
+    "message": "Ponme nombre"
+  },
+  "kdNameLead": {
+    "message": "O quédate con Kai."
+  },
+  "kdNameLabel": {
+    "message": "Nombre"
+  },
+  "kdDice": {
+    "message": "Dado"
+  },
+  "kdNext": {
+    "message": "Siguiente"
+  },
+  "kdBack": {
+    "message": "Atrás"
+  },
+  "kdSkip": {
+    "message": "Omitir"
+  },
+  "kdDone": {
+    "message": "Listo"
+  },
+  "kdPrevLook": {
+    "message": "Look anterior"
+  },
+  "kdNextLook": {
+    "message": "Siguiente look"
+  },
+  "kdSayHello": {
+    "message": "¡Hola! Encantado de conocerte.|¡Oh, hola! ¿Socios?"
+  },
+  "kdSayLook": {
+    "message": "¡Vísteme!|¿Quién debería ser?"
+  },
+  "kdSaySame": {
+    "message": "¡Ya lo llevo puesto!|Me queda bien, ¿no?"
+  },
+  "kdSayFlip": {
+    "message": "Cuántos trajes. Tómate tu tiempo.|¿No te decides? Yo tampoco."
+  },
+  "kdSayQuiet": {
+    "message": "Entendido. Seré discreto."
+  },
+  "kdSayChatty": {
+    "message": "¡Bien! A divertirnos."
+  },
+  "kdSayCheeky": {
+    "message": "Je. A los anuncios no les va a gustar."
+  },
+  "kdSayName": {
+    "message": "Los nombres son difíciles. Prueba el dado.|Algo corto está bien."
+  },
+  "kdSayNamed": {
+    "message": "¿$NAME$? Me encanta.|$NAME$. Suena bien.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "kdSayDice": {
+    "message": "¡$NAME$! El dado ha hablado.|¿$NAME$? Me acostumbraré.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tourPinTitle": {
+    "message": "Fíjame"
+  },
+  "tourPinLead": {
+    "message": "Haz clic en la pieza de puzle de arriba y luego en el pin."
+  },
+  "tourPinMenu": {
+    "message": "Extensiones"
+  },
+  "tourPinOther": {
+    "message": "Otra extensión"
+  },
+  "tourPinned": {
+    "message": "¡Ahí estoy, arriba!"
+  },
+  "tourWatchTitle": {
+    "message": "Mira esto"
+  },
+  "tourWatchLead": {
+    "message": "La misma página, conmigo y sin mí."
+  },
+  "tourWithAds": {
+    "message": "Con anuncios"
+  },
+  "tourWithMoat": {
+    "message": "Con Moat"
+  },
+  "tourAdsBlocked": {
+    "message": "$COUNT$ anuncios bloqueados",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tourFlipIt": {
+    "message": "Venga, cámbialo."
+  },
+  "tourAdsBack": {
+    "message": "Y han vuelto. ¿Ves la diferencia?"
+  },
+  "tourBreakTitle": {
+    "message": "Si un sitio falla"
+  },
+  "tourBreakLead": {
+    "message": "Apágame en ese sitio. Todo lo demás sigue protegido."
+  },
+  "tourBlocking": {
+    "message": "Bloqueando anuncios"
+  },
+  "tourOffHere": {
+    "message": "Desactivado en este sitio"
+  },
+  "tourTurnOff": {
+    "message": "Desactivar en este sitio"
+  },
+  "tourTurnOn": {
+    "message": "Volver a activar"
+  },
+  "tourReport": {
+    "message": "Informar de un problema"
+  },
+  "tourOpenMoat": {
+    "message": "Abrir Moat"
+  },
+  "tourSitOut": {
+    "message": "Vale, aquí me quedo al margen."
+  },
+  "tourBackOn": {
+    "message": "Activado otra vez. Como nuevo."
+  },
+  "tourSetTitle": {
+    "message": "Todo listo"
+  },
+  "tourSetLead": {
+    "message": "$NAME$ está listo. Vamos.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "dbMast": {
+    "message": "El Byte Diario"
+  },
+  "dbDay": {
+    "message": "Martes"
+  },
+  "dbEdition": {
+    "message": "Última edición"
+  },
+  "dbFree": {
+    "message": "Gratis*"
+  },
+  "dbPrize": {
+    "message": "★ ¡Enhorabuena! ¡Eres el visitante 1.000.000!"
+  },
+  "dbClaim": {
+    "message": "Reclamar premio"
+  },
+  "dbHeadline": {
+    "message": "Un robot local bloquea su anuncio un millón y dice que \"solo hacía su trabajo\""
+  },
+  "dbBy": {
+    "message": "Por nuestro corresponsal robot"
+  },
+  "dbBody": {
+    "message": "El pequeño robot negro, que pidió que lo llamaran Kai, rechazó una medalla. \"Prefiero una página tranquila\", dijo, y parpadeó dos veces."
+  },
+  "dbCaption": {
+    "message": "Kai, coronado el martes."
+  },
+  "dbDoctors": {
+    "message": "¡Los médicos lo ODIAN!"
+  },
+  "dbDoctorsSub": {
+    "message": "Un truco raro de antena para perder 10 MB rápido"
+  },
+  "dbDownload": {
+    "message": "Descargar ahora ▼"
+  },
+  "dbSingles": {
+    "message": "¡Robots solteros cerca de ti!"
+  },
+  "dbSinglesSub": {
+    "message": "Quieren chatear ahora"
+  },
+  "dbMeet": {
+    "message": "Conócelos"
+  },
+  "dbS1": {
+    "message": "Avistan un mago en el navegador y los anuncios desaparecen"
+  },
+  "dbS1b": {
+    "message": "Los testigos hablan de un sombrero puntiagudo."
+  },
+  "dbS2": {
+    "message": "¿Tu bloqueador de ventanas es detective?"
+  },
+  "dbS2b": {
+    "message": "Los expertos dicen: probablemente."
+  },
+  "dbS3": {
+    "message": "Un chef sirve sopa sin anuncios"
+  },
+  "dbS3b": {
+    "message": "Los comensales la llaman \"extrañamente tranquila\"."
+  },
+  "dbS4": {
+    "message": "Un pirata devuelve los anuncios al mar"
+  },
+  "dbS4b": {
+    "message": "\"Nunca fueron nuestros\", dijo."
+  },
+  "dbS5": {
+    "message": "El tiempo: despejado, sin ventanas emergentes"
+  },
+  "dbS5b": {
+    "message": "Rastreadores leves en el norte."
+  },
+  "dbS6": {
+    "message": "Cartas: \"¿Quién es ese Kai?\""
+  },
+  "dbS6b": {
+    "message": "Los lectores quieren saber más."
+  },
+  "kaiLookPlain": {
+    "message": "Sencillo|El original|Solo yo. Lo simple funciona.|Oye, esa es mi pantalla.|Fíjame ahí arriba. Así estaré a un clic.|Mira. Anuncios, fuera.|Si una página falla, apágame aquí.|Eso es todo. Vamos."
+  },
+  "kaiLookPirate": {
+    "message": "Pirata|Navega la web, hunde los anuncios|¡Arr! Sin anuncios en estos mares.|¡Cuidado con el sombrero, marinero de agua dulce!|Clávame al mástil, grumete.|¡Cuatro anuncios por la borda!|Si una página se hunde, apágame aquí. La repararemos.|¡Izad las velas!"
+  },
+  "kaiLookKing": {
+    "message": "Rey|Reina sobre las ventanas emergentes|Por real decreto, se acabaron los anuncios.|Al rey no se le toca.|Un trono ahí arriba estaría bien. ¿Me fijas?|Por real decreto, fuera.|Si una página se porta mal, aquí me aparto.|Larga vida a la web tranquila."
+  },
+  "kaiLookDetective": {
+    "message": "Detective|Encuentra cada rastreador|Elemental. Eso era un rastreador.|¡Ajá! Un sospechoso.|Fíjame y siempre estaré en el caso.|Cuatro sospechosos fuera.|¿La página hace cosas raras? Apágame aquí e investigamos.|Caso abierto. Vamos."
+  },
+  "kaiLookChef": {
+    "message": "Chef|Sirve páginas sin anuncios|Plato del día: cero anuncios.|¡No toques el bigote!|Fíjame ahí arriba, cerca de la cocina.|Anuncios fuera. Buen provecho.|Si un plato sale mal, apágame aquí.|¡Marchando!"
+  },
+  "kaiLookWizard": {
+    "message": "Mago|Hace desaparecer los anuncios|¡Abracadabra, fuera anuncios!|Cuidado, soy mágico.|Fíjame ahí arriba. A los magos nos gustan las alturas.|Puf. Todo fuera.|Si un hechizo falla, apágame aquí.|Que empiece la magia."
+  },
+  "kaiLookCowboy": {
+    "message": "Vaquero|Mantiene la web en orden|Buenas, compañero.|¡Sooo!|Átame ahí arriba, compañero.|Cuatro anuncios atrapados.|Si una página se encabrita, apágame aquí.|A cabalgar."
+  },
+  "kaiLookAstronaut": {
+    "message": "Astronauta|Flota sobre el desorden|Houston, no tenemos anuncios.|Toc toc. ¿Control de tierra?|Fíjame en órbita ahí arriba.|Anuncios, lanzados al espacio.|Si una página se desvía, apágame aquí.|¡Despegue!"
+  },
+  "kaiLookNinja": {
+    "message": "Ninja|Bloquea sin hacer ruido|No me viste bloquear eso.|Me encontraste. Impresionante.|Fíjame. Me esconderé ahí arriba.|Ni lo viste.|Si una página falla, desaparezco aquí.|..."
+  },
+  "kaiLookHero": {
+    "message": "Héroe|Salva tu pantalla|¡No temas, Kai está aquí!|Ahora eres mi compañero.|Fíjame. Los héroes necesitan un mirador.|¡Salvado! Cuatro anuncios menos.|Si una página falla, retírame aquí.|¡Juntos!"
+  },
+  "kaiLookCaptain": {
+    "message": "Capitán|Esquiva las estafas|Capitán Kai, a sus órdenes.|¡Todos a cubierta!|Fíjame en el puente.|Cuatro anuncios por la borda.|Si una página encalla, apágame aquí.|A toda máquina."
+  },
+  "kaiLookViking": {
+    "message": "Vikingo|Saquea las ventanas emergentes|Cuernos puestos. Anuncios fuera.|¡Ja! Qué atrevido.|Fíjame ahí arriba, junto a los escudos.|Saqueados. Cuatro anuncios menos.|Si una página falla, me retiro aquí.|¡A la web!"
   }
 }

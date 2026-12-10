@@ -74,3 +74,6 @@
 @media (prefers-reduced-motion: reduce) {
   .kai-ant, .kai-face, .kai-face .blush { transition: none; }
 }
+
+/* a costume hat sits where the antenna would (kaiCostumes.js) */
+.kai-hatted .kai-ant { opacity: 0; }

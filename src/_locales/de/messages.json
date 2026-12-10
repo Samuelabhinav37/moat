@@ -4838,5 +4838,313 @@
         "content": "$1"
       }
     }
+  },
+  "kdHelloTitle": {
+    "message": "Hallo, ich bin Kai"
+  },
+  "kdHelloLead": {
+    "message": "Lass uns gemeinsam gegen Werbung antreten."
+  },
+  "kdStart": {
+    "message": "Los geht's"
+  },
+  "kdLookTitle": {
+    "message": "Wähl meinen Look"
+  },
+  "kdLookLead": {
+    "message": "Du kannst ihn später ändern."
+  },
+  "kdMoodTitle": {
+    "message": "Wähl meine Laune"
+  },
+  "kdMoodQuiet": {
+    "message": "Ruhig"
+  },
+  "kdMoodQuietSub": {
+    "message": "Bleibt still"
+  },
+  "kdMoodChatty": {
+    "message": "Gesprächig"
+  },
+  "kdMoodChattySub": {
+    "message": "Winkt und hüpft"
+  },
+  "kdMoodCheeky": {
+    "message": "Frech"
+  },
+  "kdMoodCheekySub": {
+    "message": "Zwinkert und wackelt"
+  },
+  "kdNameTitle": {
+    "message": "Gib mir einen Namen"
+  },
+  "kdNameLead": {
+    "message": "Oder bleib bei Kai."
+  },
+  "kdNameLabel": {
+    "message": "Name"
+  },
+  "kdDice": {
+    "message": "Würfeln"
+  },
+  "kdNext": {
+    "message": "Weiter"
+  },
+  "kdBack": {
+    "message": "Zurück"
+  },
+  "kdSkip": {
+    "message": "Überspringen"
+  },
+  "kdDone": {
+    "message": "Fertig"
+  },
+  "kdPrevLook": {
+    "message": "Vorheriger Look"
+  },
+  "kdNextLook": {
+    "message": "Nächster Look"
+  },
+  "kdSayHello": {
+    "message": "Hallo! Schön, dich kennenzulernen.|Oh, hallo! Partner?"
+  },
+  "kdSayLook": {
+    "message": "Zieh mich an!|Wer soll ich sein?"
+  },
+  "kdSaySame": {
+    "message": "Hab ich schon an!|Sieht gut aus, oder?"
+  },
+  "kdSayFlip": {
+    "message": "So viele Outfits. Lass dir Zeit.|Unentschlossen? Ich auch."
+  },
+  "kdSayQuiet": {
+    "message": "Verstanden. Ich bleib leise."
+  },
+  "kdSayChatty": {
+    "message": "Juhu! Lass uns Spaß haben."
+  },
+  "kdSayCheeky": {
+    "message": "Hehe. Das wird der Werbung nicht gefallen."
+  },
+  "kdSayName": {
+    "message": "Namen sind schwer. Versuch's mit Würfeln.|Etwas Kurzes ist schön."
+  },
+  "kdSayNamed": {
+    "message": "$NAME$? Gefällt mir.|$NAME$. Klingt gut.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "kdSayDice": {
+    "message": "$NAME$! Die Würfel haben entschieden.|$NAME$? Daran gewöhn ich mich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "tourPinTitle": {
+    "message": "Heft mich an"
+  },
+  "tourPinLead": {
+    "message": "Klick oben auf das Puzzleteil, dann auf die Nadel."
+  },
+  "tourPinMenu": {
+    "message": "Erweiterungen"
+  },
+  "tourPinOther": {
+    "message": "Andere Erweiterung"
+  },
+  "tourPinned": {
+    "message": "Da bin ich, ganz oben!"
+  },
+  "tourWatchTitle": {
+    "message": "Schau mal"
+  },
+  "tourWatchLead": {
+    "message": "Dieselbe Seite, mit und ohne mich."
+  },
+  "tourWithAds": {
+    "message": "Mit Werbung"
+  },
+  "tourWithMoat": {
+    "message": "Mit Moat"
+  },
+  "tourAdsBlocked": {
+    "message": "$COUNT$ Anzeigen blockiert",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "tourFlipIt": {
+    "message": "Na los, umschalten."
+  },
+  "tourAdsBack": {
+    "message": "Und schon sind sie zurück. Siehst du den Unterschied?"
+  },
+  "tourBreakTitle": {
+    "message": "Wenn eine Seite hakt"
+  },
+  "tourBreakLead": {
+    "message": "Schalte mich für diese Seite aus. Alles andere bleibt geschützt."
+  },
+  "tourBlocking": {
+    "message": "Blockiert Werbung"
+  },
+  "tourOffHere": {
+    "message": "Auf dieser Seite aus"
+  },
+  "tourTurnOff": {
+    "message": "Auf dieser Seite ausschalten"
+  },
+  "tourTurnOn": {
+    "message": "Wieder einschalten"
+  },
+  "tourReport": {
+    "message": "Problem melden"
+  },
+  "tourOpenMoat": {
+    "message": "Moat öffnen"
+  },
+  "tourSitOut": {
+    "message": "Okay, hier setze ich aus."
+  },
+  "tourBackOn": {
+    "message": "Wieder an. Wie neu."
+  },
+  "tourSetTitle": {
+    "message": "Alles bereit"
+  },
+  "tourSetLead": {
+    "message": "$NAME$ ist bereit. Los geht's.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "dbMast": {
+    "message": "Das Tägliche Byte"
+  },
+  "dbDay": {
+    "message": "Dienstag"
+  },
+  "dbEdition": {
+    "message": "Spätausgabe"
+  },
+  "dbFree": {
+    "message": "Gratis*"
+  },
+  "dbPrize": {
+    "message": "★ Glückwunsch! Du bist Besucher 1.000.000!"
+  },
+  "dbClaim": {
+    "message": "Preis holen"
+  },
+  "dbHeadline": {
+    "message": "Roboter aus der Nachbarschaft blockiert millionste Anzeige: „Nur meine Arbeit“"
+  },
+  "dbBy": {
+    "message": "Von unserem Roboter-Korrespondenten"
+  },
+  "dbBody": {
+    "message": "Der kleine schwarze Roboter, der Kai genannt werden möchte, lehnte eine Medaille ab. „Mir ist eine ruhige Seite lieber“, sagte er und blinzelte zweimal."
+  },
+  "dbCaption": {
+    "message": "Kai, gekrönt am Dienstag."
+  },
+  "dbDoctors": {
+    "message": "Ärzte HASSEN ihn!"
+  },
+  "dbDoctorsSub": {
+    "message": "Ein seltsamer Antennen-Trick: 10 MB weg in Rekordzeit"
+  },
+  "dbDownload": {
+    "message": "Jetzt herunterladen ▼"
+  },
+  "dbSingles": {
+    "message": "Single-Roboter in deiner Nähe!"
+  },
+  "dbSinglesSub": {
+    "message": "Sie wollen jetzt chatten"
+  },
+  "dbMeet": {
+    "message": "Kennenlernen"
+  },
+  "dbS1": {
+    "message": "Zauberer im Browser gesichtet, Werbung verschwindet"
+  },
+  "dbS1b": {
+    "message": "Zeugen berichten von einem spitzen Hut."
+  },
+  "dbS2": {
+    "message": "Ist dein Pop-up-Blocker ein Detektiv?"
+  },
+  "dbS2b": {
+    "message": "Experten sagen: wahrscheinlich."
+  },
+  "dbS3": {
+    "message": "Koch serviert Suppe ganz ohne Werbung"
+  },
+  "dbS3b": {
+    "message": "Gäste nennen sie „seltsam ruhig“."
+  },
+  "dbS4": {
+    "message": "Pirat gibt Werbung dem Meer zurück"
+  },
+  "dbS4b": {
+    "message": "„Sie gehörten nie uns“, sagte er."
+  },
+  "dbS5": {
+    "message": "Wetter: klar, keine Pop-ups"
+  },
+  "dbS5b": {
+    "message": "Leichte Tracker im Norden."
+  },
+  "dbS6": {
+    "message": "Leserbriefe: „Wer ist dieser Kai?“"
+  },
+  "dbS6b": {
+    "message": "Leser wollen mehr wissen."
+  },
+  "kaiLookPlain": {
+    "message": "Klassisch|Das Original|Einfach ich. Schlicht passt.|Hey, das ist mein Bildschirm.|Heft mich oben an. Dann bin ich nur einen Klick entfernt.|Schau. Werbung weg.|Wenn eine Seite spinnt, schalte mich hier aus.|Das war's. Los geht's."
+  },
+  "kaiLookPirate": {
+    "message": "Pirat|Segelt durchs Netz, versenkt Werbung|Arr! Keine Werbung auf diesen Meeren.|Vorsicht mit dem Hut, Landratte!|Nagel mich an den Mast, Kumpel.|Vier Anzeigen über Bord!|Wenn eine Seite sinkt, schalte mich hier aus. Wir flicken das.|Segel setzen!"
+  },
+  "kaiLookKing": {
+    "message": "König|Herrscht über Pop-ups|Auf königlichen Erlass: keine Werbung mehr.|Einen König stupst man nicht.|Ein Thron da oben wäre schön. Anheften?|Auf königlichen Erlass: weg.|Wenn eine Seite sich danebenbenimmt, trete ich hier zurück.|Lang lebe das ruhige Netz."
+  },
+  "kaiLookDetective": {
+    "message": "Detektiv|Findet jeden Tracker|Elementar. Das war ein Tracker.|Aha! Ein Verdächtiger.|Heft mich an, dann bin ich immer im Einsatz.|Vier Verdächtige entfernt.|Seite verhält sich seltsam? Schalte mich hier aus, wir ermitteln.|Fall eröffnet. Los geht's."
+  },
+  "kaiLookChef": {
+    "message": "Koch|Serviert Seiten ohne Werbung|Tagesgericht: null Werbung.|Finger weg vom Schnurrbart!|Heft mich oben an, nah an der Küche.|Werbung abgekratzt. Guten Appetit.|Wenn ein Gericht misslingt, schalte mich hier aus.|Service!"
+  },
+  "kaiLookWizard": {
+    "message": "Zauberer|Lässt Werbung verschwinden|Abrakadabra, Werbung weg!|Vorsicht, ich bin magisch.|Heft mich oben an. Zauberer mögen hohe Orte.|Puff. Alles weg.|Wenn ein Zauber danebengeht, schalte mich hier aus.|Möge die Magie beginnen."
+  },
+  "kaiLookCowboy": {
+    "message": "Cowboy|Hält das Netz sauber|Howdy, Partner.|Hoppla!|Bind mich da oben an, Partner.|Vier Anzeigen eingefangen.|Wenn eine Seite bockt, schalte mich hier aus.|Aufsatteln."
+  },
+  "kaiLookAstronaut": {
+    "message": "Astronaut|Schwebt über dem Durcheinander|Houston, wir haben keine Werbung.|Tipp tipp. Bodenkontrolle?|Heft mich da oben in den Orbit.|Werbung ins All geschossen.|Wenn eine Seite vom Kurs abkommt, schalte mich hier aus.|Abheben!"
+  },
+  "kaiLookNinja": {
+    "message": "Ninja|Blockt ohne einen Laut|Du hast nicht gesehen, wie ich das blockiert habe.|Du hast mich gefunden. Beeindruckend.|Heft mich an. Ich verstecke mich da oben.|Du hast es nicht mal gesehen.|Wenn eine Seite hakt, verschwinde ich hier.|..."
+  },
+  "kaiLookHero": {
+    "message": "Held|Rettet deinen Bildschirm|Keine Angst, Kai ist da!|Du bist jetzt mein Sidekick.|Heft mich an. Helden brauchen einen Ausguck.|Gerettet! Vier Anzeigen erledigt.|Wenn eine Seite hakt, ruf mich hier ab.|Gemeinsam!"
+  },
+  "kaiLookCaptain": {
+    "message": "Kapitän|Umschifft Betrug|Kapitän Kai meldet sich.|Alle Mann an Deck!|Heft mich auf die Brücke.|Vier Anzeigen über Bord.|Wenn eine Seite auf Grund läuft, schalte mich hier aus.|Volle Kraft voraus."
+  },
+  "kaiLookViking": {
+    "message": "Wikinger|Überfällt die Pop-ups|Hörner auf. Werbung aus.|Ha! Mutig.|Heft mich da oben an, bei den Schilden.|Geplündert. Vier Anzeigen weg.|Wenn eine Seite hakt, ziehe ich mich hier zurück.|Auf ins Netz!"
   }
 }
