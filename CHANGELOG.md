@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.358
+
+### Fixed
+- Site and kind pages sit in the middle of the window instead of at the top.
+- Their Back button was hidden under the top bar (a faint blur next to the logo) and could not be clicked.
+
 ## 0.11.357
 
 ### Fixed

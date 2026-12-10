@@ -274,8 +274,10 @@ main.wrap > .head { display: none; }
 /* A site's or kind's page: chart left, name, number, one switch and its sites right. */
 .id-home.in-detail > :not(.id-detail) { display: none; }
 .id-detail { min-height: calc(100vh - 72px); margin-top: -64px; padding: 4px 0 64px; }
+.id-detail:not([hidden]) { display: flex; flex-direction: column; }
+.id-detail .id-page { margin-block: auto; padding-bottom: 32px; }
 .id-detail:has(#id-tabs[hidden]) .id-detail-top { border-color: transparent; }
-.id-detail-top { position: relative; display: flex; justify-content: flex-start; align-items: center; height: 52px; border-bottom: 1px solid var(--id-line); }
+.id-detail-top { position: relative; z-index: 21; display: flex; justify-content: flex-start; align-items: center; height: 52px; border-bottom: 1px solid var(--id-line); }
 .id-tabs { position: static; display: flex; align-self: stretch; gap: 32px; }
 .id-tabs[hidden] { display: none; }
 .id-tabs button { display: flex; align-items: center; height: 100%; padding: 0; border: 0; background: none; color: var(--id-quiet); font: 400 15px/1.2 var(--id-sans); cursor: pointer; }
