@@ -400,7 +400,7 @@ async function render(): Promise<void> {
     // Off on this site: a red cross on Kai's screen. Moat off everywhere: Kai sleeps.
     if (!status.enabled) kai?.setMood("asleep");
     else kai?.setOff?.(paused);
-    siteAction.classList.toggle("solid", paused);
+    siteAction.classList.toggle("solid", paused && !justPaused);
     siteAction.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
       paused ? "popupTurnBackOn" : "idPopupTurnOff",
@@ -429,10 +429,10 @@ async function render(): Promise<void> {
   function showPauseLength(until: number | undefined): void {
     pauseLength.hidden = false;
     if (until === undefined) {
-      pauseLengthText.textContent = msg("popupPauseLasts", "Turn back on by itself in:");
+      pauseLengthText.textContent = msg("idPopupBackIn", "Back on in");
     } else {
       const when = pauseEndLabel(until, Date.now(), msg("pauseTomorrow", "tomorrow"));
-      pauseLengthText.textContent = msg("popupPauseEnds", `Back on: ${when}. Change to:`, when);
+      pauseLengthText.textContent = msg("idPopupBackAt", `Back on ${when}, or in`, when);
     }
   }
   if (status.siteDisabled && status.enabled) {

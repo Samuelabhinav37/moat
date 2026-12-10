@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.337
+
+### Changed
+- **Off here, without the grey box.** After you turn Moat off on a site the popup shows Reload page,
+  Turn back on, and one quiet line: Back on in 1 hour or 1 day. The "what may have broken it" note
+  no longer shows while Moat is off there.
+
 ## 0.11.336
 
 ### Changed

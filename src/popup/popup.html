@@ -649,13 +649,6 @@
       <!-- Paused: what that means here, and how long it lasts (shared/pauseDuration.ts). -->
       <div class="site-note" id="paused-banner" hidden>
         <span id="paused-text"></span>
-        <div class="pause-length" id="pause-length" hidden>
-          <span id="pause-length-text"></span>
-          <span class="pause-length-buttons">
-            <button type="button" data-length="hour" data-i18n="popupPauseHour">1 hour</button>
-            <button type="button" data-length="day" data-i18n="popupPauseDay">1 day</button>
-          </span>
-        </div>
       </div>
 
       <!-- "Fix this site": what's relaxed here (shared/siteFixes.ts). -->
@@ -681,7 +674,15 @@
           <ul id="company-list"></ul>
         </details>
       </div>
+      <button id="reload-page" class="reload id-pill" hidden data-i18n="popupReloadPage">Reload page</button>
       <button type="button" class="id-pill site-action" id="site-action" data-i18n="idPopupTurnOff">Turn off</button>
+      <div class="pause-length" id="pause-length" hidden>
+          <span id="pause-length-text"></span>
+          <span class="pause-length-buttons">
+            <button type="button" data-length="hour" data-i18n="popupPauseHour">1 hour</button>
+            <button type="button" data-length="day" data-i18n="popupPauseDay">1 day</button>
+          </span>
+        </div>
     </div>
 
     <div class="notice" id="permission-guard-notice" hidden>
@@ -715,7 +716,6 @@
       <p class="ck-thanks" id="ck-thanks" hidden data-i18n="checkinThanks">Thanks. It helps decide what to fix next.</p>
     </div>
 
-    <button id="reload-page" class="reload id-pill" hidden data-i18n="popupReloadPage">Reload page</button>
 
     <!-- Fixing, hiding, reporting and per-site settings wait behind one line. -->
     <details class="actions" id="more-actions">

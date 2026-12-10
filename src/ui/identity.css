@@ -152,9 +152,18 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .site-note { margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--s1); color: var(--t2); font-size: 13px; text-align: left; }
 .popup-page #stats { margin-top: 16px; text-align: left; }
 .popup-page .site-action { width: auto; min-width: 0; margin: 22px auto 0; padding: 0 20px; height: 40px; }
-.popup-page #paused-text:not(.just) { display: none; }
-.popup-page #paused-banner:has(#paused-text:not(.just)):has(#pause-length[hidden]) { display: none; }
-.popup-page .reload { width: 100%; margin-top: 10px; }
+/* Off here: Reload (when the open page still has Moat), Turn back on, and a quiet
+   "Back on in 1 hour / 1 day" line. No box, no second sentence. */
+.popup-page #paused-banner { display: none; }
+.popup-page:has(.is-paused) #suspect-note { display: none; }
+.popup-page .reload { display: flex; align-items: center; width: auto; height: 40px; margin: 22px auto 0; padding: 0 20px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; font-size: 14px; }
+.popup-page .reload:hover { background: var(--id-ink); opacity: .85; }
+.popup-page .reload[hidden] { display: none; }
+.popup-page .reload:not([hidden]) + .site-action { margin-top: 10px; background: none; color: var(--id-ink); }
+.popup-page #pause-length { justify-content: center; gap: 2px; margin-top: 14px; color: var(--id-quiet); font-size: 12px; }
+.popup-page .pause-length-buttons { margin: 0; gap: 0; }
+.popup-page #pause-length button { padding: 4px 8px; background: none; color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+.popup-page #pause-length button:hover { background: none; text-decoration-color: currentColor; }
 
 .popup-page details.actions { display: block; margin-top: 20px; padding: 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
 .popup-page .more-sum { list-style: none; display: flex; justify-content: center; padding: 14px 0 0; color: var(--id-quiet); font-size: 13px; cursor: pointer; }

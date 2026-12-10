@@ -4767,5 +4767,16 @@
   },
   "idNone": {
     "message": "Ninguno"
+  },
+  "idPopupBackIn": {
+    "message": "Se reactiva en"
+  },
+  "idPopupBackAt": {
+    "message": "Se reactiva $WHEN$, o en",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
   }
 }

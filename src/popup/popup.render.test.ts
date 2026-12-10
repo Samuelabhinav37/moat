@@ -85,14 +85,14 @@ describe("popup.html render", () => {
     toggle.checked = false;
     toggle.dispatchEvent(new Event("change"));
     expect(document.getElementById("pause-length")!.hidden).toBe(false);
-    expect(document.getElementById("pause-length-text")!.textContent).toBe("Turn back on by itself in:");
+    expect(document.getElementById("pause-length-text")!.textContent).toBe("Back on in");
 
     const before = Date.now();
     document.querySelector<HTMLButtonElement>('#pause-length button[data-length="hour"]')!.click();
     const last = sentMessages.at(-1)!;
     expect(last).toMatchObject({ type: "toggle-site", hostname: "www.nytimes.com", disabled: true });
     expect(last.until as number).toBeGreaterThanOrEqual(before + 3_600_000);
-    expect(document.getElementById("pause-length-text")!.textContent).toMatch(/^Back on: .+\. Change to:$/);
+    expect(document.getElementById("pause-length-text")!.textContent).toMatch(/^Back on .+, or in$/);
 
     toggle.checked = true;
     toggle.dispatchEvent(new Event("change"));

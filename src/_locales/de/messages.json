@@ -4767,5 +4767,16 @@
   },
   "idNone": {
     "message": "Keine"
+  },
+  "idPopupBackIn": {
+    "message": "Wieder an in"
+  },
+  "idPopupBackAt": {
+    "message": "Wieder an $WHEN$, oder in",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
   }
 }
