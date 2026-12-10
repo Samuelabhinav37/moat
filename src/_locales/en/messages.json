@@ -237,10 +237,10 @@
     "message": "Use a new disguise each time you restart"
   },
   "optionsGrayscaleToggleLabel": {
-    "message": "Dim YouTube ads"
+    "message": "Block YouTube ads"
   },
   "optionsGrayscaleToggleHint": {
-    "message": "Video ads Moat can't block are dimmed while they play."
+    "message": "Stops YouTube video ads. If one gets through, Moat mutes and skips it."
   },
   "optionsFeedScanToggleLabel": {
     "message": "Hide sponsored posts"
@@ -564,7 +564,7 @@
     "message": "Can break signing in with Google or Facebook on other sites. If a sign-in stops working, turn this off first."
   },
   "optionsGrayscaleMetricLabel": {
-    "message": "ads dimmed today"
+    "message": "ads skipped today"
   },
   "optionsFeedScanMetricLabel": {
     "message": "posts hidden this week"

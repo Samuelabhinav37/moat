@@ -43,6 +43,7 @@ const ENTRIES = [
   ["cosmetic-filter", "src/content/cosmeticFilter.ts"],
   ["element-picker", "src/content/elementPicker.ts"],
   ["youtube-ad-dimmer", "src/content/youtubeAdDimmer.ts"],
+  ["youtube-ads", "src/content/youtubeAds.ts"],
   ["feed-ad-scanner", "src/content/feedAdScanner.ts"],
   ["search-slop-filter", "src/content/searchSlopFilterEntry.ts"],
   ["consent-rejector", "src/content/consentRejector.ts"],

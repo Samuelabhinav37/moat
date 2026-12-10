@@ -235,10 +235,10 @@
     "message": "Utiliser un nouveau déguisement à chaque redémarrage"
   },
   "optionsGrayscaleToggleLabel": {
-    "message": "Atténuer les publicités YouTube"
+    "message": "Bloquer les pubs YouTube"
   },
   "optionsGrayscaleToggleHint": {
-    "message": "Les pubs vidéo que Moat ne peut pas bloquer sont atténuées pendant leur lecture."
+    "message": "Arrête les pubs vidéo sur YouTube. Si une passe quand même, Moat la coupe et la passe."
   },
   "optionsFeedScanToggleLabel": {
     "message": "Masquer les publications sponsorisées"
@@ -562,7 +562,7 @@
     "message": "Peut empêcher la connexion avec Google ou Facebook sur d'autres sites. Si une connexion ne marche plus, désactivez d'abord cette option."
   },
   "optionsGrayscaleMetricLabel": {
-    "message": "publicités estompées aujourd'hui"
+    "message": "pubs passées aujourd’hui"
   },
   "optionsFeedScanMetricLabel": {
     "message": "publications masquées cette semaine"

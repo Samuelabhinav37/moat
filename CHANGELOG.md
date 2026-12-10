@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.349
+
+### Added
+- YouTube ads: Moat removes the ads from YouTube's player data, so in-stream ads don't play (checked live on 8 videos,
+  opened directly and by clicking). If one still gets through, Moat mutes it, runs it to the end and presses Skip.
+  The setting is now called Block YouTube ads.
+
+### Fixed
+- The YouTube ad check stopped looking for the player 15 seconds after the page loaded, so videos opened from
+  the home page later weren't covered.
+
 ## 0.11.348
 
 ### Fixed

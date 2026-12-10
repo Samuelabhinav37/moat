@@ -27,7 +27,7 @@ export const HEURISTIC_DEFS: readonly HeuristicScopeDef[] = [
   {
     id: "grayscaleAds",
     settingKey: "grayscaleUnblockableAds",
-    titleKey: ["optionsGrayscaleToggleLabel", "Dim YouTube ads"],
+    titleKey: ["optionsGrayscaleToggleLabel", "Block YouTube ads"],
   },
   {
     id: "feedAdRemoval",

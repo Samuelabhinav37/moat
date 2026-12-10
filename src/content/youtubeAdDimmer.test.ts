@@ -43,7 +43,17 @@ async function load(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+// Each load() adds a navigation listener to the shared document: drop the
+// earlier loads' ones so they can't act in later tests.
+const navListeners: EventListenerOrEventListenerObject[] = [];
+const addListener = document.addEventListener.bind(document);
+document.addEventListener = ((type: string, fn: EventListenerOrEventListenerObject, opts?: boolean | AddEventListenerOptions) => {
+  if (type === "yt-navigate-finish") navListeners.push(fn);
+  addListener(type, fn, opts);
+}) as typeof document.addEventListener;
+
 beforeEach(() => {
+  for (const fn of navListeners.splice(0)) document.removeEventListener("yt-navigate-finish", fn);
   document.head.innerHTML = "";
   document.documentElement.querySelectorAll("style").forEach((s) => s.remove());
   document.body.innerHTML = "";
@@ -120,6 +130,52 @@ describe("when the setting is on", () => {
     addPlayer().classList.add("ad-showing");
     await vi.advanceTimersByTimeAsync(10);
     expect(dimmed()).toBe(false);
+  });
+});
+
+describe("skipping an ad that got through", () => {
+  it("mutes it, runs it to the end, presses Skip, and gives the sound back after", async () => {
+    addPlayer();
+    const video = player().querySelector("video")!;
+    Object.defineProperty(video, "duration", { value: 30, configurable: true });
+    const skip = document.createElement("button");
+    skip.className = "ytp-skip-ad-button";
+    const clicked = vi.fn();
+    skip.addEventListener("click", clicked);
+    player().append(skip);
+    await load();
+    player().classList.add("ad-showing");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(video.muted).toBe(true);
+    expect(video.currentTime).toBe(30);
+    expect(clicked).toHaveBeenCalled();
+    player().classList.remove("ad-showing");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(video.muted).toBe(false);
+  });
+
+  it("leaves the sound off if the person had muted it", async () => {
+    addPlayer();
+    const video = player().querySelector("video")!;
+    video.muted = true;
+    await load();
+    player().classList.add("ad-showing");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    player().classList.remove("ad-showing");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(video.muted).toBe(true);
+  });
+
+  it("finds the player again after YouTube opens a video in place", async () => {
+    vi.useFakeTimers();
+    vi.resetModules();
+    await import("./youtubeAdDimmer");
+    await vi.advanceTimersByTimeAsync(16_000);
+    addPlayer();
+    document.dispatchEvent(new Event("yt-navigate-finish"));
+    player().classList.add("ad-showing");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(dimmed()).toBe(true);
   });
 });
 

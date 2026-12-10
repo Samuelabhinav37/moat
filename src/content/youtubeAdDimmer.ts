@@ -55,14 +55,42 @@ function isAdShowing(player: Element): boolean {
   return !!adModule && adModule.childElementCount > 0;
 }
 
+const SKIP_SELECTOR = ".ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern";
+let mutedByUs = false;
+
+/** An ad that got past youtube-ads.js: silence it, run it to its end and
+ * press Skip if YouTube offers one. The grey-out stays for the moment it
+ * takes. Sound comes back only if we were the ones who took it away. */
+export function skipAd(player: Element): void {
+  const video = player.querySelector("video");
+  if (video) {
+    if (!video.muted) {
+      video.muted = true;
+      mutedByUs = true;
+    }
+    if (Number.isFinite(video.duration) && video.duration > 0 && video.currentTime < video.duration - 0.1) {
+      video.currentTime = video.duration;
+    }
+  }
+  player.querySelector<HTMLElement>(SKIP_SELECTOR)?.click();
+}
+
+function adEnded(player: Element): void {
+  const video = player.querySelector("video");
+  if (video && mutedByUs) video.muted = false;
+  mutedByUs = false;
+}
+
 function syncDimState(player: Element): void {
   // Guard against a no-op write: toggling DIM_CLASS mutates player's class
   // attribute, which the observer below also watches -- only write when the
   // state actually flips, so a settled state can't retrigger itself.
   const showing = isAdShowing(player);
+  if (showing) skipAd(player);
   if (player.classList.contains(DIM_CLASS) !== showing) {
     player.classList.toggle(DIM_CLASS, showing);
     if (showing) reportDimmed();
+    else adEnded(player);
   }
 }
 
@@ -72,10 +100,12 @@ function syncDimState(player: Element): void {
 let activeObservers: MutationObserver[] = [];
 let playerWaitTimeout: ReturnType<typeof setTimeout> | null = null;
 let watching = false;
+let watchedPlayer: Element | null = null;
 
 const PLAYER_WAIT_TIMEOUT_MS = 15_000;
 
 function watchPlayer(player: Element): void {
+  watchedPlayer = player;
   let adModuleObserver: MutationObserver | null = null;
 
   function sync(): void {
@@ -138,10 +168,20 @@ function startWatching(): void {
   watchForPlayer();
 }
 
+// YouTube opens videos without reloading the page: look for the player
+// again after each navigation, not only in the first 15 seconds.
+document.addEventListener("yt-navigate-finish", () => {
+  if (!watching) return;
+  const player = document.getElementById("movie_player");
+  if (player && player === watchedPlayer) return;
+  watchForPlayer();
+});
+
 function stopWatching(): void {
   watching = false;
   for (const observer of activeObservers) observer.disconnect();
   activeObservers = [];
+  watchedPlayer = null;
   if (playerWaitTimeout !== null) {
     clearTimeout(playerWaitTimeout);
     playerWaitTimeout = null;

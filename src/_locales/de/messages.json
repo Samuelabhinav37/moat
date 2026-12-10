@@ -235,10 +235,10 @@
     "message": "Bei jedem Neustart eine neue Verkleidung verwenden"
   },
   "optionsGrayscaleToggleLabel": {
-    "message": "YouTube-Werbung abdunkeln"
+    "message": "YouTube-Werbung blockieren"
   },
   "optionsGrayscaleToggleHint": {
-    "message": "Videowerbung, die Moat nicht blockieren kann, wird beim Abspielen abgedunkelt."
+    "message": "Stoppt Videowerbung auf YouTube. Kommt doch eine durch, schaltet Moat sie stumm und überspringt sie."
   },
   "optionsFeedScanToggleLabel": {
     "message": "Gesponserte Beiträge ausblenden"
@@ -562,7 +562,7 @@
     "message": "Kann die Anmeldung mit Google oder Facebook auf anderen Websites stören. Wenn eine Anmeldung nicht mehr klappt, schalte das zuerst aus."
   },
   "optionsGrayscaleMetricLabel": {
-    "message": "abgedunkelte Anzeigen heute"
+    "message": "heute übersprungene Werbung"
   },
   "optionsFeedScanMetricLabel": {
     "message": "ausgeblendete Beiträge diese Woche"

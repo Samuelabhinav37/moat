@@ -235,10 +235,10 @@
     "message": "Usar un disfraz nuevo cada vez que reinicias el navegador"
   },
   "optionsGrayscaleToggleLabel": {
-    "message": "Atenuar anuncios de YouTube"
+    "message": "Bloquear anuncios de YouTube"
   },
   "optionsGrayscaleToggleHint": {
-    "message": "Los anuncios de vídeo que Moat no puede bloquear se atenúan mientras se reproducen."
+    "message": "Detiene los anuncios de vídeo de YouTube. Si alguno se cuela, Moat lo silencia y lo salta."
   },
   "optionsFeedScanToggleLabel": {
     "message": "Ocultar publicaciones patrocinadas"
@@ -562,7 +562,7 @@
     "message": "Puede impedir iniciar sesión con Google o Facebook en otros sitios. Si un inicio de sesión deja de funcionar, desactiva esto primero."
   },
   "optionsGrayscaleMetricLabel": {
-    "message": "anuncios atenuados hoy"
+    "message": "anuncios saltados hoy"
   },
   "optionsFeedScanMetricLabel": {
     "message": "publicaciones ocultas esta semana"

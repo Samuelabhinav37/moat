@@ -23,6 +23,10 @@
 //   the page's first script runs (a static script only learns about a pause
 //   after the page's inline scripts already ran).
 //
+// - youtube-ads.js           MAIN world, YouTube and its embeds, whenever Moat
+//   and "YouTube ads" (grayscaleUnblockableAds) are on. Removes the ad
+//   fields from the player data so no in-stream ad plays.
+//
 // - cookie-clobber.js         MAIN world, every frame, only the trackers whose
 //   cookies Moat strips, while Moat and the "tracker-cookies" list are on.
 //   Stops their script setting cookies (background/cookieClobber.ts).
@@ -215,6 +219,17 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     runAt: "document_start",
     world: "MAIN",
     wants: (s) => s.enabled,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
+    id: "moat-youtube-ads",
+    js: "youtube-ads.js",
+    matches: ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"],
+    // Embedded players on other sites are YouTube frames too.
+    allFrames: true,
+    runAt: "document_start",
+    world: "MAIN",
+    wants: (s) => s.enabled && s.grayscaleUnblockableAds,
     excludeMatches: pausedSitePatterns,
   },
   {

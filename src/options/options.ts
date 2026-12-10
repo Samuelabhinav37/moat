@@ -383,12 +383,12 @@ const PROTECTIONS: ProtectionDef[] = [
     group: "annoyances",
     signal: "grayscaleAds",
     evidenceUnit: "today",
-    titleKey: ["optionsGrayscaleToggleLabel", "Dim YouTube ads"],
+    titleKey: ["optionsGrayscaleToggleLabel", "Block YouTube ads"],
     descKey: [
       "optionsGrayscaleToggleHint",
-      "Video ads Moat can't block are dimmed while they play.",
+      "Stops YouTube video ads. If one gets through, Moat mutes and skips it.",
     ],
-    metricLabelKey: ["optionsGrayscaleMetricLabel", "ads dimmed today"],
+    metricLabelKey: ["optionsGrayscaleMetricLabel", "ads skipped today"],
   },
   {
     id: "feedScan",
