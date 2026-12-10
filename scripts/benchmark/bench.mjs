@@ -27,6 +27,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const EXT = {
   none: null,
   moat: join(root, "dist", "chrome"),
+  // Moat with every list on (Strict + whole ad pages): preview of a single strict level.
+  "moat-strict": join(root, "dist", "chrome"),
   ubol: `${dir}/ext/ubol`,
   adguard: `${dir}/ext/adguard`,
   ghostery: `${dir}/ext/ghostery`,
@@ -119,6 +121,13 @@ async function launch(name) {
         await sleep(4000);
       }
       if (u.startsWith("chrome-extension://")) await p.close().catch(() => {});
+    }
+    if (name === "moat-strict") {
+      const wt = await b.waitForTarget((t) => t.type() === "service_worker" && t.url().startsWith("chrome-extension://"));
+      const opt = await b.newPage(); await opt.goto(`chrome-extension://${new URL(wt.url()).host}/options.html`);
+      const groups = ["ads", "trackers", "url-tracking", "popups", "malicious-urls", "phishing-urls", "scam", "badware", "social-widgets", "cookie-notices", "annoyances", "oisd", "tracker-cookies", "ad-pages"];
+      await opt.evaluate((g) => chrome.runtime.sendMessage({ type: "set-settings-patch", patch: { filterGroups: Object.fromEntries(g.map((x) => [x, true])), webrtcLeakProtection: true, fingerprintResistance: true } }), groups);
+      await sleep(5000); await opt.close();
     }
     await sleep(3000);
   }
