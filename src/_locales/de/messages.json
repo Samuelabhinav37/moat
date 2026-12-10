@@ -4981,7 +4981,7 @@
     }
   },
   "tourFlipIt": {
-    "message": "Na los, umschalten."
+    "message": "Klick unter der Seite auf Mit Moat."
   },
   "tourAdsBack": {
     "message": "Und schon sind sie zurück. Siehst du den Unterschied?"
@@ -4991,24 +4991,6 @@
   },
   "tourBreakLead": {
     "message": "Schalte mich für diese Seite aus. Alles andere bleibt geschützt."
-  },
-  "tourBlocking": {
-    "message": "Blockiert Werbung"
-  },
-  "tourOffHere": {
-    "message": "Auf dieser Seite aus"
-  },
-  "tourTurnOff": {
-    "message": "Auf dieser Seite ausschalten"
-  },
-  "tourTurnOn": {
-    "message": "Wieder einschalten"
-  },
-  "tourReport": {
-    "message": "Problem melden"
-  },
-  "tourOpenMoat": {
-    "message": "Moat öffnen"
   },
   "tourSitOut": {
     "message": "Okay, hier setze ich aus."

@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.345
+
+### Changed
+- Welcome page: bigger type, buttons and Kai; the tour pictures shown about 1.4x larger with Kai
+  beside them. Pin me shows Chrome's toolbar and menu with its real icons. Watch this has a clear
+  With ads / With Moat switch. If a site breaks now looks like the real popup. Skip and Dice are pills.
+
 ## 0.11.344
 
 ### Changed

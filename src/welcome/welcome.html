@@ -26,36 +26,36 @@
       .top { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; }
       .moat-brand { display: inline-flex; align-items: center; gap: 9px; font: 400 20px/1 var(--id-mark); }
       .moat-brand img { width: 28px; height: 28px; border-radius: 7px; }
-      #skip { color: var(--id-quiet); font-size: 14px; }
-      #skip:hover { color: var(--id-ink); }
+      #skip { height: 40px; padding: 0 20px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font-size: 15px; }
+      #skip:hover { box-shadow: inset 0 0 0 1px var(--id-ink); }
       .at-done #skip { visibility: hidden; }
 
-      .stage { display: grid; grid-template-columns: 380px 520px; justify-content: center; align-items: center; gap: 88px; padding: 0 48px 56px; }
+      .stage { display: grid; grid-template-columns: 420px minmax(0, 720px); justify-content: center; align-items: center; gap: 72px; padding: 0 48px 48px; }
       .copy { display: flex; flex-direction: column; justify-content: center; min-height: 330px; }
       .copy > *, .show { transition: opacity .3s var(--id-ease), filter .3s var(--id-ease), transform .3s var(--id-ease); }
       .swap .copy > *, .swap .show { opacity: 0; filter: blur(6px); transform: translateY(6px); }
-      .step h1 { margin: 0; font: 300 46px/1.08 var(--id-sans); letter-spacing: -.035em; text-wrap: balance; }
-      .lead { margin: 12px 0 0; max-width: 34ch; color: var(--id-quiet); font-size: 16px; }
+      .step h1 { margin: 0; font: 300 60px/1.05 var(--id-sans); letter-spacing: -.035em; text-wrap: balance; }
+      .lead { margin: 16px 0 0; max-width: 32ch; color: var(--id-quiet); font-size: 19px; line-height: 1.45; }
       .tour-dashes { display: flex; gap: 4px; margin-bottom: 24px; }
-      .actions { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
-      #next { height: 44px; padding: 0 24px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-size: 15px; white-space: nowrap; }
-      #back { height: 44px; padding: 0 16px; color: var(--id-quiet); font-size: 15px; }
+      .actions { display: flex; align-items: center; gap: 8px; margin-top: 40px; }
+      #next { height: 52px; padding: 0 32px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-size: 17px; white-space: nowrap; }
+      #back { height: 52px; padding: 0 18px; color: var(--id-quiet); font-size: 17px; }
       #back:hover { color: var(--id-ink); }
 
       /* a choice is plain text: quiet until picked, then ink with a short dash in front */
       .list { display: grid; margin-top: 24px; }
       .list.cols { grid-template-columns: repeat(3, 1fr); column-gap: 8px; }
-      .opt { position: relative; display: block; padding: 7px 0 7px 18px; text-align: left; color: var(--id-quiet); font-size: 15px; transition: color .2s; }
+      .opt { position: relative; display: block; padding: 8px 0 8px 20px; text-align: left; color: var(--id-quiet); font-size: 17px; transition: color .2s; }
       .opt::before { content: ""; position: absolute; left: 0; top: 50%; width: 0; height: 1.5px; background: var(--id-ink); transition: width .3s var(--id-ease); }
       .opt:hover, .opt[aria-checked="true"], .opt[aria-pressed="true"] { color: var(--id-ink); }
       .opt[aria-checked="true"]::before, .opt[aria-pressed="true"]::before { width: 10px; }
-      .opt small { display: block; color: var(--id-quiet); font-size: 13px; }
+      .opt small { display: block; color: var(--id-quiet); font-size: 14px; }
       .list.rows .opt { padding: 10px 0 10px 18px; }
-      .list.rows .opt::before { top: 21px; }
+      .list.rows .opt::before { top: 23px; }
       .name { margin-top: 28px; display: flex; align-items: center; gap: 12px; border-bottom: 1.5px solid var(--id-ink); }
-      .name input { flex: 1; min-width: 0; height: 52px; outline: 0; font: 300 30px/1 var(--id-sans); letter-spacing: -.02em; }
+      .name input { flex: 1; min-width: 0; height: 60px; outline: 0; font: 300 36px/1 var(--id-sans); letter-spacing: -.02em; }
       .name input::placeholder { color: var(--id-line); }
-      #dice { color: var(--id-quiet); font-size: 14px; }
+      #dice { height: 36px; padding: 0 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font-size: 15px; }
       #dice:hover { color: var(--id-ink); }
       .name + .list { margin-top: 14px; grid-template-columns: repeat(4, auto); justify-content: start; column-gap: 24px; }
 
@@ -64,47 +64,61 @@
       .dashes i.on { background: var(--id-ink); }
 
       /* right side: the tour picture, and Kai with a speech bubble */
-      .show { position: relative; height: 440px; display: grid; align-items: center; justify-items: center; }
+      .show { position: relative; min-height: 560px; display: grid; align-items: center; justify-items: center; }
       .buddy { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-      #kai { --kai-w: 210px; position: relative; cursor: pointer; margin-top: 64px; }
+      #kai { --kai-w: 260px; position: relative; cursor: pointer; margin-top: 64px; }
       /* a hat rises above Kai's head; keep it clear of the bubble */
-      .bubble { max-width: 340px; min-height: 40px; margin: 0; padding: 10px 16px; border-radius: 16px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+      .bubble { max-width: 380px; min-height: 44px; margin: 0; padding: 12px 18px; border-radius: 18px; background: var(--id-paper); color: var(--id-ink); font-size: 16px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
       .bubble:empty { visibility: hidden; }
       .bubble.pop { animation: pop .4s cubic-bezier(.3,1.5,.5,1) both; }
       @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(6px); } }
       .caption { min-height: 64px; display: grid; justify-items: center; gap: 2px; text-align: center; }
       .caption .dashes { margin-bottom: 10px; visibility: hidden; }
       .at-look .caption .dashes { visibility: visible; }
-      #cap-tag { color: var(--id-quiet); font-size: 14px; }
+      #cap-name { font-size: 17px; }
+      #cap-tag { color: var(--id-quiet); font-size: 15px; }
       .arrows { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
       .arrows button { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; color: var(--id-quiet); }
       .arrows button:hover { color: var(--id-ink); }
       .arrows svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; }
       .show:not(.at-look) .arrows { display: none; }
       /* on a tour stop Kai steps aside, small, at the bottom right */
-      .touring .buddy { position: absolute; right: 0; bottom: 10px; width: 170px; align-items: flex-end; z-index: 2; }
-      .touring #kai { --kai-w: 92px; margin-top: 28px; }
-      .touring .bubble { max-width: 170px; font-size: 13.5px; }
+      .show.touring { display: flex; align-items: flex-end; justify-content: center; gap: 28px; }
+      .touring .buddy { flex: none; width: 190px; align-items: flex-start; padding-bottom: 8px; }
+      .touring #kai { --kai-w: 110px; margin-top: 28px; }
+      .touring .bubble { max-width: 190px; font-size: 15px; }
       .touring .caption { display: none; }
-      .panel { justify-self: start; }
+      /* the tour pictures are drawn small and shown large */
+      .panel { zoom: 1.3; align-self: center; }
+      @media (min-width: 1500px) { .panel { zoom: 1.5; } }
       .confetti { position: absolute; inset: 0; pointer-events: none; }
       .confetti i { position: absolute; left: 50%; top: 50%; width: 6px; height: 10px; border-radius: 1px; animation: fly 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
       @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 
-      /* stop 1: the extensions menu, with a line reaching up to the real one */
-      .reach { position: fixed; right: 92px; top: 0; width: 1.5px; height: 140px; background: linear-gradient(var(--id-ink), transparent); transform-origin: top; animation: draw 1s var(--id-ease) both; }
-      @keyframes draw { from { transform: scaleY(0); } }
-      .menu { width: 280px; padding: 10px 0; border-radius: 12px; background: var(--id-paper); box-shadow: 0 16px 40px rgba(0,0,0,.08); font-size: 14px; }
-      .menu p { margin: 0; padding: 6px 18px 10px; color: var(--id-quiet); font-size: 12px; }
-      .menu .row { display: flex; align-items: center; gap: 12px; padding: 9px 18px; }
-      .menu .row img { width: 20px; height: 20px; border-radius: 5px; }
+      /* stop 1: a slice of Chrome's toolbar, its puzzle piece ringed, the menu under it */
+      .chrome { width: 340px; border-radius: 12px; overflow: hidden; background: var(--id-paper); box-shadow: 0 16px 40px rgba(0,0,0,.1); }
+      .chrome .bar { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px 0 14px; background: var(--id-fill); }
+      .chrome .url { flex: 1; height: 28px; border-radius: 99px; background: var(--id-paper); }
+      .chrome .ico { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--id-ink); }
+      .chrome .ico svg { width: 18px; height: 18px; fill: currentColor; }
+      .chrome .slot { width: 0; overflow: hidden; transition: width .5s var(--id-ease); }
+      .chrome .slot img { width: 18px; height: 18px; border-radius: 4px; }
+      .pinned .chrome .slot { width: 30px; }
+      .chrome .puzzle { background: color-mix(in srgb, var(--id-ink) 10%, transparent); }
+      .chrome .puzzle::after, .menu .row.moat .pin::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 2px var(--id-ink); animation: ring 1.8s var(--id-ease) infinite; }
+      .pinned .chrome .puzzle::after, .pinned .menu .row.moat .pin::after { animation: none; opacity: 0; }
+      .menu { margin: 6px 8px 8px auto; width: 300px; padding: 8px 0; border-radius: 10px; background: var(--id-paper); box-shadow: 0 0 0 1px var(--id-line), 0 12px 28px rgba(0,0,0,.08); font-size: 14px; }
+      .menu p { margin: 0; padding: 6px 16px 8px; font-weight: 500; }
+      .menu .row { display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 16px; }
+      .menu .row img { width: 18px; height: 18px; border-radius: 4px; }
       .menu .row span { flex: 1; }
-      .menu .pin { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: var(--id-quiet); }
-      .menu .pin svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-      .menu .row.moat .pin { color: var(--id-ink); box-shadow: 0 0 0 1.5px var(--id-ink); }
-      .pinned .menu .row.moat .pin { background: var(--id-ink); color: var(--id-on-ink); }
+      .menu .pin { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--id-quiet); }
+      .menu .pin svg { width: 18px; height: 18px; fill: currentColor; }
+      .menu .pin .on, .pinned .menu .row.moat .pin .off { display: none; }
+      .pinned .menu .row.moat .pin .on { display: block; }
+      .menu .row.moat .pin { color: var(--id-ink); }
       .menu .row.dim { color: var(--id-quiet); }
-      .menu .row.dim i { width: 20px; height: 20px; border-radius: 5px; background: var(--id-fill); }
+      .menu .row.dim i { width: 18px; height: 18px; border-radius: 4px; background: var(--id-fill); }
 
       /* stop 2: a made-up news site full of silly scam ads, Kai in the photos.
          Loud on purpose (its own colours, not Moat's); Moat folds the ads away. */
@@ -142,30 +156,35 @@
       .blocked-pill { position: absolute; right: 8px; top: 4px; display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 10px 0 4px; border-radius: 99px; background: #000; color: #fff; font: 400 11px/1 var(--id-sans); opacity: 0; transform: translateY(-6px); transition: opacity .4s var(--id-ease) .3s, transform .4s var(--id-ease) .3s; }
       .blocked-pill img { width: 15px; height: 15px; border-radius: 4px; }
       .clean .blocked-pill { opacity: 1; transform: none; }
-      .flip { display: flex; gap: 20px; margin-top: 16px; }
-      .flip .opt { padding: 0 0 0 16px; font-size: 14px; }
+      .flip { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 99px; background: var(--id-fill); }
+      .flip button { position: relative; height: 36px; padding: 0 18px; border-radius: 99px; color: var(--id-quiet); font-size: 14px; }
+      .flip button[aria-pressed="true"] { background: var(--id-ink); color: var(--id-on-ink); }
+      .flip button[data-ads="off"][aria-pressed="false"] { color: var(--id-ink); }
+      .flip button[data-ads="off"][aria-pressed="false"]::after { content: ""; position: absolute; inset: -3px; border-radius: 99px; box-shadow: 0 0 0 2px var(--id-ink); animation: ring 1.8s var(--id-ease) infinite; }
+      .panel[data-panel="watch"] { text-align: center; }
 
-      /* stop 3: the popup, everything quiet except the one button */
-      .popup { width: 320px; padding: 20px 22px 22px; border-radius: 14px; background: var(--id-paper); box-shadow: 0 20px 50px rgba(0,0,0,.1); }
-      .popup .ph { display: flex; align-items: center; gap: 8px; font: 400 17px/1 var(--id-mark); }
+      /* stop 3: the real popup (popup.html): Kai, one line, the site, Turn off */
+      .popup { width: 320px; padding: 16px 18px 26px; border-radius: 14px; background: var(--id-paper); box-shadow: 0 20px 50px rgba(0,0,0,.1); text-align: center; }
+      .popup .ph { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; }
+      .popup .ph span { display: inline-flex; align-items: center; gap: 8px; }
       .popup .ph img { width: 20px; height: 20px; border-radius: 5px; }
-      .popup .host { display: flex; align-items: center; gap: 12px; margin-top: 26px; font-size: 15px; }
-      .popup .host b { width: 36px; height: 36px; border-radius: 10px; background: #1b1c21; color: #fff; display: grid; place-items: center; font-weight: 600; }
-      .popup .state { margin: 22px 0 0; font: 300 30px/1.1 var(--id-sans); letter-spacing: -.02em; }
-      #toggle { position: relative; width: 100%; height: 44px; margin-top: 18px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--id-ink); font-size: 14px; }
-      #toggle::after { content: ""; position: absolute; inset: -6px; border-radius: 99px; box-shadow: 0 0 0 1px var(--id-ink); opacity: 0; animation: ring 2s var(--id-ease) infinite; }
-      .popup.off #toggle { background: var(--id-ink); color: var(--id-on-ink); }
-      .popup.off #toggle::after { animation: none; }
-      @keyframes ring { 0% { opacity: .5; transform: scale(.98); } 100% { opacity: 0; transform: scale(1.06); } }
-      .popup .rest { margin-top: 18px; display: grid; gap: 10px; color: var(--id-quiet); font-size: 13px; opacity: .6; }
+      .popup .ph svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; color: var(--id-quiet); }
+      #pop-kai { --kai-w: 84px; margin: 18px auto 0; }
+      .popup .state { margin: 14px 0 0; font: 300 28px/1.1 var(--id-sans); letter-spacing: -.02em; }
+      .popup .host { margin: 6px 0 0; color: var(--id-quiet); font-size: 14px; }
+      #toggle { position: relative; height: 40px; margin-top: 18px; padding: 0 20px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--id-line); font-size: 14px; }
+      #toggle::after { content: ""; position: absolute; inset: -4px; border-radius: 99px; box-shadow: 0 0 0 2px var(--id-ink); animation: ring 1.8s var(--id-ease) infinite; }
+      .popup.off #toggle::after { animation: none; opacity: 0; }
+      .popup .more { margin: 16px 0 0; color: var(--id-quiet); font-size: 13px; }
+      @keyframes ring { 0% { opacity: .55; transform: scale(.94); } 100% { opacity: 0; transform: scale(1.18); } }
 
       @media (max-width: 980px) {
         .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 0 20px 40px; }
         .copy { min-height: 0; }
-        .reach { display: none; }
         .show { height: auto; min-height: 340px; }
-        .touring .buddy { position: static; width: auto; align-items: center; margin-top: 16px; }
-        .panel { justify-self: center; }
+        .show.touring { flex-direction: column; align-items: center; }
+        .touring .buddy { width: auto; align-items: center; }
+        .panel { zoom: 1; }
         .site { width: min(430px, 100%); }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -238,11 +257,18 @@
 
       <section class="show" id="show">
         <div class="panel" data-panel="pin" hidden>
-          <span class="reach" aria-hidden="true"></span>
-          <div class="menu" id="menu">
-            <p data-i18n="tourPinMenu">Extensions</p>
-            <div class="row moat"><img src="icons/icon48.png" alt="" /><span>Moat</span><button type="button" class="pin" id="pin" data-i18n-aria-label="tourPinTitle" aria-label="Pin me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></button></div>
-            <div class="row dim" aria-hidden="true"><i></i><span data-i18n="tourPinOther">Other extension</span><span class="pin"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></span></div>
+          <div class="chrome">
+            <div class="bar" aria-hidden="true">
+              <span class="url"></span>
+              <span class="ico slot"><img src="icons/icon48.png" alt="" /></span>
+              <span class="ico puzzle"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg></span>
+              <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></span>
+            </div>
+            <div class="menu">
+              <p data-i18n="tourPinMenu">Extensions</p>
+              <div class="row moat"><img src="icons/icon48.png" alt="" /><span>Moat</span><button type="button" class="pin" id="pin" data-i18n-aria-label="tourPinTitle" aria-label="Pin me"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v5c0 1.12.37 2.16 1 3H9c.65-.86 1-1.9 1-3V4h4m3-2H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3V4h1c.55 0 1-.45 1-1s-.45-1-1-1z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg></button></div>
+              <div class="row dim" aria-hidden="true"><i></i><span data-i18n="tourPinOther">Other extension</span><span class="pin"><svg viewBox="0 0 24 24"><path d="M14 4v5c0 1.12.37 2.16 1 3H9c.65-.86 1-1.9 1-3V4h4m3-2H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3V4h1c.55 0 1-.45 1-1s-.45-1-1-1z"/></svg></span></div>
+            </div>
           </div>
         </div>
 
@@ -267,18 +293,19 @@
             <span class="blocked-pill"><img src="icons/icon48.png" alt="" /><span id="tally"></span></span>
           </div>
           <div class="flip">
-            <button type="button" class="opt" aria-pressed="true" data-ads="on" data-i18n="tourWithAds">With ads</button>
-            <button type="button" class="opt" aria-pressed="false" data-ads="off" data-i18n="tourWithMoat">With Moat</button>
+            <button type="button" aria-pressed="true" data-ads="on" data-i18n="tourWithAds">With ads</button>
+            <button type="button" aria-pressed="false" data-ads="off" data-i18n="tourWithMoat">With Moat</button>
           </div>
         </div>
 
         <div class="panel" data-panel="break" hidden>
           <div class="popup" id="popup">
-            <div class="ph"><img src="icons/icon48.png" alt="" />Moat</div>
-            <div class="host" aria-hidden="true"><b>D</b><span>dailybyte.news</span></div>
-            <p class="state" id="state" data-i18n="tourBlocking">Blocking ads</p>
-            <button type="button" id="toggle" data-i18n="tourTurnOff">Turn off on this site</button>
-            <div class="rest" aria-hidden="true"><span data-i18n="tourReport">Report a problem</span><span data-i18n="tourOpenMoat">Open Moat</span></div>
+            <div class="ph"><span><img src="icons/icon48.png" alt="" />Moat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" /></svg></div>
+            <div id="pop-kai" aria-hidden="true"></div>
+            <p class="state" id="state"></p>
+            <p class="host" data-i18n="dbMast">The Daily Byte</p>
+            <button type="button" id="toggle" data-i18n="idPopupTurnOff">Turn off</button>
+            <p class="more" aria-hidden="true" data-i18n="popupSomethingWrong">Something not right?</p>
           </div>
         </div>
 

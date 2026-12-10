@@ -9,6 +9,7 @@ import { dismissOnboarding } from "../background/updateNotice";
 import "../ui/kai/kaiLife.js";
 import type { KaiAction } from "../ui/kai/kaiLife";
 import "../ui/kai/kaiCostumes.js";
+import "../ui/kai/kaiExtras.js";
 import { KAI_LOOKS, KAI_NAME_MAX, applyKaiStyle, loadKaiStyle, saveKaiStyle, type KaiLook, type KaiStyle, type KaiTemper } from "../ui/kai/kaiStyle";
 
 const msg = (key: string, subs?: string | string[]) => browser.i18n.getMessage(key, subs);
@@ -139,6 +140,7 @@ function setLook(look: KaiLook): void {
   if (style.look === look) { say(pool("kdSaySame"), "nod"); return; }
   style.look = look;
   applyKaiStyle(kai, style);
+  applyKaiStyle(popKai, style);
   mark($("looks"), look);
   caption();
   save();
@@ -250,11 +252,16 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-ads]")) {
 
 // ---------- Tour stop 3: if a site breaks ----------
 
+// The real popup's look (popup.html): its Kai, wearing the picked costume, gets the red cross when off.
+const popKai = window.Kai?.($("pop-kai"), { src: "characters/", imgWidth: 160, lite: true, calm: true });
+const blocked = () => msg("idPopupBlocked", "4");
+$("state").textContent = blocked();
 $("toggle").addEventListener("click", () => {
   const off = !$("popup").classList.contains("off");
   $("popup").classList.toggle("off", off);
-  $("state").textContent = msg(off ? "tourOffHere" : "tourBlocking");
-  $("toggle").textContent = msg(off ? "tourTurnOn" : "tourTurnOff");
+  popKai?.setOff?.(off);
+  $("state").textContent = off ? msg("idPopupOffHere") : blocked();
+  $("toggle").textContent = msg(off ? "popupTurnBackOn" : "idPopupTurnOff");
   say([msg(off ? "tourSitOut" : "tourBackOn")], off ? "nodSmall" : "hop");
 });
 
@@ -278,6 +285,7 @@ void loadKaiStyle()
   .then((saved) => {
     Object.assign(style, saved);
     applyKaiStyle(kai, style);
+    applyKaiStyle(popKai, style);
     mark($("looks"), style.look);
     mark($("moods"), style.temper);
     nameInput.value = style.name;

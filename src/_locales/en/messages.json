@@ -5293,7 +5293,7 @@
     }
   },
   "tourFlipIt": {
-    "message": "Go on, flip it."
+    "message": "Click With Moat, under the page."
   },
   "tourAdsBack": {
     "message": "And they're back. See the difference?"
@@ -5303,24 +5303,6 @@
   },
   "tourBreakLead": {
     "message": "Turn me off for that site. Everything else stays protected."
-  },
-  "tourBlocking": {
-    "message": "Blocking ads"
-  },
-  "tourOffHere": {
-    "message": "Off on this site"
-  },
-  "tourTurnOff": {
-    "message": "Turn off on this site"
-  },
-  "tourTurnOn": {
-    "message": "Turn back on"
-  },
-  "tourReport": {
-    "message": "Report a problem"
-  },
-  "tourOpenMoat": {
-    "message": "Open Moat"
   },
   "tourSitOut": {
     "message": "Okay, I'll sit this one out."
