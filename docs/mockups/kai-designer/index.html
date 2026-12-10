@@ -145,7 +145,7 @@ const STEPS = [
     say: () => [`${hello} I'm Kai.`, "Hi! Nice to meet you.", "Oh, hello! Partners?"], act: "wave" },
   { title: "Pick my look", lead: "You can change it later.", kind: "look", btn: "Next",
     say: () => ["Dress me up!", "Who should I be?"], act: "tilt" },
-  { title: "Pick my mood", lead: "How lively should I be?", kind: "mood", btn: "Next",
+  { title: "Pick my mood", lead: "", kind: "mood", btn: "Next",
     say: () => L().hi, act: "nod" },
   { title: "Name me", lead: "Or keep Kai.", kind: "name", btn: "Done",
     say: () => ["Names are hard. Try Dice.", "Something short is nice."], act: "shy" },
@@ -185,7 +185,7 @@ function show(i) {
   const st = STEPS[at], stage = $("[data-stage]");
   stage.classList.add("swap");
   setTimeout(() => {
-    $("[data-copy]").innerHTML = `<h2>${typeof st.title === "function" ? st.title() : st.title}</h2><p class="lead">${st.lead}</p>${body(st.kind)}<div class="actions"><button class="next" data-next>${st.btn}</button><button class="back" data-back ${at === 0 || at === 4 ? "hidden" : ""}>Back</button></div>`;
+    $("[data-copy]").innerHTML = `<h2>${typeof st.title === "function" ? st.title() : st.title}</h2>${st.lead ? `<p class="lead">${st.lead}</p>` : ""}${body(st.kind)}<div class="actions"><button class="next" data-next>${st.btn}</button><button class="back" data-back ${at === 0 || at === 4 ? "hidden" : ""}>Back</button></div>`;
     stage.classList.remove("swap");
     $("[data-side]").classList.toggle("browsing", at === 1);
     $("[data-skip]").style.visibility = at === 4 ? "hidden" : "visible";
