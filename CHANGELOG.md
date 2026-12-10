@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.343
+
+### Changed
+- Diagnostics, the blocked page and the policy warning page in the new look: light titles, black
+  pills, no shield or monospace box.
+
 ## 0.11.342
 
 ### Changed

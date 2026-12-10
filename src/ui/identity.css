@@ -508,3 +508,19 @@ main.wrap > .head { display: none; }
 :root.id-more .sec b, :root.id-more .sec strong, :root.id-more .sec .level-line button { font-weight: 500 !important; }
 .switch input:checked + .track .thumb { background: var(--id-on-ink); }
 .id-report .moat-header { padding-top: 28px; margin-bottom: 24px; }
+
+/* ------------------------------------------------ Diagnostics, blocked, warning */
+.id-logger .page-head { display: flex !important; align-items: center; gap: 16px; }
+.id-logger .page-title { font: 300 48px/1.05 var(--id-sans) !important; letter-spacing: -.035em; }
+.id-logger .page-host { color: var(--id-quiet); }
+.id-logger #diag-refresh { margin-left: auto; min-height: 40px; padding: 0 20px; border-radius: 99px; font-weight: 400; background: var(--id-ink); border-color: var(--id-ink); color: var(--id-on-ink); }
+.id-logger .page-desc { color: var(--id-quiet); }
+.id-logger h2, .id-logger h3, .id-logger table.matches th, .id-logger [class*="label"] { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500; }
+.id-logger summary { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+.id-logger .moat-brand span { font-family: var(--id-sans); font-weight: 600; }
+.id-logger .logger-head { padding-top: 28px; }
+.id-blocked .mark, .id-blocked .by { display: none; }
+.id-warning #hostname { display: block; padding: 0; border: 0; background: none; font: 400 17px/1.4 var(--id-sans); color: var(--id-quiet); }
+.id-warning .badge { color: var(--id-quiet); font-weight: 400; }
+.id-logger * { text-transform: none !important; }
+.id-logger summary, .id-logger summary * { font-weight: 400 !important; }
