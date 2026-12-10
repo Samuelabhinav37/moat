@@ -1,1 +1,5 @@
-{}
+{
+  "allrecipes.com": ["[id^=\"mntl-four-post--sponsored\"]"],
+  "huffpost.com": [".connatix-player"],
+  "webmd.com": [".provider-card.Sponsored"]
+}

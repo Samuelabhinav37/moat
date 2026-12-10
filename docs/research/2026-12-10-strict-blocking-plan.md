@@ -58,3 +58,26 @@ Moat has and AdGuard paid doesn't: free with no account, lookalike-site warnings
 check, cookie pop-up auto-reject without a filter subscription, Kai.
 Sources: adguard.com/en/blog/in-depth-review-adguard-for-windows.html,
 adguard.com/kb/adguard-for-windows/features/network/, allaboutcookies.org/total-adblock-review.
+
+## Done since: 0.11.355 to 0.11.358 and the leak loop (10 Dec 2026)
+
+| Step | Result |
+|---|---|
+| 0.11.355 dangerous sites | No Open anyway for phishing, malware or scam. Phishing Army added: fresh OpenPhish links caught 1% -> 97%. Lists refresh every 6 h. |
+| Live channel | Unpublished since 18 Nov (PR #19 never merged). Guard now counts additions only; the job fails and emails the owner past 48 h stale. |
+| 0.11.356 one way out | Fix this site and Allow it here gone from the popup. |
+| 0.11.357/358 dashboard | Home and site pages centred; site page Back button was under the top bar. |
+| Re-measure | 13 ad sites: battery 131/131, visible ad boxes 4 (none: 230, uBOL: 36). 30 top sites: no new breakage, Turnstile 3/3. |
+| YouTube break test | Ad remover switched off: the backup cut a 20 s ad to 0.5 s. |
+
+### Ad leak loop (.cache/opt/leak-hunt.mjs, 82 sites)
+
+| Round | Sites | Real leaks | Fix |
+|---|---|---|---|
+| 1 | 46 news, weather, recipe | Allrecipes sponsored row, HuffPost Connatix box, WebMD sponsored doctor cards | live/cosmetic-fixes.json |
+| 2 | same 46 | 0 (all three gone) | none |
+| 3 | 36 new: recipe, entertainment, tech | 0 visible | none |
+
+Left on purpose: USA Today's ex.co player and Variety's Connatix player. Both carry the
+site's own videos, the ad files inside them stay blocked, and no ad showed.
+The cosmetic fixes reach installs after merge to master (sign-live.yml re-signs).
