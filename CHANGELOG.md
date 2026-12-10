@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.340
+
+### Changed
+- A quieter close button and tighter spacing on site and kind pages; a slimmer red cross on Kai when
+  Moat is off on a site.
+
 ## 0.11.339
 
 ### Changed

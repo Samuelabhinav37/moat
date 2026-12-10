@@ -54,7 +54,7 @@
       var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'kai-x'); g.setAttribute('filter', 'url(#' + id + 'glow)');
       [45, -45].forEach(function (a) {
         var r = document.createElementNS(NS, 'rect');
-        r.setAttribute('x', 500 - 190); r.setAttribute('y', 489 - 34); r.setAttribute('width', 380); r.setAttribute('height', 68); r.setAttribute('rx', 34);
+        r.setAttribute('x', 500 - 150); r.setAttribute('y', 489 - 27); r.setAttribute('width', 300); r.setAttribute('height', 54); r.setAttribute('rx', 27);
         r.setAttribute('transform', 'rotate(' + a + ' 500 489)'); g.appendChild(r);
       });
       svg.appendChild(g); this._x = g;
