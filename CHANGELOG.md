@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.347
+
+### Fixed
+- Welcome page: the words stay in place between steps; a 7-step progress line; Kai's speech bubble
+  sits close with a tail; the keyboard focus ring hugs each choice; short windows and phones fit
+  without sideways scrolling; Pin me has one frame instead of two.
+
 ## 0.11.346
 
 ### Changed

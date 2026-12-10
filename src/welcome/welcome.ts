@@ -82,8 +82,7 @@ function show(i: number): void {
     for (const el of document.querySelectorAll<HTMLElement>("[data-step]")) el.hidden = el.dataset.step !== step;
     for (const el of document.querySelectorAll<HTMLElement>("[data-panel]")) el.hidden = el.dataset.panel !== step;
     const tourAt = TOUR.indexOf(step);
-    $("tour-dashes").hidden = tourAt < 0;
-    $("tour-dashes").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === tourAt));
+    $("progress").querySelectorAll("i").forEach((d, j) => { d.classList.toggle("on", j === at); d.classList.toggle("done", j < at); });
     $("show").classList.toggle("touring", tourAt >= 0);
     $("show").classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-look", step === "look");

@@ -30,20 +30,27 @@
       #skip:hover { box-shadow: inset 0 0 0 1px var(--id-ink); }
       .at-done #skip { visibility: hidden; }
 
-      .stage { display: grid; grid-template-columns: 380px 520px; justify-content: center; align-items: center; gap: 88px; padding: 0 48px 56px; }
+      /* one grid for every step, so the words never jump sideways between steps */
+      .stage { display: grid; grid-template-columns: 420px minmax(0, 1fr); align-items: center; gap: 72px; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 48px 56px; box-sizing: border-box; }
       .copy { display: flex; flex-direction: column; justify-content: center; min-height: 330px; }
       .copy > *, .show { transition: opacity .3s var(--id-ease), filter .3s var(--id-ease), transform .3s var(--id-ease); }
       .swap .copy > *, .swap .show { opacity: 0; filter: blur(6px); transform: translateY(6px); }
       .step h1 { margin: 0; font: 300 46px/1.08 var(--id-sans); letter-spacing: -.035em; text-wrap: balance; }
       .lead { margin: 12px 0 0; max-width: 34ch; color: var(--id-quiet); font-size: 16px; }
-      .tour-dashes { display: flex; gap: 4px; margin-bottom: 24px; }
+      .progress { display: flex; gap: 6px; margin-bottom: 28px; }
+      .progress i { width: 20px; height: 3px; border-radius: 2px; background: var(--id-line); transition: background .3s; }
+      .progress i.on { background: var(--id-ink); }
+      .progress i.done { background: var(--id-quiet); }
+      .at-done .progress { visibility: hidden; }
       .actions { display: flex; align-items: center; gap: 8px; margin-top: 32px; }
       #next { height: 44px; padding: 0 24px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-size: 15px; white-space: nowrap; }
       #back { height: 44px; padding: 0 16px; color: var(--id-quiet); font-size: 15px; }
       #back:hover { color: var(--id-ink); }
 
       /* a choice is plain text: quiet until picked, then ink with a short dash in front */
-      .list { display: grid; margin-top: 24px; }
+      .list { display: grid; justify-items: start; margin-top: 24px; }
+      .opt:focus-visible { outline-offset: 4px; border-radius: 6px; }
+      .list .opt { padding-right: 6px; }
       .list.cols { grid-template-columns: repeat(3, 1fr); column-gap: 8px; }
       .opt { position: relative; display: block; padding: 7px 0 7px 18px; text-align: left; color: var(--id-quiet); font-size: 15px; transition: color .2s; }
       .opt::before { content: ""; position: absolute; left: 0; top: 50%; width: 0; height: 1.5px; background: var(--id-ink); transition: width .3s var(--id-ease); }
@@ -66,9 +73,11 @@
       /* right side: the tour picture, and Kai with a speech bubble */
       .show { position: relative; height: 440px; display: grid; align-items: center; justify-items: center; }
       .buddy { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-      #kai { --kai-w: 210px; position: relative; cursor: pointer; margin-top: 64px; }
+      #kai { --kai-w: 210px; position: relative; cursor: pointer; margin-top: 56px; }
       /* a hat rises above Kai's head; keep it clear of the bubble */
-      .bubble { max-width: 340px; min-height: 40px; margin: 0; padding: 10px 16px; border-radius: 16px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+      .bubble { max-width: 340px; min-height: 40px; margin: 0; padding: 10px 16px; border-radius: 16px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.06); position: relative; }
+      .bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px; background: inherit; transform: rotate(45deg); border-radius: 0 0 3px 0; }
+      .touring .bubble::after { left: 32px; }
       .bubble:empty { visibility: hidden; }
       .bubble.pop { animation: pop .4s cubic-bezier(.3,1.5,.5,1) both; }
       @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(6px); } }
@@ -83,7 +92,6 @@
       .show:not(.at-look) .arrows { display: none; }
       /* on a tour stop Kai steps aside, small, at the bottom right */
       /* Pin me and after: everything larger, the tour pictures most of all */
-      .tour .stage { grid-template-columns: 420px minmax(0, 720px); gap: 72px; padding-bottom: 48px; }
       .tour .step h1 { font-size: 60px; line-height: 1.05; }
       .tour .lead { margin-top: 16px; max-width: 32ch; font-size: 19px; line-height: 1.45; }
       .tour .actions { margin-top: 40px; }
@@ -94,13 +102,13 @@
       .tour .bubble { max-width: 380px; min-height: 44px; padding: 12px 18px; border-radius: 18px; font-size: 16px; }
       .show.touring { display: flex; align-items: flex-end; justify-content: center; gap: 28px; }
       .touring .buddy { flex: none; width: 190px; align-items: flex-start; padding-bottom: 8px; }
-      .touring #kai { --kai-w: 110px; margin-top: 28px; }
+      .touring #kai { --kai-w: 110px; margin-top: 30px; }
       .touring .bubble { max-width: 190px; font-size: 15px; }
       .touring .caption { display: none; }
       /* the tour pictures are drawn small and shown large */
       .panel { zoom: 1.3; align-self: center; }
       @media (min-width: 1500px) { .panel { zoom: 1.5; } }
-      .confetti { position: absolute; inset: 0; pointer-events: none; }
+      .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
       .confetti i { position: absolute; left: 50%; top: 50%; width: 6px; height: 10px; border-radius: 1px; animation: fly 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
       @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 
@@ -116,7 +124,7 @@
       .chrome .puzzle { background: color-mix(in srgb, var(--id-ink) 10%, transparent); }
       .chrome .puzzle::after, .menu .row.moat .pin::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 2px var(--id-ink); animation: ring 1.8s var(--id-ease) infinite; }
       .pinned .chrome .puzzle::after, .pinned .menu .row.moat .pin::after { animation: none; opacity: 0; }
-      .menu { margin: 6px 8px 8px auto; width: 300px; padding: 8px 0; border-radius: 10px; background: var(--id-paper); box-shadow: 0 0 0 1px var(--id-line), 0 12px 28px rgba(0,0,0,.08); font-size: 14px; }
+      .menu { margin: 6px 8px 8px auto; width: 300px; padding: 8px 0; border-radius: 10px; background: var(--id-paper); box-shadow: 0 10px 28px rgba(0,0,0,.1); font-size: 14px; }
       .menu p { margin: 0; padding: 6px 16px 8px; font-weight: 500; }
       .menu .row { display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 16px; }
       .menu .row img { width: 18px; height: 18px; border-radius: 4px; }
@@ -187,14 +195,31 @@
       .popup .more { margin: 16px 0 0; color: var(--id-quiet); font-size: 13px; }
       @keyframes ring { 0% { opacity: .55; transform: scale(.94); } 100% { opacity: 0; transform: scale(1.18); } }
 
+      /* short windows: the tour pictures shrink so the switch and Kai stay on screen */
+      @media (min-width: 981px) and (max-height: 780px) {
+        .panel { zoom: 1.08; }
+        .tour .show { min-height: 0; }
+        .tour .step h1 { font-size: 52px; }
+      }
+      @media (max-width: 1180px) and (min-width: 981px) { .stage { grid-template-columns: 360px minmax(0, 1fr); gap: 40px; padding: 0 32px 48px; } .tour .step h1 { font-size: 50px; } }
       @media (max-width: 980px) {
         .stage { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 0 20px 40px; }
+        .top { padding: 16px 20px; }
+        .tour .step h1 { font-size: 40px; }
+        .tour .show { min-height: 0; }
+        .panel { max-width: 100%; }
+        .site { height: auto; }
+        .site .page { height: auto; max-height: 420px; }
+        .site .story { grid-template-columns: 1fr; }
+        .site .photo { height: 90px; }
         .copy { min-height: 0; }
         .show { height: auto; min-height: 340px; }
         .show.touring { flex-direction: column; align-items: center; }
         .touring .buddy { width: auto; align-items: center; }
         .panel { zoom: 1; }
-        .site { width: min(430px, 100%); }
+        .site { width: min(430px, calc(100vw - 40px)); }
+        .chrome, .popup { width: min(340px, calc(100vw - 40px)); }
+        .menu { width: auto; margin-left: 8px; }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -209,7 +234,7 @@
 
     <main class="stage" id="stage">
       <section class="copy">
-        <div class="tour-dashes dashes" id="tour-dashes" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
         <div class="step" data-step="hello">
           <h1 data-i18n="kdHelloTitle">Hi, I'm Kai</h1>
