@@ -33,7 +33,7 @@ describe("shouldSkipRefetch", () => {
 
   it("skips when the last successful fetch is inside the window", () => {
     const now = 1_000_000_000_000;
-    expect(shouldSkipRefetch({ ok: true, timestamp: now - 6 * HOUR }, now)).toBe(true);
+    expect(shouldSkipRefetch({ ok: true, timestamp: now - 2 * HOUR }, now)).toBe(true);
   });
 
   it("does not skip once the window has elapsed — the daily alarm still refreshes", () => {
@@ -41,9 +41,9 @@ describe("shouldSkipRefetch", () => {
     expect(shouldSkipRefetch({ ok: true, timestamp: now - 20 * HOUR }, now)).toBe(false);
   });
 
-  it("uses an 18h default window (shorter than the 24h alarm period)", () => {
-    expect(MIN_REFETCH_INTERVAL_MS).toBe(18 * HOUR);
-    expect(MIN_REFETCH_INTERVAL_MS).toBeLessThan(24 * HOUR);
+  it("uses a 4h default window (shorter than the 6h alarm period)", () => {
+    expect(MIN_REFETCH_INTERVAL_MS).toBe(4 * HOUR);
+    expect(MIN_REFETCH_INTERVAL_MS).toBeLessThan(6 * HOUR);
   });
 });
 

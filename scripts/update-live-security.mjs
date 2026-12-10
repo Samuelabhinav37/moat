@@ -40,8 +40,9 @@ const MAX_POPULAR_DROPS = 5;
 const groups = {};
 const reviews = [];
 for (const group of LIVE_SECURITY_GROUPS) {
-  const response = await fetchWithRetry(LIVE_SECURITY_SOURCES[group]);
-  const cleaned = cleanSecurityDomains(parseDomainList(await response.text()));
+  const sources = [LIVE_SECURITY_SOURCES[group]].flat();
+  const texts = await Promise.all(sources.map(async (url) => (await fetchWithRetry(url)).text()));
+  const cleaned = cleanSecurityDomains([...new Set(texts.flatMap((text) => parseDomainList(text)))]);
   const registrable = cleaned.filter((domain) => registrableDomain(domain, psl) !== null);
   const dropped = cleaned.length - registrable.length;
   const { kept: domains, dropped: popularDropped } = dropPopularSites(registrable, popular);

@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.355
+
+### Changed
+- Dangerous sites: known phishing, malware and scam sites can no longer be opened from Moat's block page
+  (Report a mistake stays for false alarms). A stop Moat can't trace to a list keeps its careful way through.
+- Phishing list adds Phishing Army (every 4 hours, from PhishTank, OpenPhish, CERT.PL, Phishunt, urlscan.io and others).
+  Checked against that day's real phishing links (10 Dec 2026): OpenPhish 1% -> 97% caught, Phishunt 3% -> ~99%.
+- The daily security lists refresh every 6 hours, in the extension and in the publishing job.
+
+### Fixed
+- The security lists had not published since 18 Nov 2026: normal churn (old phishing sites removed) counted
+  against the unattended limit every day. Only additions count now, and a list shrinking by half still waits
+  for review.
+
 ## 0.11.354
 
 ### Changed

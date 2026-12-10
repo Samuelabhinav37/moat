@@ -1,8 +1,28 @@
 import { describe, expect, it, vi } from "vitest";
 import { ENTERPRISE_PRIORITY, SECURITY_PRIORITY_OFFSET } from "../shared/rulePriorities";
 
-vi.mock("webextension-polyfill", () => ({ default: {} }));
-const { MAX_PROCEED_RULES, PROCEED_ID_START, buildProceedRule, nextProceedId } = await import("./proceedRules");
+const session: Record<string, unknown> = {};
+const updateSessionRules = vi.fn(async () => {});
+const update = vi.fn(async () => {});
+vi.mock("webextension-polyfill", () => ({
+  default: {
+    storage: { session: { get: async (k: string) => ({ [k]: session[k] }), set: async (o: Record<string, unknown>) => Object.assign(session, o) } },
+    declarativeNetRequest: { getSessionRules: async () => [], updateSessionRules },
+    tabs: { update },
+  },
+}));
+const { MAX_PROCEED_RULES, PROCEED_ID_START, buildProceedRule, nextProceedId, openBlockedPage, rememberBlockedTab } = await import("./proceedRules");
+
+describe("openBlockedPage", () => {
+  it("never opens a known dangerous site, and opens an ad block for one visit", async () => {
+    await rememberBlockedTab(1, "https://paypa1-secure.top/login", "danger");
+    expect(await openBlockedPage(1)).toBe(false);
+    expect(updateSessionRules).not.toHaveBeenCalled();
+    await rememberBlockedTab(2, "https://ads.example.com/", "ads");
+    expect(await openBlockedPage(2)).toBe(true);
+    expect(update).toHaveBeenCalledWith(2, { url: "https://ads.example.com/" });
+  });
+});
 
 describe("Open anyway rule", () => {
   it("allows the site's own requests, the page itself included", () => {

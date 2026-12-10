@@ -75,11 +75,13 @@ export function nextProceedId(existing: readonly DeclarativeNetRequest.Rule[]): 
 }
 
 /** "Open anyway": allow the tab's blocked site for this visit and load it.
- * Refused for an organization's block, or a tab Moat didn't send to the
- * block page. Returns whether the site is opening. */
+ * Refused for an organization's block, a known dangerous site (phishing,
+ * malware, scam: not allowed since 0.11.355, "Report a mistake" is the way
+ * out of a false alarm), or a tab Moat didn't send to the block page.
+ * Returns whether the site is opening. */
 export async function openBlockedPage(tabId: number): Promise<boolean> {
   const record = await blockedTab(tabId);
-  if (!record || record.kind === "policy") return false;
+  if (!record || record.kind === "policy" || record.kind === "danger") return false;
   const hostname = hostnameOf(record.url);
   if (!hostname) return false;
   const existing = await browser.declarativeNetRequest.getSessionRules();

@@ -92,9 +92,15 @@ describe("securityChangeNeedsReview", () => {
     expect(securityChangeNeedsReview(list(40000), list(15000))).toMatch(/shrank/);
   });
 
-  it("stops a change bigger than max(5,000, 25%)", () => {
-    expect(securityChangeNeedsReview(list(40000), [...list(40000), ...list(10001, "new")])).toMatch(/added/);
+  it("stops more additions than max(5,000, 50%)", () => {
+    expect(securityChangeNeedsReview(list(40000), [...list(40000), ...list(20001, "new")])).toMatch(/added/);
+    expect(securityChangeNeedsReview(list(40000), [...list(40000), ...list(19000, "new")])).toBeNull();
     expect(securityChangeNeedsReview(list(1000), [...list(1000), ...list(4000, "new")])).toBeNull();
     expect(securityChangeNeedsReview(list(1000), [...list(1000), ...list(5001, "new")])).toMatch(/added/);
+  });
+
+  it("lets normal churn through: many old sites gone, a few new ones (stuck since 18 Nov 2026)", () => {
+    expect(securityChangeNeedsReview(list(18847), [...list(10038), ...list(564, "new")])).toBeNull();
+    expect(securityChangeNeedsReview(list(19004), [...list(13378), ...list(2584, "new")])).toBeNull();
   });
 });

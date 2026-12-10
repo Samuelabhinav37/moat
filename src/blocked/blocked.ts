@@ -93,10 +93,10 @@ function render(): void {
   helpLink.href = browser.runtime.getURL("options.html#help/danger");
 
   // "Open anyway": plain for ads and your own blocks, behind Details for a
-  // dangerous site, and not at all for an organization's block.
+  // stop Moat couldn't trace to a list, and not at all for a known dangerous
+  // site or an organization's block (proceedRules.ts refuses those too).
   document.getElementById("open-anyway")!.hidden = !params || (kind !== "ads" && kind !== "custom" && kind !== "lookalike");
-  // A stop Moat couldn't trace to a list gets the same care as a dangerous one.
-  document.getElementById("danger-proceed")!.hidden = !params || (kind !== "danger" && kind !== "unknown");
+  document.getElementById("danger-proceed")!.hidden = !params || kind !== "unknown";
 
   // An email or social click-link that was blocked as a tracker usually
   // carries the real address. Going there skips only the tracking hop, and

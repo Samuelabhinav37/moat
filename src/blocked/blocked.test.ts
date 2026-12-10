@@ -90,13 +90,16 @@ describe("blocked.html", () => {
     await vi.waitFor(() => expect(tabsRemove).toHaveBeenCalledWith(9));
   });
 
-  it("offers Open anyway plainly for ads, only under Details for danger, and never for a policy block", async () => {
+  it("offers Open anyway plainly for ads, and never for a dangerous site or a policy block", async () => {
     await openPage(q("https://pop.example/", "popups", "ads"));
     expect(document.getElementById("open-anyway")!.hidden).toBe(false);
     expect(document.getElementById("danger-proceed")!.hidden).toBe(true);
 
     await openPage(q("https://bad.example/", "scam", "danger"));
     expect(document.getElementById("open-anyway")!.hidden).toBe(true);
+    expect(document.getElementById("danger-proceed")!.hidden).toBe(true);
+
+    await openPage(q("https://maybe.example/", "unknown", "unknown"));
     expect(document.getElementById("danger-proceed")!.hidden).toBe(false);
     expect(document.getElementById("details")!.contains(document.getElementById("open-dangerous"))).toBe(true);
 

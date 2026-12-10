@@ -10,22 +10,29 @@
 // compromised upstream list could do to "block a site that shouldn't be".
 import { isSharedLinkHost } from "./sharedLinkHosts.ts";
 
-/** Filter groups a live list refreshes, and where each comes from. The
- * bundled rulesets for these groups come from the same upstream lists
- * (AdGuard builds its phishing and malicious-URL filters from
- * malware-filter), so these are the same data, days fresher. */
-export const LIVE_SECURITY_SOURCES = {
-  "phishing-urls": "https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt",
+/** Filter groups a live list refreshes, and where each comes from (one URL
+ * or several, joined). The bundled rulesets for these groups come from the
+ * same upstream lists (AdGuard builds its phishing and malicious-URL
+ * filters from malware-filter), so these are the same data, days fresher.
+ * Phishing also takes Phishing Army (phishing.army, every 4 hours from
+ * PhishTank, OpenPhish, CERT.PL, Phishunt, urlscan.io and others; no terms
+ * of its own beyond its sources'): on 10 Dec 2026 the bundled lists caught
+ * 1-3% of that day's OpenPhish/Phishunt links, Phishing Army 96-97%. */
+export const LIVE_SECURITY_SOURCES: Record<"phishing-urls" | "malicious-urls" | "scam", string | readonly string[]> = {
+  "phishing-urls": [
+    "https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt",
+    "https://phishing.army/download/phishing_army_blocklist_extended.txt",
+  ],
   "malicious-urls": "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-domains-online.txt",
   scam: "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/fake-onlydomains.txt",
-} as const;
+};
 
 export type LiveSecurityGroup = keyof typeof LIVE_SECURITY_SOURCES;
 export const LIVE_SECURITY_GROUPS = Object.keys(LIVE_SECURITY_SOURCES) as LiveSecurityGroup[];
 
 export const LIVE_SECURITY_FORMAT = 1;
-/** Far above today's sizes (about 40k phishing, 17k scam, 2k malicious). */
-export const MAX_LIVE_SECURITY_DOMAINS_PER_GROUP = 150_000;
+/** Far above today's sizes (about 170k phishing, 17k scam, 2k malicious). */
+export const MAX_LIVE_SECURITY_DOMAINS_PER_GROUP = 400_000;
 
 /** Sites a security list must never be able to take down, however it's
  * changed. Exact domains and their "www.": a phishing page on a
@@ -108,8 +115,11 @@ export function parseLiveSecurityPayload(value: unknown): Partial<Record<LiveSec
 
 /** When a day's change is too big to publish unattended: a list that
  * shrank by more than half (an upstream outage or a truncated download),
- * or more than max(5,000, 25%) domains added or removed. Those go to a
- * pull request for a person to look at instead. */
+ * or more than max(5,000, 50%) domains added. Those go to a pull request
+ * for a person to look at instead. Removals don't count otherwise:
+ * phishing sites die within days, so lists churn, and counting that churn
+ * held every day's list back from 18 Nov 2026 (each day measured against
+ * the last published list, so the gap only grew). */
 export function securityChangeNeedsReview(previous: readonly string[], next: readonly string[]): string | null {
   if (previous.length > 0 && next.length < previous.length / 2) {
     return `shrank from ${previous.length} to ${next.length}`;
@@ -120,7 +130,7 @@ export function securityChangeNeedsReview(previous: readonly string[], next: rea
   let removed = 0;
   for (const d of after) if (!before.has(d)) added++;
   for (const d of before) if (!after.has(d)) removed++;
-  const limit = Math.max(5000, Math.round(previous.length * 0.25));
-  if (previous.length > 0 && added + removed > limit) return `${added} added and ${removed} removed (limit ${limit})`;
+  const limit = Math.max(5000, Math.round(previous.length * 0.5));
+  if (previous.length > 0 && added > limit) return `${added} added and ${removed} removed (limit ${limit} added)`;
   return null;
 }

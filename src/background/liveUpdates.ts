@@ -68,7 +68,10 @@ async function fetchVerified(name: string, expectedHash: string | undefined): Pr
 }
 
 const ALARM_NAME = "moat-live-update";
-const PERIOD_MINUTES = 24 * 60;
+// Every 6 hours: phishing sites live for hours, and the security list is
+// published that often (security-live.yml). Only the small signed manifest
+// is fetched when nothing changed.
+const PERIOD_MINUTES = 6 * 60;
 const STATUS_KEY = "liveUpdateStatus";
 
 // A service-worker cold start re-runs initLiveUpdates(), and on some platforms
@@ -76,7 +79,7 @@ const STATUS_KEY = "liveUpdateStatus";
 // cycles its worker often would hit the update host several times a day
 // instead of ~once. Skip the network work if the last fetch succeeded within
 // this window; the periodic alarm still guarantees at least a daily refresh.
-export const MIN_REFETCH_INTERVAL_MS = 18 * 60 * 60 * 1000;
+export const MIN_REFETCH_INTERVAL_MS = 4 * 60 * 60 * 1000;
 
 // First-ever fetch delay, jittered, so freshly-installed copies don't land on
 // the update host in a synchronized burst. (The periodic interval itself
@@ -342,9 +345,10 @@ async function ensureAlarm(): Promise<void> {
   // existing alarm alone keeps the ~24h cadence stable across worker churn;
   // the jittered initial delay only applies to the very first creation.
   const existing = await browser.alarms.get(ALARM_NAME);
-  if (existing) return;
+  // Kept as is, unless an older version set it to a different period.
+  if (existing && existing.periodInMinutes === PERIOD_MINUTES) return;
   await browser.alarms.create(ALARM_NAME, {
-    delayInMinutes: INITIAL_DELAY_MIN + Math.random() * INITIAL_DELAY_JITTER_MIN,
+    delayInMinutes: existing ? PERIOD_MINUTES : INITIAL_DELAY_MIN + Math.random() * INITIAL_DELAY_JITTER_MIN,
     periodInMinutes: PERIOD_MINUTES,
   });
 }
