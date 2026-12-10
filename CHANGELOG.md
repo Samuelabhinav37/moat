@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.356
+
+### Changed
+- One way out: when a site breaks, Kai's Turn off here is the only choice in the popup. Fix this site and the
+  Allow it here guess are gone. Sites fixed before keep their fix, with Undo in the popup and under Exceptions.
+
 ## 0.11.355
 
 ### Changed

@@ -167,7 +167,6 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 /* Off here: Reload (when the open page still has Moat), Turn back on, and a quiet
    "Back on in 1 hour / 1 day" line. No box, no second sentence. */
 .popup-page #paused-banner { display: none; }
-.popup-page:has(.is-paused) #suspect-note { display: none; }
 .popup-page .reload { display: flex; align-items: center; width: auto; height: 40px; margin: 22px auto 0; padding: 0 20px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; font-size: 14px; }
 .popup-page .reload:hover { background: var(--id-ink); opacity: .85; }
 .popup-page .reload[hidden] { display: none; }
