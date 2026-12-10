@@ -1,4 +1,5 @@
 import "../ui/kai/kaiLife.js";
+import "../ui/kai/kaiExtras.js";
 import browser from "webextension-polyfill";
 import type {
   AllowPermissionGuardOriginMessage,
@@ -22,7 +23,6 @@ import { setBreakableHostname } from "./hostnameBreaks";
 import { buildSiteIcon, faviconUrl } from "../options/siteIcon";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
 import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDuration";
-import { getUsageSummary } from "../background/usageStats";
 import { whatsNewUrl } from "../shared/siteUrls";
 import { initReportPanel } from "./reportPanel";
 import { maybeShowCheckin } from "./checkinCard";
@@ -306,7 +306,7 @@ async function render(): Promise<void> {
     document.getElementById("budget-notice")!.hidden = false;
   }
 
-  document.getElementById("count")!.textContent = String(status.blockedOnTab);
+  renderHeadline(status.blockedOnTab, status.breakdown, false);
   document.getElementById("count-ads")!.textContent = String(status.breakdown.ads);
   document.getElementById("count-trackers")!.textContent = String(status.breakdown.trackers);
   document.getElementById("count-popups")!.textContent = String(status.breakdown.popups);
@@ -387,19 +387,24 @@ async function render(): Promise<void> {
   // Moat running until it reloads. Opened on an already-paused site, the
   // page loaded without Moat and there's nothing to reload.
   function setPaused(paused: boolean, justPaused = false): void {
-    countToggle.hidden = paused;
+    renderHeadline(status.blockedOnTab, status.breakdown, paused);
+    countToggle.hidden = false;
+    countToggle.disabled = paused;
     stats.hidden = paused || countToggle.getAttribute("aria-expanded") !== "true";
     pausedBanner.hidden = !paused;
     reloadButton.hidden = !justPaused;
+    pausedText.classList.toggle("just", justPaused);
     if (paused) renderPausedSentence(pausedText, shownHost, justPaused);
     siteState.classList.toggle("paused", paused);
     siteCard.classList.toggle("is-paused", paused);
-    kai?.setMood(paused ? "asleep" : "happy");
+    // Off on this site: a red cross on Kai's screen. Moat off everywhere: Kai sleeps.
+    if (!status.enabled) kai?.setMood("asleep");
+    else kai?.setOff?.(paused);
     siteAction.classList.toggle("solid", paused);
     siteAction.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
-      paused ? "popupTurnBackOn" : "popupTurnOffHere",
-      paused ? "Turn back on" : "Turn off for this site"
+      paused ? "popupTurnBackOn" : "idPopupTurnOff",
+      paused ? "Turn back on" : "Turn off"
     );
     siteStateText.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
@@ -409,6 +414,13 @@ async function render(): Promise<void> {
   }
 
   setPaused(status.siteDisabled || !status.enabled);
+  // Kai says hello: a small pounce when something was blocked here.
+  if (status.enabled && !status.siteDisabled) {
+    setTimeout(() => {
+      if (status.blockedOnTab > 0) { kai?.do("catch"); setTimeout(() => kai?.lightAntenna(900), 380); }
+      else kai?.react("hello");
+    }, 450);
+  }
 
   // A paused site can turn itself back on in an hour or a day.
   const pauseLength = document.getElementById("pause-length")!;
@@ -663,8 +675,31 @@ freshStartButton.addEventListener("click", async () => {
 
 initReportPanel(document);
 
-// The real Kai (kaiLife.js): awake while Moat blocks here, asleep when it's off.
-const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, calm: true });
+// The real Kai (kaiLife.js), fully alive: floats, breathes, follows the pointer.
+const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, auto: true });
+
+/* One sentence for this page: "Blocked 2 Trackers" when only one kind was
+ * blocked, "Blocked 14" when several were, "Nothing to block", or "Moat is
+ * off here". The number stays in #count. */
+function renderHeadline(total: number, kinds: { ads: number; trackers: number; popups: number }, paused: boolean): void {
+  const el = document.getElementById("headline")!;
+  const msg = (key: string, fallback: string, sub?: string) => getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback, sub);
+  if (paused || total <= 0) {
+    el.textContent = paused ? msg("idPopupOffHere", "Moat is off here") : msg("idPopupNothing", "Nothing to block");
+    return;
+  }
+  const only = (Object.entries(kinds) as [keyof typeof kinds, number][]).filter(([, n]) => n > 0);
+  const one = total === 1;
+  const NAMES: Record<keyof typeof kinds, readonly [string, string]> = {
+    ads: one ? ["idPopupBlockedAd", "Blocked $1 Ad"] : ["idPopupBlockedAds", "Blocked $1 Ads"],
+    trackers: one ? ["idPopupBlockedTracker", "Blocked $1 Tracker"] : ["idPopupBlockedTrackers", "Blocked $1 Trackers"],
+    popups: one ? ["idPopupBlockedPopup", "Blocked $1 Pop-up"] : ["idPopupBlockedPopups", "Blocked $1 Pop-ups"],
+  };
+  const MARK = "\u0001";
+  const [key, fallback]: readonly [string, string] = only.length === 1 && only[0]![1] === total ? NAMES[only[0]![0]] : ["idPopupBlocked", "Blocked $1"];
+  const [before = "", after = ""] = msg(key, fallback.replace("$1", MARK), MARK).split(MARK);
+  el.replaceChildren(before, Object.assign(document.createElement("b"), { id: "count", textContent: total.toLocaleString() }), after);
+}
 
 void render().catch(() => {
   document.getElementById("site-card")!.textContent = getMessageOrFallback(
@@ -673,27 +708,6 @@ void render().catch(() => {
     "Couldn't load this page's details. Click Moat's icon again."
   );
 });
-// "This week: 4,046 blocked ›": the doorway from the popup to Overview.
-void getUsageSummary()
-  .then((usage) => {
-    const week = usage.sparkline.slice(-7).reduce((sum, n) => sum + n, 0);
-    if (week <= 0) return;
-    const link = document.getElementById("week-link") as HTMLAnchorElement;
-    const total = week.toLocaleString();
-    // "4,049 blocked this week ›", the number in bold.
-    const MARK = "\u0001";
-    const [before = "", after = ""] = getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), "popupWeekLink2", `${MARK} blocked this week ›`, MARK).split(MARK);
-    link.replaceChildren(document.createTextNode(before), Object.assign(document.createElement("b"), { textContent: total }), document.createTextNode(after));
-    link.hidden = false;
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      void browser.tabs.create({ url: browser.runtime.getURL("options.html#overview") });
-      window.close();
-    });
-  })
-  .catch(() => {
-    // No weekly numbers yet: the link just stays hidden.
-  });
 
 // The theme setting may have changed on another device or in a restored
 // backup; keep this browser's fast-start copy (ui/theme.ts) in step.

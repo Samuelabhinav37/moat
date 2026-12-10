@@ -168,16 +168,6 @@
       .actions.in-site {
         margin-top: 10px;
       }
-      .week-link {
-        display: block;
-        margin-top: 12px;
-        color: var(--t2);
-        font-size: 12px;
-        text-align: center;
-      }
-      .week-link:hover {
-        color: var(--t1);
-      }
       .paused-banner {
         background: var(--s1);
         border: 1px solid var(--edge);
@@ -574,10 +564,6 @@
       .act-more .in-site button { width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--s2); color: var(--t2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
       .act-more .in-site button.confirming { background: rgba(224, 177, 111, 0.22); color: var(--caution); }
       #site-overrides { margin: 0; font-size: 14px; }
-      /* components.css makes #week-link a flex row for its 24px target: a gap
-         stands in for the space the row drops after the number. */
-      #week-link { display: flex; justify-content: center; gap: 0.3em; margin-top: 12px; color: var(--t2); font-size: 12.5px; text-align: center; text-decoration: none; }
-      .week-link b { color: var(--t1); font-weight: 600; }
       @media (prefers-reduced-motion: reduce) { #stats { animation: none; } .count-row .chev, .actions .chev { transition: none; } }
     </style>
     <link rel="stylesheet" href="kai.css" />
@@ -643,7 +629,7 @@
       <!-- Kai is the switch: eyes open while Moat blocks here, closed when it's off. -->
       <button type="button" class="kai-btn" id="kai-toggle" tabindex="-1" aria-hidden="true"><span id="kai-pop"></span></button>
       <button type="button" class="count-row" id="count-toggle" aria-expanded="false" aria-controls="stats" hidden>
-        <b id="count">0</b><span data-i18n="popupBlockedHere">blocked on this page</span>
+        <span id="headline"><b id="count">0</b></span>
         <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" /></svg>
       </button>
       <div class="row">
@@ -695,7 +681,7 @@
           <ul id="company-list"></ul>
         </details>
       </div>
-      <button type="button" class="id-pill site-action" id="site-action" data-i18n="popupTurnOffHere">Turn off for this site</button>
+      <button type="button" class="id-pill site-action" id="site-action" data-i18n="idPopupTurnOff">Turn off</button>
     </div>
 
     <div class="notice" id="permission-guard-notice" hidden>
@@ -753,7 +739,6 @@
       </details>
     </details>
 
-    <a href="#" class="week-link" id="week-link" hidden></a>
     </main>
 
     <section class="report-panel" id="report-panel" hidden aria-labelledby="rp-title">

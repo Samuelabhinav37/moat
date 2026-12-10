@@ -1,5 +1,6 @@
-/* Mockup only. New Kai moves, the "off here" screen and outfits, added on top
-   of kaiLife.mock.js through its two hooks. Shapes are in the head's own SVG
+/* MOCKUP COPY of src/ui/kai/kaiExtras.js. Moat's Kai extras: moves for what Moat does, the red cross for "off here"
+   and outfits, added on top of kaiLife.js through its two hooks (Kai.proto,
+   Kai.addAction). kaiLife.js stays the portfolio's copy. Shapes are in the head's own SVG
    units (1000 x 968.6, the screen is x 65..934, y 69..909), so every outfit
    moves, squashes and tilts with Kai. */
 (function () {
@@ -47,6 +48,7 @@
   /* Off here: the eyes and mouth fade out and a red cross comes up on the
      screen, like a display that says "not here". */
   K.proto.setOff = function (on) {
+    on = !!on; if (this._off === on) return; var was = this._off; this._off = on;
     if (!this._x) {
       var svg = this.face, id = this.id;
       var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'kai-x'); g.setAttribute('filter', 'url(#' + id + 'glow)');
@@ -57,8 +59,8 @@
       });
       svg.appendChild(g); this._x = g;
     }
-    this.root.classList.toggle('kai-off', !!on);
-    if (on) { this.setMood('neutral'); this.do('powerDown'); } else { this.setMood('happy', 1500); this.do('hop'); }
+    this.root.classList.toggle('kai-off', on);
+    if (on) { this.setMood('neutral'); this.do('powerDown'); } else if (was) { this.setMood('happy', 1500); this.do('hop'); }
   };
 
   /* Outfits. Each returns SVG markup in head units; P is a unique id prefix. */

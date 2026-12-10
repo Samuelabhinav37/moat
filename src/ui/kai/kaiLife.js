@@ -588,9 +588,12 @@
     }, 250);
   }
 
+  // kaiExtras.js adds Moat's own moves and outfits through these two hooks
+  Kai.addAction = function (n, d) { ACTIONS[n] = d; };
   Kai.MOODS = Object.keys(MOODS);
   Kai.ACTIONS = Object.keys(ACTIONS);
   var Base = Kai;
   window.Kai = function (root, opts) { var k = new Base(root, opts); root._kai = k; return k; };
   window.Kai.MOODS = Kai.MOODS; window.Kai.ACTIONS = Kai.ACTIONS;
+  window.Kai.proto = Kai.prototype; window.Kai.addAction = Kai.addAction;
 })();

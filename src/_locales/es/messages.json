@@ -4683,5 +4683,77 @@
         "content": "$1"
       }
     }
+  },
+  "idPopupTurnOff": {
+    "message": "Desactivar"
+  },
+  "idPopupOffHere": {
+    "message": "Moat está desactivado aquí"
+  },
+  "idPopupNothing": {
+    "message": "Nada que bloquear"
+  },
+  "idPopupBlocked": {
+    "message": "$COUNT$ bloqueados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedAd": {
+    "message": "$COUNT$ anuncio bloqueado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedAds": {
+    "message": "$COUNT$ anuncios bloqueados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedTracker": {
+    "message": "$COUNT$ rastreador bloqueado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedTrackers": {
+    "message": "$COUNT$ rastreadores bloqueados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedPopup": {
+    "message": "$COUNT$ ventana emergente bloqueada",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedPopups": {
+    "message": "$COUNT$ ventanas emergentes bloqueadas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
   }
 }

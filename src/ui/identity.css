@@ -100,13 +100,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [role="button"]:fo
 button.primary { background: var(--id-ink); border-color: var(--id-ink); color: var(--id-on-ink); font-weight: 400; border-radius: 99px; }
 button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 
-/* The wordmark: MOAT in Marcellus beside the mark, on every page. */
+/* The wordmark: "Moat" in semibold beside the mark, as on Moat's website. */
 .moat-brand > span,
 .moat-brand span:not([class]) {
-  font-family: var(--id-mark);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: .08em;
+  font-family: var(--id-sans);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -.01em;
 }
 
 
@@ -130,18 +130,19 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .notice { background: var(--s1); border: 0; border-radius: 12px; color: var(--t2); font-size: 13px; }
 
 .popup-page #site-card { background: none; border: 0; padding: 0; text-align: center; box-shadow: none; }
-.popup-page #kai-pop { --kai-w: 64px; }
+.popup-page #kai-pop { --kai-w: 76px; }
 .popup-page .kai-btn { display: block; margin: 20px auto 14px; padding: 0; border: 0; background: none; border-radius: 28%; cursor: pointer; transition: transform .5s var(--id-ease); }
 .popup-page .kai-btn:hover { transform: translateY(-3px); }
 .popup-page .kai-btn:active { transform: scale(.97); }
 .popup-page .kai-btn:disabled { cursor: default; transform: none; }
 .popup-page #count-toggle {
   display: flex; align-items: baseline; justify-content: center; gap: .28em; width: 100%; margin: 0; padding: 0;
-  border: 0; background: none; color: var(--id-ink); font: 300 22px/1.2 var(--id-sans); letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
+  border: 0; background: none; color: var(--id-ink); font: 300 26px/1.2 var(--id-sans); letter-spacing: -.02em; white-space: nowrap; cursor: pointer;
 }
+.popup-page #count-toggle:disabled { cursor: default; }
 .popup-page #count-toggle[hidden] { display: none; }
 .popup-page #count-toggle b { font-weight: 300; }
-.popup-page #count-toggle .chev { width: 7px; height: 11px; margin: 0 0 0 2px; stroke: var(--id-quiet); align-self: center; }
+.popup-page #count-toggle .chev { display: none; }
 .popup-page #site-card > .row { justify-content: center; margin-top: 6px; }
 .popup-page .site-head { gap: 6px; justify-content: center; }
 .popup-page .site-favicon { display: none; }
@@ -150,7 +151,9 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page #site-card .switch { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .popup-page .site-note { margin-top: 16px; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--s1); color: var(--t2); font-size: 13px; text-align: left; }
 .popup-page #stats { margin-top: 16px; text-align: left; }
-.popup-page .site-action { width: 100%; margin-top: 28px; }
+.popup-page .site-action { width: auto; min-width: 0; margin: 22px auto 0; padding: 0 20px; height: 40px; }
+.popup-page #paused-text:not(.just) { display: none; }
+.popup-page #paused-banner:has(#paused-text:not(.just)):has(#pause-length[hidden]) { display: none; }
 .popup-page .reload { width: 100%; margin-top: 10px; }
 
 .popup-page details.actions { display: block; margin-top: 20px; padding: 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
@@ -159,8 +162,6 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .more-sum:hover { color: var(--id-ink); }
 .popup-page .actions[open] .more-sum { padding-bottom: 6px; }
 .popup-page .actions .tile { background: none !important; color: var(--id-ink); }
-.popup-page #week-link { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--id-line); justify-content: center; color: var(--id-quiet); font-size: 12.5px; }
-.popup-page .week-link b { color: var(--id-ink); font-weight: 400; }
 .popup-page .ck-answers button[aria-pressed="true"], .popup-page .ck-send { background: var(--id-ink); color: var(--id-on-ink); }
 .popup-page .checkin { background: var(--s1); }
 
@@ -282,3 +283,13 @@ main.wrap > .head { display: none; }
 .id-welcome #next.primary:hover { background: var(--primary-hover); }
 .id-blocked .actions button, .id-blocked .by, .id-warning .actions button, .id-warning .badge { font-weight: 400 !important; }
 .id-more-sites { margin-top: 14px; }
+
+/* Kai extras (ui/kai/kaiExtras.js): outfits ride on the head; off here puts a red cross on the screen */
+.kai-outfit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.kai-face .glowing, .kai-face .bar { transition: opacity .35s ease; }
+.kai-x { opacity: 0; transform: scale(.6); transform-origin: 500px 489px; transition: opacity .35s ease, transform .5s cubic-bezier(.3, 1.5, .5, 1); }
+.kai-x rect { fill: #ff453a; }
+.kai.kai-off .kai-face .glowing { opacity: 0; }
+.kai.kai-off .kai-face .bar { visibility: hidden; }
+.kai.kai-off .kai-x { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .kai-x, .kai-face .glowing { transition: none; } }

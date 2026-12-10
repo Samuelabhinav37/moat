@@ -10,7 +10,11 @@ export type KaiAction =
   | "blink" | "wink" | "hop" | "nod" | "shake" | "tilt" | "wave" | "wiggle"
   | "stretch" | "yawn" | "startle" | "celebrate" | "lookAround" | "shy"
   | "glitch" | "dizzy"
-  | "nodSmall" | "shrug" | "peek" | "point" | "relief" | "puff" | "bye" | "lookAway" | "squint";
+  | "nodSmall" | "shrug" | "peek" | "point" | "relief" | "puff" | "bye" | "lookAway" | "squint"
+  // kaiExtras.js
+  | "scan" | "catch" | "powerDown";
+
+export type KaiOutfit = "sunglasses" | "glasses" | "beanie" | "headphones" | "party" | "santa";
 
 export interface KaiOptions {
   /** Folder holding kai-body.w{160,320,640}.webp and kai-antenna.*, with a trailing slash. */
@@ -43,6 +47,12 @@ export interface KaiInstance {
   think(on: boolean): void;
   lightAntenna(ms?: number): void;
   react(kind: "found" | "miss" | "hello" | "joke", replyLength?: number): void;
+  /** kaiExtras.js: a red cross on the screen while Moat is off on this site. */
+  setOff?(on: boolean): void;
+  /** kaiExtras.js: reads down the screen while a light line passes. */
+  scanPage?(): void;
+  /** kaiExtras.js: put on an outfit, or none. */
+  wear?(outfit: KaiOutfit | ""): void;
 }
 
 export interface KaiFactory {

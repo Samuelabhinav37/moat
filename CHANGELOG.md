@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.335
+
+### Changed
+- **A simpler popup with a livelier Kai.** One sentence says what Moat did on the page ("Blocked 2
+  Trackers", "Nothing to block") above one "Turn off" button. Kai floats, follows the pointer and
+  pounces when something was blocked. Turned off on a site, Kai's screen shows a red cross instead
+  of its eyes. The "this week" line is gone from the popup, and the wordmark reads "Moat" in semibold, as on the website.
+
 ## 0.11.334
 
 ### Changed

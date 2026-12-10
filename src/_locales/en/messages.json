@@ -4995,5 +4995,77 @@
         "content": "$1"
       }
     }
+  },
+  "idPopupTurnOff": {
+    "message": "Turn off"
+  },
+  "idPopupOffHere": {
+    "message": "Moat is off here"
+  },
+  "idPopupNothing": {
+    "message": "Nothing to block"
+  },
+  "idPopupBlocked": {
+    "message": "Blocked $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedAd": {
+    "message": "Blocked $COUNT$ Ad",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedAds": {
+    "message": "Blocked $COUNT$ Ads",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedTracker": {
+    "message": "Blocked $COUNT$ Tracker",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedTrackers": {
+    "message": "Blocked $COUNT$ Trackers",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedPopup": {
+    "message": "Blocked $COUNT$ Pop-up",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "idPopupBlockedPopups": {
+    "message": "Blocked $COUNT$ Pop-ups",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
   }
 }
