@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.341
+
+### Added
+- **Search a site** in Home's top bar (or press /): pick a hit to open that site's page.
+
+### Changed
+- A clear Back button on site and kind pages, and the browser's Back and Escape work too. Opened
+  from Settings, Back returns to Settings.
+- The logo and the gear sit in the corners of the top bar.
+
 ## 0.11.340
 
 ### Changed

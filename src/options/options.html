@@ -39,6 +39,11 @@
           <kbd class="search-key" aria-hidden="true">/</kbd>
           <ul class="search-results" id="search-results" role="listbox" hidden></ul>
         </div>
+        <!-- Home: find any site Moat has seen (identityView.ts findSites). -->
+        <div class="id-search" id="id-search">
+          <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" /></svg><input type="search" id="id-q" placeholder="Search a site" data-i18n-placeholder="idSearchSite" aria-label="Search a site" data-i18n-aria-label="idSearchSite" role="combobox" aria-expanded="false" aria-controls="id-results" aria-autocomplete="list" autocomplete="off" /><kbd aria-hidden="true">/</kbd></label>
+          <div class="id-results" id="id-results" role="listbox" hidden></div>
+        </div>
         <div class="top-acts">
         <a href="#overview" class="id-done" data-i18n="idDone">Done</a>
         <a href="#settings" class="help top-settings" data-page="settings" title="Settings" data-i18n-title="settingsTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg><span class="nav-name sr-only" data-i18n="settingsTitle">Settings</span></a>
@@ -159,6 +164,7 @@
             <!-- A site's or a kind's own page, over Home (identityView.ts renderDetail). -->
             <section class="id-detail" id="id-detail" hidden>
               <div class="id-detail-top">
+                <button type="button" class="id-close" id="id-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg><span data-i18n="idBack">Back</span></button>
                 <nav class="id-tabs" id="id-tabs" aria-label="What Moat stopped" data-i18n-aria-label="idStoppedTitle">
                   <button type="button" data-id-tab="ads" data-i18n="idAds">Ads</button>
                   <button type="button" data-id-tab="trackers" data-i18n="idTrackers">Trackers</button>
@@ -166,7 +172,6 @@
                   <button type="button" data-id-tab="scams" data-i18n="idScamSites">Scam sites</button>
                   <i aria-hidden="true"></i>
                 </nav>
-                <button type="button" class="id-close" id="id-close" aria-label="Close" data-i18n-aria-label="idClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
               </div>
               <div class="id-page">
                 <div class="id-page-chart">

@@ -4824,5 +4824,19 @@
   },
   "idPopupBudget": {
     "message": "Ein Teil der Blockierung ist aus"
+  },
+  "idBack": {
+    "message": "Zurück"
+  },
+  "idSearchSite": {
+    "message": "Website suchen"
+  },
+  "idNotSeen": {
+    "message": "Moat hat „$TERM$\" noch nicht gesehen",
+    "placeholders": {
+      "term": {
+        "content": "$1"
+      }
+    }
   }
 }

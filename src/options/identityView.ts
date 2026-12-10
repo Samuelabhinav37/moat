@@ -24,6 +24,8 @@ export interface HomeData {
   setSiteOn: (hostname: string, on: boolean) => void;
   /** The setting behind a kind's switch, if it has one (Trackers doesn't). */
   kindSwitch: (kind: HomeKind) => { label: string; on: boolean; set: (on: boolean) => void } | null;
+  /** Sites to find by search even with no blocks in range (where ads are allowed). */
+  extraSites: readonly string[];
 }
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
@@ -181,7 +183,7 @@ function renderSites(doc: Document, boxId: string, list: { hostname: string; cou
           const row = Object.assign(doc.createElement("button"), { type: "button", className: "id-site" });
           row.append(data.siteIcon(site.hostname), Object.assign(doc.createElement("span"), { textContent: data.siteName(site.hostname), title: site.hostname }));
           if (site.count !== null) row.append(Object.assign(doc.createElement("b"), { textContent: n(site.count) }));
-          row.addEventListener("click", () => openHomeSite(doc, site.hostname));
+          row.addEventListener("click", () => doc.dispatchEvent(new CustomEvent("moat-open-site", { detail: site.hostname })));
           return row;
         })
       : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idNone", "None") })])
@@ -237,7 +239,8 @@ function renderDetail(doc: Document, opening = false): void {
     const name = data.siteName(host);
     $("id-d-icon").replaceChildren(data.siteIcon(host));
     $("id-d-name").textContent = name;
-    const perDay = data.dailySites.slice(-win).map((list) => allKinds(list.find((s) => s.hostname === host)?.kinds ?? { ads: 0, trackers: 0, popups: 0 }));
+    // Every address with the same name counts (google.com and www.google.com are one Google).
+    const perDay = data.dailySites.slice(-win).map((list) => sum(list.filter((s) => s.hostname === host || data.siteName(s.hostname) === name).map((s) => allKinds(s.kinds))));
     $("id-d-num").textContent = n(sum(perDay.slice(-days(data))));
     drawChart(doc, "id-plot2", "id-axis2", perDay.slice(-Math.max(7, days(data))), false, () => {});
     setSwitch(doc, t("idBlockAdsOn", `Block ads on ${name}`, name), data.siteOn(host), (on) => data.setSiteOn(host, on));
@@ -298,4 +301,51 @@ export function renderAllowedSites(doc: Document, hosts: readonly string[], name
       : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idAllowedNone", "None. Moat blocks ads everywhere.") })])
   );
   fade(list);
+}
+
+/** Sites matching a search, by host or name, most blocks first (up to 6). */
+export function findSites(term: string): { hostname: string; name: string; count: number }[] {
+  if (!last || !term.trim()) return [];
+  const { data } = last;
+  const counts = new Map<string, number>(data.extraSites.map((h) => [h, 0]));
+  for (const day of data.dailySites.slice(-days(data))) for (const s of day) counts.set(s.hostname, (counts.get(s.hostname) ?? 0) + allKinds(s.kinds));
+  for (const day of data.dailySites) for (const s of day) if (!counts.has(s.hostname)) counts.set(s.hostname, 0);
+  // One hit per name ("Google" for google.com and www.google.com): the busiest address, counts added.
+  const byName = new Map<string, { hostname: string; name: string; count: number; top: number }>();
+  for (const [hostname, count] of counts) {
+    const name = data.siteName(hostname);
+    const hit = byName.get(name) ?? { hostname, name, count: 0, top: -1 };
+    hit.count += count;
+    if (count > hit.top) Object.assign(hit, { hostname, top: count });
+    byName.set(name, hit);
+  }
+  const q = term.trim().toLowerCase();
+  return [...byName.values()]
+    .filter((s) => s.hostname.includes(q) || s.name.toLowerCase().includes(q))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, 6)
+    .map(({ hostname, name, count }) => ({ hostname, name, count }));
+}
+
+/** The search's dropdown: logo, name and count per hit, or a "not seen yet" line. */
+export function renderSearchResults(doc: Document, term: string, selected: number, onPick: (hostname: string) => void): string[] {
+  const box = doc.getElementById("id-results")!;
+  const hits = findSites(term);
+  box.hidden = !term.trim();
+  doc.getElementById("id-q")!.setAttribute("aria-expanded", String(!box.hidden));
+  if (box.hidden || !last) return [];
+  const { data, t } = last;
+  box.replaceChildren(
+    ...(hits.length
+      ? hits.map((hit, i) => {
+          const b = Object.assign(doc.createElement("button"), { type: "button", id: `id-hit-${i}` });
+          b.setAttribute("role", "option");
+          b.setAttribute("aria-selected", String(i === selected));
+          b.append(data.siteIcon(hit.hostname), Object.assign(doc.createElement("span"), { textContent: hit.name, title: hit.hostname }), Object.assign(doc.createElement("b"), { textContent: n(hit.count) }));
+          b.addEventListener("click", () => onPick(hit.hostname));
+          return b;
+        })
+      : [Object.assign(doc.createElement("p"), { textContent: t("idNotSeen", `Moat hasn't seen "${term.trim()}" yet`, term.trim()) })])
+  );
+  return hits.map((h) => h.hostname);
 }

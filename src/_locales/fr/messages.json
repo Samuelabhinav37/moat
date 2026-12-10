@@ -4824,5 +4824,19 @@
   },
   "idPopupBudget": {
     "message": "Une partie du blocage est désactivée"
+  },
+  "idBack": {
+    "message": "Retour"
+  },
+  "idSearchSite": {
+    "message": "Chercher un site"
+  },
+  "idNotSeen": {
+    "message": "Moat n'a pas encore vu « $TERM$ »",
+    "placeholders": {
+      "term": {
+        "content": "$1"
+      }
+    }
   }
 }

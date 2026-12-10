@@ -34,7 +34,7 @@ import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
 import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
 import { buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
-import { closeHomeDetail, fade, openHomeKind, openHomeSite, pickHomeKind, renderAllowedSites, renderHome, type HomeKind, type HomePeriod } from "./identityView";
+import { closeHomeDetail, fade, openHomeKind, openHomeSite, pickHomeKind, renderAllowedSites, renderHome, renderSearchResults, type HomeKind, type HomePeriod } from "./identityView";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
 import { validateImportedSettings } from "../background/settingsPortability";
@@ -2050,6 +2050,7 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
       enabled: settings.enabled,
       siteName,
       siteIcon,
+      extraSites: settings.disabledSites,
       siteOn: (hostname) => !settings.disabledSites.includes(hostname),
       setSiteOn: (hostname, on) => void setSiteDisabled(hostname, !on).then(() => render()),
       kindSwitch: (kind) => {
@@ -2089,8 +2090,9 @@ function renderIdSettings(settings: Settings): void {
     tFallback,
     (hostname) => void setSiteDisabled(hostname, false).then(() => render()),
     (hostname) => {
+      detailReturn = location.hash || "#settings";
       location.hash = "#overview";
-      openHomeSite(document, hostname);
+      openDetail(() => openHomeSite(document, hostname));
     }
   );
 }
@@ -2122,10 +2124,64 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
   });
 }
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-kind]")) b.addEventListener("click", () => pickHomeKind(document, b.dataset.idKind as HomeKind));
-document.getElementById("id-open")!.addEventListener("click", () => openHomeKind(document));
+// A site's or kind's page is one step in the browser's history: Back (the
+// button, the browser's, or Escape) returns to where it was opened from.
+let detailReturn: string | null = null;
+function openDetail(open: () => void): void {
+  if (!(history.state as { moatDetail?: boolean } | null)?.moatDetail) history.pushState({ moatDetail: true }, "");
+  open();
+}
+function leaveDetail(): void {
+  closeHomeDetail(document);
+  if (detailReturn) location.hash = detailReturn;
+  detailReturn = null;
+}
+addEventListener("popstate", () => !document.getElementById("id-detail")!.hidden && leaveDetail());
+const goBack = () => ((history.state as { moatDetail?: boolean } | null)?.moatDetail ? history.back() : leaveDetail());
+document.getElementById("id-open")!.addEventListener("click", () => openDetail(() => openHomeKind(document)));
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-tab]")) b.addEventListener("click", () => openHomeKind(document, b.dataset.idTab as HomeKind));
-document.getElementById("id-close")!.addEventListener("click", () => closeHomeDetail(document));
-addEventListener("keydown", (e) => e.key === "Escape" && !document.getElementById("id-detail")!.hidden && closeHomeDetail(document));
+document.getElementById("id-close")!.addEventListener("click", goBack);
+addEventListener("keydown", (e) => e.key === "Escape" && !document.getElementById("id-detail")!.hidden && goBack());
+document.addEventListener("moat-open-site", (e) => openDetail(() => openHomeSite(document, (e as CustomEvent<string>).detail)));
+// Site search in the top bar: type, arrow through the hits, Enter opens the site's page. "/" focuses it.
+const siteQ = document.getElementById("id-q") as HTMLInputElement;
+let hitHosts: string[] = [];
+let hitSel = 0;
+const pickHit = (hostname: string) => {
+  siteQ.value = "";
+  hitHosts = renderSearchResults(document, "", 0, pickHit);
+  siteQ.blur();
+  document.dispatchEvent(new CustomEvent("moat-open-site", { detail: hostname }));
+};
+const showHits = () => {
+  hitHosts = renderSearchResults(document, siteQ.value, hitSel, pickHit);
+  siteQ.setAttribute("aria-activedescendant", hitHosts.length ? `id-hit-${hitSel}` : "");
+};
+siteQ.addEventListener("input", () => {
+  hitSel = 0;
+  showHits();
+});
+siteQ.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    siteQ.value = "";
+    showHits();
+    siteQ.blur();
+  } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && hitHosts.length) {
+    e.preventDefault();
+    hitSel = (hitSel + (e.key === "ArrowDown" ? 1 : hitHosts.length - 1)) % hitHosts.length;
+    showHits();
+  } else if (e.key === "Enter" && hitHosts[hitSel]) pickHit(hitHosts[hitSel]!);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!(e.target as Element).closest?.("#id-search")) document.getElementById("id-results")!.hidden = true;
+});
+addEventListener("keydown", (e) => {
+  const typing = (e.target as Element)?.closest?.("input, textarea, [contenteditable]");
+  if (e.key === "/" && !typing && document.documentElement.dataset.page === "overview") {
+    e.preventDefault();
+    siteQ.focus();
+  }
+});
 document.getElementById("id-d-sites")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });
 document.getElementById("id-allowed")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });
 document.getElementById("id-sites")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });

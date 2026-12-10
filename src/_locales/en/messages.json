@@ -5136,5 +5136,19 @@
   },
   "idPopupBudget": {
     "message": "Some blocking is off"
+  },
+  "idBack": {
+    "message": "Back"
+  },
+  "idSearchSite": {
+    "message": "Search a site"
+  },
+  "idNotSeen": {
+    "message": "Moat hasn't seen \"$TERM$\" yet",
+    "placeholders": {
+      "term": {
+        "content": "$1"
+      }
+    }
   }
 }
