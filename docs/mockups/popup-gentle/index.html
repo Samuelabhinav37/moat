@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moat popup, gentle and organised (mockup)</title>
+<link rel="stylesheet" href="/src/ui/kai/kai.css">
+<style>
+:root{--bg:#141517;--ink:#f2f3f5;--quiet:#8b8e95;--line:#26282c;--fill:#1f2125;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0c;color:var(--ink);font:14px/1.45 var(--sans);padding:40px 48px 120px}
+h1{font:300 32px var(--sans);margin:0 0 6px}.lede{color:var(--quiet);margin:0 0 40px;max-width:820px}
+h2{font:400 20px var(--sans);margin:56px 0 4px}.d{color:var(--quiet);margin:0 0 18px;max-width:820px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:12px;color:var(--quiet);margin:8px 0 0;text-align:center;width:320px}
+/* popup frame: one size, always */
+.pop{width:320px;height:400px;background:var(--bg);border-radius:12px;box-shadow:0 0 0 1px #24262a;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.hd{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 18px;font-weight:600;flex:none}
+.hd .b{display:flex;align-items:center;gap:8px}.hd .b i{width:20px;height:20px;border-radius:6px;background:#fff}
+.hd svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.7}
+.back{display:flex;align-items:center;gap:6px;font-weight:500}.back svg{width:18px;height:18px}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.big{font:300 25px/1.1 var(--sans);margin:10px 0 0;text-align:center}.host{color:var(--quiet);margin-top:3px;text-align:center}
+.pill{height:38px;padding:0 22px;border-radius:99px;border:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #3a3c41;font:15px var(--sans);margin-top:16px}
+.pill.solid{background:#eef0f3;color:#111;box-shadow:none}
+.foot{flex:none;margin:0 18px;border-top:1px solid var(--line);height:52px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--quiet);font-size:13px;text-align:center}
+.link{color:var(--ink);text-decoration:underline;text-decoration-color:#4a4c52;text-underline-offset:3px}
+.list{margin:4px 18px 0}.list .it{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--line);gap:12px}
+.list .it:last-child{border:0}.list .q{color:var(--quiet)}.chev{color:var(--quiet)}
+.sw{width:38px;height:22px;border-radius:99px;background:#3a3c41;position:relative;flex:none}.sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:#f2f3f5}.sw.on:after{left:19px;background:#141517}
+.t{font:300 22px var(--sans);margin:2px 18px 10px}
+textarea{width:calc(100% - 36px);margin:10px 18px 0;height:64px;border-radius:10px;border:1px solid var(--line);background:var(--fill);color:var(--ink);font:13px var(--sans);padding:10px;resize:none}
+.radio{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #55575d;flex:none}.radio.on{box-shadow:inset 0 0 0 5px #f2f3f5}
+/* the figurine stand */
+.fig{position:relative;width:200px;height:150px;flex:none}
+.fig .stand{position:absolute;left:0;bottom:0;width:200px;height:84px}
+.fig .kai-slot{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:84px;height:100px}
+.fig.sm{transform:scale(.82);margin:-14px 0 -10px}
+.off .stand{filter:grayscale(1) brightness(.62)}
+.note{font-size:12px;color:#5a5d63;max-width:320px;margin-top:6px}
+/* settings card */
+.set{width:620px;background:#141517;border-radius:14px;padding:22px 24px;box-shadow:0 0 0 1px #24262a}
+.set h3{font:400 17px var(--sans);margin:0 0 6px}.set p{margin:0;color:var(--quiet)}
+.old{width:620px;background:#2a1c10;border:1px solid #6b4a20;border-radius:10px;padding:14px 16px;color:#e8cfa8;font-size:13px}
+</style></head><body>
+<h1>Gentle, organised popup</h1>
+<p class="lede">Mockup. Every screen is the same 320 × 400 frame with three parts: a header, one calm middle, a one-line footer. One action per screen, plain words, nothing stacks. Kai stands on a small figurine base: green and growing when you're protected, faded when Moat is off.</p>
+
+<h2>1 · Kai's figurine base, three looks</h2>
+<p class="d">Like a little anime figure on its stand. Pick one look; the faded version shows Moat is off here.</p>
+<div class="row" id="figs"></div>
+
+<h2>2 · Every popup screen in one style</h2>
+<p class="d">Counts get their own screen (option B from before). "Something not right?" opens a short list instead of growing the popup. The old Report and Site settings screens are redrawn to match.</p>
+<div class="row" id="screens"></div>
+
+<h2>3 · Notices take the footer line, one at a time</h2>
+<p class="d">Camera or microphone, feedback, updates and the browser-limit warning never add cards. One line, one link.</p>
+<div class="row" id="notices"></div>
+
+<h2>4 · The browser-limit warning in Settings</h2>
+<p class="d">Today it blames other ad blockers and quotes rule counts. On your Chrome the real cause was Moat needing a reload after an update. New copy says what to do, with one button.</p>
+<div class="row" style="flex-direction:column;gap:14px">
+  <div class="old">Some of Moat's lists couldn't turn on. Your browser caps how many blocking rules all extensions can share, and another ad blocker may be using most of them. Turn that one off, or turn off a list here.<br><br>Your browser says 257487 rules are left for all your extensions together. Still low after turning off other extensions and reloading Moat? Turn off a list here. Annoyances and Cookie Notices are good ones to try first.</div>
+  <div class="cap" style="text-align:left;width:auto">Today</div>
+  <div class="set"><h3>Some blocking didn't start</h3><p>Reloading Moat usually fixes it.</p><button class="pill solid" style="margin-top:14px">Reload Moat</button></div>
+  <div class="cap" style="text-align:left;width:auto">New, when there's room (your case)</div>
+  <div class="set"><h3>Chrome is out of room for blocking rules</h3><p>Another blocker is using most of it. Turn it off, then reload Moat.</p><button class="pill solid" style="margin-top:14px">Reload Moat</button></div>
+  <div class="cap" style="text-align:left;width:auto">New, when Chrome is really full</div>
+</div>
+
+<template id="stand-meadow"><svg viewBox="0 0 200 84"><defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fbf6a"/><stop offset="1" stop-color="#4f8f46"/></linearGradient></defs>
+<path d="M14 46v10c0 13 38 24 86 24s86-11 86-24V46z" fill="#2b2d31"/><ellipse cx="100" cy="46" rx="86" ry="24" fill="#3a3c41"/><ellipse cx="100" cy="42" rx="82" ry="21" fill="url(#mt)"/>
+<g fill="#3f7a3a"><rect x="38" y="16" width="4" height="18" rx="2" fill="#6b4f36"/><circle cx="40" cy="14" r="12"/><circle cx="33" cy="20" r="8"/><circle cx="47" cy="20" r="8"/></g>
+<g fill="#4a8a42"><rect x="157" y="20" width="3.5" height="14" rx="2" fill="#6b4f36"/><circle cx="159" cy="17" r="9"/><circle cx="153" cy="22" r="6"/><circle cx="165" cy="22" r="6"/></g>
+<g stroke="#2f6a2c" stroke-width="1.6" stroke-linecap="round"><path d="M64 50l-2-6M66 50l1-7M68 50l3-5M132 54l-2-6M134 54l1-7M136 54l3-5"/></g>
+<g fill="#f4f1e6"><circle cx="58" cy="40" r="2"/><circle cx="142" cy="44" r="2"/><circle cx="120" cy="56" r="1.6"/><circle cx="76" cy="58" r="1.6"/></g><ellipse cx="148" cy="54" rx="6" ry="3.5" fill="#9a9c9f"/></svg></template>
+<template id="stand-bonsai"><svg viewBox="0 0 200 84"><path d="M18 48v8c0 12 37 22 82 22s82-10 82-22v-8z" fill="#3b3d42"/><ellipse cx="100" cy="48" rx="82" ry="22" fill="#5c5f66"/><ellipse cx="100" cy="46" rx="78" ry="19" fill="#6c6f76"/>
+<ellipse cx="70" cy="48" rx="22" ry="7" fill="#5f9a52"/><ellipse cx="136" cy="52" rx="16" ry="5" fill="#5f9a52"/>
+<path d="M150 44c-2-10 4-16 0-26" stroke="#5a4330" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#4d8b45"><ellipse cx="144" cy="18" rx="15" ry="7"/><ellipse cx="160" cy="26" rx="11" ry="5"/></g>
+<ellipse cx="52" cy="54" rx="7" ry="4" fill="#8a8d92"/><ellipse cx="62" cy="57" rx="4" ry="2.5" fill="#9a9da2"/></svg></template>
+<template id="stand-island"><svg viewBox="0 0 200 84"><ellipse cx="100" cy="56" rx="92" ry="25" fill="#1f3c55"/><ellipse cx="100" cy="54" rx="88" ry="22" fill="#2f5f86"/>
+<g stroke="#8fc3e8" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round"><path d="M22 58q6-3 12 0M168 62q6-3 12 0M150 70q5-2 10 0"/></g>
+<path d="M44 50c0 10 25 16 56 16s56-6 56-16-25-14-56-14-56 4-56 14z" fill="#b99a6a"/><ellipse cx="100" cy="46" rx="52" ry="12" fill="#6fae5c"/>
+<g><rect x="138" y="20" width="3" height="20" fill="#6b4f36"/><path d="M139.5 4l11 16h-22zM139.5 12l13 18h-26z" fill="#3e7a44"/></g>
+<g stroke="#2f6a2c" stroke-width="1.5" stroke-linecap="round"><path d="M64 48l-2-5M66 48l1-6M120 50l-1-5M122 50l2-5"/></g></svg></template>
+
+<script type="module">
+import "/src/ui/kai/kaiLife.js";
+const $ = (s) => document.querySelector(s);
+const fig = (stand, { off = false, sm = false } = {}) => `<div class="fig ${sm ? "sm" : ""} ${off ? "off" : ""}"><div class="stand">${$("#stand-" + stand).innerHTML}</div><div class="kai-slot" data-mood="${off ? "asleep" : "happy"}"></div></div>`;
+const gear = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
+const head = `<div class="hd"><span class="b"><i></i>Moat</span>${gear}</div>`;
+const back = (t) => `<div class="hd"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"/></svg>${t}</span><span></span></div>`;
+const pop = (inner, cap) => `<div><div class="pop">${inner}</div><p class="cap">${cap}</p></div>`;
+const home = ({ stand = "meadow", big = "Blocked 7", host = "CNN", btn = '<button class="pill">Turn off</button>', foot = "Something not right?", off = false } = {}) =>
+  head + `<div class="mid">${fig(stand, { off, sm: true })}<p class="big">${big}</p><p class="host">${host}</p>${btn}</div><div class="foot">${foot}</div>`;
+
+$("#figs").innerHTML = ["meadow", "bonsai", "island"].map((s) => `<div>${pop(home({ stand: s }), { meadow: "Meadow", bonsai: "Bonsai stone", island: "Little island" }[s])}</div><div>${pop(home({ stand: s, off: true, big: "Off here", btn: '<button class="pill solid">Turn back on</button>', foot: 'Back on in <span class="link">1 hour</span> <span class="link">1 day</span>' }), "Off here")}</div>`).join("");
+
+$("#screens").innerHTML = [
+  pop(home(), "At rest. Tap the number for details"),
+  pop(back("CNN") + `<p class="t">Blocked 7</p><div class="list"><div class="it"><span>Ads</span><span>5</span></div><div class="it"><span>Trackers</span><span>2</span></div><div class="it"><span>Pop-ups</span><span>0</span></div></div><div class="mid" style="justify-content:flex-start;padding-top:14px"><span class="q" style="color:var(--quiet)">From Google and Optimizely</span><span class="link" style="margin-top:8px">By company</span></div>`, "Details, own screen"),
+  pop(back("Something not right?") + `<div class="list"><div class="it"><span>Hide something on this page</span><span class="chev">›</span></div><div class="it"><span>Report a problem</span><span class="chev">›</span></div><div class="it"><span>Settings for CNN</span><span class="chev">›</span></div></div><div class="mid"></div>`, "Something not right?"),
+  pop(back("Report a problem") + `<div class="list"><div class="it"><span>Ads still showing</span><span class="radio on"></span></div><div class="it"><span>Page is broken</span><span class="radio"></span></div><div class="it"><span>Cookie banner still showing</span><span class="radio"></span></div><div class="it"><span>Something else</span><span class="radio"></span></div></div><textarea placeholder="Anything else? (optional)"></textarea><div class="mid"><button class="pill solid" style="margin-top:0">Send</button></div>`, "Report, gentle"),
+  pop(back("Settings for CNN") + `<div class="list"><div class="it"><span>Block pop-ups</span><span class="sw on"></span></div><div class="it"><span>Say no to cookie banners</span><span class="sw on"></span></div><div class="it"><span>Hide my device</span><span class="sw"></span></div><div class="it"><span class="link">Clear CNN's data</span><span></span></div></div><div class="mid"></div>`, "Site settings, gentle"),
+  pop(home({ off: true, big: "Off here", btn: '<button class="pill solid">Turn back on</button>', foot: 'Back on in <span class="link">1 hour</span> <span class="link">1 day</span>' }), "Off here (page reloads by itself)"),
+  pop(head + `<div class="mid">${fig("meadow", { off: true, sm: true })}<p class="big">Moat is off</p><p class="host">Everywhere</p><button class="pill solid">Turn on</button></div><div class="foot"><span class="link">Settings</span></div>`, "Off everywhere (today it says 'off here')"),
+  pop(head + `<div class="mid" style="padding:0 30px;text-align:center">${fig("meadow", { sm: true })}<p class="big" style="font-size:21px">Open a website</p><p class="host">Moat works on sites, not browser pages</p></div><div class="foot">&nbsp;</div>`, "Browser page"),
+].join("");
+
+$("#notices").innerHTML = [
+  pop(home({ host: "Zoom", foot: 'Camera stopped <span class="link">Allow here</span>' }), "Camera or microphone"),
+  pop(home({ foot: 'How is Moat working? <span class="link">Great</span><span class="link">Okay</span><span class="link">Not well</span>' }), "Feedback"),
+  pop(home({ foot: 'Some blocking didn\'t start <span class="link">Fix</span>' }), "Browser limit"),
+  pop(home({ foot: 'Moat updated <span class="link">What\'s new</span>' }), "Update"),
+].join("");
+
+for (const el of document.querySelectorAll(".kai-slot")) {
+  const k = window.Kai?.(el, { src: "/src/ui/characters/", imgWidth: 160, calm: true });
+  k?.setMood(el.dataset.mood);
+}
+</script>
+<p class="note" style="margin-top:40px">Mockup only: Kai is the real character, the bases are drawn here as simple SVG. The built version would get a finer illustrated base.</p>
+</body></html>
