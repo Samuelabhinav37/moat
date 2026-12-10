@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { chunkBySize } from "./lib/chunkBySize.mjs";
 import { resolveRedirectResource } from "./lib/redirectResources.mjs";
 import { extractRuleDomain, lookupCompany } from "./lib/ruleCompany.mjs";
+import { dropAdServerAllows } from "./lib/dropAdServerAllows.mjs";
 import { buildCompanyInfo } from "./lib/companyInfo.mjs";
 import { pruneRedundantRules } from "./lib/pruneRedundantRules.mjs";
 import { consolidateSiblingRules } from "./lib/consolidateSiblingRules.mjs";
@@ -193,6 +194,16 @@ for (const ruleset of RULESETS) {
   let redundantDropped = 0;
   let siblingsConsolidated = 0;
   if (ruleset.category !== "security") {
+    // Strict blocking (0.11.352): no allow rule may open an ad server.
+    const strict = dropAdServerAllows(cleaned);
+    if (strict.dropped.length > 0) console.log(`${ruleset.slug}: dropped ${strict.dropped.length} allows that opened ad servers`);
+    cleaned.length = 0;
+    cleaned.push(...strict.kept);
+    for (const rule of strict.kept) {
+      if (!rule.action?.redirect?.extensionPath) continue;
+      const resource = resolveRedirectResource(rule.action.redirect.extensionPath, availableRedirectResources);
+      if (resource) neededRedirectResources.add(resource);
+    }
     const pruned = pruneRedundantRules(cleaned);
     redundantDropped = pruned.droppedCount;
     cleaned.length = 0;

@@ -66,6 +66,20 @@ export const RETRY_LOOP_STUBS = [
     initiatorDomains: ["weather.com"],
     resource: "noopjson.json",
   },
+  // Google's two ad loaders, every site (strict blocking, 0.11.352). Blocked
+  // outright, sites that check for them show "you're using an ad blocker"
+  // (thesun.co.uk, 10 Dec 2026). The empty stand-in passes that check and
+  // no ad loads. Scripts only, so no site sees a fetch() answered by Moat.
+  {
+    urlFilter: "||securepubads.g.doubleclick.net/tag/js/gpt.js",
+    resourceTypes: ["script"],
+    resource: "googletagservices-gpt.js",
+  },
+  {
+    urlFilter: "||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+    resourceTypes: ["script"],
+    resource: "googlesyndication-adsbygoogle.js",
+  },
 ];
 
 export const RETRY_LOOP_STUB_PRIORITY = 1001;

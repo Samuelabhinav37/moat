@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.352
+
+### Changed
+- Strict lists: 393 filter-list exceptions that let real ad servers load on named sites are gone. Where an
+  exception opened Google's ad loader, and on every site for Google's two ad loaders, Moat now answers with its
+  empty stand-in, so pages that check for them keep working and still no ad loads.
+- Known effect: The Sun shows a dismissable "We see you're using an ad blocker" notice.
+
 ## 0.11.351
 
 ### Changed
