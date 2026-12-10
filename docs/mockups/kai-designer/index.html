@@ -3,164 +3,269 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Moat: make Kai yours (onboarding)</title>
-<link rel="stylesheet" href="../../../src/ui/kai/kai.css" />
-<link rel="stylesheet" href="../kai-studio/kaiExtras.mock.css" />
+<title>Moat: make Kai yours (onboarding, arcade)</title>
 <style>
-@font-face { font-family: "Inter"; src: url("../../../site/fonts/inter-latin-wght.woff2") format("woff2"); font-weight: 100 900; }
-:root { --page: #f2f3f5; --paper: #fff; --ink: #000; --quiet: #6b6e75; --line: #e3e5e9; --fill: #e8eaed; --sans: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif; --ease: cubic-bezier(.66,0,.2,1); }
+@font-face { font-family: "Pixel"; src: url("press-start-2p-latin.woff2") format("woff2"); }
+:root { --bg: #000; --ink: #dcdde0; --dim: #6c6e74; --faint: #2a2b2f; --line: #3a3c41; --px: "Pixel", monospace; --tint: #7fe0b0; }
 * { box-sizing: border-box; margin: 0; }
-body { background: #d9dbdf; font: 400 15px/1.45 var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+html, body { height: 100%; }
+body { display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 400 12px/1.7 var(--px); -webkit-font-smoothing: none; }
 button, input { font: inherit; color: inherit; background: none; border: 0; }
 button { cursor: pointer; }
-.board { max-width: 1240px; margin: 0 auto; padding: 56px 40px 120px; }
-.note h1 { font: 300 36px/1.1 var(--sans); letter-spacing: -.02em; }
-.note p { color: var(--quiet); margin-top: 8px; max-width: 72ch; }
-.window { margin-top: 32px; background: var(--page); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.12); }
-.chrome { height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #e4e6e9; }
-.chrome span { width: 11px; height: 11px; border-radius: 50%; background: #c9ccd1; }
-.chrome em { margin-left: 12px; font-style: normal; font-size: 12px; color: var(--quiet); }
-.top { display: flex; justify-content: space-between; align-items: center; padding: 16px 32px; }
-.logo { display: inline-flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
-.logo svg { width: 28px; height: 28px; }
-.skip { color: var(--quiet); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* the screen: the arcade game's black with its faint dot grid */
+.screen { position: relative; width: 1120px; height: 720px; padding: 28px 40px 40px; background: radial-gradient(circle, #1d1e21 1px, transparent 1.2px) 0 0 / 8px 8px, #000; box-shadow: 0 0 0 1px var(--faint); display: grid; grid-template-rows: auto 1fr; }
+.top { display: flex; justify-content: space-between; align-items: center; height: 32px; }
+.logo { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; }
+.logo svg { width: 24px; height: 24px; }
+.skip { color: var(--dim); font-size: 10px; }
 .skip:hover { color: var(--ink); }
-.progress { height: 2px; margin: 0 32px; background: var(--line); }
-.progress i { display: block; height: 2px; background: var(--ink); width: 0; transition: width .6s var(--ease); }
 
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: center; gap: 48px; min-height: 640px; padding: 24px 96px 64px; }
-.copy h2 { font: 300 64px/1.02 var(--sans); letter-spacing: -.04em; }
-.copy p { margin-top: 16px; color: var(--quiet); font-size: 17px; max-width: 34ch; }
-.copy > * { transition: opacity .35s var(--ease), filter .35s var(--ease), transform .35s var(--ease); }
-.swap .copy > * { opacity: 0; filter: blur(8px); transform: translateY(8px); }
-.picks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; max-width: 520px; }
-.pick { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; transition: background .25s, color .25s, box-shadow .25s; }
-.pick:hover { background: var(--fill); box-shadow: none; }
-.pick[aria-checked="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.swatch { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
-.pick small { font-size: 13px; color: inherit; opacity: .6; }
-.name { display: flex; align-items: center; gap: 12px; margin-top: 36px; max-width: 420px; height: 64px; padding: 0 22px; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
-.name:focus-within { box-shadow: 0 0 0 1.5px var(--ink); }
-.name input { flex: 1; min-width: 0; outline: 0; font: 300 30px/1 var(--sans); letter-spacing: -.02em; }
-.name input::placeholder { color: #b9bcc2; }
-.actions { display: flex; align-items: center; gap: 12px; margin-top: 44px; }
-.next { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 26px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; }
-.next svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
-.next:hover svg { transform: translateX(3px); }
-.back { height: 48px; padding: 0 20px; border-radius: 99px; color: var(--quiet); }
-.back:hover { color: var(--ink); background: var(--fill); }
+.play { display: grid; grid-template-columns: 384px 1fr; gap: 40px; align-items: stretch; padding-top: 28px; }
 
-/* Kai's side: Kai big on a soft spotlight, with a speech bubble that answers each pick */
-.kai-side { position: relative; display: grid; place-items: center; height: 440px; }
-.kai-side::before { content: ""; position: absolute; inset: 40px; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255,255,255,0)); }
-#kai { --kai-w: 220px; position: relative; }
-.bubble { position: absolute; top: 70px; left: calc(50% + 96px); max-width: 190px; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.35; transform-origin: 0 100%; }
-.bubble.pop { animation: pop .45s cubic-bezier(.3,1.5,.5,1) both; }
-@keyframes pop { from { opacity: 0; transform: scale(.7) translateY(6px); } }
-.bubble:empty { display: none; }
-.confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.confetti i { position: absolute; left: 50%; top: 45%; width: 8px; height: 12px; border-radius: 2px; animation: fly 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
-@keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+/* left: the avatar on a stage */
+.stage { position: relative; display: grid; place-items: end center; padding-bottom: 72px; box-shadow: inset 0 0 0 2px var(--line); background: linear-gradient(to top, #0d0e10 72px, transparent 72px); }
+.stage canvas { image-rendering: pixelated; width: 288px; height: 384px; cursor: pointer; }
+.stage .floor { position: absolute; left: 0; right: 0; bottom: 72px; height: 2px; background: var(--line); }
+.stage .tag { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 14px; letter-spacing: .04em; }
+.spark { position: absolute; width: 8px; height: 8px; background: var(--c); animation: spark 900ms steps(6) forwards; pointer-events: none; }
+@keyframes spark { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
 
-.steps { display: flex; gap: 8px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
-.steps button { padding: 6px 12px; border-radius: 99px; font-size: 13px; color: var(--quiet); box-shadow: inset 0 0 0 1px #c8cbd0; }
-.steps button[aria-current] { background: var(--ink); color: #fff; box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .copy > *, .progress i { transition: none; } .bubble.pop, .confetti i { animation: none; } }
+/* right: dialogue, then the picks, then Back / Next. Every block keeps its height between steps */
+.side { display: grid; grid-template-rows: 148px auto 252px 1fr; gap: 24px; min-width: 0; }
+.say { position: relative; padding: 30px 26px 20px; box-shadow: inset 0 0 0 2px var(--ink); cursor: pointer; }
+.say .who { position: absolute; top: -9px; left: 18px; padding: 0 8px; background: #000; font-size: 10px; }
+.say p { font-size: 13px; line-height: 2; min-height: 78px; }
+.say .more { position: absolute; right: 18px; bottom: 12px; font-size: 10px; animation: blink 1s steps(1) infinite; }
+.say:not(.done) .more { visibility: hidden; }
+@keyframes blink { 50% { opacity: 0; } }
+.head { display: flex; justify-content: space-between; align-items: baseline; }
+.head h1 { font-size: 20px; font-weight: 400; line-height: 1.3; }
+.head span { color: var(--dim); font-size: 10px; }
+
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 114px; gap: 12px; align-content: start; }
+.tile { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: 8px 4px 10px; box-shadow: inset 0 0 0 2px var(--faint); font-size: 8px; color: var(--dim); }
+.tile:hover { box-shadow: inset 0 0 0 2px var(--line); color: var(--ink); }
+.tile[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); background: #101114; }
+.tile canvas { image-rendering: pixelated; width: 48px; height: 64px; }
+.tile .sw { width: 40px; height: 40px; background: var(--c); box-shadow: 4px 4px 0 #1b1c1f; }
+.tile.wide { grid-column: span 2; grid-template-rows: auto auto; align-content: start; justify-items: start; padding: 18px; text-align: left; gap: 12px; }
+.tile.wide b { font-weight: 400; font-size: 12px; color: var(--ink); }
+.tile.wide small { font-size: 8px; line-height: 1.9; }
+.tile.word { font-size: 10px; grid-template-rows: 1fr; }
+.name { grid-column: 1 / -1; display: flex; gap: 12px; height: 64px; }
+.name input { flex: 1; min-width: 0; padding: 0 20px; box-shadow: inset 0 0 0 2px var(--ink); font-size: 18px; outline: 0; text-transform: none; }
+.name button { width: 64px; box-shadow: inset 0 0 0 2px var(--line); font-size: 10px; }
+.name button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.grid:has(.stats), .grid:has(.name) { grid-auto-rows: auto; }
+.grid:has(.name) .tile { height: 114px; }
+.stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; box-shadow: inset 0 0 0 2px var(--line); font-size: 10px; }
+.stats div { display: flex; justify-content: space-between; padding: 16px 18px; }
+.stats div:nth-child(odd) { box-shadow: inset -2px 0 0 var(--faint); }
+.stats div:nth-child(n+3) { box-shadow: inset 0 2px 0 var(--faint); }
+.stats div:nth-child(3) { box-shadow: inset 0 2px 0 var(--faint), inset -2px 0 0 var(--faint); }
+.stats dt { color: var(--dim); }
+
+.acts { display: flex; justify-content: space-between; align-items: end; }
+.btn { height: 48px; padding: 0 22px; font-size: 11px; box-shadow: inset 0 0 0 2px var(--line); }
+.btn:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.go { background: var(--ink); color: #000; box-shadow: 4px 4px 0 var(--line); }
+.btn.go:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--line); }
+.btn[hidden] { display: block; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .say .more, .spark { animation: none; } }
 </style>
 </head>
 <body>
-<div class="board">
-  <div class="note">
-    <h1>Make Kai yours</h1>
-    <p>The first thing after installing Moat. Five quick picks, one per screen, and Kai answers each one. Everything is optional: Skip keeps the plain Kai. What you pick shows wherever Kai lives: the popup, Home and Settings.</p>
+<main class="screen">
+  <div class="top">
+    <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#fff"/><path d="M24 8L16 16L9 25M16 16L5.5 11" stroke="#000" stroke-width="2.4"/><rect x="21" y="5" width="6" height="6" fill="#000"/><rect x="14" y="14" width="4" height="4" fill="#000"/></svg>Moat</span>
+    <button class="skip" data-skip>Skip</button>
   </div>
-
-  <div class="window">
-    <div class="chrome"><span></span><span></span><span></span><em>Welcome to Moat</em></div>
-    <div class="top">
-      <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span>
-      <button class="skip" data-skip>Skip</button>
-    </div>
-    <div class="progress"><i data-bar></i></div>
-    <div class="stage" data-stage>
-      <div class="copy" data-copy></div>
-      <div class="kai-side"><div id="kai"></div><p class="bubble" data-bubble></p><div class="confetti" data-confetti></div></div>
+  <div class="play">
+    <div class="stage"><canvas id="big" width="12" height="16" aria-label="Your Kai. Click to poke"></canvas><i class="floor"></i><p class="tag" data-tag></p></div>
+    <div class="side">
+      <div class="say" data-say aria-live="polite"><span class="who" data-who>Kai</span><p data-line></p><span class="more">▼</span></div>
+      <div class="head"><h1 data-title></h1><span data-count></span></div>
+      <div class="grid" data-grid role="radiogroup"></div>
+      <div class="acts"><button class="btn" data-back>Back</button><button class="btn go" data-next>Next</button></div>
     </div>
   </div>
-  <div class="steps" data-steps></div>
-</div>
+</main>
 
-<script src="../kai-studio/kaiLife.mock.js"></script>
-<script src="../kai-studio/kaiExtras.mock.js"></script>
 <script>
-const $ = (s) => document.querySelector(s);
-const kai = window.Kai($("#kai"), { src: "../../../src/ui/characters/", imgWidth: 640, auto: true });
-const me = { eyes: "white", outfit: null, mood: "playful", name: "" };
-const EYES = {
-  white: ["White", "#f1f2f6", "rgba(228,236,255,.9)", "Classic me"],
-  mint: ["Mint", "#8ff0c8", "rgba(120,240,190,.85)", "Fresh!"],
-  sky: ["Sky", "#8cc8ff", "rgba(120,190,255,.85)", "I can see for miles"],
-  peach: ["Peach", "#ffb894", "rgba(255,170,130,.85)", "Warm and fuzzy"],
-  lilac: ["Lilac", "#c9a8ff", "rgba(190,150,255,.85)", "Very mysterious"],
-  lemon: ["Lemon", "#ffe27a", "rgba(255,220,100,.85)", "Zesty"],
+/* ---------- pixel sprites: 12 x 12 on a 12 x 16 canvas (4 rows above for hats) ----------
+   o outline, b body, l light, d dark (all from the picked colour), e picked colour as is,
+   w white, k black, g grey, p pink, n orange, y yellow, r red */
+const AV = {
+  kai:      { name: "Kai", col: 1, top: 2, ant: 2, eyes: [4, 5], fixed: { b: "#1b1c21", o: "#5b5f68" }, px: ["......e.....","......o.....",".oooooooooo.","obbbbbbbbbbo","obeebbbbeebo","obeebbbbeebo","obbbbbbbbbbo","obbbggggbbbo","obbbbbbbbbbo",".oooooooooo.","..oo....oo..","............"] },
+  cat:      { name: "Cat", col: 4, top: 3, eyes: [5], px: [".o........o.","obo......obo","obbo....obbo","obbboooobbbo","obbbbbbbbbbo","obkkbbbbkkbo","obbbbppbbbbo","olbbbbbbbblo","obbbbbbbbbbo",".obbbbbbbbo.","..oooooooo..","............"] },
+  ghost:    { name: "Ghost", col: 0, top: 1, eyes: [4], px: ["............","...oooooo...","..obbbbbbo..",".obbbbbbbbo.",".obwkbbwkbo.",".obbbbbbbbo.",".obbbppbbbo.",".obbbbbbbbo.",".obbbbbbbbo.",".obbbbbbbbo.",".obbobbobbo.","..o..o..o..."] },
+  frog:     { name: "Frog", col: 1, top: 1, eyes: [2], px: ["............",".ooo....ooo.","owkwo..owkwo","owwwoooowwwo","obbbbbbbbbbo","obbbbbbbbbbo","obkbbbbbbkbo","obbkkkkkkbbo","obbbbbbbbbbo",".oddbbbbddo.","..oooooooo..","............"] },
+  bunny:    { name: "Bunny", col: 0, top: 4, eyes: [6], px: ["..oo....oo..",".obpo..opbo.",".obpo..opbo.",".obbo..obbo.","..obooooobo.",".obbbbbbbbo.","obbkbbbbkbbo","obbbbppbbbbo","obpbbbbbbpbo",".obbbbbbbbo.","..oooooooo..","............"] },
+  slime:    { name: "Slime", col: 2, top: 3, eyes: [7], px: ["............","............","............",".....oo.....","...oobboo...","..obllbbbo..",".oblbbbbbbo.",".obbkbbkbbo.","obbbbbbbbbbo","obbbbbbbbbbo","odbbbbbbbbdo",".oooooooooo."] },
+  alien:    { name: "Alien", col: 1, top: 2, eyes: [4, 5], px: ["...y....y...","....o..o....","..oooooooo..",".obbbbbbbbo.","obbkkbbkkbbo","obbkkbbkkbbo","obbbbbbbbbbo",".obbbkkbbbo.","..obbbbbbo..","...oooooo...","............","............"] },
+  bear:     { name: "Bear", col: 4, top: 2, eyes: [4], px: [".oo......oo.","obdo....odbo","obbooooooobo","obbbbbbbbbbo","obbkbbbbkbbo","obbbllllbbbo","obbblkklbbbo","obbbbllbbbbo",".obbbbbbbbo.","..oooooooo..","............","............"] },
+  duck:     { name: "Duck", col: 5, top: 1, eyes: [4], px: ["............","...oooooo...","..obbbbbbo..",".obbbbbbbbo.",".obkbbbbkbo.",".obbnnnnbbo.",".obbbnnbbbo.",".obbbbbbbbo.","..obbbbbbo..","...oooooo...","...nn..nn...","............"] },
+  owl:      { name: "Owl", col: 3, top: 2, eyes: [5], px: [".o........o.",".oo......oo.",".oboooooobo.","obbbbbbbbbbo","obwwbbbbwwbo","obwkbnnbkwbo","obwwbbbbwwbo","obblbbbblbbo","obllbbbbllbo",".obbbbbbbbo.","..oooooooo..","...n....n..."] },
+  mushroom: { name: "Shroom", col: 4, top: 1, eyes: [8], px: ["............","...oooooo...","..obwbbbbo..",".obbbbbwwbo.","obwwbbbbbbbo","obbbbbbbbbbo","oooooooooooo","..owwwwwwo..","..owkwwkwo..","..owwppwwo..","..owwwwwwo..","...oooooo..."] },
+  fox:      { name: "Fox", col: 4, top: 3, eyes: [5], px: ["o..........o","oo........oo","obo......obo","obboooooobbo","obbbbbbbbbbo","obkbbbbbbkbo","owbbbbbbbbwo","owwbbkkbbwwo",".owwwwwwwwo.","..owwwwwwo..","...oooooo...","............"] },
 };
-const OUTFITS = { null: ["Nothing", "Just me, thanks"], sunglasses: ["Sunglasses", "Too cool for ads"], glasses: ["Gold glasses", "Ooh, shiny"], beanie: ["Beanie", "Cosy!"], headphones: ["Headphones", "Can't hear the ads"], party: ["Party hat", "Party time"], santa: ["Santa hat", "Ho ho ho"] };
-const MOODS = {
-  calm: ["Calm", "Quiet, mostly still", "…"], playful: ["Playful", "Waves and hops", "Wheee"], cheeky: ["Cheeky", "Winks and wiggles", "Heh"],
+const COLOURS = [["Snow", "#eceef2"], ["Mint", "#7fe0b0"], ["Sky", "#86bdf7"], ["Lilac", "#b9a0f5"], ["Peach", "#f7a982"], ["Lemon", "#f5d76a"]];
+const HATS = {
+  none:   { name: "None" },
+  cap:    { name: "Cap", w: 12, x: 0, px: ["...rrrrrr...","..rrrrrrrr..","..rrrrrrrrrr"] },
+  crown:  { name: "Crown", w: 8, x: 2, px: ["y..yy..y","yyyyyyyy","yryyyyry"] },
+  beanie: { name: "Beanie", w: 10, x: 1, px: ["....ww....","..pppppp..",".pppppppp.","pwpwpwpwpw"] },
+  party:  { name: "Party", w: 6, x: 3, px: ["..y...","..pp..",".pyp..",".pppp.","pypypp"] },
+  shades: { name: "Shades", eye: true, px: [".kkkkkkkkkk.","..kwk..kwk.."] },
 };
-const NAMES = ["Kai", "Pixel", "Mochi", "Bolt", "Biscuit"];
-function setEyes(k) { const [, eye, glow] = EYES[k]; $("#kai").style.setProperty("--kai-eye", eye); $("#kai").style.setProperty("--kai-glow", glow); }
-function say(t, act) {
-  const b = $("[data-bubble]"); b.textContent = t; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-  if (act) kai.do(act);
+const FIXED = { w: "#ffffff", k: "#0b0b0d", g: "#6b6f78", p: "#ff9fb8", n: "#f29b38", y: "#f5d76a", r: "#e5484d" };
+const mix = (hex, to, t) => { const a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16); const c = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return `rgb(${c(16)},${c(8)},${c(0)})`; };
+
+function paint(cv, me, f = {}) {
+  const av = AV[me.av], tint = COLOURS[me.col][1], hat = HATS[me.hat];
+  const pal = { ...FIXED, o: mix(tint, "#000000", .55), b: tint, l: mix(tint, "#ffffff", .45), d: mix(tint, "#000000", .25), e: tint, ...(av.fixed || {}) };
+  const g = cv.getContext("2d"); g.clearRect(0, 0, 12, 16);
+  const dy = 4 + (f.dy || 0);
+  av.px.forEach((row, y) => {
+    if (hat.px && !hat.eye && av.ant && y < av.ant) return;
+    [...row].forEach((ch, x) => {
+      if (ch === ".") return;
+      let c = ch;
+      if (av.eyes.includes(y) && "ekw".includes(ch) && (f.blink || (f.wink && x < 6))) c = "b";
+      g.fillStyle = pal[c]; g.fillRect(x, y + dy, 1, 1);
+    });
+  });
+  if (hat.px) {
+    const y0 = hat.eye ? av.eyes[0] + dy : av.top + dy - hat.px.length + 1;
+    hat.px.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") { g.fillStyle = FIXED[ch]; g.fillRect((hat.x || 0) + x, y0 + y, 1, 1); } }));
+  }
 }
-function demo(m) { ({ calm: () => kai.do("nodSmall"), playful: () => { kai.do("wave"); setTimeout(() => kai.do("hop"), 1500); }, cheeky: () => { kai.do("wink"); setTimeout(() => kai.do("wiggle"), 700); } })[m](); }
-function confetti() {
-  const box = $("[data-confetti]"); const colors = ["#000", "#8cc8ff", "#ffb894", "#8ff0c8", "#ffe27a", "#c9a8ff"];
-  box.replaceChildren(...Array.from({ length: 36 }, (_, i) => { const c = document.createElement("i"); const a = (i / 36) * Math.PI * 2; c.style.background = colors[i % colors.length]; c.style.setProperty("--x", `${Math.cos(a) * (140 + (i % 5) * 30)}px`); c.style.setProperty("--y", `${Math.sin(a) * (120 + (i % 4) * 30) - 40}px`); c.style.setProperty("--r", `${i * 47}deg`); c.style.animationDelay = `${(i % 6) * 30}ms`; return c; }));
-}
-const pills = (items, current, onPick, extra = () => "") => `<div class="picks" role="radiogroup">${Object.entries(items).map(([k, v]) => `<button class="pick" role="radio" aria-checked="${String(k) === String(current)}" data-k="${k}">${extra(k, v)}${v[0]}</button>`).join("")}</div>`;
-const NEXT = (label = "Next") => `<div class="actions"><button class="back" data-back>Back</button><button class="next" data-next>${label}<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
+
+/* ---------- what Kai says: pools per moment, never the same line twice in a row ---------- */
+const hour = new Date().getHours();
+const partOfDay = hour < 5 ? "late night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+const POKE = {
+  calm: ["Hm?", "Yes?", "That's a poke.", "Still here.", "Okay. That's enough pokes."],
+  playful: ["Boop!", "Hehe, again!", "That tickles!", "Okay okay I'm awake", "You found my off button. Kidding."],
+  cheeky: ["Excuse me?", "Rude. Do it again.", "I'm telling the ads on you.", "Poke count: too many.", "You poke, I block. Fair trade."],
+};
+const IDLE = {
+  calm: ["No rush.", "Take your time.", "I'll wait."],
+  playful: ["Pick one! Any one!", "I'm vibrating with excitement.", "Psst. The tiles are clickable."],
+  cheeky: ["I'm aging here.", "Overthinking it? Classic.", "Just pick the coolest one. Me."],
+};
 const STEPS = [
-  { title: "Hi, I'm Kai", lead: "I keep ads away while you browse. Want to make me yours? It takes a minute.", body: () => `<div class="actions"><button class="next" data-next>Let's go<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`, enter: () => say("Hello!", "wave") },
-  { title: "Pick my eyes", lead: "They glow on my screen.", body: () => pills(EYES, me.eyes, null, (k, v) => `<span class="swatch" style="background:${v[1]}"></span>`) + NEXT(),
-    pick: (k) => { me.eyes = k; setEyes(k); say(EYES[k][3], "nod"); } , enter: () => say("Go on, choose", "tilt") },
-  { title: "Something to wear?", lead: "You can change it later in Settings.", body: () => pills(OUTFITS, me.outfit, null) + NEXT(),
-    pick: (k) => { me.outfit = k === "null" ? null : k; kai.wear(me.outfit); say(OUTFITS[k][1], me.outfit === "party" ? "celebrate" : me.outfit ? "hop" : "shrug"); }, enter: () => say("Dress me up", "wiggle") },
-  { title: "What am I like?", lead: "How much I move about while you browse.", body: () => pills(MOODS, me.mood, null, () => "").replace(/(<button[^>]*data-k="(\w+)"[^>]*>)([^<]+)/g, (m, open, k, t) => `${open}${t}<small>${MOODS[k][1]}</small>`) + NEXT(),
-    pick: (k) => { me.mood = k; say(MOODS[k][2]); demo(k); }, enter: () => { say("Show me who I am"); demo(me.mood); } },
-  { title: "Name me", lead: "Or keep Kai. I answer to anything.", body: () => `<label class="name"><input data-name maxlength="16" placeholder="Kai" value="${me.name}" aria-label="Name" /></label>` + pills(Object.fromEntries(NAMES.map((n) => [n, [n]])), me.name || "Kai", null) + NEXT("Done"),
-    pick: (k) => { me.name = k; $("[data-name]").value = k; say(`${k}? I love it`, "celebrate"); }, enter: () => say("Something short is good", "shy") },
-  { title: () => `${me.name || "Kai"} is ready`, lead: "Moat blocks ads on every site from now on. I'll be in the corner of your browser.", body: () => `<div class="actions"><button class="next" data-finish>Start browsing<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>`,
-    enter: () => { kai.setMood("joyful", 2000); say("Let's go!", "celebrate"); confetti(); } },
+  { title: "Who am I?", kind: "av",
+    enter: () => [`Good ${partOfDay}! I'm Kai. I keep ads off your screen.`, `Hi! Ads stop here. First, what should I look like?`, `Oh, a new face. Hello! Pick a look for me.`],
+    pick: (k) => ({ kai: ["The classic. Respect.", "Original flavour me!"], cat: ["Meow. I'll chase the pop-ups.", "Nine lives, zero ads."], ghost: ["Boo! Trackers can't see me.", "Spooky. Ads fear me now."], frog: ["Ribbit. I eat ads like flies.", "Hop hop. Very froggy."], bunny: ["Fast enough to beat any ad.", "Fluffy but tough."], slime: ["Squish! I'll ooze over the ads.", "Bloop."], alien: ["Take me to your browser.", "I come in peace. Ads don't."], bear: ["Bear hug for your tabs.", "Big, soft, unbothered."], duck: ["Quack. That means hello.", "Ads? Water off a duck's back."], owl: ["Hoo's blocking ads? Me.", "I see trackers in the dark."], mushroom: ["Fun guy. Get it?", "I grow on you."], fox: ["Sly enough to spot a scam.", "Clever choice."] })[k] },
+  { title: "Pick a colour", kind: "col",
+    enter: (me) => [`What colour suits a ${AV[me.av].name.toLowerCase()}?`, "Colours! My favourite part.", "Paint me."],
+    pick: (k) => ({ 0: ["Clean and simple.", "Snow. Very calm."], 1: ["Fresh!", "Minty."], 2: ["I can see for miles.", "Sky's the limit."], 3: ["Very mysterious.", "Fancy."], 4: ["Warm and fuzzy.", "Peachy keen."], 5: ["Zesty!", "Bright like a good idea."] })[k] },
+  { title: "Something to wear", kind: "hat",
+    enter: (me) => [`Hats! ${AV[me.av].name}s look great in hats.`, "Dress me up. I won't complain.", "Every hero needs a hat."],
+    pick: (k) => ({ none: ["Au naturel.", "Hatless and proud."], cap: ["Backwards next time?", "Sporty."], crown: ["Bow before the ad king.", "Royal blocker."], beanie: ["Cosy!", "Ready for winter."], party: ["Party time!", "Is it my birthday?"], shades: ["Too cool for ads.", "Deal with it."] })[k] },
+  { title: "My personality", kind: "mood",
+    enter: () => ["How lively should I be while you browse?", "Am I chill or bouncy? You decide."],
+    pick: (k) => ({ calm: ["Okay. Quiet mode.", "Calm it is. Breathe in."], playful: ["Yay! Bouncy mode!", "Wheee! This is me now."], cheeky: ["Heh. You'll regret this.", "Cheeky? Who, me?"] })[k] },
+  { title: "Name me", kind: "name",
+    enter: (me) => [`Got a name for this ${AV[me.av].name.toLowerCase()}?`, "Names are hard. Try the dice.", "Call me anything. Except late for dinner."],
+    pick: (k, me) => [`${k}? I love it.`, `${k}. Has a ring to it.`, me.mood === "cheeky" ? `${k}? Bold. I'll allow it.` : `Hi, I'm ${k}!`] },
+  { title: "Ready", kind: "done",
+    enter: (me) => [`${me.name || "Kai"} is ready. Ads, beware.`, `All set. ${me.name || "Kai"} reporting for duty.`, `Let's go! I'll be in your browser's corner.`] },
 ];
-let at = 0;
-function show(i, instant) {
-  at = Math.max(0, Math.min(STEPS.length - 1, i));
-  const st = STEPS[at]; const stage = $("[data-stage]");
-  stage.classList.add("swap");
-  setTimeout(() => {
-    $("[data-copy]").innerHTML = `<h2>${typeof st.title === "function" ? st.title() : st.title}</h2><p>${st.lead}</p>${st.body()}`;
-    stage.classList.remove("swap");
-    $("[data-bar]").style.width = `${(at / (STEPS.length - 1)) * 100}%`;
-    document.querySelectorAll("[data-steps] button").forEach((b, j) => b.toggleAttribute("aria-current", j === at));
-    $("[data-skip]").style.visibility = at === STEPS.length - 1 ? "hidden" : "visible";
-    st.enter?.();
-  }, instant ? 0 : 260);
+const MOODS = { calm: ["Calm", "Still, blinks now and then"], playful: ["Playful", "Bounces and hops"], cheeky: ["Cheeky", "Winks and wiggles"] };
+const NAMES = ["Kai", "Pixel", "Mochi", "Bolt", "Biscuit", "Nugget"];
+const SYL = ["mo", "ki", "pi", "zu", "bo", "la", "ne", "to", "ru", "chi", "pa", "fu"];
+
+const $ = (s) => document.querySelector(s);
+const me = { av: "kai", col: 1, hat: "none", mood: "playful", name: "" };
+let at = 0, last = "", flips = 0, pokes = 0, idleT = 0, typeT = 0;
+const pickOf = (pool) => { const opts = pool.filter((l) => l !== last); return opts[Math.floor(Math.random() * opts.length)] || pool[0]; };
+
+function say(pool) {
+  const line = Array.isArray(pool) ? pickOf(pool) : pool; last = line;
+  const box = $("[data-say]"), p = $("[data-line]"); clearInterval(typeT); box.classList.remove("done");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { p.textContent = line; box.classList.add("done"); return; }
+  let i = 0; p.textContent = "";
+  typeT = setInterval(() => { p.textContent = line.slice(0, ++i); if (i >= line.length) { clearInterval(typeT); box.classList.add("done"); } }, 26);
+  box.onclick = () => { clearInterval(typeT); p.textContent = line; box.classList.add("done"); };
+  resetIdle();
+}
+function resetIdle() { clearTimeout(idleT); if (at < 5) idleT = setTimeout(() => say(IDLE[me.mood]), 9000); }
+
+/* motion by personality, in whole pixels */
+let act = null;
+function hop() { act = { t: 0, seq: [0, -1, -2, -2, -1, 0] }; }
+function sparks() {
+  const st = $(".stage"); const cols = COLOURS.map((c) => c[1]);
+  for (let i = 0; i < 24; i++) { const s = document.createElement("i"); s.className = "spark"; const a = (i / 24) * Math.PI * 2; s.style.left = "50%"; s.style.top = "45%"; s.style.setProperty("--c", cols[i % 6]); s.style.setProperty("--x", `${Math.round(Math.cos(a) * 160 / 8) * 8}px`); s.style.setProperty("--y", `${Math.round(Math.sin(a) * 140 / 8) * 8}px`); st.append(s); setTimeout(() => s.remove(), 1000); }
+}
+let frame = 0;
+setInterval(() => {
+  frame++;
+  const f = {};
+  const calm = me.mood === "calm", cheeky = me.mood === "cheeky";
+  f.dy = calm ? 0 : (Math.floor(frame / 4) % 2);
+  if (frame % (calm ? 40 : 28) < 1) f.blink = true;
+  if (cheeky && frame % 60 > 56) f.wink = true;
+  if (!calm && frame % 70 === 0) hop();
+  if (act) { f.dy = act.seq[act.t++]; if (act.t >= act.seq.length) act = null; }
+  paint($("#big"), me, f);
+}, 120);
+
+function tiles() {
+  const st = STEPS[at], g = $("[data-grid]");
+  const t = (k, inner, cur, cls = "") => `<button class="tile ${cls}" role="radio" aria-checked="${String(k) === String(cur)}" data-k="${k}">${inner}</button>`;
+  if (st.kind === "av") g.innerHTML = Object.entries(AV).map(([k, v]) => t(k, `<canvas width="12" height="16" data-av="${k}"></canvas><span>${v.name}</span>`, me.av)).join("");
+  if (st.kind === "col") g.innerHTML = COLOURS.map(([n, c], i) => t(i, `<i class="sw" style="--c:${c}"></i><span>${n}</span>`, me.col)).join("");
+  if (st.kind === "hat") g.innerHTML = Object.entries(HATS).map(([k, v]) => t(k, `<canvas width="12" height="16" data-hat="${k}"></canvas><span>${v.name}</span>`, me.hat)).join("");
+  if (st.kind === "mood") g.innerHTML = Object.entries(MOODS).map(([k, [n, d]]) => t(k, `<b>${n}</b><small>${d}</small>`, me.mood, "wide")).join("");
+  if (st.kind === "name") g.innerHTML = `<div class="name"><input data-name maxlength="12" placeholder="Kai" value="${me.name}" aria-label="Name" /><button data-dice aria-label="Random name">Dice</button></div>` + NAMES.map((n) => t(n, n, me.name || "Kai", "word")).join("");
+  if (st.kind === "done") g.innerHTML = `<dl class="stats">${[["Name", me.name || "Kai"], ["Look", AV[me.av].name], ["Colour", COLOURS[me.col][0]], ["Hat", HATS[me.hat].name], ["Mood", MOODS[me.mood][0]], ["Blocks", "Ads"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+  g.querySelectorAll("canvas[data-av]").forEach((c) => paint(c, { ...me, av: c.dataset.av, col: c.dataset.av === me.av ? me.col : AV[c.dataset.av].col, hat: "none" }));
+  g.querySelectorAll("canvas[data-hat]").forEach((c) => paint(c, { ...me, hat: c.dataset.hat }));
+}
+function show(i) {
+  at = Math.max(0, Math.min(STEPS.length - 1, i)); flips = 0;
+  const st = STEPS[at];
+  $("[data-title]").textContent = st.title; $("[data-count]").textContent = `${at + 1}/${STEPS.length}`;
+  $("[data-back]").hidden = at === 0 || at === 5; $("[data-skip]").style.visibility = at === 5 ? "hidden" : "visible";
+  $("[data-next]").textContent = at === 4 ? "Done" : at === 5 ? "Start browsing" : "Next";
+  tiles(); say(st.enter(me));
+  if (at === 5) { hop(); sparks(); }
+}
+function tag() { $("[data-tag]").textContent = me.name || "Kai"; $("[data-who]").textContent = me.name || "Kai"; }
+function choose(k) {
+  const st = STEPS[at], prev = { av: me.av, col: me.col, hat: me.hat, mood: me.mood, name: me.name }[st.kind];
+  if (String(prev) === String(k) && st.kind !== "name") { say(["Still that one. Good taste twice.", "Yep, already wearing it.", "Same again? Loyal."]); hop(); return; }
+  if (++flips >= 5) { flips = 0; say(["So many choices. I'm not going anywhere.", "Indecisive? Me too. Take your time.", "We could be here all day. I'd like that."]); }
+  else if (st.kind === "av") { me.av = k; me.col = AV[k].col; say(st.pick(k)); }
+  else if (st.kind === "col") { me.col = +k; say(st.pick(k)); }
+  else if (st.kind === "hat") { me.hat = k; say(st.pick(k)); }
+  else if (st.kind === "mood") { me.mood = k; say(st.pick(k)); }
+  else if (st.kind === "name") { me.name = k; $("[data-name]").value = k; say(st.pick(k, me)); tag(); }
+  // flips path skips the branches above, so apply the pick here too
+  if (st.kind === "av") { me.av = k; me.col = AV[k].col; }
+  if (st.kind === "col") me.col = +k;
+  if (st.kind === "hat") me.hat = k;
+  if (st.kind === "mood") me.mood = k;
+  if (st.kind === "name") { me.name = k; $("[data-name]").value = k; tag(); }
+  hop(); tiles();
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("button"); if (!t) return;
-  if (t.matches(".pick")) { t.parentElement.querySelectorAll(".pick").forEach((b) => b.setAttribute("aria-checked", String(b === t))); STEPS[at].pick?.(t.dataset.k); }
-  if (t.matches("[data-next]")) show(at + 1);
-  if (t.matches("[data-back]")) show(at - 1);
-  if (t.matches("[data-skip]")) show(STEPS.length - 1);
-  if (t.matches("[data-finish]")) show(0);
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.matches(".tile")) choose(b.dataset.k);
+  if (b.matches("[data-next]")) at === 5 ? show(0) : show(at + 1);
+  if (b.matches("[data-back]")) show(at - 1);
+  if (b.matches("[data-skip]")) show(5);
+  if (b.matches("[data-dice]")) { const n = Array.from({ length: 2 }, () => SYL[Math.floor(Math.random() * SYL.length)]).join(""); const name = n[0].toUpperCase() + n.slice(1); me.name = name; $("[data-name]").value = name; tag(); say([`${name}! The dice have spoken.`, `${name}? Sure, why not.`, `Hmm, ${name}. I'll grow into it.`]); hop(); }
 });
-document.addEventListener("input", (e) => { if (e.target.matches("[data-name]")) { me.name = e.target.value.trim(); document.querySelectorAll(".pick").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.k === me.name))); } });
-$("[data-steps]").innerHTML = ["Hello", "Eyes", "Outfit", "Personality", "Name", "Ready"].map((s, i) => `<button data-jump="${i}">${i + 1}. ${s}</button>`).join("");
-$("[data-steps]").addEventListener("click", (e) => { const b = e.target.closest("[data-jump]"); if (b) show(+b.dataset.jump); });
-window.__show = show; window.__me = me; window.__setEyes = setEyes;
-show(0, true);
+$("#big").addEventListener("click", () => { hop(); say([POKE[me.mood][Math.min(pokes++, 4)]]); });
+document.addEventListener("input", (e) => { if (e.target.matches("[data-name]")) { me.name = e.target.value.trim(); tag(); resetIdle(); $("[data-grid]").querySelectorAll(".tile").forEach((t) => t.setAttribute("aria-checked", String(t.dataset.k === (me.name || "Kai")))); } });
+window.__show = show; window.__me = me; window.__choose = choose;
+tag(); show(0);
 </script>
 </body>
 </html>
