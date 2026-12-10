@@ -88,6 +88,7 @@ function show(i: number): void {
     $("show").classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-done", step === "done");
+    document.body.classList.toggle("tour", at >= STEPS.indexOf("pin"));
     $("next").textContent = msg(BUTTON[step]);
     $("back").hidden = at === 0 || step === "done";
     if (step === "done") $("done-lead").textContent = msg("tourSetLead", kaiName());

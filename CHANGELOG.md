@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.346
+
+### Changed
+- Welcome page: the Kai designer steps (hello, look, mood, name) are back to their earlier size;
+  Pin me and the steps after it keep the larger style.
+
 ## 0.11.345
 
 ### Changed
