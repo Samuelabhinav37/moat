@@ -77,7 +77,7 @@ button { cursor: pointer; }
 .chart-head b { font: 300 40px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .chart-head span { color: var(--quiet); }
 .plot { position: relative; height: 380px; margin-top: 40px; }
-.sheet .plot { height: 250px; margin-top: 12px; }
+.sheet .plot { height: 300px; margin-top: 8px; }
 .bars { position: absolute; inset: 34px 0 0 0; display: flex; align-items: flex-end; gap: 8px; }
 .many { gap: 4px; }
 .cbar { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px; }
@@ -118,7 +118,7 @@ button { cursor: pointer; }
 .list { margin-top: 56px; }
 .list h2 { font: 500 13px/1 var(--sans); color: var(--quiet); margin-bottom: 8px; }
 .list button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
-.list button b { margin-left: auto; font-weight: 400; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.list button b { margin-left: auto; padding-right: 12px; font-weight: 400; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .logo-img { width: 22px; height: 22px; border-radius: 6px; flex: none; background: var(--fill); object-fit: contain; }
 .list button:hover { padding-left: 4px; transition: padding .25s var(--ease); }
 .list .empty { color: var(--quiet); padding: 12px 0; }
@@ -136,6 +136,8 @@ button { cursor: pointer; }
 .closebtn:hover { transform: rotate(90deg); }
 .siteicon { display: block; width: 52px; height: 52px; border-radius: 14px; object-fit: contain; background: var(--paper); padding: 8px; box-shadow: 0 0 0 1px var(--line); }
 .side h1 { font-size: 52px; }
+.page > div:first-child { display: flex; flex-direction: column; }
+.plot.fill { flex: 1; min-height: 380px; margin-top: 0; }
 .stat { margin-top: 28px; }
 .stat b { display: block; font: 300 40px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .stat span { display: block; margin-top: 6px; color: var(--quiet); font-size: 14px; }
@@ -202,10 +204,9 @@ button { cursor: pointer; }
           <div class="sheet-in">
             <div class="reveal">
               <h2 class="title" data-title>Ads this week</h2>
-              <div class="chart-head" data-head></div>
               <div class="plot" data-plot></div>
               <div class="axis" data-axis></div>
-              <div class="list"><h2><span data-sites-h>Sites</span><span data-sites-n></span></h2><div class="scrolly" data-sites></div></div>
+              <div class="list"><h2 data-sites-h>Sites</h2><div class="scrolly" data-sites></div></div>
             </div>
             <div class="kinds reveal" role="listbox" aria-label="What Moat stopped">
               <button class="kind" role="option" aria-selected="true" data-kind="ads"><span>Ads</span><b>1,378</b></button>
@@ -231,12 +232,12 @@ button { cursor: pointer; }
       <nav class="tabs" data-tabs><button data-t="Ads">Ads</button><button data-t="Trackers" aria-current="page">Trackers</button><button data-t="Pop-ups">Pop-ups</button><button data-t="Scam sites">Scam sites</button><i aria-hidden="true"></i></nav>
       <div class="page">
         <div>
-          <div class="plot" data-plot2 style="margin-top:8px"></div>
+          <div class="plot fill" data-plot2></div>
           <div class="axis week" data-axis2></div>
         </div>
         <div class="side">
           <h1 data-fade data-kname>Trackers</h1>
-          <p class="stat" data-fade><b data-knum>672</b><span>Blocked this week</span></p>
+          <p class="stat inline" data-fade><b data-knum>672</b><span>this week</span></p>
           <div class="rows"><div class="row"><span data-kswitch>Block trackers</span><button class="sw" role="switch" aria-checked="true"></button></div></div>
           <div class="list"><h2>Sites</h2><div class="scrolly" data-ksites></div></div>
         </div>
@@ -254,12 +255,12 @@ button { cursor: pointer; }
       </header>
       <div class="page">
         <div>
-          <div class="plot" data-plot3 style="margin-top:8px"></div>
+          <div class="plot fill" data-plot3></div>
           <div class="axis week" data-axis3></div>
         </div>
         <div class="side">
           <div class="site-name"><img class="siteicon" data-sicon alt=""><h1 data-sname>Google</h1></div>
-          <p class="stat inline"><b data-snum>312</b><span>Blocked this week</span></p>
+          <p class="stat inline"><b data-snum>312</b><span>this week</span></p>
           <div class="rows"><div class="row"><span data-sswitch>Block ads on Google</span><button class="sw" role="switch" aria-checked="true"></button></div></div>
         </div>
       </div>
@@ -382,15 +383,13 @@ function paintHome() {
   const vals = d.days.map((v) => Math.round(v * k[2] + (kind === "scam" && v % 3 === 0 ? 1 : 0)));
   chart($("[data-plot]"), $("[data-axis]"), vals, (i, v) => {
     const when = period === "today" ? dayLabel(i, 24) : (period === "week" ? ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][i] : dayLabel(i, vals.length));
-    $("[data-head]").replaceChildren(Object.assign(document.createElement("b"), { textContent: v.toLocaleString() }), Object.assign(document.createElement("span"), { textContent: when }));
     // the sites behind the picked bar
     $("[data-sites-h]").textContent = "Sites";
     const list = sitesFor(v, i);
-    $("[data-sites-n]").textContent = list.length > 5 ? list.length + " sites" : "";
     renderSites($("[data-sites]"), list);
   });
   $(".open-link").firstChild.textContent = "Open " + k[0];
-  $("[data-title]").textContent = k[0] + " " + { today: "today", week: "this week", month: "this month" }[period];
+  $("[data-title]").textContent = { today: "Today", week: "This week", month: "This month" }[period];
   const seg = $("[data-period]"); placeUnder(seg, $('[aria-checked="true"]', seg), $("i", seg));
 }
 document.addEventListener("click", (e) => {
