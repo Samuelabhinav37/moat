@@ -130,3 +130,9 @@ jobs:
               --title "live: daily lists need review" \
               --body "Today's security or ad lists changed more than the unattended limits allow (see the workflow log for which list and why). Nothing was published, and nothing here is signed. Look at the diff; merge to publish it (sign-live.yml signs it after the merge), or close to keep the current lists."
           fi
+
+      # Last, whatever happened above: a stuck pipeline fails this run, and
+      # GitHub emails the owner (nothing published 18 Nov - 10 Dec 2026).
+      - name: Check the published lists are fresh
+        if: always()
+        run: node scripts/check-live-freshness.mjs 48
