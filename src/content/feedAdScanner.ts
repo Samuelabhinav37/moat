@@ -51,7 +51,8 @@ function ensureStyle(): void {
   if (document.getElementById(STYLE_ELEMENT_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ELEMENT_ID;
-  style.textContent = `.${HIDE_CLASS}{display:none!important}`;
+  // Reddit marks its promoted posts by element name: no label needed.
+  style.textContent = `.${HIDE_CLASS},shreddit-ad-post,shreddit-comments-page-ad{display:none!important}`;
   document.documentElement.append(style);
 }
 

@@ -125,7 +125,7 @@ describe("getSettings", () => {
       customCosmeticRules: {},
       customGrayscaleRules: {},
       grayscaleUnblockableAds: true,
-      aggressiveFeedAdRemoval: false,
+      aggressiveFeedAdRemoval: true,
       cookieBannerAutoReject: true,
       cnameUncloaking: false,
       syncEnabled: false,
@@ -152,6 +152,15 @@ describe("runMigrations", () => {
     await setSettings({ blockThirdPartyCookies: true });
     await runMigrations();
     expect((await getSettings()).blockThirdPartyCookies).toBe(false);
+  });
+
+  it("turns Hide sponsored posts on once, and an owner's later off sticks", async () => {
+    await setSettings({ aggressiveFeedAdRemoval: false });
+    await runMigrations();
+    expect((await getSettings()).aggressiveFeedAdRemoval).toBe(true);
+    await setSettings({ aggressiveFeedAdRemoval: false });
+    await runMigrations();
+    expect((await getSettings()).aggressiveFeedAdRemoval).toBe(false);
   });
 
   it("runs once: turning the browser-wide block back on afterwards sticks", async () => {

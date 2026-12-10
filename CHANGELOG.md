@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.350
+
+### Changed
+- Hide sponsored posts is on for everyone (it was opt-in), and now also covers Facebook, X and Reddit besides
+  Instagram, LinkedIn and YouTube. Reddit's promoted posts checked live: 4 shown without Moat, 0 with it.
+
 ## 0.11.349
 
 ### Added

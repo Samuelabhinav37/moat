@@ -216,6 +216,11 @@ export async function runMigrations(): Promise<void> {
     await mutateSettings((current) => (current.blockThirdPartyCookies ? { blockThirdPartyCookies: false } : null));
     done.browserWideCookies = true;
   }
+  // 0.11.350: "Hide sponsored posts" became on by default (it was opt-in).
+  if (!done.feedAdsOn) {
+    await mutateSettings((current) => (current.aggressiveFeedAdRemoval ? null : { aggressiveFeedAdRemoval: true }));
+    done.feedAdsOn = true;
+  }
   await browser.storage.local.set({ [MIGRATIONS_KEY]: done });
 }
 

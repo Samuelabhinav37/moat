@@ -82,6 +82,13 @@ describe("findAdContainer", () => {
     expect(findAdContainer(label)?.getAttribute("data-urn")).toBe("urn:li:activity:123");
   });
 
+  it("finds a Reddit promoted post and a Facebook feed post", () => {
+    document.body.innerHTML = `<shreddit-ad-post><span id="r">Promoted</span></shreddit-ad-post>
+      <div aria-posinset="3"><div><span id="f">Sponsored</span></div></div>`;
+    expect(findAdContainer(document.getElementById("r")!)?.tagName.toLowerCase()).toBe("shreddit-ad-post");
+    expect(findAdContainer(document.getElementById("f")!)?.getAttribute("aria-posinset")).toBe("3");
+  });
+
   it("returns null when no known container ancestor exists", () => {
     document.body.innerHTML = `<div><span id="label">Sponsored</span></div>`;
     const label = document.getElementById("label")!;

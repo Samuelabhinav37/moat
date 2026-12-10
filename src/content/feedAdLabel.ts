@@ -44,6 +44,10 @@ const AD_CONTAINER_SELECTOR = [
   '[role="listitem"]',
   "[data-urn]",
   ".feed-shared-update-v2",
+  // Reddit's promoted posts, Facebook's feed posts.
+  "shreddit-ad-post",
+  "shreddit-post",
+  "[aria-posinset]",
 ].join(",");
 
 /** The element to hide for a label found on `labelHost`, or null if no

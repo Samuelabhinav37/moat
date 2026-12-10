@@ -187,14 +187,18 @@ function baseManifest() {
         run_at: "document_idle",
       },
       {
-        // Scoped to Instagram + LinkedIn + YouTube -- see
-        // content/feedAdScanner.ts. No-ops immediately unless "Aggressively
-        // remove sponsored posts" is on (off by default).
+        // Scoped to the feeds that show sponsored posts -- see
+        // content/feedAdScanner.ts. "Hide sponsored posts" is on by default
+        // since 0.11.350.
         matches: [
           "*://www.instagram.com/*",
           "*://www.linkedin.com/*",
           "*://www.youtube.com/*",
           "*://m.youtube.com/*",
+          "*://www.facebook.com/*",
+          "*://x.com/*",
+          "*://twitter.com/*",
+          "*://www.reddit.com/*",
         ],
         js: ["feed-ad-scanner.js"],
         run_at: "document_idle",

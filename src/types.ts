@@ -215,7 +215,7 @@ export const DEFAULT_SETTINGS: Settings = {
   customCosmeticRules: {},
   customGrayscaleRules: {},
   grayscaleUnblockableAds: true,
-  aggressiveFeedAdRemoval: false,
+  aggressiveFeedAdRemoval: true,
   cookieBannerAutoReject: true,
   cnameUncloaking: false,
   syncEnabled: false,
