@@ -245,7 +245,7 @@ button { cursor: pointer; }
           <div class="axis week" data-axis2></div>
         </div>
         <div class="side">
-          <div class="site-name"><span class="siteicon kindicon" data-kicon></span><h1 data-fade data-kname>Trackers</h1></div>
+          <h1 data-fade data-kname>Trackers</h1>
           <p class="stat inline" data-fade><b data-knum>672</b><span>this week</span></p>
           <div class="rows"><div class="row"><span data-kswitch>Block trackers</span><button class="sw" role="switch" aria-checked="true"></button></div></div>
           <div class="list"><h2>Sites</h2><div class="scrolly" data-ksites></div></div>
@@ -473,7 +473,7 @@ function showKind(t) {
   const name = t.dataset.t, total = KIND_DAYS[name].reduce((a, b) => a + b, 0);
   const els = [$("[data-kname]"), $("[data-knum]")]; els.forEach((el) => el.classList.add("swap"));
   setTimeout(() => {
-    els[0].textContent = name; $("[data-kicon]").innerHTML = `<svg class="ic" viewBox="0 0 24 24">${KIND_ICONS[name]}</svg>`; els[1].textContent = total.toLocaleString(); renderSites($("[data-ksites]"), sitesFor(total));
+    els[0].textContent = name; els[1].textContent = total.toLocaleString(); renderSites($("[data-ksites]"), sitesFor(total));
     $("[data-kswitch]").textContent = name === "Scam sites" ? "Warn me about scam sites" : "Block " + name.toLowerCase();
     els.forEach((el) => el.classList.remove("swap"));
     chart($("[data-plot2]"), $("[data-axis2]"), KIND_DAYS[name]);
