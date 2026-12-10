@@ -591,33 +591,8 @@
 
     <main>
 
-    <div class="notice" id="onboarding-card" hidden>
-      <span data-i18n="popupOnboardingCard"
-        >Moat blocks ads and trackers on every site. If a site breaks, pause Moat there with this site's switch.</span
-      >
-    </div>
 
-    <div class="notice" id="update-notice" hidden>
-      <span
-        ><span id="update-text"></span>
-        <a
-          href="https://samuelabhinav.com/moat/whats-new/"
-          target="_blank"
-          rel="noopener"
-          id="update-changelog-link"
-          data-i18n="popupUpdateLinkText"
-          >See what's new</a
-        ></span
-      >
-    </div>
 
-    <div class="notice" id="budget-notice" hidden>
-      <span
-        ><span data-i18n="popupBudgetNotice"
-          >Some blocking is off. Your browser's limit for blocking extensions is full. </span
-        ><a href="#" id="budget-open-options" data-i18n="popupBudgetNoticeLink">Open Settings</a></span
-      >
-    </div>
 
     <div class="notice" id="internal-page-notice" hidden>
       <span data-i18n="popupInternalPage">Moat doesn't run on browser pages like this one. Open a website to see what it blocks there.</span>
@@ -628,6 +603,8 @@
     <div class="card" id="site-card">
       <!-- Kai is the switch: eyes open while Moat blocks here, closed when it's off. -->
       <button type="button" class="kai-btn" id="kai-toggle" tabindex="-1" aria-hidden="true"><span id="kai-pop"></span></button>
+      <!-- The first time: Kai says the one thing to know. -->
+      <p class="kai-say" id="onboarding-card" hidden data-i18n="idPopupFirstTip">If a site breaks, turn me off there</p>
       <button type="button" class="count-row" id="count-toggle" aria-expanded="false" aria-controls="stats" hidden>
         <span id="headline"><b id="count">0</b></span>
         <svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" /></svg>
@@ -739,6 +716,17 @@
       </details>
     </details>
 
+    <div class="notice" id="budget-notice" hidden>
+      <span
+        ><span data-i18n="idPopupBudget">Some blocking is off</span
+        ><a href="#" id="budget-open-options" data-i18n="popupBudgetNoticeLink">Open Settings</a></span
+      >
+    </div>
+    <!-- After an update: one quiet line at the bottom, gone after this open. -->
+    <div class="pop-foot" id="update-notice" hidden>
+      <span id="update-text"></span>
+      <a href="https://samuelabhinav.com/moat/whats-new/" target="_blank" rel="noopener" id="update-changelog-link" data-i18n="idWhatsNew">What's new</a>
+    </div>
     </main>
 
     <section class="report-panel" id="report-panel" hidden aria-labelledby="rp-title">

@@ -5113,5 +5113,28 @@
         "content": "$1"
       }
     }
+  },
+  "idWhatsNew": {
+    "message": "What's new"
+  },
+  "idPopupFirstTip": {
+    "message": "If a site breaks, turn me off there"
+  },
+  "idPopupOpenSite": {
+    "message": "Open a website"
+  },
+  "idPopupSitesOnly": {
+    "message": "Moat works on sites, not browser pages"
+  },
+  "idPopupUpdated": {
+    "message": "Updated to $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "idPopupBudget": {
+    "message": "Some blocking is off"
   }
 }

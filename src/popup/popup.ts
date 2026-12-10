@@ -67,8 +67,8 @@ async function renderUiNotices(): Promise<void> {
   if (notices.updateAvailable) {
     document.getElementById("update-text")!.textContent = getMessageOrFallback(
       (key, subs) => browser.i18n.getMessage(key, subs),
-      "popupUpdated",
-      `Moat updated to version ${notices.updateVersion}.`,
+      "idPopupUpdated",
+      `Updated to ${notices.updateVersion}`,
       notices.updateVersion
     );
     (document.getElementById("update-changelog-link") as HTMLAnchorElement).href = whatsNewUrl(notices.updateVersion);
@@ -338,10 +338,15 @@ async function render(): Promise<void> {
   if (!status.hostname) {
     // A browser page (new tab, settings, an extension store): nothing to
     // count, pause, hide or report here.
-    siteCard.style.display = "none";
+    // Kai rests and says where Moat works; nothing to press.
+    siteCard.classList.add("is-internal");
     stats.hidden = true;
-    countToggle.hidden = true;
-    document.getElementById("internal-page-notice")!.hidden = false;
+    countToggle.hidden = false;
+    countToggle.disabled = true;
+    document.getElementById("headline")!.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "idPopupOpenSite", "Open a website");
+    hostnameEl.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "idPopupSitesOnly", "Moat works on sites, not browser pages");
+    document.getElementById("site-action")!.hidden = true;
+    kai?.setMood("asleep");
     document.getElementById("start-picker")!.hidden = true;
     return;
   }

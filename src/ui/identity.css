@@ -375,3 +375,51 @@ main.wrap > .head { display: none; }
 .kai.kai-off .kai-face .bar { visibility: hidden; }
 .kai.kai-off .kai-x { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .kai-x, .kai-face .glowing { transition: none; } }
+
+/* ------------------------------------------------- popup: other moments
+   (docs/mockups/editorial-v3/popup-states.html). No grey boxes: a quiet
+   centred line, outlined pills, at most two buttons. */
+.popup-page #internal-page-notice { display: none !important; }
+.popup-page #site-card.is-internal .site-action, .popup-page #site-card.is-internal #site-favicon { display: none; }
+.popup-page #site-card { position: relative; }
+.popup-page .notice { margin-top: 18px; padding: 0; background: none; border: 0; box-shadow: none; color: var(--id-quiet); font-size: 13px; line-height: 1.45; text-align: center; }
+.popup-page .notice a { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+.popup-page #permission-guard-notice { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.popup-page #permission-guard-notice[hidden] { display: none; }
+.popup-page #permission-guard-notice > span { flex-basis: 100%; margin-bottom: 4px; }
+.popup-page #permission-guard-notice a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--id-line); text-decoration: none; font-size: 13px; }
+.popup-page #permission-guard-notice a[hidden] { display: none; }
+/* Kai's first-time tip, a speech bubble beside its head */
+.popup-page .kai-say { position: absolute; top: 2px; left: calc(50% + 46px); z-index: 2; width: 112px; margin: 0; padding: 8px 10px; border-radius: 12px 12px 12px 4px; background: var(--id-ink); color: var(--id-on-ink); font-size: 12px; line-height: 1.35; text-align: left; animation: kaiSay .5s var(--id-ease) .6s both; }
+.popup-page .kai-say[hidden] { display: none; }
+@keyframes kaiSay { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+/* After an update: a quiet line at the very bottom */
+.popup-page .pop-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--id-line); color: var(--id-quiet); font-size: 12px; }
+.popup-page .pop-foot[hidden] { display: none; }
+.popup-page .pop-foot a { color: var(--id-ink); text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+/* Check-in: a question and three pills */
+.popup-page .checkin { margin-top: 20px; padding: 20px 0 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; text-align: center; }
+.popup-page .ck-q { margin: 0; font: 300 20px/1.2 var(--id-sans); letter-spacing: -.02em; color: var(--id-ink); }
+.popup-page .ck-answers { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+.popup-page .ck-answers button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1 var(--id-sans); }
+.popup-page .ck-answers button[aria-pressed="true"] { box-shadow: none; }
+.popup-page .ck-more { margin-top: 14px; }
+.popup-page #ck-note { width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--id-fill); color: var(--id-ink); font: 13px/1.4 var(--id-sans); resize: none; }
+.popup-page .ck-send { display: inline-flex; align-items: center; width: auto; height: 36px; margin-top: 10px; padding: 0 18px; border: 0; border-radius: 99px; font: 400 13px/1 var(--id-sans); }
+.popup-page .ck-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 12px; font-size: 12px; }
+.popup-page .ck-links a, .popup-page .ck-links button { padding: 0; border: 0; background: none; color: var(--id-quiet); font: inherit; text-decoration: none; }
+.popup-page .ck-links a:hover, .popup-page .ck-links button:hover { color: var(--id-ink); }
+.popup-page .ck-thanks { margin: 0; color: var(--id-quiet); font-size: 13px; }
+/* Something not right?: plain rows, no icon tiles */
+.popup-page .actions .tile { display: none; }
+.popup-page .actions .act { min-height: 46px; padding: 0 2px; border-bottom: 1px solid var(--id-line); font-weight: 400; font-size: 14px; }
+.popup-page .actions .act:last-child { border-bottom: 0; }
+.popup-page .actions .act:hover { background: none; }
+.popup-page .actions > .act::after { content: "›"; margin-left: auto; color: var(--id-quiet); }
+.popup-page:has(#site-card.is-internal) #more-actions { display: none; }
+.popup-page #budget-notice { display: block; margin-top: 16px; font-size: 12px; }
+.popup-page .act-more > summary .chev { display: none; }
+.popup-page .act-more > summary, .popup-page .act-more > summary span { color: var(--id-ink); }
+.popup-page .act-more > summary::after { content: "›"; margin-left: auto; color: var(--id-quiet); transition: transform .2s; }
+.popup-page .act-more[open] > summary::after { transform: rotate(90deg); }
+.popup-page #budget-notice a { margin-left: 6px; }

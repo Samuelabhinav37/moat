@@ -4801,5 +4801,28 @@
         "content": "$1"
       }
     }
+  },
+  "idWhatsNew": {
+    "message": "Nouveautés"
+  },
+  "idPopupFirstTip": {
+    "message": "Si un site plante, éteins-moi là"
+  },
+  "idPopupOpenSite": {
+    "message": "Ouvre un site"
+  },
+  "idPopupSitesOnly": {
+    "message": "Moat agit sur les sites, pas sur les pages du navigateur"
+  },
+  "idPopupUpdated": {
+    "message": "Mis à jour en $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "idPopupBudget": {
+    "message": "Une partie du blocage est désactivée"
   }
 }

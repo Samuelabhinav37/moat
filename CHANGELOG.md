@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.339
+
+### Changed
+- **The popup's other moments match the new look.** On a browser page Kai rests and says "Open a
+  website". After an update, one quiet line at the bottom. The first time, Kai gives its one tip in a
+  speech bubble. Camera and location requests, the check-in and "Some blocking is off" drop their grey
+  boxes, and "Something not right?" is plain rows.
+
 ## 0.11.338
 
 ### Added
