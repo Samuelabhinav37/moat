@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCookieblockRules, COOKIEBLOCK_ALLOW_PRIORITY, COOKIEBLOCK_STRIP_PRIORITY } from "./cookieblockRules.mjs";
-import { SAME_COMPANY_PRIORITY } from "./sameCompanyRules.mjs";
+import { QUICK_FIX_PRIORITY } from "../../src/shared/rulePriorities.ts";
+const SAME_COMPANY_PRIORITY = QUICK_FIX_PRIORITY - 1;
 
 const categories = {
   "sentry-cdn.com": "utilities", "sentry.io": "utilities", "akamaihd.net": "hosting", "intercom.io": "customer_interaction",
@@ -42,7 +43,7 @@ describe("buildCookieblockRules", () => {
     expect(parts).toEqual(["y.akamaihd.net"]);
   });
 
-  it("allows, then strips cookies one priority higher, below the same-company allow", () => {
+  it("allows, then strips cookies one priority higher, below the old same-company band", () => {
     const { rules } = buildCookieblockRules(["a.akamaihd.net"], new Set(), categoryOf, 7);
     expect(rules.map((r) => [r.id, r.action.type, r.priority])).toEqual([
       [7, "allow", COOKIEBLOCK_ALLOW_PRIORITY],

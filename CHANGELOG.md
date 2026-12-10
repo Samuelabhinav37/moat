@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.351
+
+### Changed
+- Trackers are blocked on their own company's sites too. The same-company exemption (2,418 tracker hosts
+  allowed on 250 companies' sites) is gone.
+
 ## 0.11.350
 
 ### Changed

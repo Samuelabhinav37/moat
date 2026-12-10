@@ -23,7 +23,6 @@ import { buildTrackerCookieRules } from "./lib/trackerCookieRules.mjs";
 import { buildPbTrackerRules } from "./lib/pbTrackerRules.mjs";
 import { buildLinkSkipRules, withoutSharedLinkBlocks } from "./lib/linkRules.mjs";
 import { AD_PAGES_GROUP, buildAdPageRules, isAdPageSource } from "./lib/adPageRules.mjs";
-import { buildSameCompanyRules } from "./lib/sameCompanyRules.mjs";
 import { buildCookieblockRules } from "./lib/cookieblockRules.mjs";
 import { GPC_SITE_FIXES } from "../src/shared/gpcSiteFixes.ts";
 import { plainBlockedDomains, isBlockedByDomainChain } from "./lib/blockedDomains.mjs";
@@ -840,28 +839,11 @@ console.log(
     Object.entries(pbTrackers.skipped).map(([why, list]) => `${list.length} ${why}`).join(", ")
 );
 
-// Trackers aren't blocked on their own company's sites (scripts/lib/sameCompanyRules.mjs).
-// In the "trackers" group, so it only applies while those lists are on.
+// Hosts the tracker lists block outright (cookieblock below picks from them).
+// The same-company exemption that used these was removed in 0.11.351: Moat
+// blocks a tracker on its own company's sites too (strict blocking plan).
 const rulesOf = (groups) => manifestEntries.filter((entry) => groups.includes(entry.group)).map((entry) => JSON.parse(readFileSync(join(outDir, entry.file), "utf8")));
 const trackerHosts = new Set(rulesOf(["trackers"]).flatMap((rules) => [...plainBlockedDomains(rules, { allowResourceTypes: true, allowThirdParty: true })]));
-// Every host an ad rule names, whole or one path of it.
-const adHosts = new Set(
-  rulesOf(["ads", "oisd"]).flatMap((rules) =>
-    rules.filter((rule) => rule.action.type === "block").flatMap((rule) => [...(rule.condition.requestDomains ?? []), extractRuleDomain(rule.condition.urlFilter)].filter(Boolean))
-  )
-);
-const sameCompanyRules = buildSameCompanyRules(trackerHosts, adHosts, privacyBadger.entities, psl);
-writeFileSync(join(outDir, "ruleset_same-company.json"), JSON.stringify(sameCompanyRules));
-manifestEntries.push({
-  id: "ruleset_same-company",
-  group: "trackers",
-  category: "ads",
-  name: "Moat: trackers on their own company's sites",
-  enabled: true,
-  file: "ruleset_same-company.json",
-  ruleCount: sameCompanyRules.length,
-});
-console.log(`Same-company allows: ${sameCompanyRules.reduce((n, rule) => n + rule.condition.requestDomains.length, 0)} tracker hosts across ${sameCompanyRules.length} companies`);
 
 // What sites need loads without cookies instead of being blocked
 // (scripts/lib/cookieblockRules.mjs). In the "tracker-cookies" group: with

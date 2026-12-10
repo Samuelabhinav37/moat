@@ -18,7 +18,9 @@
 // the security lists. Left blocked: hosts an ad rule names and hosts named
 // like ad servers; a site's own hosts (third-party only); the page itself.
 import { isBlockedByDomainChain } from "./blockedDomains.mjs";
-import { SAME_COMPANY_PRIORITY } from "./sameCompanyRules.mjs";
+import { QUICK_FIX_PRIORITY } from "../../src/shared/rulePriorities.ts";
+// The band the removed same-company exemption used (0.11.351), kept so these priorities don't move.
+const SAME_COMPANY_PRIORITY = QUICK_FIX_PRIORITY - 1;
 
 export const COOKIEBLOCK_ALLOW_PRIORITY = SAME_COMPANY_PRIORITY - 2;
 export const COOKIEBLOCK_STRIP_PRIORITY = SAME_COMPANY_PRIORITY - 1;

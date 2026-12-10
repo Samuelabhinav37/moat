@@ -179,7 +179,7 @@ export function buildPauseRule(disabledSites: string[]): DeclarativeNetRequest.R
 
 /** "Fix this site" step 3: the site's pages load everything, like a pause
  * for requests only. Just above the quick fixes and the cookie and
- * same-company allowances, below the lookalike warning, Never block, a
+ * cookieblock allowances, below the lookalike warning, Never block, a
  * pause and the security lists. Null when no site is at that step. */
 export function buildSiteFixRule(sites: string[]): DeclarativeNetRequest.Rule | null {
   const valid = [...new Set(filterValidDomains(sites))];
