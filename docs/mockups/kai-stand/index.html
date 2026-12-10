@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Kai on a stand (mockup)</title>
+<link rel="stylesheet" href="../../../src/ui/kai/kai.css">
+<script src="../../../src/ui/kai/kaiLife.js"></script>
+<style>
+:root{--bg:#141517;--ink:#f2f3f5;--quiet:#8b8e95;--line:#26282c;--fill:#1f2125;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0b0b0c;color:var(--ink);font:14px/1.45 var(--sans);padding:40px 48px 120px}
+h1{font:300 32px var(--sans);margin:0 0 6px}.lede{color:var(--quiet);margin:0 0 12px;max-width:860px}
+h2{font:400 20px var(--sans);margin:56px 0 4px}.d{color:var(--quiet);margin:0 0 18px;max-width:860px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.cap{font-size:12px;color:var(--quiet);margin:8px 0 0;text-align:center}
+ul.src{color:var(--quiet);margin:0 0 8px;padding-left:18px;max-width:860px}ul.src li{margin:3px 0}
+
+/* ---- the figure: stand + floating Kai + contact shadow ---- */
+.fig{--w:200px;position:relative;width:var(--w);height:calc(var(--w)*.86);flex:none}
+.fig .stand{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--w)*.42)}
+.fig .stand svg{display:block;width:100%;height:100%}
+/* shadow sits on the stand's top surface, Kai floats over it */
+.fig .shadow{position:absolute;left:50%;bottom:calc(var(--w)*.2);width:calc(var(--w)*.26);height:calc(var(--w)*.06);margin-left:calc(var(--w)*-.13);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0));animation:shade 4.2s ease-in-out infinite}
+.fig .hover{position:absolute;left:50%;bottom:calc(var(--w)*.3);width:calc(var(--w)*.34);height:calc(var(--w)*.4);margin-left:calc(var(--w)*-.17);animation:bob 4.2s ease-in-out infinite}
+.fig .hover .kai-slot{width:100%;height:100%}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--w)*-.055))}}
+@keyframes shade{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.74);opacity:.5}}
+/* off: Kai lands and sleeps, the stand fades */
+.fig.off .hover{animation:none;bottom:calc(var(--w)*.215)}.fig.off .shadow{animation:none;transform:scale(1.05);opacity:1}
+.fig.off .stand{filter:grayscale(1) brightness(.6)}
+.fig .glow{position:absolute;inset:auto 0 calc(var(--w)*.14) 0;height:calc(var(--w)*.3);background:radial-gradient(50% 60% at 50% 70%,var(--glow,transparent),transparent 70%);pointer-events:none}
+.fig.off .glow{display:none}
+/* fireflies for night garden */
+.fly{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 6px 2px rgba(255,220,120,.6);animation:fly 5s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0);opacity:.2}50%{transform:translate(6px,-10px);opacity:1}}
+.fig.off .fly{display:none}
+@media (prefers-reduced-motion:reduce){.fig .hover,.fig .shadow,.fly{animation:none}}
+
+/* popup frame */
+.pop{width:320px;height:400px;background:var(--bg);border-radius:12px;box-shadow:0 0 0 1px #24262a;overflow:hidden;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 18px;font-weight:600;flex:none}.hd .b{display:flex;align-items:center;gap:8px}.hd .b i{width:20px;height:20px;border-radius:6px;background:#fff}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.big{font:300 25px/1.1 var(--sans);margin:8px 0 0}.host{color:var(--quiet);margin-top:3px}
+.pill{height:38px;padding:0 22px;border-radius:99px;border:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #3a3c41;font:15px var(--sans);margin-top:14px}.pill.solid{background:#eef0f3;color:#111;box-shadow:none}
+.foot{flex:none;margin:0 18px;border-top:1px solid var(--line);height:52px;display:flex;align-items:center;justify-content:center;color:var(--quiet);font-size:13px;gap:10px}
+.link{color:var(--ink);text-decoration:underline;text-decoration-color:#4a4c52;text-underline-offset:3px}
+
+/* welcome step, same layout as today's designer */
+.welcome{width:1200px;height:680px;background:var(--bg);border-radius:14px;box-shadow:0 0 0 1px #24262a;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 90px}
+.welcome .top{position:absolute;left:28px;top:22px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:18px}.welcome .top i{width:26px;height:26px;border-radius:7px;background:#fff}
+.welcome .skip{position:absolute;right:24px;top:18px;height:38px;padding:0 18px;border-radius:99px;box-shadow:inset 0 0 0 1px #3a3c41;display:grid;place-items:center}
+.prog{display:flex;gap:6px;margin-bottom:28px}.prog i{width:20px;height:2px;background:#3a3c41}.prog i.on{background:var(--ink)}
+.welcome h3{font:300 44px/1.1 var(--sans);margin:0}.welcome .lead{color:var(--quiet);margin:10px 0 28px}
+.picks{display:grid;grid-template-columns:repeat(2,140px);gap:12px 20px;margin-bottom:34px}.picks span{color:var(--quiet);font-size:15px}.picks span.on{color:var(--ink);font-weight:500}.picks span.on:before{content:"— ";}
+.welcome .right{display:flex;flex-direction:column;align-items:center}.welcome .say{background:#24262a;border-radius:12px;padding:8px 14px;margin-bottom:10px}
+.welcome .nm{margin-top:14px;font-weight:500}.welcome .sub{color:var(--quiet);font-size:13px}
+
+/* settings page */
+.settings{width:900px;background:#141517;border-radius:14px;box-shadow:0 0 0 1px #24262a;padding:36px 60px 40px;display:grid;grid-template-columns:260px 1fr;gap:50px;align-items:center}
+.settings h3{font:300 34px var(--sans);margin:0 0 18px;grid-column:1/-1}
+.rows{border-top:1px solid var(--line)}.rows .it{display:flex;justify-content:space-between;align-items:center;height:56px;border-bottom:1px solid var(--line)}.rows .v{color:var(--quiet)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 0 14px;border-bottom:1px solid var(--line)}.chips span{height:32px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px #3a3c41;display:grid;place-items:center;color:var(--quiet);font-size:13px}.chips span.on{background:#eef0f3;color:#111;box-shadow:none}
+</style></head><body>
+<h1>Kai on a stand</h1>
+<p class="lead">Mockup. Kai floats a little above a small figurine stand, with a soft shadow on the stand that shrinks as Kai rises. When Moat is off here, Kai lands on the stand and sleeps, and the stand fades to grey. You pick the stand when you set Moat up, and change the stand or the look later in Settings.</p>
+<p class="lead" style="margin-top:14px">What this is built from:</p>
+<ul class="src">
+<li>Figure stands: a figure posed on a round 80 mm base, or lifted on a clear rod so it seems to hover (Good Smile Nendoroid bases and clear stands).</li>
+<li>Game companions resting on a small round patch of world, like a creature asleep on its island.</li>
+<li>The classic hover cue: a soft contact shadow that shrinks and fades as the character rises, so it reads as floating, not stuck on.</li>
+<li>Motion stays slow (one bob every 4 seconds) and stops for people who turn on reduced motion.</li>
+</ul>
+
+<h2>1 · The stands, Kai floating</h2>
+<p class="d">Six stands. Plain is a clear acrylic disc for people who want it quiet. Each pair: on, then off here.</p>
+<div class="row" id="stands"></div>
+
+<h2>2 · In the popup</h2>
+<p class="d">Same one-size frame as the gentle popup mockup.</p>
+<div class="row" id="pops"></div>
+
+<h2>3 · Set-up: a new step after "Pick my look"</h2>
+<p class="d">Same layout as the designer you approved: plain-text picks on the left, Kai big on the right. The progress bar gains one step.</p>
+<div id="welcome"></div>
+
+<h2>4 · Settings: a Kai page</h2>
+<p class="d">New entry in Settings. Change the look, the stand, the mood and the name any time. Kai on the left shows the change as you pick.</p>
+<div id="settings"></div>
+
+<template id="s-meadow"><svg viewBox="0 0 200 84"><defs><linearGradient id="g-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c46f"/><stop offset="1" stop-color="#4f8f46"/></linearGradient></defs>
+<path d="M14 46v10c0 13 38 24 86 24s86-11 86-24V46z" fill="#2b2d31"/><path d="M14 52c0 13 38 24 86 24s86-11 86-24" fill="none" stroke="#3a3d42" stroke-width="1"/><ellipse cx="100" cy="46" rx="86" ry="24" fill="#3a3c41"/><ellipse cx="100" cy="42" rx="82" ry="21" fill="url(#g-m)"/>
+<g><rect x="38" y="16" width="4" height="18" rx="2" fill="#6b4f36"/><circle cx="40" cy="13" r="12" fill="#3f7a3a"/><circle cx="33" cy="20" r="8" fill="#468440"/><circle cx="47" cy="20" r="8" fill="#468440"/><circle cx="36" cy="10" r="4" fill="#5c9a50"/></g>
+<g><rect x="157" y="20" width="3.5" height="14" rx="2" fill="#6b4f36"/><circle cx="159" cy="17" r="9" fill="#4a8a42"/><circle cx="153" cy="22" r="6" fill="#4f9046"/><circle cx="165" cy="22" r="6" fill="#4f9046"/></g>
+<g stroke="#2f6a2c" stroke-width="1.6" stroke-linecap="round"><path d="M64 50l-2-6M66 50l1-7M68 50l3-5M132 54l-2-6M134 54l1-7M136 54l3-5"/></g>
+<g fill="#f4f1e6"><circle cx="58" cy="40" r="2"/><circle cx="142" cy="44" r="2"/><circle cx="120" cy="56" r="1.6"/><circle cx="76" cy="58" r="1.6"/></g><g fill="#f3c6d6"><circle cx="150" cy="40" r="1.6"/><circle cx="54" cy="52" r="1.6"/></g><ellipse cx="148" cy="54" rx="6" ry="3.5" fill="#9a9c9f"/></svg></template>
+<template id="s-bonsai"><svg viewBox="0 0 200 84"><path d="M18 48v8c0 12 37 22 82 22s82-10 82-22v-8z" fill="#3b3d42"/><ellipse cx="100" cy="48" rx="82" ry="22" fill="#5c5f66"/><ellipse cx="100" cy="46" rx="78" ry="19" fill="#6c6f76"/>
+<ellipse cx="70" cy="48" rx="22" ry="7" fill="#5f9a52"/><ellipse cx="136" cy="52" rx="16" ry="5" fill="#5f9a52"/>
+<path d="M152 44c-3-9 5-14 0-26" stroke="#5a4330" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#4d8b45"><ellipse cx="146" cy="17" rx="16" ry="7"/><ellipse cx="163" cy="25" rx="11" ry="5"/><ellipse cx="141" cy="27" rx="8" ry="4"/></g>
+<ellipse cx="50" cy="54" rx="7" ry="4" fill="#8a8d92"/><ellipse cx="60" cy="57" rx="4" ry="2.5" fill="#9a9da2"/></svg></template>
+<template id="s-island"><svg viewBox="0 0 200 84"><ellipse cx="100" cy="56" rx="92" ry="25" fill="#1f3c55"/><ellipse cx="100" cy="54" rx="88" ry="22" fill="#2f5f86"/>
+<g stroke="#8fc3e8" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round"><path d="M22 58q6-3 12 0M168 62q6-3 12 0M150 70q5-2 10 0"/></g>
+<path d="M44 50c0 10 25 16 56 16s56-6 56-16-25-14-56-14-56 4-56 14z" fill="#b99a6a"/><ellipse cx="100" cy="46" rx="52" ry="12" fill="#6fae5c"/>
+<g><rect x="138" y="20" width="3" height="20" fill="#6b4f36"/><path d="M139.5 4l11 16h-22zM139.5 12l13 18h-26z" fill="#3e7a44"/></g>
+<g stroke="#2f6a2c" stroke-width="1.5" stroke-linecap="round"><path d="M64 48l-2-5M66 48l1-6M120 50l-1-5M122 50l2-5"/></g></svg></template>
+<template id="s-night"><svg viewBox="0 0 200 84"><path d="M14 46v10c0 13 38 24 86 24s86-11 86-24V46z" fill="#1c1f2b"/><ellipse cx="100" cy="46" rx="86" ry="24" fill="#2a2e3d"/><ellipse cx="100" cy="42" rx="82" ry="21" fill="#2f4a3c"/>
+<g fill="#24392f"><circle cx="42" cy="16" r="12"/><circle cx="34" cy="22" r="8"/><circle cx="50" cy="22" r="8"/><circle cx="160" cy="20" r="9"/></g><rect x="40" y="20" width="4" height="16" rx="2" fill="#3b2f26"/><rect x="158" y="24" width="3.5" height="12" rx="2" fill="#3b2f26"/>
+<g><rect x="128" y="34" width="2" height="16" fill="#555a66"/><rect x="124.5" y="28" width="9" height="8" rx="2" fill="#ffe2a0" opacity=".95"/></g>
+<g fill="#cfe3ff" opacity=".7"><circle cx="66" cy="50" r="1.4"/><circle cx="110" cy="58" r="1.2"/></g></svg></template>
+<template id="s-snow"><svg viewBox="0 0 200 84"><path d="M14 46v10c0 13 38 24 86 24s86-11 86-24V46z" fill="#4a3a2e"/><ellipse cx="100" cy="46" rx="86" ry="24" fill="#5b4838"/><ellipse cx="100" cy="42" rx="82" ry="21" fill="#eef3f7"/>
+<g><rect x="40" y="22" width="3" height="14" fill="#5a4330"/><path d="M41.5 4l11 18h-22zM41.5 12l13 18h-26z" fill="#2f5e48"/><path d="M41.5 4l5 7h-10z" fill="#fff"/></g>
+<g><rect x="158" y="26" width="3" height="10" fill="#5a4330"/><path d="M159.5 12l9 14h-18z" fill="#2f5e48"/><path d="M159.5 12l4 6h-8z" fill="#fff"/></g>
+<g fill="#dfe8ef"><ellipse cx="70" cy="52" rx="10" ry="3"/><ellipse cx="132" cy="54" rx="8" ry="2.5"/></g></svg></template>
+<template id="s-plain"><svg viewBox="0 0 200 84"><defs><linearGradient id="g-p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".05"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".18"/><stop offset="1" stop-color="#ffffff" stop-opacity=".05"/></linearGradient></defs>
+<path d="M22 46v8c0 12 35 21 78 21s78-9 78-21v-8z" fill="url(#g-p)" stroke="#ffffff" stroke-opacity=".18"/><ellipse cx="100" cy="46" rx="78" ry="20" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".28"/><path d="M40 40q60-14 120 0" stroke="#fff" stroke-opacity=".25" fill="none"/></svg></template>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const NAMES = { meadow: "Meadow", bonsai: "Bonsai stone", island: "Little island", night: "Night garden", snow: "Snow", plain: "Plain" };
+const GLOW = { night: "rgba(255,226,160,.16)", island: "rgba(120,190,255,.10)" };
+const flies = (s) => s === "night" ? '<i class="fly" style="left:22%;top:38%"></i><i class="fly" style="left:76%;top:30%;animation-delay:-2s"></i><i class="fly" style="left:62%;top:58%;animation-delay:-3.4s"></i>' : "";
+const fig = (s, { off = false, w = 200 } = {}) => `<div class="fig ${off ? "off" : ""}" style="--w:${w}px;--glow:${GLOW[s] ?? "transparent"}"><div class="stand">${$("#s-" + s).innerHTML}</div><div class="glow"></div><div class="shadow"></div><div class="hover"><div class="kai-slot" data-mood="${off ? "asleep" : "happy"}"></div></div>${flies(s)}</div>`;
+const pop = (s, off) => `<div class="pop"><div class="hd"><span class="b"><i></i>Moat</span><span style="color:var(--quiet)">⚙</span></div><div class="mid">${fig(s, { off, w: 190 })}<p class="big">${off ? "Off here" : "Blocked 7"}</p><p class="host">CNN</p>${off ? '<button class="pill solid">Turn back on</button>' : '<button class="pill">Turn off</button>'}</div><div class="foot">${off ? 'Back on in <span class="link">1 hour</span><span class="link">1 day</span>' : "Something not right?"}</div></div>`;
+
+$("#stands").innerHTML = Object.keys(NAMES).map((s) => `<div><div class="row" style="gap:6px">${fig(s)}${fig(s, { off: true })}</div><p class="cap">${NAMES[s]}</p></div>`).join("");
+$("#pops").innerHTML = `<div>${pop("meadow")}<p class="cap">On</p></div><div>${pop("meadow", true)}<p class="cap">Off here: Kai lands and sleeps</p></div><div>${pop("night")}<p class="cap">Night garden</p></div><div>${pop("plain")}<p class="cap">Plain</p></div>`;
+$("#welcome").innerHTML = `<div class="welcome"><div class="top"><i></i>Moat</div><div class="skip">Skip</div>
+<div><div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Pick my stand</h3><p class="lead">Where I'll wait for you. You can change it later.</p>
+<div class="picks">${Object.entries(NAMES).map(([k, n]) => `<span class="${k === "meadow" ? "on" : ""}">${n}</span>`).join("")}</div><button class="pill solid" style="margin:0;height:44px">Next</button></div>
+<div class="right"><div class="say">Comfy up here.</div>${fig("meadow", { w: 320 })}<p class="nm">Meadow</p><p class="sub">Grass and two little trees</p></div></div>`;
+$("#settings").innerHTML = `<div class="settings"><h3>Kai</h3><div>${fig("meadow", { w: 240 })}</div>
+<div class="rows"><div class="it"><span>Look</span><span class="v">Plain ›</span></div>
+<div class="it" style="border-bottom:0"><span>Stand</span><span class="v">Meadow</span></div><div class="chips">${Object.entries(NAMES).map(([k, n]) => `<span class="${k === "meadow" ? "on" : ""}">${n}</span>`).join("")}</div>
+<div class="it"><span>Mood</span><span class="v">Chatty ›</span></div><div class="it"><span>Name</span><span class="v">Kai ›</span></div></div></div>`;
+
+for (const el of document.querySelectorAll(".kai-slot")) {
+  const k = window.Kai?.(el, { src: "../../../src/ui/characters/", imgWidth: 320, calm: true });
+  k?.setMood(el.dataset.mood);
+}
+</script>
+</body></html>
