@@ -217,7 +217,7 @@ main.wrap > .head { display: none; }
 .topbar.moat-header { position: sticky; top: 0; z-index: 20; display: grid !important; grid-template-columns: 1fr minmax(0, 420px) 1fr; gap: 24px; max-width: none; padding: 14px 32px; background: color-mix(in srgb, var(--id-page) 66%, transparent); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); }
 :root.id-scrolled[data-page="overview"] .topbar.moat-header { background: color-mix(in srgb, var(--id-paper) 66%, transparent); }
 :root[data-page="overview"] main.wrap { max-width: 1120px !important; padding-bottom: 0 !important; }
-.id-hero { display: flex; justify-content: center; align-items: center; gap: 28px; min-height: calc(100vh - 72px); scroll-snap-align: start; }
+.id-hero { display: flex; justify-content: center; align-items: center; gap: 28px; min-height: calc(100vh - 72px); scroll-snap-align: start; box-sizing: border-box; padding-top: 8vh; }
 #id-kai { --kai-w: 112px; margin-top: -48px; }
 .id-home .id-statement { margin: 0; font: 300 76px/1 var(--id-sans); letter-spacing: -.04em; white-space: nowrap; }
 .id-num { display: inline-block; font-variant-numeric: tabular-nums; }
