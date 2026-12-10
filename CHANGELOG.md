@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.336
+
+### Changed
+- **Home in two screens.** The first is the headline and Kai, with Today, This week and This month.
+  Scroll once for a chart of the week (Today shows each hour): tap a bar to see the sites behind
+  that day, and pick Ads, Trackers, Pop-ups or Scam sites beside it. The top bar is frosted glass.
+- Moat now counts blocks per hour for today, and keeps each day's sites by kind, for the chart.
+
 ## 0.11.335
 
 ### Changed

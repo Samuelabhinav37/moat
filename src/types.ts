@@ -775,6 +775,12 @@ export interface UsageSummaryResponse {
   range: number;
   /** Dangerous pages stopped per day over the range, oldest first. */
   dailyDanger: number[];
+  /** Each day's sites by kind (up to 30, most blocks first), oldest first. From 0.11.336. */
+  dailySites: Array<Array<{ hostname: string; kinds: BlockKinds }>>;
+  /** Each day's dangerous pages stopped, by site, oldest first. From 0.11.336. */
+  dailyDangerSites: string[][];
+  /** Today's blocks by kind per local hour, 24 entries. From 0.11.336. */
+  todayHours: BlockKinds[];
   /** Distinct sites with a block this week. */
   weekSiteCount: number;
   /** Sites with the most blocks this week (from 0.11.204 on), most first. */

@@ -131,29 +131,29 @@
               <div>
                 <h1 class="id-statement" id="id-total"></h1>
                 <div class="id-seg" role="radiogroup" aria-label="Range" data-i18n-aria-label="rangeLabel">
+                  <i class="id-seg-pill" aria-hidden="true"></i>
+                  <button type="button" role="radio" aria-checked="false" data-home-range="today" data-i18n="idToday">Today</button>
                   <button type="button" role="radio" aria-checked="false" data-home-range="7" data-i18n="idThisWeek">This week</button>
                   <button type="button" role="radio" aria-checked="false" data-home-range="30" data-i18n="idThisMonth">This month</button>
                 </div>
               </div>
               <div class="id-kai" id="id-kai" aria-hidden="true"></div>
             </div>
-            <section class="id-sec">
-              <h2 class="id-sec-h" data-i18n="idStoppedTitle">What Moat stopped</h2>
-              <div class="id-stopped">
-                <div><b id="id-n-ads">0</b><h3 data-i18n="idAds">Ads</h3></div>
-                <div><b id="id-n-trackers">0</b><h3 data-i18n="idTrackers">Trackers</h3></div>
-                <div><b id="id-n-popups">0</b><h3 data-i18n="idPopups">Pop-ups</h3></div>
+            <!-- Screen two: the chart and the sites behind the picked bar, the four kinds beside it. -->
+            <section class="id-sheet">
+              <div class="id-reveal">
+                <h2 class="id-title" id="id-period"></h2>
+                <div class="id-plot" id="id-plot"></div>
+                <div class="id-axis" id="id-axis"></div>
+                <h3 class="id-list-h" data-i18n="idSites">Sites</h3>
+                <div class="id-scrolly" id="id-sites"></div>
               </div>
-            </section>
-            <section class="id-sec">
-              <h2 class="id-sec-h" id="id-chart-h"></h2>
-              <p class="id-sec-sub" id="id-busiest"></p>
-              <div class="id-days" id="id-days" role="img"></div>
-              <div class="id-axis" id="id-axis"></div>
-            </section>
-            <section class="id-sec">
-              <h2 class="id-sec-h" data-i18n="idSitesTitle">Where Moat blocked most</h2>
-              <div class="id-part" id="id-sites"></div>
+              <div class="id-kinds id-reveal" role="radiogroup" aria-label="What Moat stopped" data-i18n-aria-label="idStoppedTitle">
+                <button type="button" role="radio" aria-checked="true" data-id-kind="ads"><span data-i18n="idAds">Ads</span><b id="id-n-ads">0</b></button>
+                <button type="button" role="radio" aria-checked="false" data-id-kind="trackers"><span data-i18n="idTrackers">Trackers</span><b id="id-n-trackers">0</b></button>
+                <button type="button" role="radio" aria-checked="false" data-id-kind="popups"><span data-i18n="idPopups">Pop-ups</span><b id="id-n-popups">0</b></button>
+                <button type="button" role="radio" aria-checked="false" data-id-kind="scams"><span data-i18n="idScamSites">Scam sites</span><b id="id-n-scams">0</b></button>
+              </div>
             </section>
           </article>
           <!-- Four tiles pick what the chart shows (dashboardView.ts). -->

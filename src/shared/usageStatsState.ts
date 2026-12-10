@@ -41,6 +41,8 @@ export const COMPACT_TOP = 40;
 // detail is capped.
 export const MAX_HOSTNAMES_PER_BUCKET = 500;
 export const MAX_COMPANIES_PER_DAY = 200;
+/** Sites per day sent to Home for its "Sites" list under the chart. */
+export const DAY_SITES_SHOWN = 30;
 
 export interface HostnameCounts {
   count: number;
@@ -63,6 +65,9 @@ export interface UsageDay {
   /** Blocks per local hour, 24 entries. Recorded 0.11.204 to 0.11.316 for
    * the "Busiest day" card; no longer recorded or read. */
   hours?: number[];
+  /** Blocks by kind per local hour, 24 entries, for Home's Today chart.
+   * From 0.11.336; dropped when a day is compacted. */
+  hourKinds?: BlockKinds[];
   /** Tracker blocks by TrackerDB purpose. From 0.11.204. */
   purposes?: Record<string, number>;
   /** Dangerous pages stopped that day. Only on compacted history days; recent
@@ -200,14 +205,19 @@ export function recordBlockKinds(state: UsageStatsState, kinds: Partial<BlockKin
   return withDay(state, dateKey(when), (day) => {
     const next = { ...NO_KINDS, ...day.kinds };
     for (const [kind, count] of entries) next[kind] += count;
-    if (!hostname) return { ...day, kinds: next };
+    const hourKinds = day.hourKinds?.length === 24 ? day.hourKinds.slice() : Array.from({ length: 24 }, () => ({ ...NO_KINDS }));
+    const hour = new Date(when).getHours();
+    const inHour = { ...NO_KINDS, ...hourKinds[hour] };
+    for (const [kind, count] of entries) inHour[kind] += count;
+    hourKinds[hour] = inHour;
+    if (!hostname) return { ...day, kinds: next, hourKinds };
     const hostKinds = { ...day.hostKinds };
     if (hostname in hostKinds || Object.keys(hostKinds).length < MAX_HOSTNAMES_PER_BUCKET) {
       const site = { ...NO_KINDS, ...hostKinds[hostname] };
       for (const [kind, count] of entries) site[kind] += count;
       hostKinds[hostname] = site;
     }
-    return { ...day, kinds: next, hostKinds };
+    return { ...day, kinds: next, hourKinds, hostKinds };
   });
 }
 
@@ -457,9 +467,23 @@ export function summarize(recent: UsageStatsState, when: number, range = 7, hist
   const trackerSites = new Set<string>();
   for (const { hostnames } of companyTotals.values()) for (const hostname of hostnames) trackerSites.add(hostname);
 
+  // Home: each day's sites by kind (top DAY_SITES_SHOWN), the dangerous pages
+  // stopped that day, and today hour by hour.
+  const dailySites = lastN.map((date) =>
+    Object.entries(dayOrEmpty(state, date).hostKinds ?? {})
+      .map(([hostname, k]) => ({ hostname, kinds: { ...NO_KINDS, ...k } }))
+      .sort((a, b) => b.kinds.ads + b.kinds.trackers + b.kinds.popups - (a.kinds.ads + a.kinds.trackers + a.kinds.popups) || a.hostname.localeCompare(b.hostname))
+      .slice(0, DAY_SITES_SHOWN)
+  );
+  const dailyDangerSites = lastN.map((date) => [...new Set((state.pageStops ?? []).filter((stop) => isDangerStop(stop) && dateKey(stop.time) === date).map((stop) => stop.hostname))]);
+  const todayHours = Array.from({ length: 24 }, (_, h) => ({ ...NO_KINDS, ...today.hourKinds?.[h] }));
+
   return {
     range,
     dailyDanger,
+    dailySites,
+    dailyDangerSites,
+    todayHours,
     today: { total: today.total, hostnameCount: today.hostnames.length },
     lastWeekSameWeekday,
     sparkline,

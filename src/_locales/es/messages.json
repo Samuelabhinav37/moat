@@ -4755,5 +4755,17 @@
         "example": "2"
       }
     }
+  },
+  "idToday": {
+    "message": "Hoy"
+  },
+  "idSites": {
+    "message": "Sitios"
+  },
+  "idScamSites": {
+    "message": "Sitios fraudulentos"
+  },
+  "idNone": {
+    "message": "Ninguno"
   }
 }

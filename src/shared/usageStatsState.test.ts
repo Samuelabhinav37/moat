@@ -214,6 +214,24 @@ describe("recordBlockKinds / weekKinds", () => {
   });
 });
 
+describe("Home's Today and per-day sites", () => {
+  it("counts kinds by local hour and lists each day's sites, most first", () => {
+    let state: UsageStatsState = EMPTY_STATE;
+    const nineAm = new Date(2026, 5, 15, 9, 30).getTime();
+    state = recordBlockKinds(state, { ads: 2 }, nineAm, "a.example");
+    state = recordBlockKinds(state, { trackers: 5 }, NOW, "b.example");
+    state = recordBlockKinds(state, { ads: 1 }, NOW - DAY_MS, "c.example");
+    const summary = summarize(state, NOW);
+    expect(summary.todayHours).toHaveLength(24);
+    expect(summary.todayHours[9]).toEqual({ ads: 2, trackers: 0, popups: 0 });
+    expect(summary.todayHours[12]).toEqual({ ads: 0, trackers: 5, popups: 0 });
+    expect(summary.dailySites).toHaveLength(7);
+    expect(summary.dailySites[6]!.map((s) => s.hostname)).toEqual(["b.example", "a.example"]);
+    expect(summary.dailySites[5]).toEqual([{ hostname: "c.example", kinds: { ads: 1, trackers: 0, popups: 0 } }]);
+    expect(summary.dailyDangerSites).toEqual([[], [], [], [], [], [], []]);
+  });
+});
+
 describe("Insights counters (0.11.204)", () => {
   const at = (hour: number, dayOffset = 0) => new Date(2026, 5, 15 + dayOffset, hour, 30, 0).getTime();
 

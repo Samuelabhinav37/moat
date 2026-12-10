@@ -34,7 +34,7 @@ import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
 import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
 import { buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
-import { renderAllowedSites, renderHome } from "./identityView";
+import { fade, pickHomeKind, renderAllowedSites, renderHome, type HomeKind, type HomePeriod } from "./identityView";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
 import { validateImportedSettings } from "../background/settingsPortability";
@@ -2036,7 +2036,13 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
 
   renderSecurityDot(usage);
   void renderOverviewTops(settings, usage);
-  renderHome(document, { range, kinds: usage.dailyKinds, sites: groupSites(usage.topSites).map((g) => ({ name: siteName(g.site), count: g.count })), enabled: settings.enabled }, tFallback);
+  // The summary covers usageRange days; Home asks for more only when it needs them.
+  if (homePeriod !== "today" && homePeriod > range) homePeriod = 7;
+  renderHome(
+    document,
+    { period: homePeriod, dailyKinds: usage.dailyKinds, dailyDanger: usage.dailyDanger, dailySites: usage.dailySites, dailyDangerSites: usage.dailyDangerSites, todayHours: usage.todayHours, enabled: settings.enabled, siteName, siteIcon },
+    tFallback
+  );
   homeKai?.setMood(settings.enabled ? "happy" : "asleep");
   renderIdSettings(settings);
 }
@@ -2073,9 +2079,31 @@ for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) {
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) {
   b.addEventListener("click", () => document.querySelector<HTMLInputElement>(`.theme-choice input[value="${b.dataset.idTheme}"]`)?.click());
 }
+// Home's Today / This week / This month. Today needs no other range: it's the last day of any.
+let homePeriod: HomePeriod = 7;
 for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
-  b.addEventListener("click", () => rangeCtl.querySelector<HTMLButtonElement>(`[data-range="${b.dataset.homeRange}"]`)?.click());
+  b.addEventListener("click", () => {
+    const value = b.dataset.homeRange!;
+    homePeriod = value === "today" ? "today" : (Number(value) as 7 | 30);
+    if (homePeriod === "today" || homePeriod <= usageRange) void render();
+    else rangeCtl.querySelector<HTMLButtonElement>(`[data-range="${value}"]`)?.click();
+  });
 }
+for (const b of document.querySelectorAll<HTMLElement>("[data-id-kind]")) b.addEventListener("click", () => pickHomeKind(document, b.dataset.idKind as HomeKind));
+document.getElementById("id-sites")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });
+// Screen two comes in out of a blur the first time it scrolls into view.
+const reveal = new (globalThis.IntersectionObserver ?? class { observe(el: Element) { el.classList.add("in"); } unobserve() {} })(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("in");
+      reveal.unobserve(entry.target);
+    }
+  },
+  { threshold: 0.25 }
+);
+for (const el of document.querySelectorAll(".id-reveal")) reveal.observe(el);
+addEventListener("scroll", () => document.documentElement.classList.toggle("id-scrolled", scrollY > 8), { passive: true });
 (document.getElementById("id-how") as HTMLAnchorElement).href = SITE_URLS.support;
 document.getElementById("id-report")!.addEventListener("click", () => void browser.tabs.create({ url: browser.runtime.getURL("report.html") }));
 const idMore = document.getElementById("id-more")!;

@@ -5067,5 +5067,17 @@
         "example": "2"
       }
     }
+  },
+  "idToday": {
+    "message": "Today"
+  },
+  "idSites": {
+    "message": "Sites"
+  },
+  "idScamSites": {
+    "message": "Scam sites"
+  },
+  "idNone": {
+    "message": "None"
   }
 }
