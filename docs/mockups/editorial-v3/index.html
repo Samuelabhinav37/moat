@@ -77,7 +77,7 @@ button { cursor: pointer; }
 .chart-head b { font: 300 40px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .chart-head span { color: var(--quiet); }
 .plot { position: relative; height: 380px; margin-top: 40px; }
-.sheet .plot { height: 300px; margin-top: 8px; }
+.sheet .plot { height: 300px; margin-top: 40px; }
 .bars { position: absolute; inset: 34px 0 0 0; display: flex; align-items: flex-end; gap: 8px; }
 .many { gap: 4px; }
 .cbar { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border-radius: 6px; }
@@ -136,6 +136,7 @@ button { cursor: pointer; }
 .closebtn:hover { transform: rotate(90deg); }
 .siteicon { display: block; width: 52px; height: 52px; border-radius: 14px; object-fit: contain; background: var(--paper); padding: 8px; box-shadow: 0 0 0 1px var(--line); }
 .side h1 { font-size: 52px; }
+#site .page { align-items: center; }
 .page > div:first-child { display: flex; flex-direction: column; }
 .plot.fill { flex: 1; min-height: 380px; margin-top: 0; }
 .stat { margin-top: 28px; }
@@ -274,7 +275,7 @@ button { cursor: pointer; }
       <div class="pop-body">
         <div class="kai-slot"></div>
         <h3>Blocked 2 Trackers</h3><p class="host">google.com</p>
-        <button class="act" data-pop-toggle>Turn off for this site</button>
+        <button class="act" data-pop-toggle>Turn off</button>
         <button class="help">Something not right?</button>
       </div>
       <a class="pop-foot" href="#home"><span>9,163 this week</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
@@ -284,7 +285,7 @@ button { cursor: pointer; }
       <div class="pop-body">
         <div class="kai-slot"></div>
         <h3>Nothing to block</h3><p class="host">wikipedia.org</p>
-        <button class="act" data-pop-toggle>Turn off for this site</button>
+        <button class="act" data-pop-toggle>Turn off</button>
         <button class="help">Something not right?</button>
       </div>
       <a class="pop-foot" href="#home"><span>9,163 this week</span><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
@@ -468,7 +469,7 @@ document.querySelectorAll("[data-pop]").forEach((pop) => {
       pop.classList.toggle("off");
       const h = pop.querySelector("h3");
       h.textContent = off() ? "Moat is off here" : (was[0] === "Moat is off here" ? "Nothing to block" : was[0]);
-      e.target.textContent = off() ? "Turn back on" : "Turn off for this site";
+      e.target.textContent = off() ? "Turn back on" : "Turn off";
       if (off()) kai?.setMood("asleep"); else { kai?.setMood("happy", 1500); kai?.do("hop"); }
       pop.classList.remove("swap");
     }, 250);
