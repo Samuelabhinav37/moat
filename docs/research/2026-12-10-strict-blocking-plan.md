@@ -21,7 +21,7 @@ Do not run two Moat variants in parallel: they share `dist/chrome` and Chrome fa
 
 | Version | Step | What changes | Check |
 |---|---|---|---|
-| 0.11.349 | YouTube ads | MAIN-world script on youtube.com strips ad fields from the player data (`adPlacements`, `playerAds`, `adSlots`) before the player reads them; when an ad still plays, mute it and jump to its end, then click Skip. The grey-out stays as the last resort | Unit tests on the pruning; live YouTube check in headed Chrome |
+| 0.11.349 (DONE 4d96d06) | YouTube ads | MAIN-world script on youtube.com strips ad fields from the player data (`adPlacements`, `playerAds`, `adSlots`) before the player reads them; when an ad still plays, mute it and jump to its end, then click Skip. The grey-out stays as the last resort | Unit tests on the pruning; live YouTube check in headed Chrome |
 | 0.11.350 | Feed and in-app ads | Sponsored-post removal on by default (now opt-in); add Facebook, X and Reddit to Instagram, LinkedIn and YouTube; refresh LinkedIn's post wrapper | Unit tests on labels; live check needs the owner's signed-in browser |
 | 0.11.351 | Same-company exemption removed | Delete `ruleset_same-company` | Canary vs 0.11.348 |
 | 0.11.352 | AdGuard ad-script exceptions dropped | At build, drop allow rules whose target is an ad or tracker host Moat blocks (doubleclick, googlesyndication, amazon-adsystem ...). Other allow rules stay, they unbreak real sites | Bench + canary: count "turn off your ad blocker" walls |
@@ -30,6 +30,7 @@ Do not run two Moat variants in parallel: they share `dist/chrome` and Chrome fa
 | 0.11.355 | One way out | Kai's "Turn off here" is the only loosening; Fix-this-site ladder and "Allow it here" removed | e2e for pause |
 | 0.11.356 | Hide something | Picker gets the new look and a clear place in the popup; Settings lists what you hid with Undo. **Mockup first** | Mockup approved by the owner |
 | - | Measure again | Same bench as step 1 | No more broken pages than today |
+| - | Break it and watch it heal | Red team: new ad domains, renamed YouTube fields, a broken site. Time how long the daily live lists (ad-domain delta, quick fixes, site exceptions) take to reach an install and block the new thing; check signature failures are refused | Timeline per case: found, published, on the install, blocked |
 
 ## Limits
 
