@@ -153,6 +153,35 @@
                 <button type="button" role="radio" aria-checked="false" data-id-kind="trackers"><span data-i18n="idTrackers">Trackers</span><b id="id-n-trackers">0</b></button>
                 <button type="button" role="radio" aria-checked="false" data-id-kind="popups"><span data-i18n="idPopups">Pop-ups</span><b id="id-n-popups">0</b></button>
                 <button type="button" role="radio" aria-checked="false" data-id-kind="scams"><span data-i18n="idScamSites">Scam sites</span><b id="id-n-scams">0</b></button>
+                <button type="button" class="id-open" id="id-open"><span data-i18n="idOpen">Open</span> <span id="id-open-kind" data-i18n="idAds">Ads</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
+              </div>
+            </section>
+            <!-- A site's or a kind's own page, over Home (identityView.ts renderDetail). -->
+            <section class="id-detail" id="id-detail" hidden>
+              <div class="id-detail-top">
+                <nav class="id-tabs" id="id-tabs" aria-label="What Moat stopped" data-i18n-aria-label="idStoppedTitle">
+                  <button type="button" data-id-tab="ads" data-i18n="idAds">Ads</button>
+                  <button type="button" data-id-tab="trackers" data-i18n="idTrackers">Trackers</button>
+                  <button type="button" data-id-tab="popups" data-i18n="idPopups">Pop-ups</button>
+                  <button type="button" data-id-tab="scams" data-i18n="idScamSites">Scam sites</button>
+                  <i aria-hidden="true"></i>
+                </nav>
+                <button type="button" class="id-close" id="id-close" aria-label="Close" data-i18n-aria-label="idClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+              </div>
+              <div class="id-page">
+                <div class="id-page-chart">
+                  <div class="id-plot" id="id-plot2"></div>
+                  <div class="id-axis" id="id-axis2"></div>
+                </div>
+                <div class="id-side">
+                  <div class="id-site-name"><span class="id-d-icon" id="id-d-icon"></span><h1 id="id-d-name"></h1></div>
+                  <p class="id-stat"><b id="id-d-num"></b> <span id="id-d-period"></span></p>
+                  <div class="id-row" id="id-d-row"><span id="id-d-label"></span><button type="button" class="id-sw" role="switch" aria-checked="false" id="id-d-sw" aria-labelledby="id-d-label"></button></div>
+                  <div id="id-d-list">
+                    <h3 class="id-list-h" data-i18n="idSites">Sites</h3>
+                    <div class="id-scrolly" id="id-d-sites"></div>
+                  </div>
+                </div>
               </div>
             </section>
           </article>

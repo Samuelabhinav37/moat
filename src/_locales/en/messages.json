@@ -5090,5 +5090,28 @@
         "content": "$1"
       }
     }
+  },
+  "idOpen": {
+    "message": "Open"
+  },
+  "idClose": {
+    "message": "Close"
+  },
+  "idStatToday": {
+    "message": "today"
+  },
+  "idStatWeek": {
+    "message": "this week"
+  },
+  "idStatMonth": {
+    "message": "this month"
+  },
+  "idBlockAdsOn": {
+    "message": "Block ads on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
   }
 }

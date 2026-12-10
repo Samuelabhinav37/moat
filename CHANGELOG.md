@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.338
+
+### Added
+- **Site and kind pages.** Click a site anywhere on Home to see its own page: its logo and name, its
+  count, a chart and a "Block ads on" switch. "Open Ads" (or Trackers, Pop-ups, Scam sites) opens
+  that kind with tabs to move between them.
+
+### Changed
+- **Ads allowed on these sites** shows each site's logo with a switch to block ads there again, in one
+  short list that scrolls, and opens the site's page when you click its name.
+
 ## 0.11.337
 
 ### Changed

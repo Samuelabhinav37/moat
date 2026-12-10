@@ -34,7 +34,7 @@ import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
 import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
 import { buildReachRows, purposeLabel, purposeShares } from "./insightsView";
 import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
-import { fade, pickHomeKind, renderAllowedSites, renderHome, type HomeKind, type HomePeriod } from "./identityView";
+import { closeHomeDetail, fade, openHomeKind, openHomeSite, pickHomeKind, renderAllowedSites, renderHome, type HomeKind, type HomePeriod } from "./identityView";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
 import { validateImportedSettings } from "../background/settingsPortability";
@@ -2040,7 +2040,25 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
   if (homePeriod !== "today" && homePeriod > range) homePeriod = 7;
   renderHome(
     document,
-    { period: homePeriod, dailyKinds: usage.dailyKinds, dailyDanger: usage.dailyDanger, dailySites: usage.dailySites, dailyDangerSites: usage.dailyDangerSites, todayHours: usage.todayHours, enabled: settings.enabled, siteName, siteIcon },
+    {
+      period: homePeriod,
+      dailyKinds: usage.dailyKinds,
+      dailyDanger: usage.dailyDanger,
+      dailySites: usage.dailySites,
+      dailyDangerSites: usage.dailyDangerSites,
+      todayHours: usage.todayHours,
+      enabled: settings.enabled,
+      siteName,
+      siteIcon,
+      siteOn: (hostname) => !settings.disabledSites.includes(hostname),
+      setSiteOn: (hostname, on) => void setSiteDisabled(hostname, !on).then(() => render()),
+      kindSwitch: (kind) => {
+        const name = KIND_SWITCH[kind];
+        if (!name) return null;
+        const label = { ads: tFallback("idBlockAds", "Block ads"), tabs: tFallback("idNewTabs", "Stop sites opening new tabs"), scams: tFallback("idScams", "Warn me about scam sites") }[name];
+        return { label, on: idSwitchOn(settings, name), set: (on) => setIdSwitch(settings, name, on) };
+      },
+    },
     tFallback
   );
   homeKai?.setMood(settings.enabled ? "happy" : "asleep");
@@ -2063,17 +2081,31 @@ function renderIdSettings(settings: Settings): void {
   idSettings = settings;
   for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) sw.setAttribute("aria-checked", String(idSwitchOn(settings, sw.dataset.idSwitch!)));
   for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) b.setAttribute("aria-checked", String(b.dataset.idTheme === settings.theme));
-  renderAllowedSites(document, settings.disabledSites, siteName, tFallback, (hostname) => {
-    void setSiteDisabled(hostname, false).then(() => render());
-  });
+  renderAllowedSites(
+    document,
+    settings.disabledSites,
+    siteName,
+    siteIcon,
+    tFallback,
+    (hostname) => void setSiteDisabled(hostname, false).then(() => render()),
+    (hostname) => {
+      location.hash = "#overview";
+      openHomeSite(document, hostname);
+    }
+  );
 }
+function setIdSwitch(settings: Settings, name: string, on: boolean): void {
+  const def = ID_SWITCHES[name]!;
+  void setSettings({ filterGroups: { ...settings.filterGroups, ...Object.fromEntries(def.groups.map((g) => [g, on])) }, ...(def.key ? { [def.key]: on } : {}) }).then(() => render());
+}
+/** The Settings switch each Home kind page shows (Trackers has none of its own). */
+const KIND_SWITCH: Record<HomeKind, "ads" | "tabs" | "scams" | null> = { ads: "ads", trackers: null, popups: "tabs", scams: "scams" };
 for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) {
   sw.addEventListener("click", () => {
     if (!idSettings) return;
-    const def = ID_SWITCHES[sw.dataset.idSwitch!]!;
     const next = !idSwitchOn(idSettings, sw.dataset.idSwitch!);
     sw.setAttribute("aria-checked", String(next));
-    void setSettings({ filterGroups: { ...idSettings.filterGroups, ...Object.fromEntries(def.groups.map((g) => [g, next])) }, ...(def.key ? { [def.key]: next } : {}) }).then(() => render());
+    setIdSwitch(idSettings, sw.dataset.idSwitch!, next);
   });
 }
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) {
@@ -2090,6 +2122,12 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
   });
 }
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-kind]")) b.addEventListener("click", () => pickHomeKind(document, b.dataset.idKind as HomeKind));
+document.getElementById("id-open")!.addEventListener("click", () => openHomeKind(document));
+for (const b of document.querySelectorAll<HTMLElement>("[data-id-tab]")) b.addEventListener("click", () => openHomeKind(document, b.dataset.idTab as HomeKind));
+document.getElementById("id-close")!.addEventListener("click", () => closeHomeDetail(document));
+addEventListener("keydown", (e) => e.key === "Escape" && !document.getElementById("id-detail")!.hidden && closeHomeDetail(document));
+document.getElementById("id-d-sites")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });
+document.getElementById("id-allowed")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });
 document.getElementById("id-sites")!.addEventListener("scroll", (e) => fade(e.currentTarget as HTMLElement), { passive: true });
 // Screen two comes in out of a blur the first time it scrolls into view.
 const reveal = new (globalThis.IntersectionObserver ?? class { observe(el: Element) { el.classList.add("in"); } unobserve() {} })(

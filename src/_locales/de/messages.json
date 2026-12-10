@@ -4778,5 +4778,28 @@
         "content": "$1"
       }
     }
+  },
+  "idOpen": {
+    "message": "Öffnen"
+  },
+  "idClose": {
+    "message": "Schließen"
+  },
+  "idStatToday": {
+    "message": "heute"
+  },
+  "idStatWeek": {
+    "message": "diese Woche"
+  },
+  "idStatMonth": {
+    "message": "diesen Monat"
+  },
+  "idBlockAdsOn": {
+    "message": "Werbung blockieren auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
   }
 }

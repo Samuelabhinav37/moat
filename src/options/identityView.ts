@@ -19,14 +19,23 @@ export interface HomeData {
   enabled: boolean;
   siteName: (hostname: string) => string;
   siteIcon: (hostname: string) => HTMLElement;
+  /** Whether Moat blocks on a site, and turning that on or off. */
+  siteOn: (hostname: string) => boolean;
+  setSiteOn: (hostname: string, on: boolean) => void;
+  /** The setting behind a kind's switch, if it has one (Trackers doesn't). */
+  kindSwitch: (kind: HomeKind) => { label: string; on: boolean; set: (on: boolean) => void } | null;
 }
 
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const n = (value: number) => value.toLocaleString();
 const KINDS: HomeKind[] = ["ads", "trackers", "popups", "scams"];
+const allKinds = (k: BlockKinds) => k.ads + k.trackers + k.popups;
 let kind: HomeKind = "ads";
 let last: { data: HomeData; t: Translate; today: Date } | null = null;
+/** The site or kind page open over Home, kept across re-renders. */
+let detail: { site: string } | { kind: HomeKind } | null = null;
 
+const days = (data: HomeData) => (data.period === "today" ? 1 : data.period);
 /** One value per bar for the chosen kind: hours for Today, else days. */
 function series(data: HomeData, k: HomeKind): number[] {
   if (data.period === "today") return data.todayHours.map((h) => (k === "scams" ? 0 : h[k]));
@@ -34,18 +43,26 @@ function series(data: HomeData, k: HomeKind): number[] {
 }
 /** The kind's total for the period (Today: today's day, not the hours). */
 function total(data: HomeData, k: HomeKind): number {
-  const days = data.period === "today" ? 1 : data.period;
-  return k === "scams" ? sum(data.dailyDanger.slice(-days)) : sum(data.dailyKinds.slice(-days).map((d) => d[k]));
+  return k === "scams" ? sum(data.dailyDanger.slice(-days(data))) : sum(data.dailyKinds.slice(-days(data)).map((d) => d[k]));
 }
-/** The sites behind bar i: that day's sites (Today: today's), most first. */
-function sitesFor(data: HomeData, k: HomeKind, i: number): { hostname: string; count: number | null }[] {
-  const days = data.period === "today" ? 1 : data.period;
-  const day = data.period === "today" ? days - 1 : i;
-  if (k === "scams") return (data.dailyDangerSites.slice(-days)[day] ?? []).map((hostname) => ({ hostname, count: null }));
-  return (data.dailySites.slice(-days)[day] ?? [])
-    .filter((s) => s.kinds[k] > 0)
-    .sort((a, b) => b.kinds[k] - a.kinds[k])
-    .map((s) => ({ hostname: s.hostname, count: s.kinds[k] }));
+/** A kind's sites on the given days, most first (scam sites have no count). */
+function kindSites(data: HomeData, k: HomeKind, dayLists: number[]): { hostname: string; count: number | null }[] {
+  const shown = data.dailySites.slice(-Math.max(7, days(data)));
+  if (k === "scams") {
+    const danger = data.dailyDangerSites.slice(-shown.length);
+    return [...new Set(dayLists.flatMap((d) => danger[d] ?? []))].map((hostname) => ({ hostname, count: null }));
+  }
+  const counts = new Map<string, number>();
+  for (const d of dayLists) for (const s of shown[d] ?? []) if (s.kinds[k] > 0) counts.set(s.hostname, (counts.get(s.hostname) ?? 0) + s.kinds[k]);
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([hostname, count]) => ({ hostname, count }));
+}
+/** Day indexes into kindSites' window for the period, and for bar i of it. */
+function periodDays(data: HomeData): number[] {
+  const win = Math.max(7, days(data));
+  return Array.from({ length: days(data) }, (_, j) => win - days(data) + j);
+}
+function barDays(data: HomeData, i: number): number[] {
+  return data.period === "today" ? periodDays(data) : [Math.max(7, days(data)) - days(data) + i];
 }
 
 /** Home (docs/mockups/editorial-v3): screen one is the headline and Kai,
@@ -68,12 +85,19 @@ export function renderHome(doc: Document, data: HomeData, t: Translate, today = 
   num.append(...[...n(ads)].map((ch, i) => Object.assign(doc.createElement("span"), { className: was && was !== n(ads) ? "id-dg" : "", textContent: ch, style: `animation-delay:${i * 45}ms` })));
   statement.replaceChildren(before, num, after);
 
-  $("id-period").textContent = data.period === "today" ? t("idToday", "Today") : data.period === 7 ? t("idThisWeek", "This week") : t("idThisMonth", "This month");
+  $("id-period").textContent = periodName(data, t, false);
   for (const k of KINDS) {
     $(`id-n-${k}`).textContent = n(total(data, k));
     doc.querySelector(`[data-id-kind="${k}"]`)?.setAttribute("aria-checked", String(k === kind));
   }
-  renderChart(doc, data, t, today);
+  renderHomeChart(doc);
+  if (detail) renderDetail(doc);
+}
+
+function periodName(data: HomeData, t: Translate, lower: boolean): string {
+  if (data.period === "today") return lower ? t("idStatToday", "today") : t("idToday", "Today");
+  if (data.period === 7) return lower ? t("idStatWeek", "this week") : t("idThisWeek", "This week");
+  return lower ? t("idStatMonth", "this month") : t("idThisMonth", "This month");
 }
 
 function placePill(doc: Document): void {
@@ -85,9 +109,16 @@ function placePill(doc: Document): void {
   pill.style.transform = `translateX(${on.offsetLeft - 3}px)`;
 }
 
-function renderChart(doc: Document, data: HomeData, t: Translate, today: Date): void {
-  const values = series(data, kind);
-  const hours = data.period === "today";
+function renderHomeChart(doc: Document): void {
+  if (!last) return;
+  const { data, t } = last;
+  drawChart(doc, "id-plot", "id-axis", series(data, kind), data.period === "today", (i) => renderSites(doc, "id-sites", kindSites(data, kind, barDays(data, i))));
+  void t;
+}
+
+/** Bars with a dashed "usual" line; picking one shows its tip and calls onPick. */
+function drawChart(doc: Document, plotId: string, axisId: string, values: number[], hours: boolean, onPick: (i: number) => void): void {
+  const { t, today } = last!;
   const max = Math.max(1, ...values);
   const counted = hours ? values.slice(0, today.getHours() + 1) : values;
   const avg = sum(counted) / Math.max(1, counted.length);
@@ -99,7 +130,7 @@ function renderChart(doc: Document, data: HomeData, t: Translate, today: Date): 
   const hourLabel = (h: number) => new Date(2024, 0, 1, h).toLocaleTimeString(undefined, { hour: "numeric" });
   const label = (i: number) => (hours ? hourLabel(i) : dayOf(i).toLocaleDateString(undefined, values.length <= 7 ? { weekday: "long" } : { month: "short", day: "numeric" }));
 
-  const plot = doc.getElementById("id-plot")!;
+  const plot = doc.getElementById(plotId)!;
   const usual = Object.assign(doc.createElement("div"), { className: "id-usual" });
   usual.style.bottom = `calc((100% - 34px) * ${avg / max})`;
   usual.hidden = avg <= 0;
@@ -123,7 +154,7 @@ function renderChart(doc: Document, data: HomeData, t: Translate, today: Date): 
   row.append(...buttons);
   plot.replaceChildren(usual, row);
 
-  const axis = doc.getElementById("id-axis")!;
+  const axis = doc.getElementById(axisId)!;
   axis.classList.toggle("week", values.length === 7);
   const short = (i: number) => dayOf(i).toLocaleDateString(undefined, values.length === 7 ? { weekday: "short" } : { month: "short", day: "numeric" });
   const ticks = hours ? [0, 6, 12, 18, 23].map(hourLabel) : values.length === 7 ? values.map((_, i) => short(i)) : [short(0), short(Math.floor((values.length - 1) / 2)), t("ovToday", "Today")];
@@ -136,19 +167,21 @@ function renderChart(doc: Document, data: HomeData, t: Translate, today: Date): 
       b.querySelector(".id-tip")?.remove();
     });
     if (values[i]! > 0) buttons[i]!.append(Object.assign(doc.createElement("span"), { className: "id-tip", textContent: n(values[i]!) }));
-    renderSites(doc, data, t, sitesFor(data, kind, i));
+    onPick(i);
   }
   pick(values.lastIndexOf(Math.max(...values)));
 }
 
-function renderSites(doc: Document, data: HomeData, t: Translate, list: { hostname: string; count: number | null }[]): void {
-  const box = doc.getElementById("id-sites")!;
+function renderSites(doc: Document, boxId: string, list: { hostname: string; count: number | null }[]): void {
+  const { data, t } = last!;
+  const box = doc.getElementById(boxId)!;
   box.replaceChildren(
     ...(list.length
       ? list.map((site) => {
-          const row = Object.assign(doc.createElement("div"), { className: "id-site" });
+          const row = Object.assign(doc.createElement("button"), { type: "button", className: "id-site" });
           row.append(data.siteIcon(site.hostname), Object.assign(doc.createElement("span"), { textContent: data.siteName(site.hostname), title: site.hostname }));
           if (site.count !== null) row.append(Object.assign(doc.createElement("b"), { textContent: n(site.count) }));
+          row.addEventListener("click", () => openHomeSite(doc, site.hostname));
           return row;
         })
       : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idNone", "None") })])
@@ -156,7 +189,7 @@ function renderSites(doc: Document, data: HomeData, t: Translate, list: { hostna
   box.scrollTop = 0;
   fade(box);
 }
-/** A fade at the bottom of the sites list while there are more below. */
+/** A fade at the bottom of a sites list while there are more below. */
 export function fade(box: HTMLElement): void {
   box.classList.toggle("more", box.scrollHeight - box.scrollTop - box.clientHeight > 4);
 }
@@ -166,31 +199,103 @@ export function pickHomeKind(doc: Document, k: HomeKind): void {
   kind = k;
   if (!last) return;
   for (const b of doc.querySelectorAll<HTMLElement>("[data-id-kind]")) b.setAttribute("aria-checked", String(b.dataset.idKind === k));
-  renderChart(doc, last.data, last.t, last.today);
+  doc.getElementById("id-open-kind")!.textContent = doc.querySelector(`[data-id-kind="${k}"] span`)?.textContent ?? "";
+  renderHomeChart(doc);
 }
 
-/** Sites where Moat is off, each with a button that turns it back on there. */
-export function renderAllowedSites(doc: Document, hosts: readonly string[], name: (host: string) => string, t: Translate, onBlock: (host: string) => void): void {
+/** A site's own page: its logo and name, its count, a chart and one switch. */
+export function openHomeSite(doc: Document, hostname: string): void {
+  detail = { site: hostname };
+  renderDetail(doc, true);
+}
+/** A kind's own page (the tabs switch between the four). */
+export function openHomeKind(doc: Document, k: HomeKind = kind): void {
+  detail = { kind: k };
+  renderDetail(doc, true);
+}
+export function closeHomeDetail(doc: Document): void {
+  detail = null;
+  doc.getElementById("id-home")!.classList.remove("in-detail");
+  doc.getElementById("id-detail")!.hidden = true;
+}
+
+function renderDetail(doc: Document, opening = false): void {
+  if (!last || !detail) return;
+  const { data, t } = last;
+  const $ = (id: string) => doc.getElementById(id)!;
+  $("id-home").classList.add("in-detail");
+  $("id-detail").hidden = false;
+  if (opening) scrollTo({ top: 0 });
+  const tabs = $("id-tabs");
+  tabs.hidden = !("kind" in detail);
+  $("id-d-list").hidden = !("kind" in detail);
+  $("id-d-period").textContent = periodName(data, t, true);
+  // Sites have no hourly counts, so a site's chart shows days even on Today.
+  const win = Math.max(7, days(data));
+  if ("site" in detail) {
+    const host = detail.site;
+    const name = data.siteName(host);
+    $("id-d-icon").replaceChildren(data.siteIcon(host));
+    $("id-d-name").textContent = name;
+    const perDay = data.dailySites.slice(-win).map((list) => allKinds(list.find((s) => s.hostname === host)?.kinds ?? { ads: 0, trackers: 0, popups: 0 }));
+    $("id-d-num").textContent = n(sum(perDay.slice(-days(data))));
+    drawChart(doc, "id-plot2", "id-axis2", perDay.slice(-Math.max(7, days(data))), false, () => {});
+    setSwitch(doc, t("idBlockAdsOn", `Block ads on ${name}`, name), data.siteOn(host), (on) => data.setSiteOn(host, on));
+    return;
+  }
+  const k = detail.kind;
+  for (const b of tabs.querySelectorAll<HTMLElement>("[data-id-tab]")) b.toggleAttribute("aria-current", b.dataset.idTab === k);
+  const on = tabs.querySelector<HTMLElement>("[aria-current]")!;
+  const line = tabs.querySelector<HTMLElement>("i")!;
+  line.style.width = `${on.offsetWidth}px`;
+  line.style.transform = `translateX(${on.offsetLeft}px)`;
+  $("id-d-icon").replaceChildren();
+  $("id-d-name").textContent = on.textContent;
+  $("id-d-num").textContent = n(total(data, k));
+  const values = series(data, k);
+  drawChart(doc, "id-plot2", "id-axis2", values, data.period === "today", () => {});
+  renderSites(doc, "id-d-sites", kindSites(data, k, periodDays(data)));
+  const sw = data.kindSwitch(k);
+  $("id-d-row").hidden = !sw;
+  if (sw) setSwitch(doc, sw.label, sw.on, sw.set);
+}
+
+function setSwitch(doc: Document, label: string, on: boolean, set: (on: boolean) => void): void {
+  doc.getElementById("id-d-row")!.hidden = false;
+  doc.getElementById("id-d-label")!.textContent = label;
+  const sw = doc.getElementById("id-d-sw")!;
+  sw.setAttribute("aria-checked", String(on));
+  sw.onclick = () => {
+    const next = sw.getAttribute("aria-checked") !== "true";
+    sw.setAttribute("aria-checked", String(next));
+    set(next);
+  };
+}
+
+/** Sites where Moat is off: logo, name (opens the site's page) and a switch to block ads there again. */
+export function renderAllowedSites(doc: Document, hosts: readonly string[], name: (host: string) => string, icon: (host: string) => HTMLElement, t: Translate, onBlock: (host: string) => void, onOpen: (host: string) => void): void {
   const list = doc.getElementById("id-allowed")!;
-  const open = list.dataset.open === "true";
-  const SHOWN = 4;
-  const more = Object.assign(doc.createElement("button"), { type: "button", className: "id-link id-more-sites", textContent: t("idShowAllSites", `Show all ${hosts.length}`, String(hosts.length)) });
-  more.addEventListener("click", () => {
-    list.dataset.open = "true";
-    renderAllowedSites(doc, hosts, name, t, onBlock);
-  });
+  list.className = "id-scrolly id-allowed";
   list.replaceChildren(
     ...(hosts.length
-      ? (open ? hosts : hosts.slice(0, SHOWN)).map((host) => {
-          const row = doc.createElement("div");
-          row.className = "id-row";
-          const label = Object.assign(doc.createElement("span"), { textContent: name(host), title: host });
-          const button = Object.assign(doc.createElement("button"), { type: "button", className: "id-link", textContent: t("idBlockAgain", "Block ads again") });
-          button.addEventListener("click", () => onBlock(host));
-          row.append(label, button);
+      ? hosts.map((host) => {
+          const row = Object.assign(doc.createElement("div"), { className: "id-site id-allowed-row" });
+          const open = Object.assign(doc.createElement("button"), { type: "button", className: "id-allowed-open", title: host });
+          open.append(icon(host), Object.assign(doc.createElement("span"), { textContent: name(host) }));
+          open.addEventListener("click", () => onOpen(host));
+          const sw = Object.assign(doc.createElement("button"), { type: "button", className: "id-sw" });
+          sw.setAttribute("role", "switch");
+          sw.setAttribute("aria-checked", "false");
+          sw.setAttribute("aria-label", t("idBlockAdsOn", `Block ads on ${name(host)}`, name(host)));
+          sw.addEventListener("click", () => {
+            sw.setAttribute("aria-checked", "true");
+            row.classList.add("going");
+            setTimeout(() => onBlock(host), 350);
+          });
+          row.append(open, sw);
           return row;
         })
-      : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idAllowedNone", "None. Moat blocks ads everywhere.") })]),
-    ...(!open && hosts.length > SHOWN ? [more] : [])
+      : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idAllowedNone", "None. Moat blocks ads everywhere.") })])
   );
+  fade(list);
 }

@@ -251,6 +251,50 @@ main.wrap > .head { display: none; }
 .id-reveal { opacity: 0; filter: blur(10px); transform: translateY(24px); transition: opacity .8s var(--id-ease), filter .8s var(--id-ease), transform .8s var(--id-ease); }
 .id-reveal.in { opacity: 1; filter: none; transform: none; }
 .id-kinds.id-reveal { transition-delay: .08s; }
+.id-site { width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--id-line); border-radius: 0; background: none; color: var(--id-ink); font: inherit; text-align: left; cursor: pointer; }
+.id-site span { transition: transform .25s var(--id-ease); }
+.id-site:hover span { transform: translateX(3px); }
+.id-kinds .id-open { align-self: flex-start; justify-content: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 44px; margin-top: 28px; padding: 0 20px 0 22px; border: 0; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font: 400 15px/1 var(--id-sans); cursor: pointer; }
+.id-kinds .id-open:hover { color: var(--id-on-ink); }
+.id-kinds .id-open span { font: inherit; letter-spacing: 0; }
+.id-open svg { width: 16px; height: 16px; transition: transform .3s var(--id-ease); }
+.id-open:hover svg { transform: translateX(3px); }
+
+/* A site's or kind's page: chart left, name, number, one switch and its sites right. */
+.id-home.in-detail > :not(.id-detail) { display: none; }
+.id-detail { min-height: calc(100vh - 72px); margin-top: -64px; padding: 8px 0 64px; }
+.id-detail:has(#id-tabs[hidden]) .id-detail-top { border-color: transparent; }
+.id-detail-top { display: flex; justify-content: space-between; align-items: flex-end; min-height: 44px; border-bottom: 1px solid var(--id-line); }
+.id-tabs { position: relative; display: flex; gap: 32px; }
+.id-tabs[hidden] { display: flex; visibility: hidden; }
+.id-tabs button { padding: 0 0 12px; border: 0; background: none; color: var(--id-quiet); font: 400 15px/1.2 var(--id-sans); cursor: pointer; }
+.id-tabs button[aria-current] { color: var(--id-ink); }
+.id-tabs i { position: absolute; bottom: -1px; left: 0; height: 2px; background: var(--id-ink); transition: transform .45s var(--id-ease), width .45s var(--id-ease); }
+.id-close { margin-left: auto; width: 40px; height: 40px; margin-bottom: 8px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--id-paper); box-shadow: 0 0 0 1px var(--id-line); color: var(--id-ink); cursor: pointer; transition: transform .3s var(--id-ease); }
+.id-close:hover { transform: rotate(90deg); }
+.id-close svg { width: 18px; height: 18px; }
+.id-page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 72px; margin-top: 40px; }
+.id-page-chart { display: flex; flex-direction: column; }
+.id-page-chart .id-plot { flex: 1; min-height: 380px; margin-top: 0; }
+.id-side { padding-top: 34px; }
+.id-site-name { display: flex; align-items: center; gap: 16px; }
+.id-d-icon:empty { display: none; }
+.id-d-icon > * { width: 52px !important; height: 52px !important; border-radius: 14px; }
+.id-home .id-side h1 { margin: 0; font: 300 52px/1 var(--id-sans); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.id-stat { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 0; color: var(--id-quiet); font-size: 14px; }
+.id-stat b { color: var(--id-ink); font: 300 40px/1 var(--id-sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.id-side .id-row { margin-top: 40px; border-top: 1px solid var(--id-line); min-height: 60px; }
+.id-side .id-row[hidden] { display: none; }
+.id-side .id-list-h { margin-top: 40px; }
+.id-side .id-scrolly { max-height: 236px; }
+
+/* Ads allowed on these sites: logo and name open the site's page, the switch blocks ads there again. */
+.id-allowed { max-height: 284px; }
+.id-allowed-row { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding-right: 2px; cursor: default; transition: opacity .35s, transform .35s var(--id-ease); }
+.id-allowed-row.going { opacity: 0; transform: translateX(12px); }
+.id-allowed-open { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--id-ink); font: inherit; cursor: pointer; }
+.id-allowed-open > :first-child { width: 22px; height: 22px; flex: none; }
+.id-allowed-open:hover span { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { .id-reveal { opacity: 1; filter: none; transform: none; transition: none; } .id-dg, .id-tip, .id-reveal.in .id-cbar i { animation: none; } .id-seg-pill { transition: none; } }
 .id-part { margin-top: 72px; }
 .id-row { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 56px; border-bottom: 1px solid var(--id-line); }
@@ -285,6 +329,8 @@ main.wrap > .head { display: none; }
   .id-home .id-statement { font-size: 48px; white-space: normal; }
   .id-sheet { grid-template-columns: 1fr; gap: 32px; }
   .id-kinds { padding-top: 0; }
+  .id-page { grid-template-columns: 1fr; gap: 32px; }
+  .id-side { padding-top: 0; }
   .id-title { font-size: 44px; }
 }
 /* Home already has Kai in the middle of the page. */
