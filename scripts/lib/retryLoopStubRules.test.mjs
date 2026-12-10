@@ -20,11 +20,16 @@ describe("buildRetryLoopStubRules", () => {
     expect(isRetryLoopStubRule({ ...rule, condition: { ...rule.condition, initiatorDomains: ["cnn.com", "evil.example"] } })).toBe(false);
   });
 
-  it("answers only the site each stub was measured on, and only fetch/XHR", () => {
-    for (const stub of RETRY_LOOP_STUBS) {
+  it("answers fetch/XHR only on the site each stub was measured on", () => {
+    for (const stub of RETRY_LOOP_STUBS.filter((s) => s.resourceTypes.includes("xmlhttprequest"))) {
       expect(stub.initiatorDomains?.length, stub.urlFilter).toBeGreaterThan(0);
       expect(stub.resourceTypes).toEqual(["xmlhttprequest"]);
     }
+  });
+
+  it("answers anything else only as a script (Google's ad loaders)", () => {
+    const others = RETRY_LOOP_STUBS.filter((s) => !s.resourceTypes.includes("xmlhttprequest"));
+    expect(others.map((s) => s.resourceTypes)).toEqual([["script"], ["script"]]);
   });
 
   it("gives every rule a unique id", () => {
