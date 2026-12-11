@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.377
+
+### Added
+- **Site fixes from uBlock Origin and AdGuard.** On about 20,000 sites their lists name, Moat now runs the same small page fixes they do: switching off an ad setup or an "ad blocker detected" check that blocking requests can't reach. Each fix loads only on its own sites, and a page loads only the fixes its site uses. They stay off on paused sites and sites Fix this site has worked on. YouTube is left to Moat's own handling.
+
+### Fixed
+- **Turning a switch on no longer takes seconds.** Moat now registers its page scripts in one go. One at a time, each took longer than the last.
+- **Lighter wake-ups.** Moat skips re-checking its page scripts when nothing changed since the last check, which saved about 125 ms each time Chrome woke it.
+
 ## 0.11.376
 
 ### Added

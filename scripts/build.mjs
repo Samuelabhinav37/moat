@@ -13,6 +13,7 @@ import { buildDocs } from "./docs/buildDocs.mjs";
 import { buildTrackerDomains } from "./lib/trackerDomains.mjs";
 import { buildAdHosts, buildSecurityHosts } from "./lib/securityHosts.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
+import { buildScriptletBundles } from "./lib/scriptletRules.mjs";
 import { buildConsentPresence } from "./lib/consentPresence.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -181,6 +182,15 @@ function copyStaticAssets() {
   ]) {
     cpSync(resolve(rulesDir, file), resolve(outDir, "rules", file));
   }
+
+  // Site-specific scriptlets (scripts/lib/scriptletRules.mjs): one page
+  // bundle per scriptlet, registered on its sites by optionalContentScripts.ts.
+  const scriptletFile = resolve(rulesDir, "scriptlet-rules.json");
+  if (!existsSync(scriptletFile)) throw new Error('rules/dnr/scriptlet-rules.json is missing. Run "npm run filters:update" first.');
+  const scriptletBundles = buildScriptletBundles(JSON.parse(readFileSync(scriptletFile, "utf8")));
+  mkdirSync(resolve(outDir, "scriptlets"), { recursive: true });
+  scriptletBundles.forEach((b, i) => b.code && writeFileSync(resolve(outDir, "scriptlets", `s${i}.js`), b.code));
+  writeFileSync(resolve(outDir, "rules", "scriptlet-patterns.json"), JSON.stringify(scriptletBundles.map((b) => b.patterns)));
 
   // Generic hiding the browser applies by itself at document start
   // (scripts/lib/earlyCosmetics.mjs).

@@ -7,9 +7,20 @@ const scripting = vi.hoisted(() => ({
   unregisterContentScripts: vi.fn(),
 }));
 
-vi.mock("webextension-polyfill", () => ({ default: { scripting } }));
+const session = vi.hoisted(() => {
+  let store: Record<string, unknown> = {};
+  return {
+    get: vi.fn(async (key: string) => (key in store ? { [key]: store[key] } : {})),
+    set: vi.fn(async (items: Record<string, unknown>) => void Object.assign(store, items)),
+    clear: () => void (store = {}),
+  };
+});
 
-import { OPTIONAL_SCRIPTS, pausedSitePatterns, planReconcile, reconcileOptionalContentScripts } from "./optionalContentScripts";
+vi.mock("webextension-polyfill", () => ({
+  default: { scripting, storage: { session }, runtime: { getManifest: () => ({ version: "1.0.0" }) } },
+}));
+
+import { OPTIONAL_SCRIPTS, SCRIPTLET_BUCKETS, pausedSitePatterns, planReconcile, reconcileOptionalContentScripts } from "./optionalContentScripts";
 import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 
@@ -35,6 +46,7 @@ const GUARD_NONE_PAUSED = { id: GUARD, excludeMatches: guardExcludes([]) };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  session.clear();
   scripting.getRegisteredContentScripts.mockResolvedValue([]);
   scripting.registerContentScripts.mockResolvedValue(undefined);
   scripting.unregisterContentScripts.mockResolvedValue(undefined);
@@ -95,7 +107,7 @@ describe("planReconcile", () => {
 
 describe("the early stylesheet for selectors some sites except", () => {
   const EXCEPTED = "moat-early-cosmetics-excepted";
-  const data = { earlyExceptionDomains: ["shop.example", "ebay.*", "news.example"], trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null };
+  const data = { earlyExceptionDomains: ["shop.example", "ebay.*", "news.example"], trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null, scriptletPatterns: null };
 
   it("registers it leaving out the excepting sites and the paused ones", () => {
     const { register } = planReconcile(settings({ disabledSites: ["weather.com"] }), [], data);
@@ -106,8 +118,8 @@ describe("the early stylesheet for selectors some sites except", () => {
   });
 
   it("never registers it, and drops it, when the list of sites couldn't be read", () => {
-    expect(planReconcile(DEFAULT_SETTINGS, [], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null }).register.map((s) => s.id)).not.toContain(EXCEPTED);
-    expect(planReconcile(DEFAULT_SETTINGS, [{ id: EXCEPTED }], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null }).unregisterIds).toContain(EXCEPTED);
+    expect(planReconcile(DEFAULT_SETTINGS, [], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null, scriptletPatterns: null }).register.map((s) => s.id)).not.toContain(EXCEPTED);
+    expect(planReconcile(DEFAULT_SETTINGS, [{ id: EXCEPTED }], { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null, scriptletPatterns: null }).unregisterIds).toContain(EXCEPTED);
   });
 });
 
@@ -126,9 +138,10 @@ describe("pausedSitePatterns", () => {
 });
 
 describe("reconcileOptionalContentScripts", () => {
+  const registered = () => scripting.registerContentScripts.mock.calls.flatMap((c) => c[0] as unknown[]);
   it("registers the enabled script with the expected shape", async () => {
     await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: false, leakedPasswordCheck: true }));
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([
+    expect(registered()).toEqual(expect.arrayContaining([
       expect.objectContaining({
         id: LEAKED,
         js: ["leaked-password-check.js"],
@@ -136,9 +149,10 @@ describe("reconcileOptionalContentScripts", () => {
         runAt: "document_idle",
         persistAcrossSessions: true,
       }),
-    ]);
-    // Each script in its own call, so one rejected can't sink the rest.
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([
+    ]));
+    // All in one call (see reconcileOptionalContentScripts).
+    expect(scripting.registerContentScripts).toHaveBeenCalledTimes(1);
+    expect(registered()).toEqual(expect.arrayContaining([
       {
         id: ADMIRAL,
         js: ["admiral-guard.js"],
@@ -149,8 +163,8 @@ describe("reconcileOptionalContentScripts", () => {
         persistAcrossSessions: true,
         excludeMatches: withLoopback([]),
       },
-    ]);
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([
+    ]));
+    expect(registered()).toEqual(expect.arrayContaining([
       {
         id: EARLY,
         css: ["early-cosmetics.css"],
@@ -160,7 +174,7 @@ describe("reconcileOptionalContentScripts", () => {
         persistAcrossSessions: true,
         excludeMatches: withLoopback([]),
       },
-    ]);
+    ]));
     expect(scripting.unregisterContentScripts).not.toHaveBeenCalled();
   });
 
@@ -168,7 +182,7 @@ describe("reconcileOptionalContentScripts", () => {
     scripting.getRegisteredContentScripts.mockResolvedValue([{ id: CONSENT }]);
     await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: false, leakedPasswordCheck: true }));
     expect(scripting.unregisterContentScripts).toHaveBeenCalledWith({ ids: [CONSENT] });
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([expect.objectContaining({ id: LEAKED })]);
+    expect(registered()).toEqual(expect.arrayContaining([expect.objectContaining({ id: LEAKED })]));
   });
 
   it("does nothing when the registration already matches", async () => {
@@ -182,17 +196,17 @@ describe("reconcileOptionalContentScripts", () => {
     scripting.getRegisteredContentScripts.mockResolvedValue([CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     await reconcileOptionalContentScripts(settings({ disabledSites: ["weather.com"] }));
     expect(scripting.unregisterContentScripts).toHaveBeenCalledWith({ ids: [CONSENT, EARLY, GUARD, ADMIRAL] });
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([
+    expect(registered()).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: CONSENT, excludeMatches: withLoopback(["*://*.weather.com/*"]) }),
-    ]);
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([
+    ]));
+    expect(registered()).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: ADMIRAL, excludeMatches: withLoopback(["*://*.weather.com/*"]) }),
-    ]);
+    ]));
   });
 
   it("registers the pop-up guard in every frame, blank ones too, outside paused sites and bot-check frames", async () => {
     await reconcileOptionalContentScripts(settings({ disabledSites: ["weather.com"] }));
-    expect(scripting.registerContentScripts).toHaveBeenCalledWith([
+    expect(registered()).toEqual(expect.arrayContaining([
       {
         id: GUARD,
         js: ["main-world-frame-guard.js"],
@@ -204,7 +218,7 @@ describe("reconcileOptionalContentScripts", () => {
         persistAcrossSessions: true,
         excludeMatches: guardExcludes(["*://*.weather.com/*"]),
       },
-    ]);
+    ]));
     expect(guardExcludes([])).toContain("*://challenges.cloudflare.com/*");
   });
 
@@ -224,7 +238,7 @@ describe("reconcileOptionalContentScripts", () => {
 
 describe("cookie-clobber registration", () => {
   const CLOBBER = "moat-cookie-clobber";
-  const data = { earlyExceptionDomains: null, trackerCookieHosts: ["youtube.com", "cdn.example.net"], trackerCookieKeep: ["accounts.youtube.com"], popupSites: null };
+  const data = { earlyExceptionDomains: null, trackerCookieHosts: ["youtube.com", "cdn.example.net"], trackerCookieKeep: ["accounts.youtube.com"], popupSites: null, scriptletPatterns: null };
   const clobber = OPTIONAL_SCRIPTS.find((s) => s.id === CLOBBER)!;
 
   it("runs in every frame of the stripped trackers, before their scripts, in the page's world", () => {
@@ -247,7 +261,7 @@ describe("cookie-clobber registration", () => {
 describe("pop-up guard registration", () => {
   const FULL = OPTIONAL_SCRIPTS.find((s) => s.id === "moat-main-world-guard")!;
   const FRAME = OPTIONAL_SCRIPTS.find((s) => s.id === "moat-main-world-frame-guard")!;
-  const data = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: ["putlocker.to", "not a host"] };
+  const data = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: ["putlocker.to", "not a host"], scriptletPatterns: null };
 
   it("runs the full guard only on the listed sites, the frame copy everywhere else", () => {
     expect(typeof FULL.matches === "function" && FULL.matches(data)).toEqual(["*://*.putlocker.to/*"]);
@@ -268,5 +282,61 @@ describe("pop-up guard registration", () => {
     expect(planReconcile(DEFAULT_SETTINGS, [current], data).unregisterIds).toContain(FULL.id);
     const fresh = { ...current, matches: ["*://*.putlocker.to/*"] };
     expect(planReconcile(DEFAULT_SETTINGS, [fresh], data).unregisterIds).not.toContain(FULL.id);
+  });
+});
+
+describe("scriptlet bundles", () => {
+  const data = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null, scriptletPatterns: [["*://*.shop.com/*"], []] };
+  const first = OPTIONAL_SCRIPTS.find((s) => s.id === "moat-scriptlets-0")!;
+  const second = OPTIONAL_SCRIPTS.find((s) => s.id === "moat-scriptlets-1")!;
+
+  it("registers a bundle on its own sites in the page's world, off on paused sites", () => {
+    expect(typeof first.matches === "function" && first.matches(data)).toEqual(["*://*.shop.com/*"]);
+    expect(first.world).toBe("MAIN");
+    expect(first.wants(DEFAULT_SETTINGS, data)).toBe(true);
+    expect(second.wants(DEFAULT_SETTINGS, data)).toBe(false);
+    expect(first.wants(settings({ enabled: false }), data)).toBe(false);
+    expect(first.excludeMatches?.(settings({ disabledSites: ["shop.com"] }), data)).toContain("*://*.shop.com/*");
+  });
+
+  it("has as many registrations as the build makes bundles", async () => {
+    const { readFileSync } = await import("node:fs");
+    const built = Number(/export const SCRIPTLET_BUCKETS = (\d+);/.exec(readFileSync("scripts/lib/scriptletRules.mjs", "utf8"))?.[1]);
+    expect(SCRIPTLET_BUCKETS).toBe(built);
+    expect(OPTIONAL_SCRIPTS.filter((s) => s.id.startsWith("moat-scriptlets-"))).toHaveLength(built);
+  });
+});
+
+describe("reconcileOptionalContentScripts when the browser rejects the batch", () => {
+  it("falls back to one call per script, so one bad script can't stop the others", async () => {
+    scripting.getRegisteredContentScripts.mockResolvedValue([]);
+    scripting.registerContentScripts.mockImplementation(async (items: unknown[]) => {
+      if (items.length > 1) throw new Error("one bad pattern");
+    });
+    await reconcileOptionalContentScripts(settings({ leakedPasswordCheck: true }));
+    const calls = scripting.registerContentScripts.mock.calls;
+    expect(calls[0]?.[0].length).toBeGreaterThan(1);
+    expect(calls.slice(1).every((c) => c[0].length === 1)).toBe(true);
+    expect(calls.slice(1).map((c) => c[0][0].id)).toContain(LEAKED);
+  });
+});
+
+describe("reconcileOptionalContentScripts on a worker wake", () => {
+  it("skips the work when settings and version match the last clean pass", async () => {
+    const s = settings({ leakedPasswordCheck: true });
+    await reconcileOptionalContentScripts(s);
+    expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(1);
+    await reconcileOptionalContentScripts(s);
+    expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(1);
+    await reconcileOptionalContentScripts(settings({ leakedPasswordCheck: false }));
+    expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(2);
+  });
+
+  it("tries again next time when a registration failed", async () => {
+    scripting.registerContentScripts.mockRejectedValue(new Error("no"));
+    const s = settings({ leakedPasswordCheck: true });
+    await reconcileOptionalContentScripts(s);
+    await reconcileOptionalContentScripts(s);
+    expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(2);
   });
 });

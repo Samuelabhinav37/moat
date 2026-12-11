@@ -67,6 +67,11 @@ export interface OptionalScript {
   excludeMatches?: (settings: Settings, data: ReconcileData) => string[];
 }
 
+const RECONCILED_KEY = "optionalScriptsReconciled";
+
+/** Must match SCRIPTLET_BUCKETS in scripts/lib/scriptletRules.mjs (checked by a test). */
+export const SCRIPTLET_BUCKETS = 64;
+
 /** Bundled data some registrations need, loaded once per reconcile. */
 export interface ReconcileData {
   /** Plain domains that make an exception for a selector in
@@ -81,9 +86,12 @@ export interface ReconcileData {
   /** Sites the full pop-up guard runs on (rules/popup-sites.json), or null
    * if the list couldn't be read. */
   popupSites: string[] | null;
+  /** Each scriptlet bundle's match patterns (rules/scriptlet-patterns.json),
+   * or null if the list couldn't be read. */
+  scriptletPatterns: string[][] | null;
 }
 
-const NO_DATA: ReconcileData = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null };
+const NO_DATA: ReconcileData = { earlyExceptionDomains: null, trackerCookieHosts: null, trackerCookieKeep: [], popupSites: null, scriptletPatterns: null };
 
 async function loadEarlyExceptionDomains(): Promise<string[] | null> {
   try {
@@ -94,14 +102,25 @@ async function loadEarlyExceptionDomains(): Promise<string[] | null> {
   }
 }
 
+async function loadScriptletPatterns(): Promise<string[][] | null> {
+  try {
+    const list = (await (await fetch(browser.runtime.getURL("rules/scriptlet-patterns.json"))).json()) as unknown;
+    return Array.isArray(list) ? list.map((p) => (Array.isArray(p) ? p.filter((x): x is string => typeof x === "string") : [])) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function loadReconcileData(): Promise<ReconcileData> {
-  const [earlyExceptionDomains, trackerCookies, popupSites] = await Promise.all([
+  const [earlyExceptionDomains, trackerCookies, popupSites, scriptletPatterns] = await Promise.all([
     loadEarlyExceptionDomains(),
     loadTrackerCookieData(),
     loadPopupSites(),
+    loadScriptletPatterns(),
   ]);
   return {
     popupSites,
+    scriptletPatterns,
     earlyExceptionDomains,
     trackerCookieHosts: trackerCookies?.hosts ?? null,
     trackerCookieKeep: trackerCookies?.keep ?? [],
@@ -244,6 +263,20 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     // into a stripped one's.
     excludeMatches: (_s, d) => [...new Set(d.trackerCookieKeep.filter((h) => domainPattern(h)).map((h) => `*://${h}/*`))].sort(),
   },
+  // Site-specific scriptlets from uBO's and AdGuard's lists, one bundle per
+  // scriptlet (scripts/lib/scriptletRules.mjs). Off where the page guard is off:
+  // paused sites, challenge frames and sites "Fix this site" has worked on.
+  ...Array.from({ length: SCRIPTLET_BUCKETS }, (_, i): OptionalScript => ({
+    id: `moat-scriptlets-${i}`,
+    js: `scriptlets/s${i}.js`,
+    matches: (d) => d.scriptletPatterns?.[i] ?? [],
+    allFrames: true,
+    matchOriginAsFallback: true,
+    runAt: "document_start",
+    world: "MAIN",
+    wants: (s, d) => s.enabled && (d.scriptletPatterns?.[i]?.length ?? 0) > 0,
+    excludeMatches: (s) => [...new Set(guardExcludes(s))].sort(),
+  })),
 ];
 
 /** What's registered now, as getRegisteredContentScripts reports it. */
@@ -297,6 +330,17 @@ export function planReconcile(
  * its own errors: if the scripting API is unavailable or a call fails, the
  * scripts' own isEnabled() guards still keep behaviour correct. */
 export async function reconcileOptionalContentScripts(settings: Settings): Promise<void> {
+  // Every input is the settings or a file shipped with this version, so the
+  // same pair means nothing to do. Skips about 125 ms on each worker wake
+  // (reading back the scriptlets' 88,000 patterns). Session storage: gone on
+  // browser restart, so a restart checks once.
+  let fingerprint: string | null = null;
+  try {
+    fingerprint = `${browser.runtime.getManifest().version}|${JSON.stringify(settings)}`;
+    if ((await browser.storage.session.get(RECONCILED_KEY))[RECONCILED_KEY] === fingerprint) return;
+  } catch {
+    // no session storage: just reconcile
+  }
   const ids = OPTIONAL_SCRIPTS.map((s) => s.id);
   let current: RegisteredScript[];
   try {
@@ -308,31 +352,42 @@ export async function reconcileOptionalContentScripts(settings: Settings): Promi
   const data = await loadReconcileData();
   const { register, unregisterIds } = planReconcile(settings, current, data);
 
+  let ok = true;
   if (unregisterIds.length > 0) {
-    await browser.scripting.unregisterContentScripts({ ids: unregisterIds }).catch(() => {});
+    await browser.scripting.unregisterContentScripts({ ids: unregisterIds }).catch(() => {
+      ok = false;
+    });
   }
-  // One call per script, so one the browser rejects can't take the others
-  // down with it.
-  for (const s of register) {
+  const items = register.map((s) => {
     const excludeMatches = s.excludeMatches?.(settings, data) ?? [];
-    await browser.scripting
-      .registerContentScripts([
-        {
-          id: s.id,
-          ...(s.js ? { js: [s.js] } : {}),
-          ...(s.css ? { css: [s.css] } : {}),
-          matches: typeof s.matches === "function" ? s.matches(data) : s.matches,
-          ...(excludeMatches.length > 0 ? { excludeMatches } : {}),
-          runAt: s.runAt,
-          ...(s.world ? { world: s.world } : {}),
-          allFrames: s.allFrames ?? false,
-          ...(s.matchOriginAsFallback ? { matchOriginAsFallback: true } : {}),
-          // Survive a browser restart so an enabled feature still runs on
-          // the first page load after one, without waiting for the worker
-          // to wake; reapplySettings reconciles any drift on the next wake.
-          persistAcrossSessions: true,
-        },
-      ])
-      .catch(() => {});
+    return {
+      id: s.id,
+      ...(s.js ? { js: [s.js] } : {}),
+      ...(s.css ? { css: [s.css] } : {}),
+      matches: typeof s.matches === "function" ? s.matches(data) : s.matches,
+      ...(excludeMatches.length > 0 ? { excludeMatches } : {}),
+      runAt: s.runAt,
+      ...(s.world ? { world: s.world } : {}),
+      allFrames: s.allFrames ?? false,
+      ...(s.matchOriginAsFallback ? { matchOriginAsFallback: true } : {}),
+      // Survive a browser restart so an enabled feature still runs on
+      // the first page load after one, without waiting for the worker
+      // to wake; reapplySettings reconciles any drift on the next wake.
+      persistAcrossSessions: true,
+    };
+  });
+  // One call for all: each call takes time in proportion to everything
+  // already registered (about 3 s once the scriptlets are in), so one per
+  // script took minutes and stalled page loads. If the browser rejects the
+  // batch, one per script, so a bad one can't take the others down with it.
+  if (items.length > 0) {
+    try {
+      await browser.scripting.registerContentScripts(items);
+    } catch {
+      ok = false;
+      for (const item of items) await browser.scripting.registerContentScripts([item]).catch(() => {});
+    }
   }
+  // Only a clean pass is remembered, so a failed one is retried next wake.
+  if (ok && fingerprint) await browser.storage.session.set({ [RECONCILED_KEY]: fingerprint }).catch(() => {});
 }

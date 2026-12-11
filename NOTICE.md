@@ -35,6 +35,11 @@ domains of `nowoif`-style rules in uAssets `filters.txt` and `filters-<year>.txt
 `prevent-window-open` rules in AdGuard Base and Popups filters (plain text from the
 AdguardTeam/FiltersRegistry repository), by `scripts/lib/popupSites.mjs`. Same licenses as above.
 
+The site fixes (`scriptlets/s*.js`, built from `rules/dnr/scriptlet-rules.json`) are the
+scriptlet rules (`##+js(...)` and `#%#//scriptlet(...)`) from the same uAssets and AdGuard files
+plus uAssets `quick-fixes.txt` and `unbreak.txt`, read by `scripts/lib/scriptletRules.mjs`.
+The functions they call are `@adguard/scriptlets`' own code. Same licenses as above.
+
 ## HaGeZi DNS Blocklists ("Fake") -- GPL-3.0
 
 Source: [hagezi/dns-blocklists](https://github.com/hagezi/dns-blocklists)
