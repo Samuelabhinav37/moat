@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moat audit fix plan</title>
+<style>
+body{margin:0;background:#f2f3f5;color:#000;font:400 15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+.page{max-width:1000px;margin:0 auto;padding:56px 32px 120px}
+h1{font-weight:300;font-size:44px;margin:0 0 8px}p.sub{color:#64666c;margin:0 0 40px}
+h2{font-weight:300;font-size:24px;margin:48px 0 14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:13px 16px;vertical-align:top;border-top:1px solid #dadde2;font-size:14px}
+th{border-top:0;color:#64666c;font-weight:400;font-size:13px}
+td:first-child{white-space:nowrap;color:#64666c}
+</style></head><body><main class="page">
+<h1>Audit fix plan</h1>
+<p class="sub">Each open finding from audit v2, the Gentle Monster pattern it borrows (from Mobbin's saved GM web screens), and the step it ships in.</p>
+
+<h2>Gentle Monster patterns</h2>
+<table>
+<tr><th>Pattern</th><th>Where GM uses it</th><th>What Moat takes</th></tr>
+<tr><td>Narrow centred column</td><td>Account, Profile, Add address</td><td>Report page, All settings, block and warning pages</td></tr>
+<tr><td>White field, small label inside it</td><td>Add address, checkout</td><td>Report page and popup report</td></tr>
+<tr><td>One black full-width button, outlined second</td><td>Save &amp; continue beside Back; Agree and submit</td><td>Send, Turn back on</td></tr>
+<tr><td>Side panel with ← and ×</td><td>Prescription steps, login drawer</td><td>Popup sub-screens (Site settings, Report): own screen with ←, fixed height</td></tr>
+<tr><td>One centred sentence for empty or dead ends</td><td>No search results</td><td>Block page, warning without details, Turned off empty</td></tr>
+<tr><td>Small toast with ×</td><td>Free shipping note on Home</td><td>Popup check-in</td></tr>
+<tr><td>Toggle at the row's right, label left</td><td>Marketing preferences</td><td>All settings switches, no (i)</td></tr>
+</table>
+
+<h2>Steps</h2>
+<table>
+<tr><th>Step</th><th>Findings</th><th>Change</th></tr>
+<tr><td>1 Popup</td><td>3, 4, 5, 6, 7, 2</td><td>"Moat is off" when off everywhere. Kai's tip once, then only on Something not right. Site off: one action, timer as words. Check-in as a toast: three words and ×. Site settings and Report as own screens with ←. Report in GM fields and a black button</td></tr>
+<tr><td>2 Edge pages</td><td>8, 9, 10, 11</td><td>Block page centred with logo and one sentence. Warning without details uses Moat's own reason. Report page in a centred column with GM fields. Exceptions page sends you to Settings › Turned off</td></tr>
+<tr><td>3 All settings</td><td>1, 17</td><td>One page of titles beside white panels like Settings, no tabs, no (i), each switch in one place</td></tr>
+<tr><td>4 Set-up</td><td>12, 13, 14, 15, 16</td><td>Fixed title line. Accessory swatches from Settings, no arrows or pager. Caption is Kai's name. Kai keeps its stand. Bigger butterflies and fireflies</td></tr>
+<tr><td>5 Site icons</td><td>18</td><td>Chrome's favicon store first, letter last</td></tr>
+</table>
+<p class="sub" style="margin-top:24px">Each step: build, tests, lint, screenshots light and dark, one versioned commit.</p>
+</main></body></html>

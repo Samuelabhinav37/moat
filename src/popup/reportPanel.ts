@@ -71,7 +71,7 @@ export function initReportPanel(doc: Document): void {
     main.hidden = true;
     panel.hidden = false;
     refresh();
-    (form.querySelector<HTMLInputElement>('input[name="rp-cat"]'))?.focus();
+    $("rp-back").focus();
     const [settings, context] = await Promise.all([
       getEffectiveSettings(),
       browser.runtime.sendMessage({ type: "get-report-context", tabId } satisfies GetReportContextMessage) as Promise<ReportContextResponse>,

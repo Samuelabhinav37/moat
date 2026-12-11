@@ -174,7 +174,10 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .reload { display: flex; align-items: center; width: auto; height: 40px; margin: 22px auto 0; padding: 0 20px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; font-size: 14px; }
 .popup-page .reload:hover { background: var(--id-ink); opacity: .85; }
 .popup-page .reload[hidden] { display: none; }
-.popup-page .reload:not([hidden]) + .site-action { margin-top: 10px; background: none; color: var(--id-ink); }
+.popup-page .reload:not([hidden]) + .site-action { height: 30px; margin-top: 8px; background: none; box-shadow: none; color: var(--id-quiet); font-size: 13px; }
+/* Off everywhere the button stays live: it turns Moat back on */
+.popup-page .site-action:disabled { opacity: 1; }
+.popup-page .reload:not([hidden]) + .site-action:hover { color: var(--id-ink); }
 .popup-page #pause-length { justify-content: center; gap: 2px; margin-top: 14px; color: var(--id-quiet); font-size: 12px; }
 .popup-page .pause-length-buttons { margin: 0; gap: 0; }
 .popup-page #pause-length button { padding: 4px 8px; background: none; color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
@@ -422,7 +425,7 @@ main.wrap > .head { display: none; }
 .popup-page #permission-guard-notice a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--id-line); text-decoration: none; font-size: 13px; }
 .popup-page #permission-guard-notice a[hidden] { display: none; }
 /* Kai's first-time tip, a speech bubble beside its head */
-.popup-page .kai-say { position: absolute; top: 2px; left: calc(50% + 46px); z-index: 2; width: 112px; margin: 0; padding: 8px 10px; border-radius: 12px 12px 12px 4px; background: var(--id-ink); color: var(--id-on-ink); font-size: 12px; line-height: 1.35; text-align: left; animation: kaiSay .5s var(--id-ease) .6s both; }
+.popup-page .kai-say { position: absolute; top: 10px; left: auto; right: -8px; z-index: 2; width: 100px; margin: 0; padding: 8px 10px; border-radius: 12px 12px 12px 4px; background: var(--id-ink); color: var(--id-on-ink); font-size: 12px; line-height: 1.35; text-align: left; animation: kaiSay .5s var(--id-ease) .6s both; }
 .popup-page .kai-say[hidden] { display: none; }
 @keyframes kaiSay { from { opacity: 0; transform: translateY(4px) scale(.96); } }
 /* After an update: a quiet line at the very bottom */
@@ -556,3 +559,70 @@ main.wrap > .head { display: none; }
 .id-warning .badge { color: var(--id-quiet); font-weight: 400; }
 .id-logger * { text-transform: none !important; }
 .id-logger summary, .id-logger summary * { font-weight: 400 !important; }
+
+/* ------------------------------------------- popup: own screens (audit v2)
+   Counts, Site settings and Report open as their own screen with a back
+   arrow, like Gentle Monster's side panel, so the popup keeps one height.
+   Fields are filled with the label inside, one black full-width button. */
+.popup-page .sub-panel[hidden], .popup-page main[hidden] { display: none; }
+.popup-page .sub-panel, .popup-page .report-panel { padding: 0 0 4px; text-align: left; }
+.popup-page .rp-head { gap: 4px; margin: 0 0 14px -6px; }
+.popup-page .rp-back { color: var(--id-ink); border-radius: 99px; }
+.popup-page .rp-back:hover { background: var(--s1); }
+.popup-page .rp-head h2 { font: 300 20px/1.2 var(--id-sans); letter-spacing: -.02em; color: var(--id-ink); }
+.popup-page .rp-host { margin-top: 2px; font: 400 12px/1.3 var(--id-sans); letter-spacing: 0; color: var(--id-quiet); }
+.popup-page #stats { margin: 0; }
+.popup-page #site-overrides { margin: 0; font-size: 14px; }
+.popup-page #site-overrides-list { gap: 0; margin: 0; }
+.popup-page #site-overrides .override-row { padding: 12px 0; border-bottom: 1px solid var(--id-line); }
+.popup-page #site-overrides .in-site { margin: 16px 0 0; }
+.popup-page #site-overrides .in-site button { width: 100%; height: 40px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1 var(--id-sans); cursor: pointer; }
+.popup-page #site-overrides .in-site button.confirming { box-shadow: inset 0 0 0 1px var(--id-danger); color: var(--id-danger); }
+/* Report: plain rows for the four reasons, words for the pause answer */
+.popup-page .rp-cats { display: block; border-top: 1px solid var(--id-line); }
+.popup-page .rp-cat { flex-direction: row; align-items: center; gap: 0; min-height: 40px; padding: 0 2px; border-bottom: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; color: var(--id-ink); font: 400 14px/1.3 var(--id-sans); cursor: pointer; }
+.popup-page .rp-cat svg { display: none; }
+.popup-page .rp-cat:hover { background: none; color: var(--id-ink); }
+.popup-page .rp-cat::after { content: ""; flex: none; width: 14px; height: 14px; margin-left: auto; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--id-line); }
+.popup-page .rp-cat:has(input:checked) { background: none; box-shadow: none; }
+.popup-page .rp-cat:has(input:checked)::after { box-shadow: inset 0 0 0 4px var(--id-ink); }
+.popup-page .rp-cat:has(input:focus-visible) { outline: 2px solid var(--id-ink); outline-offset: 2px; }
+.popup-page .rp-pause { margin-top: 18px; }
+.popup-page .rp-pause legend { margin-bottom: 8px; color: var(--id-quiet); font-size: 13px; }
+.popup-page .rp-chips { display: inline-flex; gap: 0; padding: 3px; border-radius: 99px; background: var(--id-fill); }
+.popup-page .rp-chips span { padding: 6px 12px; border-radius: 99px; background: none; color: var(--id-quiet); font: 400 12px/1 var(--id-sans); }
+.popup-page .rp-chips input:checked + span { background: var(--id-paper); color: var(--id-ink); font-weight: 400; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.popup-page .rp-chips input:focus-visible + span { outline: 2px solid var(--id-ink); }
+.popup-page .rp-link { display: block; margin-top: 10px; color: var(--id-quiet); font-size: 12px; text-decoration: none; }
+.popup-page .rp-link:hover { color: var(--id-ink); }
+.popup-page #rp-note { margin-top: 16px; padding: 12px; border: 0; border-radius: 10px; background: var(--id-paper); color: var(--id-ink); font: 13px/1.4 var(--id-sans); resize: none; }
+.popup-page #rp-note::placeholder { color: var(--id-quiet); }
+.popup-page .rp-check { gap: 8px; margin-top: 12px; color: var(--id-ink); font-size: 13px; }
+.popup-page .rp-check input { accent-color: var(--id-ink); }
+.popup-page .rp-preview { margin-top: 12px; color: var(--id-quiet); font-size: 12px; }
+.popup-page .rp-preview[open] summary { margin-bottom: 4px; }
+.popup-page .rp-preview summary { list-style: none; }
+.popup-page .rp-preview summary::-webkit-details-marker { display: none; }
+.popup-page .rp-preview pre { background: var(--id-paper); color: var(--id-quiet); }
+.popup-page .rp-send { height: 44px; margin-top: 16px; padding: 0; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font: 400 14px/1 var(--id-sans); }
+.popup-page .rp-send:hover:not(:disabled) { background: var(--id-ink); opacity: .85; }
+.popup-page .rp-send:disabled { opacity: .3; }
+.popup-page .rp-more { margin-top: 12px; color: var(--id-quiet); font-size: 12px; text-decoration: none; }
+.popup-page .rp-more:hover { color: var(--id-ink); }
+.popup-page .rp-done { padding: 24px 0 8px; color: var(--id-quiet); font-size: 13px; }
+.popup-page .rp-done svg { color: var(--id-ink); }
+.popup-page .rp-done h3 { font: 300 20px/1.2 var(--id-sans); color: var(--id-ink); }
+.popup-page .rp-done a { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+/* Check-in: a small note with a close, like Gentle Monster's toast */
+.popup-page .checkin { padding: 14px 14px 16px; border: 0; border-radius: 14px; background: var(--id-paper); text-align: left; }
+.popup-page .ck-top { display: flex; align-items: flex-start; gap: 8px; }
+.popup-page .ck-q { flex: 1; font: 400 14px/1.35 var(--id-sans); letter-spacing: 0; }
+.popup-page .ck-x { flex: none; width: 22px; height: 22px; margin: -2px -4px 0 0; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--id-quiet); font: 300 18px/1 var(--id-sans); cursor: pointer; }
+.popup-page .ck-x:hover { color: var(--id-ink); }
+.popup-page .ck-answers { justify-content: flex-start; gap: 6px; margin-top: 12px; }
+.popup-page .ck-answers button { height: 30px; padding: 0 12px; font-size: 12px; }
+.popup-page #ck-note { background: var(--id-page); }
+.popup-page #ck-rate { display: block; margin-top: 10px; color: var(--id-quiet); font-size: 12px; text-decoration: none; }
+.popup-page #ck-rate[hidden] { display: none; }
+.popup-page .ck-thanks { text-align: left; }
+.popup-page #site-card.is-paused .kai-say { display: none; }

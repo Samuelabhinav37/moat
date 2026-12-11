@@ -10,7 +10,7 @@ import { FEEDBACK_VERSION, validateCheckin, type CheckinScore } from "../shared/
 import { REPORT_ENDPOINT } from "../shared/reportEndpoint";
 import { storeReviewUrl } from "../shared/siteUrls";
 import { browserLabel } from "../report/reportForm";
-import { checkinDue, markCheckinAnswered, markCheckinAsked, markCheckinNever } from "../background/checkin";
+import { checkinDue, markCheckinAnswered, markCheckinAsked } from "../background/checkin";
 
 const t = (key: string, fallback: string) => getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback);
 
@@ -49,10 +49,6 @@ export async function maybeShowCheckin(doc: Document, quiet: () => boolean): Pro
 
   $("ck-later").addEventListener("click", () => {
     card.hidden = true;
-  });
-  $("ck-never").addEventListener("click", () => {
-    card.hidden = true;
-    void markCheckinNever();
   });
 
   send.addEventListener("click", async () => {

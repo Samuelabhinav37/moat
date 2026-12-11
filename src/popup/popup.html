@@ -634,19 +634,6 @@
       </div>
 
 
-      <div id="stats" hidden>
-        <div class="breakdown">
-          <div class="seg"><span class="l"><i class="dot ads"></i><span data-i18n="popupAds">Ads</span></span><span class="n" id="count-ads">0</span></div>
-          <div class="seg"><span class="l"><i class="dot trackers"></i><span data-i18n="popupTrackers">Trackers</span></span><span class="n" id="count-trackers">0</span></div>
-          <div class="seg"><span class="l"><i class="dot popups"></i><span data-i18n="popupPopups">Pop-ups</span></span><span class="n" id="count-popups">0</span></div>
-        </div>
-        <p class="unsorted" id="unsorted" hidden></p>
-        <p class="company-line" id="company-line" hidden></p>
-        <details id="company-details" hidden>
-          <summary data-i18n="popupByCompany">By company</summary>
-          <ul id="company-list"></ul>
-        </details>
-      </div>
       <button id="reload-page" class="reload id-pill" hidden data-i18n="popupReloadPage">Reload page</button>
       <button type="button" class="id-pill site-action" id="site-action" data-i18n="idPopupTurnOff">Turn off</button>
       <div class="pause-length" id="pause-length" hidden>
@@ -669,7 +656,7 @@
 
     <div class="checkin" id="checkin-card" hidden>
       <div id="ck-form">
-        <p class="ck-q" data-i18n="checkinQuestion">How is Moat working for you?</p>
+        <div class="ck-top"><p class="ck-q" data-i18n="checkinQuestion">How is Moat working for you?</p><button type="button" class="ck-x" id="ck-later" aria-label="Not now" data-i18n-aria-label="checkinLater">×</button></div>
         <div class="ck-answers">
           <button type="button" data-score="great" aria-pressed="false" data-i18n="checkinGreat">Great</button>
           <button type="button" data-score="okay" aria-pressed="false" data-i18n="checkinOkay">Okay</button>
@@ -679,11 +666,7 @@
           <textarea id="ck-note" rows="2" maxlength="1000" placeholder="Anything to tell us? (optional)" data-i18n-placeholder="checkinNotePlaceholder"></textarea>
           <button type="button" class="ck-send" id="ck-send" data-i18n="checkinSend">Send</button>
           <p class="ck-status" id="ck-status" role="status"></p>
-        </div>
-        <div class="ck-links">
           <a id="ck-rate" hidden target="_blank" rel="noopener" data-i18n="checkinRate">Rate Moat in the store</a>
-          <button type="button" id="ck-later" data-i18n="checkinLater">Not now</button>
-          <button type="button" id="ck-never" data-i18n="checkinNever">Don't ask again</button>
         </div>
       </div>
       <p class="ck-thanks" id="ck-thanks" hidden data-i18n="checkinThanks">Thanks. It helps decide what to fix next.</p>
@@ -696,20 +679,7 @@
       <button id="fix-site" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.6-.6-2.3z" /></svg></span><span data-i18n="popupFixSite">Fix this site</span></button>
       <button id="start-picker" class="act"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.9M6.6 6.6C4.5 8 3.1 10 2.5 12c1 2.5 4.5 7 9.5 7 1.6 0 3-.4 4.3-1" /></svg></span><span data-i18n="popupHideSomething">Hide something</span></button>
       <button id="report-problem" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5c4-2 7 2 11 0 1-.5 2-.5 3 0v9c-1-.5-2-.5-3 0-4 2-7-2-11 0" /></svg></span><span data-i18n="popupReportShort">Report a problem</span></button>
-      <details id="site-overrides" class="act-more" hidden>
-        <summary class="act"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg></span><span data-i18n="popupSiteSettings">Site settings</span><svg class="chev" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" /></svg></summary>
-        <div id="site-overrides-list"></div>
-        <!-- Signs you out of this site, so it lives here, away from the main path. -->
-        <div class="in-site">
-          <button id="fresh-start-button" class="secondary" hidden>
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--caution)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -1px; margin-right: 5px">
-              <path d="M8 2.5l6 11H2l6-11z" />
-              <path d="M8 6.6v3M8 11.6v.2" />
-            </svg>
-            <span data-i18n="popupFreshStartButton">Clear site data…</span>
-          </button>
-        </div>
-      </details>
+      <button type="button" id="site-overrides-open" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg></span><span data-i18n="popupSiteSettings">Site settings</span></button>
     </details>
 
     <div class="notice" id="budget-notice" hidden>
@@ -724,6 +694,37 @@
       <a href="https://samuelabhinav.com/moat/whats-new/" target="_blank" rel="noopener" id="update-changelog-link" data-i18n="idWhatsNew">What's new</a>
     </div>
     </main>
+
+    <!-- Own screens with a back arrow (Gentle Monster's side panel), so the
+         popup never grows past its first screen. -->
+    <section class="sub-panel" id="stats" hidden aria-labelledby="stats-title">
+      <div class="rp-head"><button type="button" class="rp-back" data-back aria-label="Back" data-i18n-aria-label="popupReportBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><h2 id="stats-title"></h2></div>
+        <div class="breakdown">
+          <div class="seg"><span class="l"><i class="dot ads"></i><span data-i18n="popupAds">Ads</span></span><span class="n" id="count-ads">0</span></div>
+          <div class="seg"><span class="l"><i class="dot trackers"></i><span data-i18n="popupTrackers">Trackers</span></span><span class="n" id="count-trackers">0</span></div>
+          <div class="seg"><span class="l"><i class="dot popups"></i><span data-i18n="popupPopups">Pop-ups</span></span><span class="n" id="count-popups">0</span></div>
+        </div>
+        <p class="unsorted" id="unsorted" hidden></p>
+        <p class="company-line" id="company-line" hidden></p>
+        <details id="company-details" hidden>
+          <summary data-i18n="popupByCompany">By company</summary>
+          <ul id="company-list"></ul>
+        </details>
+    </section>
+    <section class="sub-panel" id="site-overrides" hidden aria-labelledby="so-title">
+      <div class="rp-head"><button type="button" class="rp-back" data-back aria-label="Back" data-i18n-aria-label="popupReportBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><h2 id="so-title" data-i18n="popupSiteSettings">Site settings</h2></div>
+        <div id="site-overrides-list"></div>
+        <!-- Signs you out of this site, so it lives here, away from the main path. -->
+        <div class="in-site">
+          <button id="fresh-start-button" class="secondary" hidden>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--caution)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -1px; margin-right: 5px">
+              <path d="M8 2.5l6 11H2l6-11z" />
+              <path d="M8 6.6v3M8 11.6v.2" />
+            </svg>
+            <span data-i18n="popupFreshStartButton">Clear site data…</span>
+          </button>
+        </div>
+    </section>
 
     <section class="report-panel" id="report-panel" hidden aria-labelledby="rp-title">
       <div class="rp-head">
@@ -747,10 +748,10 @@
           <button type="button" class="rp-link" id="rp-pause-now" data-i18n="reportPauseNow">Pause Moat here and reload the page</button>
         </fieldset>
         <textarea id="rp-note" rows="2" maxlength="2000" placeholder="Anything else? (optional)" data-i18n-placeholder="reportNoteLabel"></textarea>
-        <label class="rp-check" id="rp-blocked-row" hidden><input type="checkbox" id="rp-blocked" checked /><span id="rp-blocked-label"></span></label>
-        <label class="rp-check"><input type="checkbox" id="rp-url" /><span data-i18n="reportIncludeUrl">Include the full page address</span></label>
         <details class="rp-preview">
           <summary data-i18n="reportPreview">What will be sent</summary>
+          <label class="rp-check" id="rp-blocked-row" hidden><input type="checkbox" id="rp-blocked" checked /><span id="rp-blocked-label"></span></label>
+          <label class="rp-check"><input type="checkbox" id="rp-url" /><span data-i18n="reportIncludeUrl">Include the full page address</span></label>
           <pre id="rp-preview"></pre>
           <p data-i18n="reportPreviewHint">It goes to Moat's developer as a private report, never to the site. The report service doesn't store your IP address.</p>
         </details>

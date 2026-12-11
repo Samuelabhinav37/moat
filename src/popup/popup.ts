@@ -10,6 +10,7 @@ import type {
   GetStatusMessage,
   GetUiNoticesMessage,
   SetPerSiteOverrideMessage,
+  SetSettingsPatchMessage,
   StatusResponse,
   ToggleSiteMessage,
 } from "../types";
@@ -159,7 +160,6 @@ const OVERRIDE_SUBTITLE_KEYS: Record<OverridableSettingKey, readonly [string, st
 // uses -- this panel doesn't go through StatusResponse since it needs the
 // full settings object, not just the popup's existing per-tab summary.
 async function renderSiteOverrides(hostname: string): Promise<void> {
-  const details = document.getElementById("site-overrides")!;
   const list = document.getElementById("site-overrides-list")!;
   const settings = await getEffectiveSettings();
 
@@ -224,7 +224,20 @@ async function renderSiteOverrides(hostname: string): Promise<void> {
     })
   );
 
-  details.hidden = false;
+  document.getElementById("site-overrides-open")!.hidden = false;
+}
+
+/** A popup screen of its own (counts, site settings): the main view hides
+ * and the arrow brings it back, so the popup keeps one height. */
+function openSubPanel(panel: HTMLElement, from: HTMLElement): void {
+  const main = document.querySelector("main")!;
+  main.hidden = true;
+  panel.hidden = false;
+  panel.querySelector<HTMLButtonElement>("[data-back]")!.onclick = () => {
+    panel.hidden = true;
+    main.hidden = false;
+    from.focus();
+  };
 }
 
 const PERMISSION_GUARD_LINK_IDS = {
@@ -381,23 +394,33 @@ async function render(): Promise<void> {
   const kaiToggle = document.getElementById("kai-toggle") as HTMLButtonElement;
   const siteAction = document.getElementById("site-action") as HTMLButtonElement;
   kaiToggle.disabled = toggle.disabled;
-  siteAction.disabled = toggle.disabled;
   kaiToggle.addEventListener("click", () => {
     toggle.click();
     if (toggle.checked) kai?.do("hop");
   });
-  siteAction.addEventListener("click", () => toggle.click());
+  siteAction.addEventListener("click", () => {
+    // Off everywhere: the one button turns Moat back on everywhere.
+    if (!status.enabled) {
+      const message: SetSettingsPatchMessage = { type: "set-settings-patch", patch: { enabled: true } };
+      void browser.runtime.sendMessage(message).then(() => location.reload());
+      return;
+    }
+    toggle.click();
+  });
 
   // justPaused: paused from this popup just now, so the open page still has
   // Moat running until it reloads. Opened on an already-paused site, the
   // page loaded without Moat and there's nothing to reload.
+  const pauseLength = document.getElementById("pause-length")!;
+  const pauseLengthText = document.getElementById("pause-length-text")!;
   function setPaused(paused: boolean, justPaused = false): void {
-    renderHeadline(status.blockedOnTab, status.breakdown, paused);
+    renderHeadline(status.blockedOnTab, status.breakdown, paused, !status.enabled);
     countToggle.hidden = false;
     countToggle.disabled = paused;
-    stats.hidden = paused || countToggle.getAttribute("aria-expanded") !== "true";
     pausedBanner.hidden = !paused;
+    // Just turned off: Reload page, with Turn back on as a quiet second.
     reloadButton.hidden = !justPaused;
+    if (justPaused) pauseLength.hidden = true;
     pausedText.classList.toggle("just", justPaused);
     if (paused) renderPausedSentence(pausedText, shownHost, justPaused);
     siteState.classList.toggle("paused", paused);
@@ -431,8 +454,6 @@ async function render(): Promise<void> {
   }
 
   // A paused site can turn itself back on in an hour or a day.
-  const pauseLength = document.getElementById("pause-length")!;
-  const pauseLengthText = document.getElementById("pause-length-text")!;
   const msg = (key: string, fallback: string, sub?: string) => getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback, sub);
   function showPauseLength(until: number | undefined): void {
     pauseLength.hidden = false;
@@ -460,8 +481,7 @@ async function render(): Promise<void> {
     const message: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled, from: "popup" };
     void browser.runtime.sendMessage(message);
     setPaused(disabled || !status.enabled, disabled);
-    if (disabled && status.enabled) showPauseLength(undefined);
-    else pauseLength.hidden = true;
+    if (!disabled) pauseLength.hidden = true;
   });
 
   // "Fix this site": each press relaxes one more thing here and reloads the
@@ -506,11 +526,10 @@ async function render(): Promise<void> {
 
 
   // "6 blocked on this page" opens to the split and the companies.
-  countToggle.addEventListener("click", () => {
-    const open = countToggle.getAttribute("aria-expanded") !== "true";
-    countToggle.setAttribute("aria-expanded", String(open));
-    stats.hidden = !open;
-  });
+  document.getElementById("stats-title")!.textContent = siteName(status.hostname);
+  countToggle.addEventListener("click", () => openSubPanel(stats, countToggle));
+  const overridesOpen = document.getElementById("site-overrides-open")!;
+  overridesOpen.addEventListener("click", () => openSubPanel(document.getElementById("site-overrides")!, overridesOpen));
 
   reloadButton.addEventListener("click", async () => {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -642,11 +661,11 @@ void loadKaiStyle()
 /* One sentence for this page: "Blocked 2 Trackers" when only one kind was
  * blocked, "Blocked 14" when several were, "Nothing to block", or "Moat is
  * off here". The number stays in #count. */
-function renderHeadline(total: number, kinds: { ads: number; trackers: number; popups: number }, paused: boolean): void {
+function renderHeadline(total: number, kinds: { ads: number; trackers: number; popups: number }, paused: boolean, offEverywhere = false): void {
   const el = document.getElementById("headline")!;
   const msg = (key: string, fallback: string, sub?: string) => getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback, sub);
   if (paused || total <= 0) {
-    el.textContent = paused ? msg("idPopupOffHere", "Moat is off here") : msg("idPopupNothing", "Nothing to block");
+    el.textContent = offEverywhere ? msg("idPopupOff", "Moat is off") : paused ? msg("idPopupOffHere", "Moat is off here") : msg("idPopupNothing", "Nothing to block");
     return;
   }
   const only = (Object.entries(kinds) as [keyof typeof kinds, number][]).filter(([, n]) => n > 0);

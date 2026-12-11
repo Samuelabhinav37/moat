@@ -4691,6 +4691,10 @@
   "idPopupTurnOff": {
     "message": "Désactiver"
   },
+  "idPopupOff": {
+    "message": "Moat est désactivé",
+    "description": "Popup headline when Moat is turned off for every site."
+  },
   "idPopupOffHere": {
     "message": "Moat est désactivé ici"
   },

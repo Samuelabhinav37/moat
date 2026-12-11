@@ -79,11 +79,19 @@ describe("popup.html render", () => {
     expect(document.getElementById("reload-page")!.hidden).toBe(false);
   });
 
-  it("after pausing, offers to turn back on by itself in an hour or a day", async () => {
+  it("right after pausing shows only Reload page and Turn back on", async () => {
     await renderPopup("www.nytimes.com");
     const toggle = document.getElementById("site-toggle") as HTMLInputElement;
     toggle.checked = false;
     toggle.dispatchEvent(new Event("change"));
+    expect(document.getElementById("reload-page")!.hidden).toBe(false);
+    expect(document.getElementById("pause-length")!.hidden).toBe(true);
+  });
+
+  it("on a paused site, offers to turn back on by itself in an hour or a day", async () => {
+    await renderPopup("www.nytimes.com", true);
+    await new Promise((r) => setTimeout(r, 0));
+    const toggle = document.getElementById("site-toggle") as HTMLInputElement;
     expect(document.getElementById("pause-length")!.hidden).toBe(false);
     expect(document.getElementById("pause-length-text")!.textContent).toBe("Back on in");
 
@@ -108,7 +116,7 @@ describe("popup.html render", () => {
     expect(document.getElementById("fresh-start-button")!.closest("#site-overrides")).not.toBeNull();
   });
 
-  it("names the site, and opens the count to the split", async () => {
+  it("names the site, and opens the count to the split on its own screen", async () => {
     await renderPopup("www.nytimes.com");
     expect(document.getElementById("hostname")!.textContent).toBe("The New York Times");
     expect(document.getElementById("hostname")!.title).toBe("nytimes.com");
@@ -117,8 +125,11 @@ describe("popup.html render", () => {
     expect(toggle.hidden).toBe(false);
     expect(stats.hidden).toBe(true);
     toggle.click();
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(stats.hidden).toBe(false);
+    expect(document.querySelector("main")!.hidden).toBe(true);
+    stats.querySelector<HTMLButtonElement>("[data-back]")!.click();
+    expect(stats.hidden).toBe(true);
+    expect(document.querySelector("main")!.hidden).toBe(false);
   });
 
   it("renders without throwing or an unhandled rejection", async () => {

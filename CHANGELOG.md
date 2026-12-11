@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.364
+
+### Changed
+- Popup: the counts and Site settings open as their own screen with a back arrow, so the popup keeps one height.
+- Popup: Report a problem uses plain rows, a filled note field and one black Send button; the two "include" options sit under What will be sent.
+- Popup: the check-in is a small note with a close button and three answers.
+- Popup: right after turning a site off it shows Reload page and a quiet Turn back on; the 1 hour / 1 day timer shows when you open a site that is off.
+
+### Fixed
+- Popup: with Moat off everywhere it says "Moat is off", and Turn back on works again (it was disabled).
+- Popup: Kai's first tip no longer runs off the edge, and hides while Moat is off.
+
 ## 0.11.363
 
 ### Fixed

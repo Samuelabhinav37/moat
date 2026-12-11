@@ -5003,6 +5003,10 @@
   "idPopupTurnOff": {
     "message": "Turn off"
   },
+  "idPopupOff": {
+    "message": "Moat is off",
+    "description": "Popup headline when Moat is turned off for every site."
+  },
   "idPopupOffHere": {
     "message": "Moat is off here"
   },
