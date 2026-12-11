@@ -156,6 +156,11 @@
   .cap { margin-top: 24px; text-align: center; font-size: 14px; color: var(--soft); }
 
   /* feature tiles: the cookie on the left, Moat's real answer on the right */
+  .stops { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .stop { border-radius: 30px; background: var(--tile); padding: 48px 24px 32px; display: grid; justify-items: center; gap: 20px; }
+  .stop .char { height: 220px; width: auto; }
+  .stop p { margin: 0; font-size: 21px; font-weight: 600; }
+  @media (max-width: 760px) { .stops { grid-template-columns: 1fr; gap: 14px; } .stop { grid-template-columns: 96px 1fr; justify-items: start; align-items: center; padding: 18px 24px; } .stop .char { height: 96px; justify-self: center; } }
   .feature { margin-top: 64px; border-radius: 30px; background: var(--tile); overflow: hidden; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 540px; }
   .feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .feature.flip .who { order: 2; }
@@ -462,77 +467,15 @@
     <p class="cap">Drag to compare. The Daily Byte is a demo page.</p>
   </section>
 
-  <!-- ============ TRACKERS ============ -->
-  <section id="trackers" class="wrap">
+  <!-- ============ WHAT IT STOPS ============ -->
+  <section id="stops" class="wrap">
     <div class="head">
-      <h2 data-reveal>Nobody follows<br>you around.</h2>
+      <h2 data-reveal>What Moat stops.</h2>
     </div>
-    <div class="feature" id="f-trackers" data-reveal style="--glow: rgba(214, 140, 60, .32)">
-      <div class="who">
-        <span class="stamp">Blocked</span>
-        <div class="pose"><img class="char float" src="characters/crumb.webp" width="712" height="720" alt=""></div>
-        <p class="name">Crumb</p>
-        <p class="what">Follows you from site to site.</p>
-      </div>
-      <div class="proof">
-        <div class="report" id="report">
-          <div class="top"><span class="shield">5</span><span class="who2"><b>The Daily Byte</b><span>5 trackers blocked</span></span></div>
-          <ul>
-            <li>Google Ads <i>Blocked</i></li>
-            <li>Criteo <i>Blocked</i></li>
-            <li>Facebook <i>Blocked</i></li>
-            <li>Amazon Ads <i>Blocked</i></li>
-            <li>Google Tag Manager <i>Blocked</i></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ COOKIE BANNERS ============ -->
-  <section id="banners" class="wrap">
-    <div class="head right">
-      <h2 data-reveal>Cookie banners,<br>answered for you.</h2>
-    </div>
-    <div class="feature flip" id="f-banners" data-reveal style="--glow: rgba(230, 190, 60, .26)">
-      <div class="who">
-        <span class="stamp">Answered</span>
-        <div class="pose"><img class="char float" src="characters/nag.webp" width="612" height="720" alt=""></div>
-        <p class="name">Nag</p>
-        <p class="what">Asks you to accept everything, on every site.</p>
-      </div>
-      <div class="proof">
-        <div class="steps-film" id="steps-film" aria-label="Moat answering a cookie banner on Simmer, a demo site: it opens the settings, switches off performance, functional and targeting cookies, saves, and the banner closes." role="img">
-          <img src="shots/v5/step-0.webp" width="1040" height="600" alt="" loading="lazy">
-          <img src="shots/v5/step-1.webp" width="1040" height="600" alt="" loading="lazy">
-          <img src="shots/v5/step-2.webp" width="1040" height="600" alt="" loading="lazy">
-          <img src="shots/v5/step-3.webp" width="1040" height="600" alt="" loading="lazy">
-          <img src="shots/v5/step-4.webp" width="1040" height="600" alt="" loading="lazy">
-          <img src="shots/v5/step-5.webp" width="1040" height="600" alt="" loading="lazy">
-        </div>
-        <div class="steps-cap" aria-hidden="true"><span>Found</span><span>Opened</span><span>Extras off</span><span>Closed</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ POP-UPS ============ -->
-  <section id="popups" class="wrap">
-    <div class="head">
-      <h2 data-reveal>No surprise tabs.</h2>
-    </div>
-    <div class="feature" id="f-popups" data-reveal style="--glow: rgba(190, 90, 220, .26)">
-      <div class="who">
-        <span class="stamp">Closed</span>
-        <div class="pose"><img class="char float" src="characters/popsy.webp" width="490" height="720" alt=""></div>
-        <p class="name">Popsy</p>
-        <p class="what">Opens a new tab when you click.</p>
-      </div>
-      <div class="proof">
-        <div class="tabs-demo" id="tabs-demo" aria-hidden="true">
-          <div class="strip"><span class="t on"><i></i>The Daily Byte</span><span class="t bad"><i></i>single-robots.example</span></div>
-          <div class="page"><div class="omni">dailybyte.news</div><div class="pg"><h5>Local robot blocks its millionth ad</h5><p>Kai declined a medal. "I'd rather have a quiet page," it said.</p><div class="ph"><img src="characters/kai-face.webp" width="438" height="525" alt="" loading="lazy"></div></div></div>
-        </div>
-      </div>
+    <div class="stops">
+      <div class="stop" data-reveal style="--i:0"><img class="char float" src="characters/crumb.webp" width="712" height="720" alt=""><p>Trackers</p></div>
+      <div class="stop" data-reveal style="--i:1"><img class="char float" src="characters/nag.webp" width="612" height="720" alt="" style="--d:-1.5s"><p>Cookie banners</p></div>
+      <div class="stop" data-reveal style="--i:2"><img class="char float" src="characters/popsy.webp" width="490" height="720" alt="" style="--d:-3s"><p>Surprise tabs</p></div>
     </div>
   </section>
 
@@ -543,7 +486,6 @@
   <section id="how" class="wrap">
     <div class="head">
       <h2 data-reveal>How to use Moat.</h2>
-      <p data-reveal style="--i:1">Moat works on its own. For the rare moment it doesn't, here's what to do.</p>
     </div>
     <div class="guide" data-reveal>
       <div class="peek float" data-kai id="kai" aria-hidden="true"><img src="characters/kai-face.webp" width="438" height="525" alt=""></div>
