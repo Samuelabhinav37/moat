@@ -32,10 +32,7 @@
 
       /* one grid for every step, so the words never jump sideways between steps */
       .stage { display: grid; grid-template-columns: 420px minmax(0, 1fr); align-items: center; gap: 72px; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 48px 56px; box-sizing: border-box; }
-      /* the title starts on the same line on every step (it used to be centred on each step's own height) */
-      .copy { display: flex; flex-direction: column; justify-content: flex-start; align-self: start; min-height: 330px; padding-top: 72px; }
-      /* one way to pick a look: the word list (no arrows, no pager under Kai) */
-      .arrows, #look-dashes { display: none !important; }
+      .copy { display: flex; flex-direction: column; justify-content: center; min-height: 330px; }
       .copy > *, .show { transition: opacity .3s var(--id-ease), filter .3s var(--id-ease), transform .3s var(--id-ease); }
       .swap .copy > *, .swap .show { opacity: 0; filter: blur(6px); transform: translateY(6px); }
       .step h1 { margin: 0; font: 300 46px/1.08 var(--id-sans); letter-spacing: -.035em; text-wrap: balance; }

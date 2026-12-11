@@ -5010,7 +5010,7 @@
     "message": "Alles bereit"
   },
   "tourSetLead": {
-    "message": "$NAME$ ist startklar.",
+    "message": "$NAME$ ist bereit. Los geht's.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.369
+
+### Removed
+- Popup: the check-in question, Site settings (with Clear site data) and the counts screen. The count stays as plain words. The `browsingData` permission went with Clear site data.
+
+### Changed
+- Set-up is back to how it was in 0.11.366.
+- All settings: panels start on the same line as Settings' panels; Privacy's labels, rows and footnote share one left edge.
+
 ## 0.11.368
 
 ### Fixed

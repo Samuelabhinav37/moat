@@ -103,10 +103,8 @@ function caption(): void {
   const v = voice(style.look);
   const i = KAI_LOOKS.indexOf(style.look);
   $("look-dashes").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i));
-  // Until the name step the caption names the outfit; from then on it's Kai's own name.
-  const named = at >= STEPS.indexOf("name");
-  $("cap-name").textContent = STEPS[at] === "hello" ? "Kai" : named ? kaiName() : v.name!;
-  $("cap-tag").textContent = named ? "" : v.tag ?? "";
+  $("cap-name").textContent = STEPS[at] === "hello" ? "Kai" : style.name && at >= STEPS.indexOf("name") ? style.name : v.name!;
+  $("cap-tag").textContent = v.tag ?? "";
 }
 
 function confetti(): void {

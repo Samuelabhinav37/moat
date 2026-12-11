@@ -158,12 +158,6 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .fix-undo { display: inline-flex; align-items: center; height: 32px; margin: 0; padding: 0 14px; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font-weight: 400; font-size: 13px; }
 .popup-page .fix-undo:hover { background: none; box-shadow: inset 0 0 0 1px var(--id-ink); }
 .popup-page .fix-undo:disabled { opacity: .5; cursor: default; }
-.popup-page #stats { margin-top: 16px; text-align: left; }
-.popup-page #stats .breakdown { display: block; margin: 0; padding: 0; background: none; border: 0; }
-.popup-page #stats .seg { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--id-line); color: var(--id-ink); font-size: 14px; font-weight: 400; }
-.popup-page #stats .seg .n { font-weight: 300; font-variant-numeric: tabular-nums; }
-.popup-page #stats .dot { display: none; }
-.popup-page #stats .company-line, .popup-page #stats .unsorted { margin: 12px 0 0; color: var(--id-quiet); font-size: 13px; }
 .popup-page #company-details summary { list-style: none; margin-top: 10px; color: var(--id-quiet); font-size: 13px; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; cursor: pointer; }
 .popup-page #company-details summary::-webkit-details-marker { display: none; }
 .popup-page #company-details summary:hover { color: var(--id-ink); }
@@ -189,8 +183,6 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .more-sum:hover { color: var(--id-ink); }
 .popup-page .actions[open] .more-sum { padding-bottom: 6px; }
 .popup-page .actions .tile { background: none !important; color: var(--id-ink); }
-.popup-page .ck-answers button[aria-pressed="true"], .popup-page .ck-send { background: var(--id-ink); color: var(--id-on-ink); }
-.popup-page .checkin { background: var(--s1); }
 
 /* ---------------------------------------------------------- options page */
 /* One column, logo left and gear right, no sidebar, search or help button.
@@ -432,19 +424,6 @@ main.wrap > .head { display: none; }
 .popup-page .pop-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--id-line); color: var(--id-quiet); font-size: 12px; }
 .popup-page .pop-foot[hidden] { display: none; }
 .popup-page .pop-foot a { color: var(--id-ink); text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
-/* Check-in: a question and three pills */
-.popup-page .checkin { margin-top: 20px; padding: 20px 0 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; text-align: center; }
-.popup-page .ck-q { margin: 0; font: 300 20px/1.2 var(--id-sans); letter-spacing: -.02em; color: var(--id-ink); }
-.popup-page .ck-answers { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
-.popup-page .ck-answers button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1 var(--id-sans); }
-.popup-page .ck-answers button[aria-pressed="true"] { box-shadow: none; }
-.popup-page .ck-more { margin-top: 14px; }
-.popup-page #ck-note { width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--id-fill); color: var(--id-ink); font: 13px/1.4 var(--id-sans); resize: none; }
-.popup-page .ck-send { display: inline-flex; align-items: center; width: auto; height: 36px; margin-top: 10px; padding: 0 18px; border: 0; border-radius: 99px; font: 400 13px/1 var(--id-sans); }
-.popup-page .ck-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 12px; font-size: 12px; }
-.popup-page .ck-links a, .popup-page .ck-links button { padding: 0; border: 0; background: none; color: var(--id-quiet); font: inherit; text-decoration: none; }
-.popup-page .ck-links a:hover, .popup-page .ck-links button:hover { color: var(--id-ink); }
-.popup-page .ck-thanks { margin: 0; color: var(--id-quiet); font-size: 13px; }
 /* Something not right?: plain rows, no icon tiles */
 .popup-page .actions .tile { display: none; }
 .popup-page .actions .act { min-height: 46px; padding: 0 2px; border-bottom: 1px solid var(--id-line); font-weight: 400; font-size: 14px; }
@@ -571,13 +550,6 @@ main.wrap > .head { display: none; }
 .popup-page .rp-back:hover { background: var(--s1); }
 .popup-page .rp-head h2 { font: 300 20px/1.2 var(--id-sans); letter-spacing: -.02em; color: var(--id-ink); }
 .popup-page .rp-host { margin-top: 2px; font: 400 12px/1.3 var(--id-sans); letter-spacing: 0; color: var(--id-quiet); }
-.popup-page #stats { margin: 0; }
-.popup-page #site-overrides { margin: 0; font-size: 14px; }
-.popup-page #site-overrides-list { gap: 0; margin: 0; }
-.popup-page #site-overrides .override-row { padding: 12px 0; border-bottom: 1px solid var(--id-line); }
-.popup-page #site-overrides .in-site { margin: 16px 0 0; }
-.popup-page #site-overrides .in-site button { width: 100%; height: 40px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1 var(--id-sans); cursor: pointer; }
-.popup-page #site-overrides .in-site button.confirming { box-shadow: inset 0 0 0 1px var(--id-danger); color: var(--id-danger); }
 /* Report: plain rows for the four reasons, words for the pause answer */
 .popup-page .rp-cats { display: block; border-top: 1px solid var(--id-line); }
 .popup-page .rp-cat { flex-direction: row; align-items: center; gap: 0; min-height: 40px; padding: 0 2px; border-bottom: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; color: var(--id-ink); font: 400 14px/1.3 var(--id-sans); cursor: pointer; }
@@ -613,18 +585,6 @@ main.wrap > .head { display: none; }
 .popup-page .rp-done svg { color: var(--id-ink); }
 .popup-page .rp-done h3 { font: 300 20px/1.2 var(--id-sans); color: var(--id-ink); }
 .popup-page .rp-done a { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
-/* Check-in: a small note with a close, like Gentle Monster's toast */
-.popup-page .checkin { padding: 14px 14px 16px; border: 0; border-radius: 14px; background: var(--id-paper); text-align: left; }
-.popup-page .ck-top { display: flex; align-items: flex-start; gap: 8px; }
-.popup-page .ck-q { flex: 1; font: 400 14px/1.35 var(--id-sans); letter-spacing: 0; }
-.popup-page .ck-x { flex: none; width: 22px; height: 22px; margin: -2px -4px 0 0; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--id-quiet); font: 300 18px/1 var(--id-sans); cursor: pointer; }
-.popup-page .ck-x:hover { color: var(--id-ink); }
-.popup-page .ck-answers { justify-content: flex-start; gap: 6px; margin-top: 12px; }
-.popup-page .ck-answers button { height: 30px; padding: 0 12px; font-size: 12px; }
-.popup-page #ck-note { background: var(--id-page); }
-.popup-page #ck-rate { display: block; margin-top: 10px; color: var(--id-quiet); font-size: 12px; text-decoration: none; }
-.popup-page #ck-rate[hidden] { display: none; }
-.popup-page .ck-thanks { text-align: left; }
 .popup-page #site-card.is-paused .kai-say { display: none; }
 
 /* ------------------------------------ edge pages (audit v2, Gentle Monster)
@@ -655,8 +615,9 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 :root, :root[data-theme="light"], :root[data-theme="dark"] { --switch-on: var(--id-ink); --switch-focus: var(--id-ink); }
 :root.id-more .ex-info { display: none !important; }
 :root.id-more #advanced .panel, :root.id-more #advanced ~ .panel { margin-top: 88px; }
-:root.id-more .sec[data-page="settings"]:not(.id-settings) { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 120px; align-items: start; margin-top: 0; }
-:root.id-more .sec[data-page="settings"]:not(.id-settings) > div:first-child > h2 { padding: 0; border: 0; font: 300 24px/1.2 var(--id-sans); letter-spacing: -.01em; color: var(--id-ink); }
+/* the same columns as Settings' groups (.id-grp), so every panel starts on one line */
+:root.id-more .sec[data-page="settings"]:not(.id-settings) { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 40px; align-items: start; margin-top: 0; }
+:root.id-more .sec[data-page="settings"]:not(.id-settings) > div:first-child > h2 { margin: 14px 0 0; padding: 0; border: 0; font: 300 24px/1.2 var(--id-sans); letter-spacing: -.01em; color: var(--id-ink); }
 :root.id-more .sec[data-page="settings"]:not(.id-settings) > div:first-child > .lead { margin-top: 10px; font-size: 13px; }
 :root.id-more .sec[data-page="settings"]:not(.id-settings) > div:last-child { padding: 6px 22px 10px; border-radius: 14px; background: var(--id-paper); }
 :root.id-more .sec[data-page="settings"]:not(.id-settings) .setting-rows > .setting-row:last-child { border-bottom: 0; }
@@ -678,3 +639,11 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 /* Colours already sits in Settings' Look */
 :root.id-more #appearance { display: none; }
 :root.id-more .ab-links svg { background: none !important; box-shadow: none !important; color: var(--id-ink) !important; }
+
+/* Privacy: group labels, rows and the footnote share one left edge */
+:root.id-more #protection-groups .pgroup-foot { margin: 4px 0 12px; padding: 0; color: var(--id-quiet); font-size: 13px; }
+:root.id-more #protection-groups .pgroup + .pgroup { margin-top: 8px; }
+:root.id-more #protection-groups .setting-rows.inset { margin: 0; }
+:root.id-more #protection-groups .sub-h { padding: 0; }
+:root.id-more #protection-groups .pgroup .sub-h { margin: 22px 0 2px; }
+:root.id-more #protection-groups .pgroup:first-child .sub-h { margin-top: 12px; }

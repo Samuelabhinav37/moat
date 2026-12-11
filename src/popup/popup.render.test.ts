@@ -51,13 +51,20 @@ async function renderPopup(hostname = "nytimes.com", siteDisabled = false): Prom
 }
 
 describe("popup.html render", () => {
+  it("names the site and shows the count as plain words, with no counts screen, site settings or check-in", async () => {
+    await renderPopup("www.nytimes.com");
+    expect(document.getElementById("hostname")!.textContent).toBe("The New York Times");
+    expect(document.getElementById("count")?.textContent).toBe("12");
+    for (const id of ["stats", "site-overrides", "checkin-card", "fresh-start-button"]) expect(document.getElementById(id), id).toBeNull();
+    expect(document.getElementById("count-toggle")!.tagName).toBe("P");
+  });
+
   it("on a browser page, says Moat doesn't run there and offers nothing to act on", async () => {
     // hostnameOf gives "" for chrome://, about: and extension pages.
     await renderPopup("");
     expect(document.getElementById("headline")!.textContent).toBe("Open a website");
-    expect(document.getElementById("stats")!.hidden).toBe(true);
     expect(document.getElementById("site-action")!.hidden).toBe(true);
-    for (const id of ["start-picker", "fresh-start-button", "report-problem"]) {
+    for (const id of ["start-picker", "report-problem"]) {
       expect((document.getElementById(id) as HTMLElement).hidden, id).toBe(true);
     }
     expect(caughtErrors).toEqual([]);
@@ -107,30 +114,7 @@ describe("popup.html render", () => {
     expect(document.getElementById("pause-length")!.hidden).toBe(true);
   });
 
-  it("puts the site and its switch first, names the companies, and keeps Clear site data inside Customize", async () => {
-    await renderPopup("www.nytimes.com");
-    const card = document.getElementById("site-card")!;
-    const stats = document.getElementById("stats")!;
-    expect(card.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(document.getElementById("company-line")!.textContent).toBe("From Google LLC.");
-    expect(document.getElementById("fresh-start-button")!.closest("#site-overrides")).not.toBeNull();
-  });
 
-  it("names the site, and opens the count to the split on its own screen", async () => {
-    await renderPopup("www.nytimes.com");
-    expect(document.getElementById("hostname")!.textContent).toBe("The New York Times");
-    expect(document.getElementById("hostname")!.title).toBe("nytimes.com");
-    const toggle = document.getElementById("count-toggle") as HTMLButtonElement;
-    const stats = document.getElementById("stats")!;
-    expect(toggle.hidden).toBe(false);
-    expect(stats.hidden).toBe(true);
-    toggle.click();
-    expect(stats.hidden).toBe(false);
-    expect(document.querySelector("main")!.hidden).toBe(true);
-    stats.querySelector<HTMLButtonElement>("[data-back]")!.click();
-    expect(stats.hidden).toBe(true);
-    expect(document.querySelector("main")!.hidden).toBe(false);
-  });
 
   it("renders without throwing or an unhandled rejection", async () => {
     await renderPopup();
@@ -147,11 +131,4 @@ describe("popup.html render", () => {
     expect(findings).toEqual([]);
   });
 
-  it("says how many blocks the split hasn't sorted yet", async () => {
-    await renderPopup();
-    const line = document.getElementById("unsorted");
-    expect(line?.hidden).toBe(false);
-    expect(line?.textContent).toBe("Plus 4 more blocked");
-    expect(document.getElementById("count")?.textContent).toBe("12");
-  });
 });
