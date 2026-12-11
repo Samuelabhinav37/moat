@@ -22,6 +22,7 @@ import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { isLoopbackHost } from "../shared/loopback";
 import { effectiveValue } from "../shared/perSiteOverrides";
 import { siteFixLevel } from "../shared/siteFixes";
+import { listenForPopupNotice } from "./popupNotice";
 
 // Routed through the background worker rather than calling
 // getOrCreateFingerprintSeed/getOrCreateSessionFingerprintSeed directly the
@@ -121,11 +122,13 @@ async function sendConfig(): Promise<void> {
   const blobWorkers = seedResponse?.blobWorkers === true;
 
   // Each guard gets only what it needs: the popup guard never sees the seed.
-  popupGuardPort?.postMessage({ disabled } satisfies PopupGuardConfig);
+  // Fix level 1 (or the pop-up notice's Allow) takes hold without a reload.
+  popupGuardPort?.postMessage({ disabled: disabled || siteFixLevel(settings, topHostname()) >= 1 } satisfies PopupGuardConfig);
   fingerprintChannel.port1.postMessage({ fingerprintResistance, fingerprintSeed, blobWorkers } satisfies FingerprintGuardConfig);
 }
 
 connectGuards();
+if (window === window.top) listenForPopupNotice();
 void sendConfig();
 
 browser.storage.onChanged.addListener((changes, area) => {
@@ -139,7 +142,7 @@ function forwardGuardReport(event: MessageEvent<GuardBlockReport>): void {
   if (typeof report !== "object" || report === null) return;
   if (report.kind !== "window-open" && report.kind !== "synthetic-click") return;
   const url = typeof report.url === "string" ? report.url : null;
-  const message: BlockedMessage = { type: "blocked", kind: report.kind, url };
+  const message: BlockedMessage = { type: "blocked", kind: report.kind, url, clicked: report.clicked === true };
   browser.runtime.sendMessage(message).catch(() => {
     // Background worker may be restarting; the block already happened
     // client-side, so a missed badge tick isn't worth retrying.

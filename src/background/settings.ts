@@ -306,6 +306,14 @@ export async function fixSite(hostname: string): Promise<1 | 2 | 3 | 4> {
   return next;
 }
 
+/** The pop-up notice's Allow: "Fix this site" step 1 on hostname, never
+ * lowering a step already taken. */
+export function allowPopupsHere(hostname: string): Promise<Settings> {
+  return mutateSettings((current) =>
+    siteFixLevel(current, hostname) >= 1 ? null : { siteFixes: { ...current.siteFixes, [hostname]: 1 } }
+  );
+}
+
 /** "Allow it here": host loads on hostname's pages (Settings.siteAllows). */
 export function allowOnSite(hostname: string, host: string): Promise<Settings> {
   return mutateSettings((current) => {

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.378
+
+### Added
+- **Pop-up blocked notice.** When Moat stops a window you opened with a click, a small pill at the top of the page says "Pop-up blocked" with one Allow button. Allow opens the window and lets the site open pop-ups from now on. It fades after a few seconds, shows once per page, and never shows for pop-ups nobody clicked.
+
+### Fixed
+- **Sign-in windows from embedded buttons.** "Continue with" buttons that sit in a frame from a sign-in service now open their window, for any standard sign-in, not only the services on Moat's list.
+
 ## 0.11.377
 
 ### Added

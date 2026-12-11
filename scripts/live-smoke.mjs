@@ -367,7 +367,7 @@ try {
     // Earlier checks leave tabs open on the same page: the newest is ours.
     const [tab] = (await chrome.tabs.query({ url: `http://${host}/*` })).sort((a, b) => b.id - a.id);
     try {
-      await chrome.tabs.sendMessage(tab.id, { type: "start-picker" });
+      if ((await chrome.tabs.sendMessage(tab.id, { type: "start-picker" })) !== true) throw new Error("no picker");
     } catch {
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["element-picker.js"] });
       await chrome.tabs.sendMessage(tab.id, { type: "start-picker" });

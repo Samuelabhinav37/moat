@@ -36,6 +36,7 @@ import {
   setSettings,
   setSiteDisabled,
   fixSite,
+  allowPopupsHere,
   clearSiteFix,
   allowOnSite,
 } from "./settings";
@@ -63,6 +64,7 @@ import type {
   ReportContextResponse,
   RuntimeMessage,
   StartElementPickerResponse,
+  PopupNoticeMessage,
   StatusResponse,
 } from "../types";
 import { PAUSE_SOURCES, type PauseSource } from "../types";
@@ -128,6 +130,7 @@ export function hostnameOf(url: string | undefined): string {
  * pausing sites, importing rules, granting permissions -- is only accepted
  * from Moat's own pages (popup, Settings, report, diagnostics, welcome). */
 const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
+  "allow-popups",
   "blocked",
   "get-cosmetic-generics",
   "get-procedural-rules",
@@ -137,6 +140,19 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "save-cosmetic-rule",
   "save-grayscale-rule",
 ]);
+
+/** An http(s) address, resolved against base, or null: what the pop-up
+ * notice may open. The guard reports the page's own argument, which can be
+ * relative. */
+function httpUrl(raw: unknown, base?: string): string | null {
+  if (typeof raw !== "string" || raw === "") return null;
+  try {
+    const url = new URL(raw, base);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 /** True for Moat's own extension pages, false for content scripts. */
 export function isExtensionPageSender(sender: Runtime.MessageSender): boolean {
@@ -178,6 +194,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       void frameHasGuard(hostnameOf(sender.url) || hostnameOf((sender as { origin?: string }).origin), pageHost).then(async (guarded) => {
         if (!guarded) return;
         await recordDynamicCatch(tabId, pageHost);
+        // A window stopped right after a click: the top frame offers Allow.
+        if (message.kind === "window-open" && message.clicked === true) {
+          const notice: PopupNoticeMessage = { type: "popup-notice", url: httpUrl(message.url, sender.url) };
+          browser.tabs.sendMessage(tabId, notice, { frameId: 0 }).catch(() => {});
+        }
         // Cross-browser event source (unlike the getMatchedRules-based one in
         // matchStats.ts, which is Chrome-only) -- no-ops instantly on every
         // normal install, same as that one. message.url is already the exact
@@ -246,6 +267,19 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       if (message.disabled === true) void noteTrouble();
       if (message.disabled === true && from === "popup") void activeTabFor(message.hostname).then((tabId) => logTrouble("pause", { tabId, hostname: message.hostname }));
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
+    }
+
+    case "allow-popups": {
+      // Only from a page's top frame, the one that shows the notice; its
+      // own site is the browser's record, not anything the page sent.
+      const tab = sender.tab;
+      const hostname = hostnameOf(tab?.url);
+      if (!tab || tab.id === undefined || sender.frameId !== 0 || !hostname) return undefined;
+      const url = httpUrl(message.url);
+      return allowPopupsHere(hostname).then(async () => {
+        if (url) await browser.tabs.create({ url, openerTabId: tab.id, index: tab.index + 1 });
+        return { ok: true };
+      });
     }
 
     case "fix-site": {
@@ -549,7 +583,8 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         // tab left open since before the extension was last installed/
         // reloaded has no receiver yet.
         try {
-          await browser.tabs.sendMessage(tabId, { type: "start-picker" });
+          // Only the picker answers true; anything else means it isn't loaded.
+          if ((await browser.tabs.sendMessage(tabId, { type: "start-picker" })) !== true) throw new Error("no picker");
           return { ok: true };
         } catch {
           try {

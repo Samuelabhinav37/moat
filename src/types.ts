@@ -257,6 +257,19 @@ export interface BlockedMessage {
   type: "blocked";
   kind: GuardBlockKind;
   url: string | null;
+  clicked?: boolean;
+}
+
+/** Background to a tab's top frame: show "Pop-up blocked" with Allow. */
+export interface PopupNoticeMessage {
+  type: "popup-notice";
+  url: string | null;
+}
+
+/** The notice's Allow: allow pop-ups on this site, open the one stopped. */
+export interface AllowPopupsMessage {
+  type: "allow-popups";
+  url: string | null;
 }
 
 export interface GetStatusMessage {
@@ -862,6 +875,7 @@ export type RuntimeMessage =
   | GetStatusMessage
   | ToggleSiteMessage
   | FixSiteMessage
+  | AllowPopupsMessage
   | UndoSiteFixMessage
   | GetTroubleSuspectMessage
   | AllowOnSiteMessage
@@ -936,6 +950,8 @@ export interface FingerprintGuardConfig {
 export interface GuardBlockReport {
   kind: GuardBlockKind;
   url: string | null;
+  /** Stopped right after a real click: worth an Allow notice. */
+  clicked?: boolean;
 }
 
 /**

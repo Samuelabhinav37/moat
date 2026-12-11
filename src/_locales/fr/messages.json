@@ -5310,5 +5310,14 @@
         "example": "example.com"
       }
     }
+  },
+  "popupNoticeBlocked": {
+    "message": "Fenêtre pop-up bloquée"
+  },
+  "popupNoticeAllow": {
+    "message": "Autoriser"
+  },
+  "popupNoticeAllowed": {
+    "message": "Fenêtres pop-up autorisées ici"
   }
 }

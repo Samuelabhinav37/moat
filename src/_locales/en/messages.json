@@ -5622,5 +5622,14 @@
         "example": "example.com"
       }
     }
+  },
+  "popupNoticeBlocked": {
+    "message": "Pop-up blocked"
+  },
+  "popupNoticeAllow": {
+    "message": "Allow"
+  },
+  "popupNoticeAllowed": {
+    "message": "Pop-ups allowed here"
   }
 }

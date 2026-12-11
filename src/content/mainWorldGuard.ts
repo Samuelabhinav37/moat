@@ -62,10 +62,10 @@ function install(): void {
   // tenant's metadata first). 1.2 s was shorter than that and blocked them.
   const TRUST_WINDOW_MS = 5000;
 
-  function report(kind: GuardBlockKind, url: string | null): void {
+  function report(kind: GuardBlockKind, url: string | null, clicked: boolean): void {
     // Before the port arrives the report is dropped: at most one uncounted
     // block, never a missed one (the block itself already happened).
-    bridgePort.postMessage({ kind, url } satisfies GuardBlockReport);
+    bridgePort.postMessage({ kind, url, clicked } satisfies GuardBlockReport);
   }
 
   document.addEventListener(
@@ -110,7 +110,9 @@ function install(): void {
     const recentTrusted = lastTrustedClick !== null && performance.now() - lastTrustedClick.time < TRUST_WINDOW_MS;
     // A sign-in or payment page: allowed even from a frame, so an embedded
     // "Pay with" button still works.
-    if ((active || recentTrusted) && authPopupKind(url as Parameters<typeof window.open>[0], location.href) === "known") return true;
+    // Both kinds: a Clerk or Auth0 button in a frame opens a standard OAuth
+    // request, which only the "pattern" check spots (0.11.378).
+    if ((active || recentTrusted) && authPopupKind(url as Parameters<typeof window.open>[0], location.href) !== null) return true;
     // An ad frame embedded from another site can't open a third site, even
     // on a real click on a real button (frameEscape.ts has the measured case).
     // Everything else follows the user's click, like Chrome's own blocker:
@@ -122,7 +124,10 @@ function install(): void {
       return true;
     }
 
-    report(kind, typeof url === "string" ? url : url instanceof URL ? url.href : null);
+    // clicked: a real click a person may want to honour, so Moat offers Allow.
+    // Not an invisible click catcher, which is an ad's trick.
+    const clicked = (active || recentTrusted) && !isClickCatcher(lastTrustedClick?.target ?? null);
+    report(kind, typeof url === "string" ? url : url instanceof URL ? url.href : null, clicked);
     return false;
   }
 

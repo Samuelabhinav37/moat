@@ -351,7 +351,8 @@ document.getElementById("start-picker")?.addEventListener("click", async () => {
   if (tab?.id !== undefined) {
     const tabId = tab.id;
     try {
-      await browser.tabs.sendMessage(tabId, { type: "start-picker" });
+      // Only the picker answers true; anything else means it isn't loaded.
+      if ((await browser.tabs.sendMessage(tabId, { type: "start-picker" })) !== true) throw new Error("no picker");
     } catch {
       // No content script listening yet -- element-picker.js only
       // auto-injects on page load, so a tab left open since before the

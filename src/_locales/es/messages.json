@@ -5310,5 +5310,14 @@
         "example": "example.com"
       }
     }
+  },
+  "popupNoticeBlocked": {
+    "message": "Ventana emergente bloqueada"
+  },
+  "popupNoticeAllow": {
+    "message": "Permitir"
+  },
+  "popupNoticeAllowed": {
+    "message": "Ventanas emergentes permitidas aquí"
   }
 }

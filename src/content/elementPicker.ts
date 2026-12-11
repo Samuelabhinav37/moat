@@ -440,5 +440,9 @@ export function pickForTest(element: Element): ShadowRoot | null {
 
 browser.runtime.onMessage.addListener((raw: unknown) => {
   const message = raw as { type?: string };
-  if (message?.type === "start-picker") startPicking();
+  if (message?.type !== "start-picker") return;
+  startPicking();
+  // The answer tells the sender the picker is here: another listener in the
+  // tab (the pop-up notice, 0.11.378) means "no error" no longer does.
+  return Promise.resolve(true);
 });

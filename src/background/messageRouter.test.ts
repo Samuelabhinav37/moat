@@ -7,6 +7,7 @@ const browserMock = vi.hoisted(() => ({
     get: vi.fn(async (id: number) => ({ id, url: "https://news.example/story", windowId: 1 })),
     update: vi.fn(async () => ({})),
     sendMessage: vi.fn(async (): Promise<unknown> => undefined),
+    create: vi.fn(async () => ({})),
   },
   windows: { update: vi.fn(async () => ({})) },
   scripting: { executeScript: vi.fn(async () => []) },
@@ -27,6 +28,7 @@ vi.mock("./settings", () => ({
   addCustomBlockedDomain: vi.fn(async () => undefined),
   addCustomCosmeticRule: vi.fn(async () => undefined),
   addGrayscaleRule: vi.fn(async () => undefined),
+  allowPopupsHere: vi.fn(async () => undefined),
   getEffectiveSettings: vi.fn(async () => settings),
   getOrCreateFingerprintSeed: vi.fn(async () => "persistent-seed"),
   getOrCreateSessionFingerprintSeed: vi.fn(async () => "session-seed"),
@@ -297,10 +299,17 @@ describe("handleMessage: content-script requests", () => {
 
 describe("handleMessage: start-element-picker", () => {
   it("focuses the last normal tab and starts the picker there", async () => {
+    browserMock.tabs.sendMessage.mockResolvedValueOnce(true);
     await expect(send({ type: "start-element-picker" })).resolves.toEqual({ ok: true });
     expect(browserMock.tabs.update).toHaveBeenCalledWith(7, { active: true });
     expect(browserMock.tabs.sendMessage).toHaveBeenCalledWith(7, { type: "start-picker" });
     expect(browserMock.scripting.executeScript).not.toHaveBeenCalled();
+  });
+
+  it("injects the picker when another listener answers in its place", async () => {
+    browserMock.tabs.sendMessage.mockResolvedValueOnce(undefined);
+    await expect(send({ type: "start-element-picker" })).resolves.toEqual({ ok: true });
+    expect(browserMock.scripting.executeScript).toHaveBeenCalled();
   });
 
   it("injects the picker first when the tab has no receiver yet", async () => {
@@ -364,5 +373,21 @@ describe("who may send what", () => {
     expect(settingsModule.addCustomCosmeticRule).toHaveBeenCalledWith("news.example", ".ad");
     await send({ type: "save-grayscale-rule", hostname: "victim.example", selector: ".feed" }, contentSender());
     expect(settingsModule.addGrayscaleRule).toHaveBeenCalledWith("news.example", ".feed");
+  });
+});
+
+describe("allow-popups", () => {
+  it("allows pop-ups on the tab's own site and opens the stopped window next to it", async () => {
+    await send({ type: "allow-popups", url: "https://share.example/x" }, contentSender());
+    expect(settingsModule.allowPopupsHere).toHaveBeenCalledWith("news.example");
+    expect(browserMock.tabs.create).toHaveBeenCalledWith(expect.objectContaining({ url: "https://share.example/x", openerTabId: 7 }));
+  });
+
+  it("refuses a frame, and opens nothing that isn't a web address", async () => {
+    expect(await send({ type: "allow-popups", url: "https://share.example/x" }, contentSender(3))).toBeUndefined();
+    expect(settingsModule.allowPopupsHere).not.toHaveBeenCalled();
+    await send({ type: "allow-popups", url: "javascript:alert(1)" }, contentSender());
+    expect(settingsModule.allowPopupsHere).toHaveBeenCalledWith("news.example");
+    expect(browserMock.tabs.create).not.toHaveBeenCalled();
   });
 });
