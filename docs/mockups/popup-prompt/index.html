@@ -32,7 +32,7 @@
   .ext { width:28px; height:28px; display:grid; place-items:center; border-radius:50%; }
   .ext svg { width:17px; height:17px; }
 
-  .site { padding:70px 80px; color:#111; font-family:Georgia,serif; }
+  .site { padding:90px 80px; color:#111; font-family:Georgia,serif; display:flex; flex-direction:column; align-items:center; text-align:center; }
   [data-theme="dark"] .site { color:#eee; }
   .site h3 { margin:0 0 8px; font:400 34px/1.1 Georgia,serif; }
   .site p { margin:0 0 30px; color:#777; font:15px/1.5 var(--sans); }
@@ -51,22 +51,23 @@
   .win .wbody b { display:block; font-size:19px; font-weight:400; margin-bottom:4px; }
 
   /* THE NOTICE: small, under the address bar, left-aligned with it */
-  .notice { position:absolute; top:84px; left:106px; display:flex; align-items:center; gap:10px; height:34px; padding:0 5px 0 12px;
+  .notice { position:absolute; top:84px; left:50%; display:flex; align-items:center; gap:10px; height:34px; padding:0 5px 0 12px;
     border-radius:999px; background:var(--n-bg); color:var(--n-ink); font:400 13px/1 var(--sans);
     box-shadow:0 0 0 1px var(--n-line), 0 6px 20px -6px rgba(0,0,0,.22); backdrop-filter:blur(12px);
-    opacity:0; transform:translateY(-6px); transition:opacity .22s var(--ease), transform .22s var(--ease); pointer-events:none; }
-  .notice.show { opacity:1; transform:none; pointer-events:auto; }
+    opacity:0; transform:translate(-50%,-6px); transition:opacity .22s var(--ease), transform .22s var(--ease); pointer-events:none; }
+  .notice.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
   .notice svg { width:15px; height:15px; flex:none; color:var(--n-quiet); }
   .notice button { height:24px; padding:0 12px; border:0; border-radius:999px; background:var(--n-btn); color:var(--n-btn-ink); font:500 12px/1 var(--sans); cursor:pointer; }
   .notice button:hover { opacity:.85; }
   .notice.done { padding-right:14px; }
   .notice.done button { display:none; }
 
-  .size { display:flex; gap:40px; align-items:center; margin:40px 0 8px; }
+  .size { display:flex; gap:40px; align-items:center; justify-content:center; margin:40px 0 8px; }
   .size .notice { position:static; opacity:1; transform:none; pointer-events:auto; }
   .size em { font-style:normal; color:var(--quiet); font-size:12px; }
 
-  .notes { margin-top:44px; color:var(--quiet); font-size:13px; max-width:820px; }
+  .notes { margin:44px auto 0; color:var(--quiet); font-size:13px; max-width:820px; }
+  .notes h3 { text-align:center; }
   .notes h3 { color:var(--ink); font:300 22px/1.2 var(--sans); margin:28px 0 10px; }
   .notes table { border-collapse:collapse; width:100%; }
   .notes td { padding:9px 12px 9px 0; border-top:1px solid var(--line); vertical-align:top; }
