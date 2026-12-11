@@ -52,9 +52,9 @@
   .film.playing .play, .film.playing .poster { display: none; }
   /* closing scene: the page Moat keeps clean, Kai in front, cookies kept outside */
   .scene { position: relative; margin: 64px auto 0; text-align: left; max-width: 1140px; aspect-ratio: 16 / 8.6; border-radius: 30px; overflow: hidden; container-type: inline-size;
-    background: radial-gradient(70% 70% at 50% 35%, rgba(63, 111, 209, .22), transparent 70%), linear-gradient(180deg, #07090f, #0b1020); }
+    background: var(--tile); }
   .scene .window { position: absolute; left: 50%; top: 9%; width: 58cqw; translate: -50% 0; border-radius: 1.4cqw; overflow: hidden; background: #fff;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 0 0 .5cqw rgba(63, 111, 209, .25), 0 0 6cqw rgba(63, 111, 209, .35), 0 4cqw 8cqw -2cqw rgba(0, 0, 0, .8); }
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 4cqw 8cqw -2cqw rgba(0, 0, 0, .8); }
   .scene .bar { height: 2.6cqw; background: #2b2b2e; display: flex; align-items: center; gap: .6cqw; padding: 0 1cqw; }
   .scene .bar i { width: .8cqw; height: .8cqw; border-radius: 50%; background: #5f6368; }
   .scene .bar span { margin-left: 1cqw; flex: 0 1 26cqw; height: 1.6cqw; border-radius: .8cqw; background: #1c1c1e; color: #c7c7cc; font-size: .95cqw; display: flex; align-items: center; padding: 0 1cqw; }
@@ -86,7 +86,7 @@
   .lapstage .scene-hint { bottom: 0; }
   /* the store card */
   .store-card { position: relative; margin: 72px auto 0; max-width: 720px; display: grid; grid-template-columns: auto 1fr auto; gap: 26px; align-items: center; padding: 34px 36px; border-radius: 30px; text-align: left;
-    background: radial-gradient(80% 140% at 0% 0%, rgba(63, 111, 209, .35), transparent 60%), var(--tile); box-shadow: inset 0 0 0 1px rgba(111, 155, 224, .22), 0 40px 80px -40px rgba(63, 111, 209, .5); }
+    background: var(--tile); }
   .store-card .peek { position: absolute; right: 40px; top: -86px; width: 110px; }
   .sc-icon { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 30px -12px rgba(0, 0, 0, .8); }
   .sc-text h3 { font-size: 28px; letter-spacing: -0.02em; }
@@ -250,7 +250,7 @@
   @keyframes float { 50% { translate: 0 -4%; } }
 
   /* ---- how to use it (Firefox-style guided panel) --------------------------------------- */
-  .guide { position: relative; margin-top: 110px; border-radius: 32px; padding: 56px 56px 48px; background: radial-gradient(90% 80% at 80% 0%, rgba(63, 111, 209, .35), transparent 60%), linear-gradient(160deg, #10172b 0%, #0b0f1c 60%, #090b12 100%); box-shadow: inset 0 0 0 1px rgba(111, 155, 224, .18); }
+  .guide { position: relative; margin-top: 110px; border-radius: 32px; padding: 56px 56px 48px; background: var(--tile); box-shadow: inset 0 0 0 1px rgba(111, 155, 224, .18); }
   .guide .peek { position: absolute; top: -78px; left: 56px; width: 120px; z-index: 3; }
   .howto { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 48px; align-items: start; }
   .narrator { display: flex; align-items: flex-end; gap: 0; margin-bottom: 22px; min-height: 0; }
@@ -316,7 +316,7 @@
 
   /* ---- privacy ------------------------------------------------------------------------- */
   .vault { margin-top: 64px; border-radius: 30px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    background: radial-gradient(80% 90% at 0% 0%, rgba(63, 111, 209, .45), transparent 60%), linear-gradient(160deg, #0f1a36 0%, #0a1022 55%, #07090f 100%); box-shadow: inset 0 0 0 1px rgba(111, 155, 224, .18); }
+    background: var(--tile); }
   .vault-lead { padding: 52px 48px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
   .vault-kai { width: 120px; height: auto; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .6)); }
   .vault-big { font-size: clamp(30px, 3.2vw, 40px); line-height: 1.12; font-weight: 600; letter-spacing: -0.02em; }
@@ -324,15 +324,13 @@
   .prow { display: grid; grid-template-columns: 56px 1fr; gap: 20px; align-items: start; padding: 24px 0; border-bottom: 1px solid rgba(255, 255, 255, .09); }
   .prow:last-child { border-bottom: 0; }
   .prow .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
-    background: radial-gradient(120% 100% at 30% 0%, #3b5aa8 0%, #22325f 45%, #131a2e 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -10px 20px rgba(0, 0, 0, .35); }
+    background: rgba(255, 255, 255, .08); }
   .prow .ico svg { width: 28px; height: 28px; }
   .prow h3 { font-size: 21px; }
   .prow p { margin-top: 4px; font-size: 17px; line-height: 1.42; font-weight: 600; color: var(--soft); }
   .fact { border-radius: 24px; background: var(--tile); padding: 30px 26px 32px; }
   .fact .ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
-    background: radial-gradient(120% 100% at 30% 0%, #3b5aa8 0%, #22325f 45%, #131a2e 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -10px 20px rgba(0, 0, 0, .35), 0 14px 30px -14px rgba(63, 111, 209, .8); }
+    background: rgba(255, 255, 255, .08); }
   .fact .ico svg { width: 32px; height: 32px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
   .fact h3 { margin-top: 22px; font-size: 21px; }
   .fact p { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--soft); font-weight: 500; }
@@ -342,8 +340,7 @@
   .grid4 { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
   .fact { border-radius: 24px; background: var(--tile); padding: 30px 26px 32px; }
   .fact .ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center;
-    background: radial-gradient(120% 100% at 30% 0%, #3b5aa8 0%, #22325f 45%, #131a2e 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -10px 20px rgba(0, 0, 0, .35), 0 14px 30px -14px rgba(63, 111, 209, .8); }
+    background: rgba(255, 255, 255, .08); }
   .fact .ico svg { width: 32px; height: 32px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
   .fact h3 { margin-top: 22px; font-size: 21px; }
   .fact p { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--soft); font-weight: 600; }
@@ -609,13 +606,13 @@
     <div class="vault" data-reveal>
       <div class="vault-lead">
         <img class="vault-kai float" src="characters/kai.webp" width="438" height="525" alt="">
-        <p class="vault-big">Your browsing stays with you.</p>
+        <p class="vault-big">Your browsing stays with you</p>
       </div>
       <div class="vault-rows">
-        <div class="prow" data-reveal style="--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#ig)"><path d="M12 3.2a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8ZM4 20.2c.9-4 4.2-6.4 8-6.4s7.1 2.4 8 6.4c.1.6-.3 1-.9 1H4.9c-.6 0-1-.4-.9-1Z"/></g><path d="M3.5 3.5 20.5 20.5" stroke="#131a2e" stroke-width="4.4" stroke-linecap="round"/><path d="M3.5 3.5 20.5 20.5" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round"/></svg></span><div><h3>No account</h3><p>Install it and it works.</p></div></div>
-        <div class="prow" data-reveal style="--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#ig)"><rect x="3.5" y="11" width="4" height="9.5" rx="1.4"/><rect x="10" y="6" width="4" height="14.5" rx="1.4"/><rect x="16.5" y="13.5" width="4" height="7" rx="1.4"/></g><path d="M3.5 3.5 20.5 20.5" stroke="#131a2e" stroke-width="4.4" stroke-linecap="round"/><path d="M3.5 3.5 20.5 20.5" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round"/></svg></span><div><h3>No tracking</h3><p>Moat never watches what you do.</p></div></div>
-        <div class="prow" data-reveal style="--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#ig)"><path fill-rule="evenodd" d="M12 2.2 20 5.3v6.1c0 5.1-3.4 8.9-8 10.4-4.6-1.5-8-5.3-8-10.4V5.3l8-3.1Zm3.9 7.1a1 1 0 0 0-1.4.1l-3.4 4-1.6-1.6a1 1 0 1 0-1.4 1.4l2.4 2.4a1 1 0 0 0 1.5-.1l4-4.8a1 1 0 0 0-.1-1.4Z"/></g></svg></span><div><h3>Safe updates</h3><p>Every update is checked before it's used.</p></div></div>
-        <div class="prow" data-reveal style="--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="url(#ig)"><path d="M8.6 6.3a1.2 1.2 0 0 1 0 1.7L4.6 12l4 4a1.2 1.2 0 1 1-1.7 1.7l-4.9-4.85a1.2 1.2 0 0 1 0-1.7l4.9-4.85a1.2 1.2 0 0 1 1.7 0Zm6.8 0a1.2 1.2 0 0 1 1.7 0l4.9 4.85a1.2 1.2 0 0 1 0 1.7L17.1 17.7a1.2 1.2 0 1 1-1.7-1.7l4-4-4-4a1.2 1.2 0 0 1 0-1.7Z"/></g></svg></span><div><h3>Open code</h3><p>Anyone can read how it works.</p></div></div>
+        <div class="prow" data-reveal style="--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><path d="M12 3.2a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8ZM4 20.2c.9-4 4.2-6.4 8-6.4s7.1 2.4 8 6.4c.1.6-.3 1-.9 1H4.9c-.6 0-1-.4-.9-1Z"/></g><path d="M3.5 3.5 20.5 20.5" stroke="#2a2a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M3.5 3.5 20.5 20.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><div><h3>No account</h3><p>Install it and it works.</p></div></div>
+        <div class="prow" data-reveal style="--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><rect x="3.5" y="11" width="4" height="9.5" rx="1.4"/><rect x="10" y="6" width="4" height="14.5" rx="1.4"/><rect x="16.5" y="13.5" width="4" height="7" rx="1.4"/></g><path d="M3.5 3.5 20.5 20.5" stroke="#2a2a2c" stroke-width="4.4" stroke-linecap="round"/><path d="M3.5 3.5 20.5 20.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span><div><h3>No tracking</h3><p>Moat never watches what you do.</p></div></div>
+        <div class="prow" data-reveal style="--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><path fill-rule="evenodd" d="M12 2.2 20 5.3v6.1c0 5.1-3.4 8.9-8 10.4-4.6-1.5-8-5.3-8-10.4V5.3l8-3.1Zm3.9 7.1a1 1 0 0 0-1.4.1l-3.4 4-1.6-1.6a1 1 0 1 0-1.4 1.4l2.4 2.4a1 1 0 0 0 1.5-.1l4-4.8a1 1 0 0 0-.1-1.4Z"/></g></svg></span><div><h3>Safe updates</h3><p>Every update is checked before it's used.</p></div></div>
+        <div class="prow" data-reveal style="--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><path d="M8.6 6.3a1.2 1.2 0 0 1 0 1.7L4.6 12l4 4a1.2 1.2 0 1 1-1.7 1.7l-4.9-4.85a1.2 1.2 0 0 1 0-1.7l4.9-4.85a1.2 1.2 0 0 1 1.7 0Zm6.8 0a1.2 1.2 0 0 1 1.7 0l4.9 4.85a1.2 1.2 0 0 1 0 1.7L17.1 17.7a1.2 1.2 0 1 1-1.7-1.7l4-4-4-4a1.2 1.2 0 0 1 0-1.7Z"/></g></svg></span><div><h3>Open code</h3><p>Anyone can read how it works.</p></div></div>
       </div>
     </div>
   </section>
@@ -625,7 +622,7 @@
   <section id="start" class="wrap">
     <div class="head">
       <h2 data-reveal>Ready in a minute</h2>
-      <p data-reveal style="--i:1">There's nothing to set up and nothing to sign in to.</p>
+      <p data-reveal style="--i:1">Nothing to set up</p>
     </div>
     <div class="start">
       <div class="step" data-reveal>
@@ -646,7 +643,7 @@
   <!-- ============ CLOSING ============ -->
   <section class="closing wrap">
     <h2 data-reveal>Try Moat</h2>
-    <p data-reveal style="--i:1">Free on the Chrome Web Store. No account needed.</p>
+    <p data-reveal style="--i:1">Free, no account needed</p>
     <!-- The install card, the way the store shows Moat, with Kai looking over its edge. -->
     <div class="store-card" data-reveal style="--i:2">
       <div class="float peek" data-kai id="cta-kai" aria-hidden="true"><img src="characters/kai-face.webp" width="438" height="525" alt=""></div>
