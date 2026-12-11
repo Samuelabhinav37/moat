@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Settings in one style</title>
+<style>
+:root{--bg:#131416;--ink:#ececee;--quiet:#8b8d93;--line:#2a2c30;--sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--sans)}
+.rules{max-width:1100px;margin:40px auto 0;padding:0 32px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;color:var(--quiet);font-size:13px}
+.rules b{display:block;color:var(--ink);font-weight:400;font-size:15px;margin-bottom:4px}
+.page{max-width:880px;margin:64px auto 120px;padding:0 32px}
+h1{font:300 56px/1.1 var(--sans);margin:0 0 56px}
+section{margin-bottom:56px}
+h2{font:400 15px/1 var(--sans);margin:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-bottom:1px solid var(--line);gap:24px}
+.row small{display:block;color:var(--quiet);font-size:13px;margin-top:2px}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--ink);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.sw.off{background:#3a3c41}.sw.off::after{right:auto;left:3px;background:var(--quiet)}
+.words{display:flex;gap:24px;color:var(--quiet)}.words .on{color:var(--ink)}.words .on::before{content:"— "}
+.go{color:var(--quiet)}.go::after{content:"  ›"}
+.more{color:var(--quiet);font-size:13px;margin:-40px 0 56px}
+.site{display:flex;align-items:center;gap:12px}.site i{width:24px;height:24px;border-radius:6px;background:#2f3136;display:inline-block}
+.note{color:var(--quiet);font-size:13px;padding:14px 0}
+.label{position:sticky;top:0;background:var(--bg);padding:10px 32px;color:var(--quiet);font-size:13px;border-bottom:1px solid var(--line);z-index:2}
+</style></head><body>
+<div class="label">Mockup: every Settings screen in the same style as the short Settings page</div>
+<div class="rules">
+  <div><b>One type ladder</b>56 light title, 15 for rows and headings, 13 grey for the one quiet line. No bold, no 12.5 or 14.5</div>
+  <div><b>Three controls</b>Switch for on and off. Plain words for a choice. Text with › to open more. No checkboxes, chips, radio dots or pill buttons</div>
+  <div><b>Rows, not cards</b>Hairline rows, 56 tall. No boxes, no tabs, no (i) icons. A row's grey line says what it does</div>
+  <div><b>One long page</b>Advanced sits under the main settings with the same rows. Backup, About and your sites are sections, not tabs or a separate page</div>
+</div>
+<div class="page">
+<h1>Settings</h1>
+
+<section><h2>Kai</h2>
+ <div class="row">Outfit<span class="words"><span class="on">Plain</span><span>Pirate</span><span>Chef</span><span>More ›</span></span></div>
+ <div class="row">Stand<span class="words"><span class="on">Meadow</span><span>Snow</span><span>Island</span><span>More ›</span></span></div>
+ <div class="row">Mood<span class="words"><span>Quiet</span><span class="on">Chatty</span><span>Cheeky</span></span></div>
+</section>
+
+<section><h2>Blocking</h2>
+ <div class="row">Block ads<span class="sw"></span></div>
+ <div class="row">Hide cookie pop-ups<span class="sw"></span></div>
+ <div class="row">Stop sites opening new tabs<span class="sw"></span></div>
+ <div class="row">Warn me about scam sites<span class="sw"></span></div>
+</section>
+
+<section><h2>Your sites</h2>
+ <div class="row"><span class="site"><i></i>Arcteryx</span><span class="words"><span class="on">Ads allowed</span><span>Remove</span></span></div>
+ <div class="row"><span class="site"><i></i>YouTube</span><span class="words"><span class="on">Paused</span><span>Remove</span></span></div>
+ <div class="row"><span class="go">Add a site</span><span></span></div>
+</section>
+
+<section><h2>Advanced</h2>
+ <div class="row"><span>Block all cross-site cookies<small>Some sign-ins may stop working</small></span><span class="sw off"></span></div>
+ <div class="row"><span>Catch hidden trackers<small>Trackers that hide behind the site's own address</small></span><span class="sw off"></span></div>
+ <div class="row"><span>Stop sites recognizing your device</span><span class="sw off"></span></div>
+ <div class="row"><span>Keep your IP address private</span><span class="sw off"></span></div>
+ <div class="row"><span>Ask before camera, microphone or location</span><span class="words"><span>Camera</span><span>Microphone</span><span>Location</span></span></div>
+ <div class="row"><span>Warn about leaked passwords</span><span class="sw off"></span></div>
+ <div class="row"><span>Block YouTube ads</span><span class="sw"></span></div>
+ <div class="row"><span>Hide sponsored posts</span><span class="sw"></span></div>
+ <div class="row"><span>Hide low-quality search results</span><span class="sw off"></span></div>
+ <div class="row"><span>Block lists</span><span class="go">12 on</span></div>
+</section>
+
+<section><h2>Backup</h2>
+ <div class="row">Save settings to a file<span class="go">Save</span></div>
+ <div class="row">Restore from a file<span class="go">Restore</span></div>
+ <div class="row">Sync with Chrome<span class="sw off"></span></div>
+</section>
+
+<section><h2>Help</h2>
+ <div class="row">How Moat works<span class="go"></span></div>
+ <div class="row">Report a problem<span class="go"></span></div>
+ <div class="row">About Moat<span class="go">0.11.360</span></div>
+</section>
+</div></body></html>
