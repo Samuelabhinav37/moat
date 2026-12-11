@@ -5322,7 +5322,7 @@
     "message": "You're all set"
   },
   "tourSetLead": {
-    "message": "$NAME$ is ready. Let's go.",
+    "message": "$NAME$ is ready to go.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.367
+
+### Changed
+- Set-up: the title starts on the same line on every step, so nothing jumps between steps.
+- Set-up: one way to pick a look, the word list; the arrows and the pager under Kai are gone.
+- Set-up: from the Name step on, the caption under Kai is Kai's name; Done says "Kai is ready to go."
+- Kai's butterflies and fireflies are half again as big, so they read as creatures, not dust.
+
 ## 0.11.366
 
 ### Changed

@@ -96,8 +96,8 @@
 .kai-fig.is-off .kai-fig-glow { display: none; }
 @media (prefers-reduced-motion: reduce) { .kai-fig-hover, .kai-fig-shadow { animation: none; } }
 .kai-actor { position: absolute; left: 0; top: 0; pointer-events: none; will-change: translate, rotate, scale, opacity; }
-.kai-bfly { width: 12px; height: 10px; }
-.kai-bfly i { position: absolute; top: 0; width: 6px; height: 9px; border-radius: 60% 40% 50% 50%; background: var(--c, #f6c453); animation: kaiFlap .32s ease-in-out infinite alternate; }
+.kai-bfly { width: 18px; height: 15px; }
+.kai-bfly i { position: absolute; top: 0; width: 9px; height: 13px; border-radius: 60% 40% 50% 50%; background: var(--c, #f6c453); animation: kaiFlap .32s ease-in-out infinite alternate; }
 .kai-bfly i:first-child { left: 0; transform-origin: 100% 50%; }
 .kai-bfly i:last-child { right: 0; transform-origin: 0 50%; border-radius: 40% 60% 50% 50%; }
 .kai-bfly.rest i { animation-duration: 1.6s; }
@@ -105,7 +105,7 @@
 .kai-leaf { width: 7px; height: 4px; border-radius: 0 80% 0 80%; background: #6fae5c; }
 .kai-leaf.pink { background: #f3c6d6; }
 .kai-flake { width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .9; }
-.kai-firefly { width: 3px; height: 3px; border-radius: 50%; background: #ffe9a0; box-shadow: 0 0 7px 2px rgba(255,220,120,.65); }
+.kai-firefly { width: 5px; height: 5px; border-radius: 50%; background: #ffe9a0; box-shadow: 0 0 9px 3px rgba(255,220,120,.65); }
 .kai-fish { width: 12px; height: 6px; border-radius: 60% 40% 40% 60%; background: #f39a5b; }
 .kai-ring { width: 18px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(190,225,255,.8); animation: kaiRing 1.5s ease-out forwards; }
 @keyframes kaiRing { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
