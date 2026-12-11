@@ -514,7 +514,7 @@ main.wrap > .head { display: none; }
 .id-report button { border-radius: 99px; font-weight: 400; }
 .id-report button.primary { min-height: 44px; padding: 0 24px; background: var(--id-ink); border-color: var(--id-ink); color: var(--id-on-ink); }
 .id-report button:not(.primary) { background: none; box-shadow: inset 0 0 0 1px var(--id-line); border: 0; color: var(--id-ink); }
-.id-report .moat-brand span { font-family: var(--id-sans); font-weight: 600; }
+.id-report .moat-brand span { font-family: var(--id-sans); font-weight: 400; }
 .id-report legend, .id-report .label, .id-report h2 { font-weight: 400 !important; color: var(--id-quiet); font-size: 13px; }
 .id-report .choice { position: relative; }
 .id-report .choice input { position: absolute; opacity: 0; pointer-events: none; }
@@ -763,3 +763,29 @@ body.id-logger .matches td { padding: 8px 8px 8px 0; border-top: 1px solid var(-
 body.id-logger .matches td.url { max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.id-logger .ruleset-chip { color: var(--id-quiet); }
 body.id-logger #diag-more { margin-top: 12px; }
+
+/* Report page: matches the popup Report (mockup A) - square choices, filled fields with the label inside */
+.id-report .choices { gap: 6px; }
+.id-report .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.id-report .choice { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border-radius: 8px; background: var(--id-paper); box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1.25 var(--id-sans); text-align: center; cursor: pointer; }
+.id-report .choice:hover { box-shadow: inset 0 0 0 1px var(--id-quiet); }
+.id-report .choice:has(input:checked) { background: var(--id-ink); color: var(--id-on-ink); box-shadow: none; }
+.id-report fieldset:has(#site-input:not([hidden])), .id-report fieldset:has(#site-fixed:not([hidden])) { padding: 9px 14px 8px; border-radius: 8px; background: var(--id-paper); }
+.id-report fieldset:has(#site-input:not([hidden])):focus-within { box-shadow: inset 0 0 0 1px var(--id-ink); }
+.id-report fieldset:has(#site-input:not([hidden])) legend, .id-report fieldset:has(#site-fixed:not([hidden])) legend { float: left; width: 100%; margin: 0; padding: 0; color: var(--id-quiet); font-size: 11px; }
+.id-report #site-input { display: block; width: 100%; min-height: 0; margin: 2px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--id-ink); font: 400 14px/1.45 var(--id-sans); outline: none; }
+.id-report #site-fixed { clear: both; padding: 2px 0 0; border: 0; background: none; font: 400 14px/1.45 var(--id-sans); }
+.id-report fieldset:has(#note) { position: relative; }
+.id-report fieldset:has(#note) > .label { position: absolute; top: 9px; left: 14px; margin: 0; font-size: 11px; }
+.id-report #note { display: block; width: 100%; padding: 28px 14px 10px; border: 0; border-radius: 8px; background: var(--id-paper); box-shadow: none; font: 400 14px/1.45 var(--id-sans); resize: vertical; }
+.id-report #note:focus { outline: none; box-shadow: inset 0 0 0 1px var(--id-ink); }
+.id-report .count { color: var(--id-quiet); font-size: 11px; }
+.id-report .hint { color: var(--id-quiet); font-size: 12px; }
+.id-report .check input { accent-color: var(--id-ink); }
+.id-report #preview { border-radius: 8px; background: var(--id-paper); }
+.id-report #preview > summary { display: flex; align-items: center; min-height: 52px; padding: 0 16px; color: var(--id-ink); font: 400 14px/1.3 var(--id-sans); text-decoration: none; list-style: none; cursor: pointer; }
+.id-report #preview > summary::-webkit-details-marker { display: none; }
+.id-report #preview > summary::after { content: "›"; margin-left: auto; color: var(--id-quiet); font-size: 13px; transition: transform .2s; }
+.id-report #preview[open] > summary::after { transform: rotate(90deg); }
+.id-report #preview > :not(summary) { margin: 0 16px 14px; }
+.id-report fieldset:has(#site-input:not([hidden])), .id-report fieldset:has(#site-fixed:not([hidden])) { display: block; }

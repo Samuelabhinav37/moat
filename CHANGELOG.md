@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.375
+
+### Changed
+- Report a problem page matches the popup Report (mockup A): square choices that turn black when picked, Site and Anything else as white boxes with a small label inside, What will be sent as a quiet row, regular-weight Moat wordmark.
+
 ## 0.11.374
 
 ### Changed
