@@ -357,7 +357,7 @@ main.wrap > .head { display: none; }
 .id-kai-picks .id-words button[aria-checked="true"] { border-bottom-color: var(--id-ink); }
 /* The rest of Settings: a plain title on the left, a white panel on the right. */
 .id-grp { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; margin-top: 88px; }
-.id-grp > h2 { margin: 14px 0 0; font: 300 24px/1.2 var(--id-sans); letter-spacing: -.01em; }
+.id-settings .id-grp > h2 { align-self: start; margin: 14px 0 0; padding: 0; border: 0; color: var(--id-ink); font: 300 24px/1.2 var(--id-sans); letter-spacing: -.01em; text-transform: none; }
 .id-panel { padding: 0 22px; border-radius: 14px; background: var(--id-paper); }
 .id-panel .id-row, .id-panel .id-rowlink { min-height: 60px; border-bottom: 0; }
 .id-settings .id-panel > * + *, .id-settings .id-panel .id-allowed-row + .id-allowed-row { border-top: 1px solid var(--id-line); }
@@ -490,7 +490,7 @@ main.wrap > .head { display: none; }
 :root.id-more .panel { margin-top: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
 :root.id-more .sec { padding: 0; margin-top: 72px; gap: 16px; }
 :root.id-more .sec + .sec { border-top: 0; }
-:root.id-more .panel .sec h2, :root.id-more .sec > div > h2 { padding-bottom: 14px; border-bottom: 1px solid var(--id-line); font: 400 15px/1 var(--id-sans); letter-spacing: 0; }
+:root.id-more .panel .sec h2, :root.id-more .sec:not(.id-settings) > div > h2 { padding-bottom: 14px; border-bottom: 1px solid var(--id-line); font: 400 15px/1 var(--id-sans); letter-spacing: 0; }
 :root.id-more .sec .lead { color: var(--id-quiet); font-size: 14px; }
 :root.id-more .setting-icon { display: none !important; }
 :root.id-more .setting-row, :root.id-more .setting-rows.inset > .setting-row { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; min-height: 56px; padding: 10px 0; }

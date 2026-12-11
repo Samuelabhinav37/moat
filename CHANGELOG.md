@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.363
+
+### Fixed
+- With All settings open, the Settings titles (Protection, Turned off, Look, Help) kept their size instead of turning into small underlined labels.
+
 ## 0.11.362
 
 ### Changed
