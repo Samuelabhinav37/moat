@@ -5440,5 +5440,50 @@
   },
   "kaiLookViking": {
     "message": "Viking|Raids the pop-ups|Horns on. Ads off.|Ha! Bold move.|Pin me up there, by the shields.|Raided. Four ads gone.|If a page breaks, I stand down here.|To the web!"
+  },
+  "kdStandTitle": {
+    "message": "Pick my stand"
+  },
+  "kdStandLead": {
+    "message": "Where I wait for you. You can change it later."
+  },
+  "kdSayStand": {
+    "message": "Comfy up here.|Nice spot.|I like it here."
+  },
+  "kaiStandMeadow": {
+    "message": "Meadow"
+  },
+  "kaiStandBonsai": {
+    "message": "Bonsai stone"
+  },
+  "kaiStandIsland": {
+    "message": "Little island"
+  },
+  "kaiStandNight": {
+    "message": "Night garden"
+  },
+  "kaiStandSnow": {
+    "message": "Snow"
+  },
+  "kaiStandPlain": {
+    "message": "Plain"
+  },
+  "kaiPageTitle": {
+    "message": "Kai"
+  },
+  "kaiPageLook": {
+    "message": "Outfit"
+  },
+  "kaiPageStand": {
+    "message": "Stand"
+  },
+  "kaiPageMood": {
+    "message": "Mood"
+  },
+  "kaiPageName": {
+    "message": "Name"
+  },
+  "navKai": {
+    "message": "Kai"
   }
 }

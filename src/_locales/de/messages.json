@@ -5128,5 +5128,50 @@
   },
   "kaiLookViking": {
     "message": "Wikinger|Überfällt die Pop-ups|Hörner auf. Werbung aus.|Ha! Mutig.|Heft mich da oben an, bei den Schilden.|Geplündert. Vier Anzeigen weg.|Wenn eine Seite hakt, ziehe ich mich hier zurück.|Auf ins Netz!"
+  },
+  "kdStandTitle": {
+    "message": "Wähl meinen Sockel"
+  },
+  "kdStandLead": {
+    "message": "Hier warte ich auf dich. Du kannst es später ändern."
+  },
+  "kdSayStand": {
+    "message": "Gemütlich hier oben.|Schöner Platz.|Hier gefällt es mir."
+  },
+  "kaiStandMeadow": {
+    "message": "Wiese"
+  },
+  "kaiStandBonsai": {
+    "message": "Bonsai-Stein"
+  },
+  "kaiStandIsland": {
+    "message": "Kleine Insel"
+  },
+  "kaiStandNight": {
+    "message": "Nachtgarten"
+  },
+  "kaiStandSnow": {
+    "message": "Schnee"
+  },
+  "kaiStandPlain": {
+    "message": "Schlicht"
+  },
+  "kaiPageTitle": {
+    "message": "Kai"
+  },
+  "kaiPageLook": {
+    "message": "Outfit"
+  },
+  "kaiPageStand": {
+    "message": "Sockel"
+  },
+  "kaiPageMood": {
+    "message": "Laune"
+  },
+  "kaiPageName": {
+    "message": "Name"
+  },
+  "navKai": {
+    "message": "Kai"
   }
 }

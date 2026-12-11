@@ -5128,5 +5128,50 @@
   },
   "kaiLookViking": {
     "message": "Vikingo|Saquea las ventanas emergentes|Cuernos puestos. Anuncios fuera.|¡Ja! Qué atrevido.|Fíjame ahí arriba, junto a los escudos.|Saqueados. Cuatro anuncios menos.|Si una página falla, me retiro aquí.|¡A la web!"
+  },
+  "kdStandTitle": {
+    "message": "Elige mi base"
+  },
+  "kdStandLead": {
+    "message": "Aquí te espero. Puedes cambiarlo después."
+  },
+  "kdSayStand": {
+    "message": "Qué cómodo aquí arriba.|Buen sitio.|Me gusta aquí."
+  },
+  "kaiStandMeadow": {
+    "message": "Prado"
+  },
+  "kaiStandBonsai": {
+    "message": "Piedra bonsái"
+  },
+  "kaiStandIsland": {
+    "message": "Islita"
+  },
+  "kaiStandNight": {
+    "message": "Jardín nocturno"
+  },
+  "kaiStandSnow": {
+    "message": "Nieve"
+  },
+  "kaiStandPlain": {
+    "message": "Sencilla"
+  },
+  "kaiPageTitle": {
+    "message": "Kai"
+  },
+  "kaiPageLook": {
+    "message": "Atuendo"
+  },
+  "kaiPageStand": {
+    "message": "Base"
+  },
+  "kaiPageMood": {
+    "message": "Ánimo"
+  },
+  "kaiPageName": {
+    "message": "Nombre"
+  },
+  "navKai": {
+    "message": "Kai"
   }
 }

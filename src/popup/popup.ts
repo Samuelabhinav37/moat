@@ -1,6 +1,7 @@
 import "../ui/kai/kaiLife.js";
 import "../ui/kai/kaiCostumes.js";
-import { wearSavedKaiStyle } from "../ui/kai/kaiStyle";
+import { loadKaiStyle, wearSavedKaiStyle } from "../ui/kai/kaiStyle";
+import { mountKaiStand, type StandHandle } from "../ui/kai/kaiStand";
 import "../ui/kai/kaiExtras.js";
 import browser from "webextension-polyfill";
 import type {
@@ -404,6 +405,9 @@ async function render(): Promise<void> {
     // Off on this site: a red cross on Kai's screen. Moat off everywhere: Kai sleeps.
     if (!status.enabled) kai?.setMood("asleep");
     else kai?.setOff?.(paused);
+    // On the stand: Kai lands and sleeps, its little world goes still.
+    standOff = paused;
+    stand?.setOff(paused);
     siteAction.classList.toggle("solid", paused && !justPaused);
     siteAction.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
@@ -623,9 +627,17 @@ freshStartButton.addEventListener("click", async () => {
 initReportPanel(document);
 
 // The real Kai (kaiLife.js), fully alive: floats, breathes, follows the pointer.
-const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, auto: true });
-// The costume and personality picked on the welcome page.
+const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, auto: true, calm: true });
+// The costume and personality picked on the welcome page, and Kai's stand.
 wearSavedKaiStyle(kai);
+let stand: StandHandle | undefined;
+let standOff = false;
+void loadKaiStyle()
+  .then((s) => {
+    stand = mountKaiStand(document.getElementById("kai-toggle")!, document.getElementById("kai-pop")!, kai, s.stand);
+    stand.setOff(standOff);
+  })
+  .catch(() => {});
 
 /* One sentence for this page: "Blocked 2 Trackers" when only one kind was
  * blocked, "Blocked 14" when several were, "Nothing to block", or "Moat is

@@ -5128,5 +5128,50 @@
   },
   "kaiLookViking": {
     "message": "Viking|Pille les pop-ups|Cornes en place. Pubs dehors.|Ha ! Audacieux.|Épingle-moi là-haut, près des boucliers.|Pillées. Quatre pubs en moins.|Si une page bugue, je me retire ici.|Au web !"
+  },
+  "kdStandTitle": {
+    "message": "Choisis mon socle"
+  },
+  "kdStandLead": {
+    "message": "C’est là que je t’attends. Tu pourras changer plus tard."
+  },
+  "kdSayStand": {
+    "message": "On est bien ici.|Joli coin.|Je me plais ici."
+  },
+  "kaiStandMeadow": {
+    "message": "Prairie"
+  },
+  "kaiStandBonsai": {
+    "message": "Pierre bonsaï"
+  },
+  "kaiStandIsland": {
+    "message": "Petite île"
+  },
+  "kaiStandNight": {
+    "message": "Jardin de nuit"
+  },
+  "kaiStandSnow": {
+    "message": "Neige"
+  },
+  "kaiStandPlain": {
+    "message": "Sobre"
+  },
+  "kaiPageTitle": {
+    "message": "Kai"
+  },
+  "kaiPageLook": {
+    "message": "Tenue"
+  },
+  "kaiPageStand": {
+    "message": "Socle"
+  },
+  "kaiPageMood": {
+    "message": "Humeur"
+  },
+  "kaiPageName": {
+    "message": "Nom"
+  },
+  "navKai": {
+    "message": "Kai"
   }
 }

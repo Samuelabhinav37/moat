@@ -77,3 +77,37 @@
 
 /* a costume hat sits where the antenna would (kaiCostumes.js) */
 .kai-hatted .kai-ant { opacity: 0; }
+
+/* Kai's figurine stand (kaiStand.ts). Size with --fig-w on the host. */
+.kai-fig { --fig-w: 200px; position: relative; display: block; width: var(--fig-w); height: calc(var(--fig-w) * .86); }
+.kai-fig-stand { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--fig-w) * .42); color: var(--id-ink, #f2f3f5); transition: filter .8s ease; }
+.kai-fig-stand svg { display: block; width: 100%; height: 100%; }
+.kai-fig-shadow { position: absolute; left: 50%; bottom: calc(var(--fig-w) * .2); width: calc(var(--fig-w) * .26); height: calc(var(--fig-w) * .06); margin-left: calc(var(--fig-w) * -.13); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,0)); animation: kaiFigShade 6.5s ease-in-out infinite; will-change: transform, opacity; }
+.kai-fig-hover { position: absolute; left: 50%; bottom: calc(var(--fig-w) * .3); width: calc(var(--fig-w) * .34); margin-left: calc(var(--fig-w) * -.17); --kai-w: calc(var(--fig-w) * .34); animation: kaiFigBob 6.5s ease-in-out infinite; transition: bottom 1.2s cubic-bezier(.66, 0, .2, 1); will-change: transform; }
+.kai-fig-glow { position: absolute; inset: auto 0 calc(var(--fig-w) * .14) 0; height: calc(var(--fig-w) * .3); pointer-events: none; }
+.kai-fig[data-stand="night"] .kai-fig-glow { background: radial-gradient(50% 60% at 50% 70%, rgba(255,226,160,.14), transparent 70%); }
+.kai-fig[data-stand="island"] .kai-fig-glow { background: radial-gradient(50% 60% at 50% 70%, rgba(120,190,255,.09), transparent 70%); }
+@keyframes kaiFigBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--fig-w) * -.045)); } }
+@keyframes kaiFigShade { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.78); opacity: .55; } }
+/* Off here: Kai lands and sleeps, the stand fades. */
+.kai-fig.is-off .kai-fig-hover { animation: none; bottom: calc(var(--fig-w) * .215); }
+.kai-fig.is-off .kai-fig-shadow { animation: none; transform: scale(1.05); opacity: 1; }
+.kai-fig.is-off .kai-fig-stand { filter: grayscale(1) brightness(.62); }
+.kai-fig.is-off .kai-fig-glow { display: none; }
+@media (prefers-reduced-motion: reduce) { .kai-fig-hover, .kai-fig-shadow { animation: none; } }
+.kai-actor { position: absolute; left: 0; top: 0; pointer-events: none; will-change: translate, rotate, scale, opacity; }
+.kai-bfly { width: 12px; height: 10px; }
+.kai-bfly i { position: absolute; top: 0; width: 6px; height: 9px; border-radius: 60% 40% 50% 50%; background: var(--c, #f6c453); animation: kaiFlap .32s ease-in-out infinite alternate; }
+.kai-bfly i:first-child { left: 0; transform-origin: 100% 50%; }
+.kai-bfly i:last-child { right: 0; transform-origin: 0 50%; border-radius: 40% 60% 50% 50%; }
+.kai-bfly.rest i { animation-duration: 1.6s; }
+@keyframes kaiFlap { from { transform: scaleX(1); } to { transform: scaleX(.25); } }
+.kai-leaf { width: 7px; height: 4px; border-radius: 0 80% 0 80%; background: #6fae5c; }
+.kai-leaf.pink { background: #f3c6d6; }
+.kai-flake { width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: .9; }
+.kai-firefly { width: 3px; height: 3px; border-radius: 50%; background: #ffe9a0; box-shadow: 0 0 7px 2px rgba(255,220,120,.65); }
+.kai-fish { width: 12px; height: 6px; border-radius: 60% 40% 40% 60%; background: #f39a5b; }
+.kai-ring { width: 18px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(190,225,255,.8); animation: kaiRing 1.5s ease-out forwards; }
+@keyframes kaiRing { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.kai-glint { width: 10px; height: 10px; background: radial-gradient(closest-side, #fff, transparent); animation: kaiGlint 1.7s ease-out forwards; }
+@keyframes kaiGlint { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }

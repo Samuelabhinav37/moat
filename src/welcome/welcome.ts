@@ -11,6 +11,7 @@ import type { KaiAction } from "../ui/kai/kaiLife";
 import "../ui/kai/kaiCostumes.js";
 import "../ui/kai/kaiExtras.js";
 import { KAI_LOOKS, KAI_NAME_MAX, applyKaiStyle, loadKaiStyle, saveKaiStyle, type KaiLook, type KaiStyle, type KaiTemper } from "../ui/kai/kaiStyle";
+import { KAI_STANDS, mountKaiStand, type KaiStand } from "../ui/kai/kaiStand";
 
 const msg = (key: string, subs?: string | string[]) => browser.i18n.getMessage(key, subs);
 applyStaticI18n(document, msg);
@@ -19,8 +20,8 @@ document.documentElement.lang = browser.i18n.getUILanguage();
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
-const kai = window.Kai?.($("kai"), { src: "characters/", imgWidth: 640, auto: true, sleepAfter: 600000 });
-const style: KaiStyle = { look: "plain", temper: "chatty", name: "" };
+const kai = window.Kai?.($("kai"), { src: "characters/", imgWidth: 640, auto: true, calm: true });
+const style: KaiStyle = { look: "plain", temper: "chatty", name: "", stand: "meadow" };
 const save = () => void saveKaiStyle(style).catch(() => {});
 
 // Each look's voice, one message per look: name|tag|hi|poke|pin|watch|break|bye.
@@ -56,13 +57,14 @@ function say(lines: (string | undefined)[], act?: KaiAction): void {
 
 // ---------- The steps ----------
 
-const STEPS = ["hello", "look", "mood", "name", "pin", "watch", "break", "done"] as const;
+const STEPS = ["hello", "look", "stand", "mood", "name", "pin", "watch", "break", "done"] as const;
 type Step = (typeof STEPS)[number];
 const TOUR: Step[] = ["pin", "watch", "break"];
-const BUTTON: Record<Step, string> = { hello: "kdStart", look: "kdNext", mood: "kdNext", name: "kdNext", pin: "kdNext", watch: "kdNext", break: "kdNext", done: "tourFinish" };
+const BUTTON: Record<Step, string> = { hello: "kdStart", look: "kdNext", stand: "kdNext", mood: "kdNext", name: "kdNext", pin: "kdNext", watch: "kdNext", break: "kdNext", done: "tourFinish" };
 const ENTER: Record<Step, () => void> = {
   hello: () => say(pool("kdSayHello"), "wave"),
   look: () => say(pool("kdSayLook"), "tilt"),
+  stand: () => say(pool("kdSayStand"), "nod"),
   mood: () => say([voice(style.look).hi], "nod"),
   name: () => say(pool("kdSayName"), "shy"),
   pin: () => { say([voice(style.look).pin], "tilt"); void watchPin(); },
@@ -101,7 +103,7 @@ function caption(): void {
   const v = voice(style.look);
   const i = KAI_LOOKS.indexOf(style.look);
   $("look-dashes").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i));
-  $("cap-name").textContent = STEPS[at] === "hello" ? "Kai" : style.name && at > 2 ? style.name : v.name!;
+  $("cap-name").textContent = STEPS[at] === "hello" ? "Kai" : style.name && at >= STEPS.indexOf("name") ? style.name : v.name!;
   $("cap-tag").textContent = v.tag ?? "";
 }
 
@@ -157,6 +159,24 @@ $("next-look").addEventListener("click", () => stepLook(1));
 document.addEventListener("keydown", (e) => {
   if (STEPS[at] !== "look" || (e.target as HTMLElement).matches("input")) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") stepLook(e.key === "ArrowLeft" ? -1 : 1);
+});
+
+// ---------- Stand ----------
+
+const STAND_NAME = (k: KaiStand) => msg(`kaiStand${k[0]!.toUpperCase()}${k.slice(1)}`) || k;
+$("stands").append(...KAI_STANDS.map((k) => radio(k, STAND_NAME(k))));
+mark($("stands"), style.stand);
+const fig = mountKaiStand($("kai-fig"), $("kai"), kai, style.stand);
+$("stands").addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>(".opt");
+  if (!b) return;
+  const stand = b.dataset.k as KaiStand;
+  if (stand === style.stand) return;
+  style.stand = stand;
+  fig.setStand(stand);
+  mark($("stands"), stand);
+  save();
+  say(pool("kdSayStand"), "hop");
 });
 
 // ---------- Mood ----------
@@ -290,6 +310,8 @@ void loadKaiStyle()
     mark($("moods"), style.temper);
     nameInput.value = style.name;
     mark($("names"), kaiName());
+    mark($("stands"), style.stand);
+    fig.setStand(style.stand);
     caption();
   })
   .catch(() => {})

@@ -65,13 +65,15 @@ describe("welcome.html (make Kai yours, then the tour)", () => {
     expect(findInvisibleText(document.body)).toEqual([]);
     expect(visibleStep()).toBe("hello");
     expect(document.querySelectorAll("#looks .opt")).toHaveLength(12);
+    expect(document.querySelectorAll("#stands .opt")).toHaveLength(6);
   });
 
-  it("walks every step and saves the look, mood and name", async () => {
+  it("walks every step and saves the look, stand, mood and name", async () => {
     const storage = await renderWelcome();
     const seen: (string | undefined)[] = [visibleStep()];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       if (visibleStep() === "look") click('#looks [data-k="pirate"]');
+      if (visibleStep() === "stand") click('#stands [data-k="snow"]');
       if (visibleStep() === "mood") click('#moods [data-k="cheeky"]');
       if (visibleStep() === "name") click('#names [data-k="Mochi"]');
       click("#next");
@@ -79,8 +81,8 @@ describe("welcome.html (make Kai yours, then the tour)", () => {
       await new Promise((r) => setTimeout(r, 250));
       seen.push(visibleStep());
     }
-    expect(seen).toEqual(["hello", "look", "mood", "name", "pin", "watch", "break", "done"]);
-    expect(storage.kaiStyle).toEqual({ look: "pirate", temper: "cheeky", name: "Mochi" });
+    expect(seen).toEqual(["hello", "look", "stand", "mood", "name", "pin", "watch", "break", "done"]);
+    expect(storage.kaiStyle).toEqual({ look: "pirate", temper: "cheeky", name: "Mochi", stand: "snow" });
     expect(caughtErrors).toEqual([]);
   });
 

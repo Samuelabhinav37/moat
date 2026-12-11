@@ -74,6 +74,13 @@
       .show { position: relative; height: 440px; display: grid; align-items: center; justify-items: center; }
       .buddy { display: flex; flex-direction: column; align-items: center; gap: 12px; }
       #kai { --kai-w: 210px; position: relative; cursor: pointer; margin-top: 56px; }
+      /* Kai on its stand (kaiStand.ts), except beside the tour's demos. */
+      #kai-fig.kai-fig { --fig-w: 460px; margin-top: 24px; }
+      #kai-fig.kai-fig #kai { --kai-w: calc(var(--fig-w) * .34); margin-top: 0; }
+      .touring #kai-fig.kai-fig { width: auto; height: auto; margin-top: 30px; }
+      .touring #kai-fig > :not(.kai-fig-hover) { display: none; }
+      .touring #kai-fig .kai-fig-hover { position: static; margin: 0; animation: none; }
+      .touring #kai-fig.kai-fig #kai { --kai-w: 110px; }
       /* a hat rises above Kai's head; keep it clear of the bubble */
       .bubble { max-width: 340px; min-height: 40px; margin: 0; padding: 10px 16px; border-radius: 16px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; line-height: 1.4; box-shadow: 0 8px 24px rgba(0,0,0,.06); position: relative; }
       .bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; margin-left: -6px; background: inherit; transform: rotate(45deg); border-radius: 0 0 3px 0; }
@@ -234,7 +241,7 @@
 
     <main class="stage" id="stage">
       <section class="copy">
-        <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="progress" id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
         <div class="step" data-step="hello">
           <h1 data-i18n="kdHelloTitle">Hi, I'm Kai</h1>
@@ -245,6 +252,12 @@
           <h1 id="look-title" data-i18n="kdLookTitle">Pick my look</h1>
           <p class="lead" data-i18n="kdLookLead">You can change it later.</p>
           <div class="list cols" role="radiogroup" aria-labelledby="look-title" id="looks"></div>
+        </div>
+
+        <div class="step" data-step="stand" hidden>
+          <h1 id="stand-title" data-i18n="kdStandTitle">Pick my stand</h1>
+          <p class="lead" data-i18n="kdStandLead">Where I wait for you. You can change it later.</p>
+          <div class="list cols" role="radiogroup" aria-labelledby="stand-title" id="stands"></div>
         </div>
 
         <div class="step" data-step="mood" hidden>
@@ -345,7 +358,7 @@
 
         <div class="buddy">
           <p class="bubble" id="bubble" aria-live="polite"></p>
-          <div id="kai"></div>
+          <div id="kai-fig"><div id="kai"></div></div>
           <div class="caption"><div class="dashes" id="look-dashes" aria-hidden="true"></div><span id="cap-name">Kai</span><span id="cap-tag"></span></div>
         </div>
         <div class="arrows">

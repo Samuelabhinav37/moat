@@ -131,6 +131,10 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 
 .popup-page #site-card { background: none; border: 0; padding: 0; text-align: center; box-shadow: none; }
 .popup-page #kai-pop { --kai-w: 76px; }
+/* Kai on its stand (kaiStand.ts): the button is the stand's box. */
+.popup-page .kai-btn.kai-fig { --fig-w: 210px; margin: 2px auto 0; border-radius: 0; }
+.popup-page .kai-btn.kai-fig:hover { transform: none; }
+.popup-page .kai-fig #kai-pop { --kai-w: calc(var(--fig-w) * .34); }
 .popup-page .kai-btn { display: block; margin: 20px auto 14px; padding: 0; border: 0; background: none; border-radius: 28%; cursor: pointer; transition: transform .5s var(--id-ease); }
 .popup-page .kai-btn:hover { transform: translateY(-3px); }
 .popup-page .kai-btn:active { transform: scale(.97); }
@@ -229,7 +233,7 @@ main.wrap > .head { display: none; }
 .id-seg-pill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 99px; background: var(--id-paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); transition: transform .45s var(--id-ease), width .45s var(--id-ease); }
 .id-settings .id-seg-pill { display: none; }
 .id-settings .id-seg button[aria-checked="true"] { background: var(--id-paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
-.id-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 72px; min-height: calc(100vh - 72px); padding: 40px 0 56px; scroll-snap-align: start; background: var(--id-paper); box-shadow: 0 0 0 100vmax var(--id-paper); clip-path: inset(0 -100vmax -100vmax); }
+.id-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(72px, 10vw, 144px); min-height: calc(100vh - 72px); padding: 40px 0 56px; scroll-snap-align: start; background: var(--id-paper); box-shadow: 0 0 0 100vmax var(--id-paper); clip-path: inset(0 -100vmax -100vmax); }
 .id-home .id-title { margin: 0; font: 300 32px/1.1 var(--id-sans); letter-spacing: -.02em; }
 .id-plot { position: relative; height: 300px; margin-top: 40px; }
 .id-usual { position: absolute; left: 0; right: 0; border-top: 1px dashed color-mix(in srgb, var(--id-quiet) 55%, transparent); pointer-events: none; }
@@ -253,7 +257,7 @@ main.wrap > .head { display: none; }
 .id-site { display: flex; align-items: center; gap: 12px; min-height: 41px; border-bottom: 1px solid var(--id-line); }
 .id-site .site-icon, .id-site > :first-child { width: 22px; height: 22px; flex: none; }
 .id-site b { margin-left: auto; padding-right: 12px; font-weight: 400; color: var(--id-quiet); font-variant-numeric: tabular-nums; }
-.id-kinds { display: flex; flex-direction: column; justify-content: center; padding-top: 64px; }
+.id-kinds { display: flex; flex-direction: column; justify-content: center; align-self: center; padding-top: 48px; }
 .id-kinds button { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0; border: 0; background: none; text-align: left; color: color-mix(in srgb, var(--id-quiet) 55%, var(--id-page)); cursor: pointer; transition: color .3s var(--id-ease); }
 .id-kinds span { font: 300 34px/1.1 var(--id-sans); letter-spacing: -.025em; }
 .id-kinds b { font-weight: 400; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -329,6 +333,24 @@ main.wrap > .head { display: none; }
 .id-sw[aria-checked="true"]::after { transform: translateX(18px); }
 :root[data-theme="dark"] .id-sw[aria-checked="true"]::after { background: #121314; }
 .id-settings .id-seg { margin-top: 0; }
+/* Settings > Kai (kaiSettings.ts): Kai on its stand beside plain-word picks,
+   the same quiet style as the welcome page: the chosen word in ink with a short rule. */
+html[data-page="settings"] .kai-guide { display: none; }
+.id-kai-set { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 24px; }
+#kai-set-fig.kai-fig { --fig-w: 220px; }
+#kai-set-fig.kai-fig #kai-set { --kai-w: calc(var(--fig-w) * .34); }
+.id-pick { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; }
+.id-pick + .id-pick { border-top: 1px solid var(--id-line); }
+.id-pick > span, .id-pick > label { color: var(--id-quiet); font: 400 13px/1.6 var(--id-sans); }
+.id-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); column-gap: 8px; }
+.id-words button { position: relative; padding: 5px 0 5px 18px; border: 0; background: none; color: var(--id-quiet); font: 400 14px/1.4 var(--id-sans); text-align: left; cursor: pointer; transition: color .2s; }
+.id-words button::before { content: ""; position: absolute; left: 0; top: 50%; width: 0; height: 1.5px; background: var(--id-ink); transition: width .3s var(--id-ease); }
+.id-words button:hover, .id-words button[aria-checked="true"] { color: var(--id-ink); }
+.id-words button[aria-checked="true"]::before { width: 10px; }
+.id-words button:focus-visible { outline-offset: 2px; border-radius: 4px; }
+.id-name { justify-self: start; width: 160px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--id-line); background: none; color: var(--id-ink); font: 400 14px/1.4 var(--id-sans); }
+.id-name:focus { outline: none; border-bottom-color: var(--id-ink); }
+@media (max-width: 760px) { .id-kai-set { grid-template-columns: 1fr; justify-items: center; } .id-kai-picks { width: 100%; } }
 .id-link { padding: 0; border: 0; background: none; color: var(--id-ink); font: inherit; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 4px; }
 .id-link:hover { text-decoration-color: var(--id-ink); }
 .id-rowlink { width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--id-line); border-radius: 0; background: none; color: var(--id-ink); font: inherit; text-align: left; text-decoration: none; }

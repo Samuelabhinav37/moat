@@ -1,15 +1,16 @@
-// How someone made Kai theirs on the welcome page: a costume, a personality
-// and a name. Saved once in storage.local and applied wherever Kai appears.
+// How someone made Kai theirs on the welcome page: a costume, a personality,
+// a name and a stand. Saved once in storage.local and applied wherever Kai appears.
 import browser from "webextension-polyfill";
 import type { KaiInstance } from "./kaiLife";
+import { KAI_STANDS, type KaiStand } from "./kaiStand";
 
 export const KAI_LOOKS = ["plain", "pirate", "king", "detective", "chef", "wizard", "cowboy", "astronaut", "ninja", "hero", "captain", "viking"] as const;
 export const KAI_TEMPERS = ["quiet", "chatty", "cheeky"] as const;
 export type KaiLook = (typeof KAI_LOOKS)[number];
 export type KaiTemper = (typeof KAI_TEMPERS)[number];
-export interface KaiStyle { look: KaiLook; temper: KaiTemper; name: string }
+export interface KaiStyle { look: KaiLook; temper: KaiTemper; name: string; stand: KaiStand }
 
-export const DEFAULT_KAI_STYLE: KaiStyle = { look: "plain", temper: "chatty", name: "" };
+export const DEFAULT_KAI_STYLE: KaiStyle = { look: "plain", temper: "chatty", name: "", stand: "meadow" };
 export const KAI_NAME_MAX = 16;
 const KEY = "kaiStyle";
 
@@ -19,7 +20,8 @@ export function cleanKaiStyle(raw: unknown): KaiStyle {
   const look = KAI_LOOKS.includes(r.look as KaiLook) ? (r.look as KaiLook) : DEFAULT_KAI_STYLE.look;
   const temper = KAI_TEMPERS.includes(r.temper as KaiTemper) ? (r.temper as KaiTemper) : DEFAULT_KAI_STYLE.temper;
   const name = typeof r.name === "string" ? r.name.trim().slice(0, KAI_NAME_MAX) : "";
-  return { look, temper, name };
+  const stand = KAI_STANDS.includes(r.stand as KaiStand) ? (r.stand as KaiStand) : DEFAULT_KAI_STYLE.stand;
+  return { look, temper, name, stand };
 }
 
 export async function loadKaiStyle(): Promise<KaiStyle> {

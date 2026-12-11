@@ -10,7 +10,7 @@
        "types" while thinking and rounds into an o.
    The brain (opt-in, `auto: true`) decides what Kai does by itself: blinks,
    follows the pointer, looks at what you hover, leans with the scroll,
-   fidgets when it's quiet, dozes off after a minute and wakes when you move.
+   fidgets when it's quiet, dozes off only where the page asks (opts.doze).
    It never acts while you type, only runs while Kai is on screen and the tab
    is visible, and holds still for prefers-reduced-motion.
 
@@ -495,6 +495,7 @@
     var self = this, root = kai.root;
     var pointer = null, lastMove = 0, reversals = [], lastDir = 0;
     this.sleepAfter = opts.sleepAfter || 60000;
+    this.doze = !!opts.doze;
 
     var wake = function () {
       var was = kai.base;
@@ -576,8 +577,10 @@
       if (document.hidden || !kai.visible || REDUCED) return;
       var now = performance.now(), idle = now - self.lastInput, sleepAt = night() ? self.sleepAfter * .5 : self.sleepAfter;
       if (now > nextBlink && kai.base !== 'asleep') { kai.blink(Math.random() < .22); nextBlink = now + rand(2000, 6000); }
-      if (self.dozing && kai.base === 'sleepy' && idle > sleepAt * 1.35) { kai.setMood('asleep'); }
-      else if (kai.base === 'neutral' && idle > sleepAt) { self.dozing = true; kai.setMood('sleepy'); kai.do('yawn'); }
+      // Dozing off when idle reads as "not working". Only pages that ask for it (opts.doze) do it;
+      // otherwise Kai sleeps only when Moat is off (setMood('asleep') from the page).
+      if (self.doze && self.dozing && kai.base === 'sleepy' && idle > sleepAt * 1.35) { kai.setMood('asleep'); }
+      else if (self.doze && kai.base === 'neutral' && idle > sleepAt) { self.dozing = true; kai.setMood('sleepy'); kai.do('yawn'); }
       if (kai.base === 'asleep' && Math.random() < .12) kai.emote('z', true);
       // the pointer has been still a while: look back at the visitor
       if (pointer && now - lastMove > 3500 && !self.focusEl && kai.gazeTarget) { kai.lookAt(null); if (Math.random() < .5) kai.blink(); }

@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.359
+
+### Added
+- Kai floats on a small stand (meadow, bonsai stone, little island, night garden, snow or plain) in the popup, with a slow scene for each: butterflies, falling leaves, a jumping fish, fireflies, snow, a glint.
+- Set-up has a Pick my stand step. Settings has a Kai section for outfit, stand, mood and name.
+
+### Changed
+- Settings order: Kai, Look, Blocking, allowed sites, then Help and All settings. No floating Kai on Settings.
+- Kai's picks in Settings are plain words, the same as set-up.
+- Home: more space between the week chart and the totals.
+- Kai only closes its eyes to sleep when Moat is off. It no longer dozes after a minute of quiet.
+- Kai and its scenes use far less CPU: calm mode, and the scene runs as browser animations with no script per frame (popup idle work down from about 270 to about 110 ms a second).
+
 ## 0.11.358
 
 ### Fixed
