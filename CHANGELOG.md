@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.371
+
+### Changed
+- Popup Report a problem focuses its title on open, so a mouse click shows no ring on the back arrow.
+- Removed popup styles left over from the counts screen, Site settings and the check-in.
+
 ## 0.11.370
 
 ### Changed

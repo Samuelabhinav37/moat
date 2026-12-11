@@ -694,3 +694,4 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 .popup-page .rp-pause legend { margin-top: 0; }
 .popup-page .rp-back:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 .ex-sec #pick-element-button { padding: 0; border-radius: 8px; font-weight: 400; }
+.popup-page #rp-title:focus { outline: none; }

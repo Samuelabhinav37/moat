@@ -71,7 +71,8 @@ export function initReportPanel(doc: Document): void {
     main.hidden = true;
     panel.hidden = false;
     refresh();
-    $("rp-back").focus();
+    // the title, not the back arrow: screen readers land on it and a mouse click shows no focus ring
+    $("rp-title").focus();
     const [settings, context] = await Promise.all([
       getEffectiveSettings(),
       browser.runtime.sendMessage({ type: "get-report-context", tabId } satisfies GetReportContextMessage) as Promise<ReportContextResponse>,
