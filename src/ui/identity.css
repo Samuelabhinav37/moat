@@ -695,3 +695,12 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 .popup-page .rp-back:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 .ex-sec #pick-element-button { padding: 0; border-radius: 8px; font-weight: 400; }
 .popup-page #rp-title:focus { outline: none; }
+
+/* Settings toast (mockup docs/mockups/toast, option A): black pill, bottom centre */
+.toast { left: 50%; right: auto; bottom: 24px; gap: 14px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--id-ink); box-shadow: none; color: var(--id-on-ink); font: 400 13px/1 var(--id-sans); white-space: nowrap; transform: translateX(-50%); }
+.toast svg { display: none; }
+.toast .toast-action { margin: 0; padding: 0; border: 0; background: none; color: var(--id-on-ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; opacity: .75; }
+.toast .toast-action:hover { opacity: 1; }
+.toast.show { animation: id-toast-in .25s var(--id-ease); }
+@keyframes id-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
+@media (max-width: 640px) { .toast { left: 50%; right: auto; bottom: 16px; max-width: calc(100% - 32px); } }

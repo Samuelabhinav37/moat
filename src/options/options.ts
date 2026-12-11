@@ -180,7 +180,7 @@ const savedToast = createSavedToast(
   document.getElementById("saved-toast-action") as HTMLButtonElement
 );
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && STORAGE_KEY in changes) savedToast.settingsChanged(tFallback("toastSaved", "Saved. Applies to pages you open or reload."));
+  if (area === "local" && STORAGE_KEY in changes) savedToast.settingsChanged(tFallback("toastSaved", "Saved, reload pages to see it"));
 });
 
 // ---------- Protection tab ----------

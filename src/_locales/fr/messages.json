@@ -1110,7 +1110,7 @@
     "message": "Aucun réglage ne correspond."
   },
   "toastSaved": {
-    "message": "Enregistré. S'applique aux pages que vous ouvrez ou rechargez.",
+    "message": "Enregistré, rechargez les pages pour le voir",
     "description": "Settings: short notice after any setting changes. Pages already open keep the old setting until reloaded."
   },
   "navOverview": {

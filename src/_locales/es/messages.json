@@ -1110,7 +1110,7 @@
     "message": "Ningún ajuste coincide."
   },
   "toastSaved": {
-    "message": "Guardado. Se aplica a las páginas que abras o recargues.",
+    "message": "Guardado, recarga las páginas para verlo",
     "description": "Settings: short notice after any setting changes. Pages already open keep the old setting until reloaded."
   },
   "navOverview": {

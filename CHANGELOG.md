@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.372
+
+### Changed
+- Settings toast follows the toast mockup A: a black pill at the bottom centre with Undo as an underlined word. No tick, no blue.
+- "Saved" toast text is shorter: "Saved, reload pages to see it".
+
 ## 0.11.371
 
 ### Changed

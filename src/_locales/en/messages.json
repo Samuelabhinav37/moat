@@ -1113,7 +1113,7 @@
     "message": "No settings match."
   },
   "toastSaved": {
-    "message": "Saved. Applies to pages you open or reload.",
+    "message": "Saved, reload pages to see it",
     "description": "Settings: short notice after any setting changes. Pages already open keep the old setting until reloaded."
   },
   "navOverview": {

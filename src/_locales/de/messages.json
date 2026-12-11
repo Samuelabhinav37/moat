@@ -1110,7 +1110,7 @@
     "message": "Keine Einstellung passt."
   },
   "toastSaved": {
-    "message": "Gespeichert. Gilt für Seiten, die du öffnest oder neu lädst.",
+    "message": "Gespeichert, lade Seiten neu, um es zu sehen",
     "description": "Settings: short notice after any setting changes. Pages already open keep the old setting until reloaded."
   },
   "navOverview": {
