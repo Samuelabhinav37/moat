@@ -4637,6 +4637,10 @@
   "idAllowedTitle": {
     "message": "Werbung erlaubt auf diesen Seiten"
   },
+  "idTurnedOff": {
+    "message": "Ausgeschaltet",
+    "description": "Settings: title of the list of sites where Moat is turned off"
+  },
   "idBlockAgain": {
     "message": "Wieder blockieren"
   },

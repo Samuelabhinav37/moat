@@ -8,7 +8,7 @@ import type { KaiAction, KaiInstance } from "./kaiLife";
 export const KAI_STANDS = ["meadow", "bonsai", "island", "night", "snow", "plain"] as const;
 export type KaiStand = (typeof KAI_STANDS)[number];
 
-const SVG: Record<KaiStand, string> = {
+export const KAI_STAND_SVG: Record<KaiStand, string> = {
   meadow: `<svg viewBox="0 0 200 84"><defs><linearGradient id="ks-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c46f"/><stop offset="1" stop-color="#4f8f46"/></linearGradient></defs><path d="M14 46v10c0 13 38 24 86 24s86-11 86-24V46z" fill="#2b2d31"/><ellipse cx="100" cy="46" rx="86" ry="24" fill="#3a3c41"/><ellipse cx="100" cy="42" rx="82" ry="21" fill="url(#ks-m)"/><rect x="38" y="16" width="4" height="18" rx="2" fill="#6b4f36"/><circle cx="40" cy="13" r="12" fill="#3f7a3a"/><circle cx="33" cy="20" r="8" fill="#468440"/><circle cx="47" cy="20" r="8" fill="#468440"/><circle cx="36" cy="10" r="4" fill="#5c9a50"/><rect x="157" y="20" width="3.5" height="14" rx="2" fill="#6b4f36"/><circle cx="159" cy="17" r="9" fill="#4a8a42"/><circle cx="153" cy="22" r="6" fill="#4f9046"/><circle cx="165" cy="22" r="6" fill="#4f9046"/><g stroke="#2f6a2c" stroke-width="1.6" stroke-linecap="round"><path d="M64 50l-2-6M66 50l1-7M68 50l3-5M132 54l-2-6M134 54l1-7M136 54l3-5"/></g><g fill="#f4f1e6"><circle cx="58" cy="40" r="2"/><circle cx="142" cy="44" r="2"/><circle cx="120" cy="56" r="1.6"/><circle cx="76" cy="58" r="1.6"/></g><g fill="#f3c6d6"><circle cx="150" cy="40" r="1.6"/><circle cx="54" cy="52" r="1.6"/></g><ellipse cx="148" cy="54" rx="6" ry="3.5" fill="#9a9c9f"/></svg>`,
   bonsai: `<svg viewBox="0 0 200 84"><path d="M18 48v8c0 12 37 22 82 22s82-10 82-22v-8z" fill="#3b3d42"/><ellipse cx="100" cy="48" rx="82" ry="22" fill="#5c5f66"/><ellipse cx="100" cy="46" rx="78" ry="19" fill="#6c6f76"/><ellipse cx="70" cy="48" rx="22" ry="7" fill="#5f9a52"/><ellipse cx="136" cy="52" rx="16" ry="5" fill="#5f9a52"/><path d="M152 44c-3-9 5-14 0-26" stroke="#5a4330" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#4d8b45"><ellipse cx="146" cy="17" rx="16" ry="7"/><ellipse cx="163" cy="25" rx="11" ry="5"/><ellipse cx="141" cy="27" rx="8" ry="4"/></g><ellipse cx="50" cy="54" rx="7" ry="4" fill="#8a8d92"/><ellipse cx="60" cy="57" rx="4" ry="2.5" fill="#9a9da2"/></svg>`,
   island: `<svg viewBox="0 0 200 84"><ellipse cx="100" cy="56" rx="92" ry="25" fill="#1f3c55"/><ellipse cx="100" cy="54" rx="88" ry="22" fill="#2f5f86"/><g stroke="#8fc3e8" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round"><path d="M22 58q6-3 12 0M168 62q6-3 12 0M150 70q5-2 10 0"/></g><path d="M44 50c0 10 25 16 56 16s56-6 56-16-25-14-56-14-56 4-56 14z" fill="#b99a6a"/><ellipse cx="100" cy="46" rx="52" ry="12" fill="#6fae5c"/><rect x="138" y="20" width="3" height="20" fill="#6b4f36"/><path d="M139.5 4l11 16h-22zM139.5 12l13 18h-26z" fill="#3e7a44"/><g stroke="#2f6a2c" stroke-width="1.5" stroke-linecap="round"><path d="M64 48l-2-5M66 48l1-6M120 50l-1-5M122 50l2-5"/></g></svg>`,
@@ -204,7 +204,7 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
 
   function render(): void {
     host.dataset.stand = current;
-    standEl.innerHTML = SVG[current];
+    standEl.innerHTML = KAI_STAND_SVG[current];
     host.classList.toggle("is-off", off);
     startScene();
   }

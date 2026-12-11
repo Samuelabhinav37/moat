@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.362
+
+### Changed
+- Settings, after a Gentle Monster product page: Kai big on the left; on the right its name, each outfit shown on its own, each stand as a small picture, and the mood. The chosen one is named beside its label.
+- The rest of Settings: a plain title on the left (Protection, Turned off, Look, Help), the settings in a white panel on the right.
+
 ## 0.11.361
 
 ### Changed
