@@ -1,77 +1,193 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Settings in one style</title>
+<html lang="en"><head><meta charset="utf-8"><title>Moat Settings (mockup v2)</title>
+<link rel="stylesheet" href="../../../src/ui/kai/kai.css">
+<script src="../../../src/ui/kai/kaiLife.js"></script>
+<script src="../../../src/ui/kai/kaiExtras.js"></script>
+<script src="../../../src/ui/kai/kaiCostumes.js"></script>
 <style>
-:root{--bg:#131416;--ink:#ececee;--quiet:#8b8d93;--line:#2a2c30;--sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 var(--sans)}
-.rules{max-width:1100px;margin:40px auto 0;padding:0 32px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;color:var(--quiet);font-size:13px}
-.rules b{display:block;color:var(--ink);font-weight:400;font-size:15px;margin-bottom:4px}
-.page{max-width:880px;margin:64px auto 120px;padding:0 32px}
-h1{font:300 56px/1.1 var(--sans);margin:0 0 56px}
-section{margin-bottom:56px}
-h2{font:400 15px/1 var(--sans);margin:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.row{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-bottom:1px solid var(--line);gap:24px}
-.row small{display:block;color:var(--quiet);font-size:13px;margin-top:2px}
-.sw{width:44px;height:26px;border-radius:99px;background:var(--ink);position:relative;flex:none}
-.sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
-.sw.off{background:#3a3c41}.sw.off::after{right:auto;left:3px;background:var(--quiet)}
-.words{display:flex;gap:24px;color:var(--quiet)}.words .on{color:var(--ink)}.words .on::before{content:"— "}
-.go{color:var(--quiet)}.go::after{content:"  ›"}
-.more{color:var(--quiet);font-size:13px;margin:-40px 0 56px}
-.site{display:flex;align-items:center;gap:12px}.site i{width:24px;height:24px;border-radius:6px;background:#2f3136;display:inline-block}
-.note{color:var(--quiet);font-size:13px;padding:14px 0}
-.label{position:sticky;top:0;background:var(--bg);padding:10px 32px;color:var(--quiet);font-size:13px;border-bottom:1px solid var(--line);z-index:2}
+@font-face{font-family:Marcellus;src:url(../../../src/ui/fonts/marcellus.woff2) format("woff2")}
+/* Style: warm paper + near-black ink (after antimetal.com: #F5F6F1 / #1A1614, serif title, quiet grey headings, one olive accent) */
+:root{--bg:#f5f6f1;--ink:#1a1614;--quiet:#85827b;--line:#e3e2da;--soft:#ecebe4;--accent:#6d8352;
+ --serif:Marcellus,Georgia,serif;--sans:"Segoe UI Variable Text","Segoe UI",-apple-system,system-ui,sans-serif}
+:root.dark{--bg:#141311;--ink:#f1f0ea;--quiet:#8d8a83;--line:#2a2825;--soft:#1e1d1a;--accent:#9db27f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* mockup chrome, not part of the design */
+.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 32px;font-size:13px;color:var(--quiet);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar button{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+
+/* top bar of the real page */
+.top{max-width:760px;margin:0 auto;padding:28px 0 0;display:flex;justify-content:space-between;align-items:center}
+.top .back{color:var(--quiet)}.top .back:hover{color:var(--ink)}
+.page{max-width:760px;margin:0 auto;padding:0 0 140px}
+h1{font:400 48px/1.1 var(--serif);letter-spacing:-.01em;margin:56px 0 64px}
+
+/* section heading: number in the accent, name in ink, one hairline. No caps, no tracking */
+section{margin-bottom:72px}
+.h{display:flex;gap:14px;align-items:baseline;font-size:13px;font-weight:600;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.h b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* rows */
+.row{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:60px;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--quiet);font-size:13px;margin-top:1px}
+.sw{width:42px;height:24px;border-radius:99px;background:var(--ink);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:var(--bg);transition:left .2s}
+.sw[aria-checked=false]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.sw[aria-checked=false]::after{left:3px;background:var(--quiet)}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:99px;padding:3px}
+.seg button{height:30px;padding:0 14px;border-radius:99px;color:var(--quiet);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.go{color:var(--quiet);font-size:14px}.go::after{content:" \203A"}.go:hover{color:var(--ink)}
+.site{display:flex;align-items:center;gap:12px}
+.site img{width:20px;height:20px;border-radius:5px}
+.more{display:none}.more.open{display:block}
+.more .row{padding-left:20px}
+
+/* ---- 01 Kai: a quiet dressing room ---- */
+.room{display:grid;grid-template-columns:300px 1fr;gap:48px;padding:36px 0 8px}
+.stage{position:relative;height:300px;display:flex;align-items:flex-end;justify-content:center}
+.stage .fig{position:relative;width:260px;height:250px}
+.stage .stand{position:absolute;left:0;right:0;bottom:0;height:110px}
+.stage .stand svg{width:100%;height:100%;display:block}
+.stage .shadow{position:absolute;left:50%;bottom:52px;width:70px;height:14px;margin-left:-35px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);animation:shade 4.2s ease-in-out infinite}
+.stage .hover{position:absolute;left:50%;bottom:76px;width:96px;height:110px;margin-left:-48px;animation:bob 4.2s ease-in-out infinite}
+.stage .hover .kai-slot{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(-12px)}}@keyframes shade{50%{transform:scale(.75);opacity:.5}}
+.say{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--quiet);white-space:nowrap;opacity:0;transition:opacity .3s}
+.say.show{opacity:1}
+
+.name{display:flex;align-items:baseline;gap:12px}
+.name input{font:400 40px/1.1 var(--serif);color:var(--ink);background:none;border:0;padding:0;width:auto;field-sizing:content;min-width:2ch;outline:none;border-bottom:1px solid transparent}
+.name input:hover,.name input:focus{border-bottom-color:var(--line)}
+.name span{color:var(--quiet);font-size:13px}
+.tabs{display:flex;gap:28px;margin:28px 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{padding:0 0 10px;color:var(--quiet);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tray{display:grid;grid-template-columns:repeat(6,56px);gap:10px}
+.item{width:56px;height:56px;border-radius:14px;background:var(--soft);position:relative;overflow:hidden;transition:transform .15s}
+.item:hover{transform:translateY(-2px)}
+.item[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.item .kai-slot{position:absolute;left:8px;top:8px;width:40px;height:44px}
+.item svg{position:absolute;inset:auto 2px 6px 2px;width:52px}
+.caption{margin-top:16px;min-height:42px}
+.caption b{font-weight:500}.caption small{display:block;color:var(--quiet);font-size:13px}
+.moods{display:flex;flex-direction:column}
+.moods button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.moods button small{display:block;color:var(--quiet);font-size:13px}
+.moods button[aria-pressed=true]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.dice{margin-top:14px;color:var(--quiet);font-size:13px}.dice:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.stage .hover,.stage .shadow{animation:none}}
 </style></head><body>
-<div class="label">Mockup: every Settings screen in the same style as the short Settings page</div>
-<div class="rules">
-  <div><b>One type ladder</b>56 light title, 15 for rows and headings, 13 grey for the one quiet line. No bold, no 12.5 or 14.5</div>
-  <div><b>Three controls</b>Switch for on and off. Plain words for a choice. Text with › to open more. No checkboxes, chips, radio dots or pill buttons</div>
-  <div><b>Rows, not cards</b>Hairline rows, 56 tall. No boxes, no tabs, no (i) icons. A row's grey line says what it does</div>
-  <div><b>One long page</b>Advanced sits under the main settings with the same rows. Backup, About and your sites are sections, not tabs or a separate page</div>
-</div>
+<div class="bar"><span>Mockup v2: Settings, Kai first. Change Kai's outfit, stand and mood, it's live</span><button id="theme">Dark</button></div>
+
+<div class="top"><button class="back">‹ Home</button><span></span></div>
 <div class="page">
 <h1>Settings</h1>
 
-<section><h2>Kai</h2>
- <div class="row">Outfit<span class="words"><span class="on">Plain</span><span>Pirate</span><span>Chef</span><span>More ›</span></span></div>
- <div class="row">Stand<span class="words"><span class="on">Meadow</span><span>Snow</span><span>Island</span><span>More ›</span></span></div>
- <div class="row">Mood<span class="words"><span>Quiet</span><span class="on">Chatty</span><span>Cheeky</span></span></div>
+<section aria-label="Kai">
+ <div class="h"><b>01</b>Kai</div>
+ <div class="room">
+  <div class="stage">
+   <div class="say" id="say"></div>
+   <div class="fig"><div class="stand" id="stand"></div><div class="shadow"></div><div class="hover"><div class="kai-slot" id="kai"></div></div></div>
+  </div>
+  <div>
+   <div class="name"><input id="nm" value="Kai" maxlength="12" aria-label="Name"><span>Tap to rename</span></div>
+   <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="outfit">Outfit</button>
+    <button role="tab" aria-selected="false" data-t="stand">Stand</button>
+    <button role="tab" aria-selected="false" data-t="mood">Mood</button>
+   </div>
+   <div id="pane"></div>
+   <div class="caption" id="cap"></div>
+   <button class="dice" id="dice">Surprise me</button>
+  </div>
+ </div>
 </section>
 
-<section><h2>Blocking</h2>
- <div class="row">Block ads<span class="sw"></span></div>
- <div class="row">Hide cookie pop-ups<span class="sw"></span></div>
- <div class="row">Stop sites opening new tabs<span class="sw"></span></div>
- <div class="row">Warn me about scam sites<span class="sw"></span></div>
+<section aria-label="Protection">
+ <div class="h"><b>02</b>Protection</div>
+ <div class="row">Block ads<button class="sw" role="switch" aria-checked="true"></button></div>
+ <div class="row">Hide cookie pop-ups<button class="sw" role="switch" aria-checked="true"></button></div>
+ <div class="row">Stop sites opening new tabs<button class="sw" role="switch" aria-checked="true"></button></div>
+ <div class="row">Warn me about scam sites<button class="sw" role="switch" aria-checked="true"></button></div>
+ <div class="row"><span>More protection</span><button class="go" id="moreBtn">6 more</button></div>
+ <div class="more" id="more">
+  <div class="row"><span>Block all cross-site cookies<small>Some sign-ins may stop working</small></span><button class="sw" role="switch" aria-checked="false"></button></div>
+  <div class="row"><span>Stop sites recognising your device</span><button class="sw" role="switch" aria-checked="false"></button></div>
+  <div class="row"><span>Keep your IP address private</span><button class="sw" role="switch" aria-checked="false"></button></div>
+  <div class="row"><span>Warn about leaked passwords</span><button class="sw" role="switch" aria-checked="false"></button></div>
+  <div class="row"><span>Hide sponsored posts</span><button class="sw" role="switch" aria-checked="true"></button></div>
+  <div class="row"><span>Block lists</span><button class="go">12 on</button></div>
+ </div>
 </section>
 
-<section><h2>Your sites</h2>
- <div class="row"><span class="site"><i></i>Arcteryx</span><span class="words"><span class="on">Ads allowed</span><span>Remove</span></span></div>
- <div class="row"><span class="site"><i></i>YouTube</span><span class="words"><span class="on">Paused</span><span>Remove</span></span></div>
- <div class="row"><span class="go">Add a site</span><span></span></div>
+<section aria-label="Sites">
+ <div class="h"><b>03</b>Moat is off on</div>
+ <div class="row"><span class="site"><img src="https://www.google.com/s2/favicons?domain=arcteryx.com&sz=64" alt="">Arc'teryx</span><button class="go">Turn on</button></div>
+ <div class="row"><span class="site"><img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=64" alt="">YouTube<small style="margin-left:8px">until 6 pm</small></span><button class="go">Turn on</button></div>
 </section>
 
-<section><h2>Advanced</h2>
- <div class="row"><span>Block all cross-site cookies<small>Some sign-ins may stop working</small></span><span class="sw off"></span></div>
- <div class="row"><span>Catch hidden trackers<small>Trackers that hide behind the site's own address</small></span><span class="sw off"></span></div>
- <div class="row"><span>Stop sites recognizing your device</span><span class="sw off"></span></div>
- <div class="row"><span>Keep your IP address private</span><span class="sw off"></span></div>
- <div class="row"><span>Ask before camera, microphone or location</span><span class="words"><span>Camera</span><span>Microphone</span><span>Location</span></span></div>
- <div class="row"><span>Warn about leaked passwords</span><span class="sw off"></span></div>
- <div class="row"><span>Block YouTube ads</span><span class="sw"></span></div>
- <div class="row"><span>Hide sponsored posts</span><span class="sw"></span></div>
- <div class="row"><span>Hide low-quality search results</span><span class="sw off"></span></div>
- <div class="row"><span>Block lists</span><span class="go">12 on</span></div>
+<section aria-label="Theme">
+ <div class="h"><b>04</b>Theme</div>
+ <div class="row">Look<div class="seg" id="seg"><button aria-pressed="false">Light</button><button aria-pressed="false">Dark</button><button aria-pressed="true">Auto</button></div></div>
 </section>
 
-<section><h2>Backup</h2>
- <div class="row">Save settings to a file<span class="go">Save</span></div>
- <div class="row">Restore from a file<span class="go">Restore</span></div>
- <div class="row">Sync with Chrome<span class="sw off"></span></div>
+<section aria-label="Other">
+ <div class="h"><b>05</b>Other</div>
+ <div class="row">Back up settings<button class="go">Save file</button></div>
+ <div class="row">Restore settings<button class="go">Open file</button></div>
+ <div class="row">Report a problem<button class="go"></button></div>
+ <div class="row">How Moat works<button class="go"></button></div>
+ <div class="row"><span>Moat</span><span style="color:var(--quiet);font-size:14px">0.11.360</span></div>
 </section>
+</div>
 
-<section><h2>Help</h2>
- <div class="row">How Moat works<span class="go"></span></div>
- <div class="row">Report a problem<span class="go"></span></div>
- <div class="row">About Moat<span class="go">0.11.360</span></div>
-</section>
-</div></body></html>
+<script>
+const STANDS = {"meadow":"<svg viewBox=\"0 0 200 84\"><defs><linearGradient id=\"ks-m\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#86c46f\"/><stop offset=\"1\" stop-color=\"#4f8f46\"/></linearGradient></defs><path d=\"M14 46v10c0 13 38 24 86 24s86-11 86-24V46z\" fill=\"#2b2d31\"/><ellipse cx=\"100\" cy=\"46\" rx=\"86\" ry=\"24\" fill=\"#3a3c41\"/><ellipse cx=\"100\" cy=\"42\" rx=\"82\" ry=\"21\" fill=\"url(#ks-m)\"/><rect x=\"38\" y=\"16\" width=\"4\" height=\"18\" rx=\"2\" fill=\"#6b4f36\"/><circle cx=\"40\" cy=\"13\" r=\"12\" fill=\"#3f7a3a\"/><circle cx=\"33\" cy=\"20\" r=\"8\" fill=\"#468440\"/><circle cx=\"47\" cy=\"20\" r=\"8\" fill=\"#468440\"/><circle cx=\"36\" cy=\"10\" r=\"4\" fill=\"#5c9a50\"/><rect x=\"157\" y=\"20\" width=\"3.5\" height=\"14\" rx=\"2\" fill=\"#6b4f36\"/><circle cx=\"159\" cy=\"17\" r=\"9\" fill=\"#4a8a42\"/><circle cx=\"153\" cy=\"22\" r=\"6\" fill=\"#4f9046\"/><circle cx=\"165\" cy=\"22\" r=\"6\" fill=\"#4f9046\"/><g stroke=\"#2f6a2c\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M64 50l-2-6M66 50l1-7M68 50l3-5M132 54l-2-6M134 54l1-7M136 54l3-5\"/></g><g fill=\"#f4f1e6\"><circle cx=\"58\" cy=\"40\" r=\"2\"/><circle cx=\"142\" cy=\"44\" r=\"2\"/><circle cx=\"120\" cy=\"56\" r=\"1.6\"/><circle cx=\"76\" cy=\"58\" r=\"1.6\"/></g><g fill=\"#f3c6d6\"><circle cx=\"150\" cy=\"40\" r=\"1.6\"/><circle cx=\"54\" cy=\"52\" r=\"1.6\"/></g><ellipse cx=\"148\" cy=\"54\" rx=\"6\" ry=\"3.5\" fill=\"#9a9c9f\"/></svg>","bonsai":"<svg viewBox=\"0 0 200 84\"><path d=\"M18 48v8c0 12 37 22 82 22s82-10 82-22v-8z\" fill=\"#3b3d42\"/><ellipse cx=\"100\" cy=\"48\" rx=\"82\" ry=\"22\" fill=\"#5c5f66\"/><ellipse cx=\"100\" cy=\"46\" rx=\"78\" ry=\"19\" fill=\"#6c6f76\"/><ellipse cx=\"70\" cy=\"48\" rx=\"22\" ry=\"7\" fill=\"#5f9a52\"/><ellipse cx=\"136\" cy=\"52\" rx=\"16\" ry=\"5\" fill=\"#5f9a52\"/><path d=\"M152 44c-3-9 5-14 0-26\" stroke=\"#5a4330\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#4d8b45\"><ellipse cx=\"146\" cy=\"17\" rx=\"16\" ry=\"7\"/><ellipse cx=\"163\" cy=\"25\" rx=\"11\" ry=\"5\"/><ellipse cx=\"141\" cy=\"27\" rx=\"8\" ry=\"4\"/></g><ellipse cx=\"50\" cy=\"54\" rx=\"7\" ry=\"4\" fill=\"#8a8d92\"/><ellipse cx=\"60\" cy=\"57\" rx=\"4\" ry=\"2.5\" fill=\"#9a9da2\"/></svg>","island":"<svg viewBox=\"0 0 200 84\"><ellipse cx=\"100\" cy=\"56\" rx=\"92\" ry=\"25\" fill=\"#1f3c55\"/><ellipse cx=\"100\" cy=\"54\" rx=\"88\" ry=\"22\" fill=\"#2f5f86\"/><g stroke=\"#8fc3e8\" stroke-width=\"1.4\" fill=\"none\" opacity=\".6\" stroke-linecap=\"round\"><path d=\"M22 58q6-3 12 0M168 62q6-3 12 0M150 70q5-2 10 0\"/></g><path d=\"M44 50c0 10 25 16 56 16s56-6 56-16-25-14-56-14-56 4-56 14z\" fill=\"#b99a6a\"/><ellipse cx=\"100\" cy=\"46\" rx=\"52\" ry=\"12\" fill=\"#6fae5c\"/><rect x=\"138\" y=\"20\" width=\"3\" height=\"20\" fill=\"#6b4f36\"/><path d=\"M139.5 4l11 16h-22zM139.5 12l13 18h-26z\" fill=\"#3e7a44\"/><g stroke=\"#2f6a2c\" stroke-width=\"1.5\" stroke-linecap=\"round\"><path d=\"M64 48l-2-5M66 48l1-6M120 50l-1-5M122 50l2-5\"/></g></svg>","night":"<svg viewBox=\"0 0 200 84\"><path d=\"M14 46v10c0 13 38 24 86 24s86-11 86-24V46z\" fill=\"#1c1f2b\"/><ellipse cx=\"100\" cy=\"46\" rx=\"86\" ry=\"24\" fill=\"#2a2e3d\"/><ellipse cx=\"100\" cy=\"42\" rx=\"82\" ry=\"21\" fill=\"#2f4a3c\"/><g fill=\"#24392f\"><circle cx=\"42\" cy=\"16\" r=\"12\"/><circle cx=\"34\" cy=\"22\" r=\"8\"/><circle cx=\"50\" cy=\"22\" r=\"8\"/><circle cx=\"160\" cy=\"20\" r=\"9\"/></g><rect x=\"40\" y=\"20\" width=\"4\" height=\"16\" rx=\"2\" fill=\"#3b2f26\"/><rect x=\"158\" y=\"24\" width=\"3.5\" height=\"12\" rx=\"2\" fill=\"#3b2f26\"/><rect x=\"128\" y=\"34\" width=\"2\" height=\"16\" fill=\"#555a66\"/><rect x=\"124.5\" y=\"28\" width=\"9\" height=\"8\" rx=\"2\" fill=\"#ffe2a0\" opacity=\".95\"/><g fill=\"#cfe3ff\" opacity=\".7\"><circle cx=\"66\" cy=\"50\" r=\"1.4\"/><circle cx=\"110\" cy=\"58\" r=\"1.2\"/></g></svg>","snow":"<svg viewBox=\"0 0 200 84\"><path d=\"M14 46v10c0 13 38 24 86 24s86-11 86-24V46z\" fill=\"#4a3a2e\"/><ellipse cx=\"100\" cy=\"46\" rx=\"86\" ry=\"24\" fill=\"#5b4838\"/><ellipse cx=\"100\" cy=\"42\" rx=\"82\" ry=\"21\" fill=\"#eef3f7\"/><rect x=\"40\" y=\"22\" width=\"3\" height=\"14\" fill=\"#5a4330\"/><path d=\"M41.5 4l11 18h-22zM41.5 12l13 18h-26z\" fill=\"#2f5e48\"/><path d=\"M41.5 4l5 7h-10z\" fill=\"#fff\"/><rect x=\"158\" y=\"26\" width=\"3\" height=\"10\" fill=\"#5a4330\"/><path d=\"M159.5 12l9 14h-18z\" fill=\"#2f5e48\"/><path d=\"M159.5 12l4 6h-8z\" fill=\"#fff\"/><g fill=\"#dfe8ef\"><ellipse cx=\"70\" cy=\"52\" rx=\"10\" ry=\"3\"/><ellipse cx=\"132\" cy=\"54\" rx=\"8\" ry=\"2.5\"/></g></svg>","plain":"<svg viewBox=\"0 0 200 84\"><defs><linearGradient id=\"ks-p\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"currentColor\" stop-opacity=\".05\"/><stop offset=\".5\" stop-color=\"currentColor\" stop-opacity=\".18\"/><stop offset=\"1\" stop-color=\"currentColor\" stop-opacity=\".05\"/></linearGradient></defs><path d=\"M22 46v8c0 12 35 21 78 21s78-9 78-21v-8z\" fill=\"url(#ks-p)\" stroke=\"currentColor\" stroke-opacity=\".18\"/><ellipse cx=\"100\" cy=\"46\" rx=\"78\" ry=\"20\" fill=\"currentColor\" fill-opacity=\".07\" stroke=\"currentColor\" stroke-opacity=\".28\"/><path d=\"M40 40q60-14 120 0\" stroke=\"currentColor\" stroke-opacity=\".25\" fill=\"none\"/></svg>"};
+const STAND_NAMES = {meadow:["Meadow","Butterflies come and go"],bonsai:["Bonsai","Leaves drift down"],island:["Island","A fish jumps now and then"],night:["Night","Fireflies after dark"],snow:["Snow","Snow falls slowly"],plain:["Plain","Just Kai"]};
+const MOODS = [["quiet","Quiet","Speaks when it matters"],["chatty","Chatty","Says hello and tells you what it blocked"],["cheeky","Cheeky","Jokes about the ads it caught"]];
+const nice = s => s ? s[0].toUpperCase()+s.slice(1) : "None";
+const st = {outfit:"", stand:"meadow", mood:"chatty", tab:"outfit"};
+const R = "../../../src/ui/characters/";
+
+const kai = Kai(document.getElementById("kai"), {src:R, imgWidth:320, calm:true});
+const say = t => { const s=document.getElementById("say"); s.textContent=t; s.classList.add("show"); clearTimeout(say.t); say.t=setTimeout(()=>s.classList.remove("show"),1800); };
+const react = (line) => { kai.do("hop"); kai.setMood("happy",1400); say(line); };
+
+function drawStand(){ document.getElementById("stand").innerHTML = STANDS[st.stand]; }
+function pane(){
+  const p = document.getElementById("pane"), cap = document.getElementById("cap");
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.t===st.tab));
+  if (st.tab==="mood"){
+    p.innerHTML = '<div class="moods">'+MOODS.map(([id,n,d])=>`<button data-m="${id}" aria-pressed="${st.mood===id}"><span>${n}<small>${d}</small></span></button>`).join("")+'</div>';
+    cap.innerHTML=""; return;
+  }
+  const items = st.tab==="outfit" ? ["", ...(window.KAI_COSTUMES||[])].slice(0,12) : Object.keys(STANDS);
+  p.innerHTML = '<div class="tray">'+items.map(id=>`<button class="item" data-i="${id}" aria-label="${nice(id)}" aria-pressed="${st[st.tab]===id}">${st.tab==="outfit"?'<div class="kai-slot"></div>':STANDS[id]}</button>`).join("")+'</div>';
+  if (st.tab==="outfit") p.querySelectorAll(".item").forEach(b=>{ const k=Kai(b.querySelector(".kai-slot"),{src:R,imgWidth:160,calm:true,lite:true,blinks:false}); if(b.dataset.i) window.dressKai?.(k,b.dataset.i); });
+  caption();
+}
+function caption(){
+  const cap=document.getElementById("cap");
+  if (st.tab==="outfit") cap.innerHTML = `<b>${nice(st.outfit)}</b><small>${st.outfit?"Kai wears it in the popup and on Home":"The original"}</small>`;
+  if (st.tab==="stand") cap.innerHTML = `<b>${STAND_NAMES[st.stand][0]}</b><small>${STAND_NAMES[st.stand][1]}</small>`;
+}
+document.querySelector(".tabs").onclick = e => { const t=e.target.closest("button"); if(t){ st.tab=t.dataset.t; pane(); } };
+document.getElementById("pane").onclick = e => {
+  const it=e.target.closest(".item"), m=e.target.closest("[data-m]");
+  if (it){ st[st.tab]=it.dataset.i; if(st.tab==="outfit") window.dressKai?.(kai, st.outfit||null); else drawStand();
+    document.querySelectorAll(".item").forEach(b=>b.setAttribute("aria-pressed", b===it)); caption(); react(st.tab==="outfit"?"Ooh":"Nice view"); }
+  if (m){ st.mood=m.dataset.m; pane(); react(m.dataset.m==="quiet"?"…":m.dataset.m==="chatty"?"Hi again":"Heh"); }
+};
+document.getElementById("dice").onclick = () => { const c=["",...(window.KAI_COSTUMES||[])], s=Object.keys(STANDS);
+  st.outfit=c[Math.random()*c.length|0]; st.stand=s[Math.random()*s.length|0]; window.dressKai?.(kai, st.outfit||null); drawStand(); pane(); react("New me"); };
+document.getElementById("nm").onchange = e => react("I'm "+(e.target.value||"Kai")+" now");
+document.querySelectorAll(".sw").forEach(s=>s.onclick=()=>s.setAttribute("aria-checked", s.getAttribute("aria-checked")!=="true"));
+document.getElementById("moreBtn").onclick = e => { const m=document.getElementById("more"); m.classList.toggle("open"); e.target.textContent = m.classList.contains("open")?"Hide":"6 more"; };
+document.getElementById("seg").onclick = e => { const b=e.target.closest("button"); if(!b) return; document.querySelectorAll("#seg button").forEach(x=>x.setAttribute("aria-pressed", x===b)); document.documentElement.classList.toggle("dark", b.textContent==="Dark"); };
+document.getElementById("theme").onclick = e => { const d=document.documentElement.classList.toggle("dark"); e.target.textContent = d?"Light":"Dark"; };
+drawStand(); pane();
+</script>
+</body></html>
