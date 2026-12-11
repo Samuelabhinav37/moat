@@ -10,7 +10,6 @@ import { basename, dirname, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { buildManifest } from "./manifest.ts";
 import { buildDocs } from "./docs/buildDocs.mjs";
-import { SITE_URLS } from "../src/shared/siteUrls.ts";
 import { buildTrackerDomains } from "./lib/trackerDomains.mjs";
 import { buildAdHosts, buildSecurityHosts } from "./lib/securityHosts.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
@@ -248,7 +247,7 @@ function copyStaticAssets() {
   // The licenses as a readable page, shipped with the package. Privacy and
   // What's New live on the website (scripts/site-build.mjs builds them).
   cpSync(resolve(root, "src/docs/doc.css"), resolve(outDir, "doc.css"));
-  buildDocs(root, outDir, { pages: ["licenses"], links: { privacy: SITE_URLS.privacy, changelog: SITE_URLS.whatsNew } });
+  buildDocs(root, outDir, { pages: ["licenses"], extension: true });
 
   writeFileSync(resolve(outDir, "manifest.json"), JSON.stringify(buildManifest(target), null, 2));
 }

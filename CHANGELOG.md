@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.373
+
+### Changed
+- Licenses page in the Settings look (mockup docs/mockups/old-pages): light title, Moat and Bundled sections, one row per list that opens its source, licence in grey. Old top nav, card, bold and blue links are gone.
+- All settings, lower half: Version, What Moat connects to, Keyboard shortcut and Documents are plain sections with rows like the rest of Settings. No icons, dots or cards.
+- What Moat connects to: six short rows in plain words (Blocking, New block lists, Leaked password check, Hidden tracker check, Settings sync, Feedback). The intro line is gone. Statistics folded into Blocking; problem reports and the uninstall page into Feedback; the Check-in row is gone because nothing asks it any more.
+- Backup: no bold text, Import from another blocker is a plain row, Save stays readable in dark mode.
+
 ## 0.11.372
 
 ### Changed

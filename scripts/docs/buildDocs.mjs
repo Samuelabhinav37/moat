@@ -11,7 +11,7 @@ import { buildPrivacyBody, PRIVACY_TOC } from "./privacyPage.mjs";
 // `pages` picks which pages to write. `links` sends a nav entry somewhere else:
 // the extension ships only Licenses and links Privacy and Changelog to the
 // website (scripts/build.mjs); the website builds all three (scripts/site-build.mjs).
-export function buildDocs(REPO, outDir, { pages = ["privacy", "changelog", "licenses"], links = {} } = {}) {
+export function buildDocs(REPO, outDir, { pages = ["privacy", "changelog", "licenses"], links = {}, extension = false } = {}) {
 const want = (id) => pages.includes(id);
 const write = (name, html) => writeFileSync(join(outDir, name), html);
 const md = (p) => readFileSync(join(REPO, p), "utf8").replace(/\r/g, "");
@@ -134,6 +134,20 @@ if (want("licenses")) {
     <h2 class="sub">Bundled with Moat <span class="count">${items.length}</span></h2>
     <div class="lic-list">${items.map((it) => `<details class="lic"><summary><span class="nm">${inline(it.name)}</span><span class="badge ${kind(it.lic)}">${esc(it.lic.replace(/\(.*\)/, "").trim() || "See notes")}</span>${it.srcLink ? `<a class="src" href="${it.srcLink}" target="_blank" rel="noopener">Source ${ic("ext", 12)}</a>` : "<span></span>"}<span class="chev">${ic("back", 16)}</span></summary><div class="prose">${render(it.text).html}</div></details>`).join("")}</div>
     <div class="prose note">${render(intro).html}</div>`;
+  // The extension's copy uses the Settings look (identity.css); the website keeps its docs look.
+  if (extension) {
+    const rows = items.map((it) => {
+      const inner = `<span class="t"><span>${inline(it.name)}</span></span><span class="v">${esc(it.lic.replace(/\(.*\)/, "").trim() || "See notes")}</span>`;
+      return it.srcLink ? `<a class="gm-row" href="${it.srcLink}" target="_blank" rel="noopener">${inner}<span class="chev" aria-hidden="true">›</span></a>` : `<div class="gm-row">${inner}</div>`;
+    }).join("");
+    write("licenses.html", `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Licenses · Moat</title><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="components.css"><script src="theme-boot.js"></script><link rel="stylesheet" href="identity.css"></head><body>
+<header class="gm-top"><a class="gm-brand" href="options.html#overview"><img src="icons/icon48.png" alt="">Moat</a><a class="gm-pill" href="options.html#about">Done</a></header>
+<main class="gm-wrap" id="main"><h1 class="gm-h1">Licenses</h1>
+<section class="gm-sec"><h2>Moat</h2><div class="gm-panel"><a class="gm-row" href="https://github.com/Samuelabhinav37/moat/blob/master/LICENSE" target="_blank" rel="noopener"><span class="t"><span>GNU General Public License v3.0</span><small>Free to use, study, share and change</small></span><span class="chev" aria-hidden="true">›</span></a></div></section>
+<section class="gm-sec"><h2>Bundled<small>Lists and code that ship inside Moat</small></h2><div class="gm-panel">${rows}</div></section>
+<p class="gm-foot">This list ships inside every copy of Moat</p></main></body></html>`);
+    return;
+  }
   write("licenses.html", page({ id: "licenses", title: "Licenses", lead: "Moat's own license, and every list and library it ships with.", meta: `<span>From NOTICE.md, shipped inside every Moat package</span>`, body }));
 }
 

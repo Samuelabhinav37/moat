@@ -21,9 +21,7 @@ import { siteName } from "../shared/siteName";
 import { initDashboard, pageFromHash, tabFromHash } from "./dashboard";
 import { buildExplainer, helpSceneFor, initExplainerPanel } from "./explainerPanel";
 import { buildBrandTile, prependBrand, type BrandId } from "./brandIcons";
-import { REPORT_ENDPOINT } from "../shared/reportEndpoint";
 import { SITE_URLS } from "../shared/siteUrls";
-import { optionalFlowsOn } from "../shared/networkFlows";
 import { revealSetting } from "./settingsSearch";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
 import { openPauseMenu } from "./pauseMenu";
@@ -154,13 +152,6 @@ function tFallback(key: string, fallback: string, substitutions?: string | strin
 
 applyStaticI18n(document, (key, subs) => browser.i18n.getMessage(key, subs));
 const explainerPanel = initExplainerPanel(document, tFallback);
-// Problem reports only appear as a data flow in builds that can send them.
-for (const id of ["flow-reports", "flow-checkin"]) (document.getElementById(id) as HTMLElement | null)?.toggleAttribute("hidden", !REPORT_ENDPOINT);
-// Who receives each About data flow, by logo as well as name.
-for (const [flow, brand] of [["updates", "github"], ["breach", "haveibeenpwned"]] as const) {
-  const to = document.querySelector<HTMLElement>(`.flow-row[data-flow="${flow}"] .flow-to`);
-  if (to) prependBrand(to, brand);
-}
 initDashboard(window, (page) => {
   explainerPanel.showScreen(page);
 });
@@ -1447,7 +1438,6 @@ const SYNC_VENDOR_BRAND: BrandId = isFirefoxPrivacyWebsitesSupported ? "firefox"
 const flowStateBreachEl = document.getElementById("flow-state-breach") as HTMLElement;
 const flowStateSyncEl = document.getElementById("flow-state-sync") as HTMLElement;
 const flowStateHiddenEl = document.getElementById("flow-state-hidden") as HTMLElement;
-const aboutFlowsSummaryEl = document.getElementById("about-flows-summary") as HTMLElement;
 const shortcutKeysEl = document.getElementById("shortcut-keys") as HTMLElement;
 const shortcutChangeButton = document.getElementById("shortcut-change") as HTMLButtonElement;
 const aboutCheckFixesButton = document.getElementById("about-check-fixes") as HTMLButtonElement;
@@ -1503,19 +1493,13 @@ async function renderAboutTab(policy: Awaited<ReturnType<typeof getManagedPolicy
   // Firefox resolves hidden trackers with its own DNS, so nobody new receives anything there.
   (document.getElementById("flow-hidden") as HTMLElement).hidden = isFirefoxPrivacyWebsitesSupported;
   (document.getElementById("flow-org") as HTMLElement).hidden = !policy.athena;
-  const flowContext = { firefox: isFirefoxPrivacyWebsitesSupported, managed: !!policy.athena, reports: !!REPORT_ENDPOINT };
-  aboutFlowsSummaryEl.textContent =
-    optionalFlowsOn(settings, flowContext).length > 0
-      ? tFallback("aboutFlowsSome", "A feature you turned on sends a little data. Each one is listed below.")
-      : tFallback("aboutFlowsNothing", "With your current settings, nothing about your browsing leaves your device.");
 
   // "Change: Settings sync", read after the page's text is translated.
   for (const button of document.querySelectorAll<HTMLButtonElement>("#about-flows .flow-change")) {
-    const name = button.closest(".flow-row")?.querySelector(".flow-text b")?.textContent ?? "";
+    const name = button.closest(".flow-row")?.querySelector(".setting-title")?.textContent ?? "";
     button.setAttribute("aria-label", `${button.textContent}: ${name}`);
   }
-  disclosureSyncRecipientEl.textContent = SYNC_VENDOR_NAME;
-  prependBrand(disclosureSyncRecipientEl, SYNC_VENDOR_BRAND);
+  disclosureSyncRecipientEl.textContent = tFallback("flowSyncDesc", `Through your ${SYNC_VENDOR_NAME} account`, SYNC_VENDOR_NAME);
   managedNotice.hidden = Object.keys(policy).length === 0;
   await renderShortcut();
 }

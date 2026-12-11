@@ -1405,23 +1405,6 @@ details.more[open] > :not(summary) {
     margin-left: 0;
     text-align: left;
   }
-  /* Recipient and state drop under the text. */
-  .flow-row {
-    grid-template-columns: 36px minmax(0, 1fr);
-    row-gap: 10px;
-  }
-  .flow-to {
-    grid-column: 2;
-    grid-row: 2;
-    margin-top: -8px;
-  }
-  /* The state goes under the recipient, so the text keeps its width. */
-  .flow-row .flow-state,
-  .flow-row .flow-end {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: start;
-  }
 }
 
 /* ---------- Search settings (settingsSearch.ts) ---------- */

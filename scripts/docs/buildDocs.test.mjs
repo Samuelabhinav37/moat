@@ -39,13 +39,14 @@ describe("document pages", () => {
     expect(page("changelog.html")).toContain(`<span class="ver">${version}</span>`);
   });
 
-  it("ships only Licenses in the extension, with Privacy and Changelog linking to the website", () => {
+  it("ships only Licenses in the extension, in the Settings look with rows that open each source", () => {
     const ext = mkdtempSync(join(tmpdir(), "moat-docs-ext-"));
-    buildDocs(root, ext, { pages: ["licenses"], links: { privacy: "https://samuelabhinav.com/moat/privacy/", changelog: "https://samuelabhinav.com/moat/whats-new/" } });
+    buildDocs(root, ext, { pages: ["licenses"], extension: true });
     expect(readdirSync(ext)).toEqual(["licenses.html"]);
     const html = readFileSync(join(ext, "licenses.html"), "utf8");
-    expect(html).toMatch(/href="https:\/\/samuelabhinav\.com\/moat\/privacy\/"\s+target="_blank" rel="noopener"/);
-    expect(html).toContain('href="https://samuelabhinav.com/moat/whats-new/"');
-    expect(html).not.toContain('href="privacy.html"');
+    expect(html).toContain('href="identity.css"');
+    expect(html).toContain('href="https://github.com/Samuelabhinav37/moat/blob/master/LICENSE"');
+    expect(html).toMatch(/<a class="gm-row" href="https:\/\/[^"]+" target="_blank" rel="noopener">/);
+    expect(html).not.toContain("docnav");
   });
 });

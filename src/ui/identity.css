@@ -669,16 +669,28 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
   :root.id-more .sec[data-page="settings"]:not(.id-settings) { grid-template-columns: 1fr; gap: 16px; }
 }
 :root.id-more #a-about > div:first-child { display: block; }
-:root.id-more #a-about > .about-stack { padding: 0; background: none; gap: 16px; }
-:root.id-more #a-about .ab-card { border: 0; border-radius: 14px; background: var(--id-paper); box-shadow: none; }
-/* Icons stay (some are grid cells) but drop their blue tiles */
-:root.id-more #a-about .ab-card [class*="icon"], :root.id-more #a-about .ab-card .glyph-tile { background: none !important; box-shadow: none !important; color: var(--id-ink) !important; }
-/* What Moat connects to: who it reaches goes under the name, the state on the right */
-:root.id-more .flow-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 14px; padding: 14px 2px; }
-:root.id-more .flow-icon { grid-row: 1 / span 2; }
-:root.id-more .flow-text { grid-column: 2; grid-row: 1; }
-:root.id-more .flow-to { grid-column: 2; grid-row: 2; justify-self: start; color: var(--id-quiet); font-size: 13px; }
-:root.id-more .flow-state { grid-column: 3; grid-row: 1 / span 2; }
+/* Version, What Moat connects to, Shortcut, Documents, Backup: plain rows (mockup docs/mockups/old-pages) */
+:root.id-more :is(#a-about, #a-flows, #a-shortcut, #a-docs, #a-backup) .ab-btn:not(.primary) { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--id-fill); box-shadow: none; color: var(--id-ink); font: 400 12px/1 var(--id-sans); }
+:root.id-more :is(#a-about, #a-flows, #a-shortcut, #a-docs, #a-backup) .ab-btn:not(.primary):hover { background: var(--id-line); }
+:root.id-more #about-flows { margin: 0; padding: 0; list-style: none; }
+:root.id-more #about-flows .flow-state { color: var(--id-quiet); font-size: 13px; font-weight: 400; white-space: nowrap; }
+:root.id-more #about-flows .flow-state::first-letter { text-transform: uppercase; }
+:root.id-more #about-flows .flow-end { display: flex; align-items: center; gap: 14px; }
+:root.id-more #a-shortcut .keys { display: flex; gap: 4px; }
+:root.id-more #a-shortcut .keys kbd { padding: 1px 6px; border: 0; border-radius: 4px; background: var(--id-fill); box-shadow: none; color: var(--id-ink); font: 400 12px/1.5 var(--id-sans); }
+:root.id-more #a-docs .ab-links { margin: 0; padding: 0; list-style: none; }
+:root.id-more #a-docs .ab-links li + li { border-top: 1px solid var(--id-line); }
+:root.id-more #a-docs .ab-links a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--id-ink); font: 400 15px/1.3 var(--id-sans); text-decoration: none; }
+:root.id-more #a-docs .ab-links a > span:first-child { flex: 1; }
+:root.id-more #a-docs .ab-links a:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+:root.id-more #a-docs .ab-links .chev, :root.id-more #a-docs .ext-note { color: var(--id-quiet); font-size: 13px; }
+:root.id-more #a-backup .bk-import { margin: 0; padding: 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
+:root.id-more #a-backup .bk-import > summary { display: flex; align-items: center; min-height: 56px; padding: 0; color: var(--id-ink); font: 400 15px/1.3 var(--id-sans); text-decoration: none; list-style: none; cursor: pointer; }
+:root.id-more #a-backup .bk-import > summary::-webkit-details-marker { display: none; }
+:root.id-more #a-backup .bk-import > summary .setting-icon { display: none; }
+:root.id-more #a-backup .bk-import > summary::after { content: "›"; margin-left: auto; color: var(--id-quiet); font-size: 13px; transition: transform .2s; }
+:root.id-more #a-backup .bk-import[open] > summary::after { transform: rotate(90deg); }
+:root.id-more #a-backup .bk-import[open] { padding-bottom: 14px; }
 /* Colours already sits in Settings' Look */
 :root.id-more #appearance { display: none; }
 :root.id-more .ab-links svg { background: none !important; box-shadow: none !important; color: var(--id-ink) !important; }
@@ -704,3 +716,47 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 .toast.show { animation: id-toast-in .25s var(--id-ease); }
 @keyframes id-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (max-width: 640px) { .toast { left: 50%; right: auto; bottom: 16px; max-width: calc(100% - 32px); } }
+
+/* Standalone pages (Licenses, Diagnostics): Settings layout, mockup docs/mockups/old-pages */
+.gm-top { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 32px; }
+.gm-brand { display: flex; align-items: center; gap: 10px; color: var(--id-ink); font: 400 18px/1 var(--id-sans); text-decoration: none; }
+.gm-brand img { width: 32px; height: 32px; border-radius: 7px; }
+.gm-pill { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--id-ink); color: var(--id-on-ink); font: 400 14px/1 var(--id-sans); text-decoration: none; cursor: pointer; }
+.gm-pill:hover { background: var(--primary-hover); }
+.gm-grey { flex: none; height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--id-fill); color: var(--id-ink); font: 400 12px/1 var(--id-sans); cursor: pointer; }
+.gm-grey:hover { background: var(--id-line); }
+.gm-wrap { max-width: 928px; margin: 0 auto; padding: 40px 24px 96px; }
+.gm-h1 { margin: 0 0 56px; color: var(--id-ink); font: 300 52px/1.05 var(--id-sans); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.gm-sec { display: grid; grid-template-columns: 240px minmax(0, 1fr); margin-bottom: 56px; }
+.gm-sec > h2 { margin: 12px 0 0; color: var(--id-ink); font: 300 22px/1.2 var(--id-sans); letter-spacing: -.01em; }
+.gm-sec > h2 small { display: block; max-width: 190px; margin-top: 8px; color: var(--id-quiet); font: 400 12px/1.45 var(--id-sans); letter-spacing: 0; }
+.gm-panel { padding: 0 22px; border-radius: 10px; background: var(--id-paper); }
+.gm-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 12px 0; color: var(--id-ink); font: 400 14px/1.4 var(--id-sans); text-decoration: none; }
+.gm-row + .gm-row { border-top: 1px solid var(--hairline); }
+.gm-row .t { flex: 1; min-width: 0; }
+.gm-row .t small { display: block; margin-top: 2px; color: var(--id-quiet); font-size: 12px; line-height: 1.45; }
+.gm-row .v { color: var(--id-quiet); font-size: 13px; white-space: nowrap; }
+.gm-row .bad { color: var(--id-danger); font-size: 13px; white-space: nowrap; }
+.gm-row .chev { color: var(--id-quiet); }
+a.gm-row:hover .t > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+a.gm-row:focus-visible { outline: 2px solid var(--id-ink); outline-offset: 2px; border-radius: 4px; }
+.gm-foot { margin: -28px 0 0 240px; color: var(--id-quiet); font-size: 12px; }
+@media (max-width: 720px) {
+  .gm-top { padding: 0 16px; }
+  .gm-h1 { margin-bottom: 36px; font-size: 38px; }
+  .gm-sec { grid-template-columns: 1fr; gap: 14px; margin-bottom: 40px; }
+  .gm-sec > h2 small { max-width: none; }
+  .gm-foot { margin: -20px 0 0; }
+}
+:root.id-more :is(#a-about, #a-flows, #a-shortcut) { margin-bottom: 56px; }
+:root.id-more #about-flows .flow-state::before, :root.id-more #about-flows .flow-state::after { content: none; display: none; }
+:root.id-more #about-flows > li:has(+ li[hidden]:last-child), :root.id-more #about-flows > li:last-child { border-bottom: 0; }
+:root.id-more #a-backup :is(b, strong) { font-weight: 400; }
+:root.id-more #a-backup .sync-row { margin-top: 0; }
+:root.id-more #a-backup .bk-rows > .setting-row:last-child { border-bottom: 1px solid var(--id-line); }
+:root.id-more #a-backup .bk-import, :root.id-more #a-backup .bk-import > summary, :root.id-more #a-backup .bk-import > summary span { text-decoration: none !important; }
+:root.id-more #a-backup .bk-import { border-top: 0; }
+:root.id-more #a-backup :is(b, strong) { font-weight: 400 !important; }
+:root.id-more #a-backup .ab-btn.primary { background: var(--id-ink); color: var(--id-on-ink); }
+:root.id-more #a-backup .bk-import > summary svg { display: none; }
+:root.id-more #a-backup .bk-import > summary::after { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; color: var(--id-quiet); font-size: 13px; }

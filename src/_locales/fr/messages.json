@@ -5181,5 +5181,59 @@
   },
   "navKai": {
     "message": "Kai"
+  },
+  "aboutVersionTitle": {
+    "message": "Version"
+  },
+  "flowBlockingName": {
+    "message": "Blocage"
+  },
+  "flowBlockingDesc": {
+    "message": "Se fait sur votre ordinateur"
+  },
+  "flowAlways": {
+    "message": "Toujours"
+  },
+  "flowListsName": {
+    "message": "Nouvelles listes de blocage"
+  },
+  "flowListsDesc": {
+    "message": "Téléchargées une fois par jour"
+  },
+  "flowBreachName": {
+    "message": "Vérification des mots de passe divulgués"
+  },
+  "flowBreachDesc": {
+    "message": "N'envoie jamais votre mot de passe"
+  },
+  "flowHiddenName": {
+    "message": "Vérification des traqueurs cachés"
+  },
+  "flowHiddenDesc": {
+    "message": "Interroge Cloudflare sur un site"
+  },
+  "flowSyncName": {
+    "message": "Synchronisation des réglages"
+  },
+  "flowFeedbackName": {
+    "message": "Avis"
+  },
+  "flowFeedbackDesc": {
+    "message": "Seulement quand vous l'envoyez"
+  },
+  "flowYouChoose": {
+    "message": "Vous choisissez"
+  },
+  "aboutShortcutRow": {
+    "message": "Activer ou désactiver Moat"
+  },
+  "flowSyncDesc": {
+    "message": "Via votre compte $VENDOR$",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "Google"
+      }
+    }
   }
 }

@@ -15,7 +15,6 @@ import { loadPageFixture } from "../shared/loadPageFixture";
 import { findInvisibleText } from "../shared/findInvisibleText";
 import type { Settings } from "../types";
 import { presetPatch } from "../shared/filterPresets";
-import { REPORT_ENDPOINT } from "../shared/reportEndpoint";
 
 const OPTIONS_HTML = join(__dirname, "options.html");
 const OPTIONS_CSS = join(__dirname, "options.css");
@@ -111,7 +110,7 @@ describe("options.html render", () => {
     // DR-15: the sync recipient must flip to Mozilla on a Firefox-shaped
     // build -- a wrong recipient here is a privacy-disclosure bug, not a
     // cosmetic one.
-    expect(document.getElementById("disclosure-sync-recipient")?.textContent).toBe("Mozilla");
+    expect(document.getElementById("disclosure-sync-recipient")?.textContent).toContain("Mozilla");
     expect(document.getElementById("version-build")?.textContent).toBe("Firefox");
   });
 });
@@ -304,41 +303,36 @@ describe("Backup and sync (DR-15)", () => {
 });
 
 describe("About Moat (DR-13)", () => {
-  it("says data leaves the device when only Catch hidden trackers is on (Chrome asks Cloudflare)", async () => {
+  it("shows Hidden tracker check as on when only it is on (Chrome asks Cloudflare)", async () => {
     await renderOptions({ cnameUncloaking: true, leakedPasswordCheck: false, syncEnabled: false });
 
     expect(document.getElementById("flow-state-hidden")?.classList.contains("on")).toBe(true);
-    expect(document.getElementById("about-flows-summary")?.textContent).toMatch(/sends a little data/);
   });
 
-  it("says nothing leaves the device when every optional flow is off", async () => {
+  it("has no intro line over the rows", async () => {
     await renderOptions({ cnameUncloaking: false, leakedPasswordCheck: false, syncEnabled: false });
 
-    expect(document.getElementById("about-flows-summary")?.textContent).toMatch(/nothing about your browsing leaves/);
+    expect(document.getElementById("about-flows-summary")).toBeNull();
   });
 
   it("lists the data flows with their current state, and the version", async () => {
     await renderOptions();
 
-    // Problem reports only show as a data flow once the report service is set up,
-    // and organization events only under an organization's policy.
-    // The uninstall page always shows; the check-in shares the report service.
-    expect(document.querySelectorAll("#about-flows .flow-row:not([hidden])").length).toBe(REPORT_ENDPOINT ? 9 : 7);
-    expect(document.getElementById("flow-checkin")?.hidden).toBe(!REPORT_ENDPOINT);
-    expect(document.getElementById("flow-reports")?.hidden).toBe(!REPORT_ENDPOINT);
+    // Organization events only show under an organization's policy.
+    expect(document.querySelectorAll("#about-flows .flow-row:not([hidden])").length).toBe(6);
+    expect(document.querySelector('#about-flows [data-flow="checkin"]')).toBeNull();
     expect(document.getElementById("flow-org")?.hidden).toBe(true);
     expect(document.getElementById("flow-hidden")?.hidden).toBe(false);
     // Current state, not the install default: the mock has the breach check
     // on and sync off.
     expect(document.getElementById("flow-state-breach")?.classList.contains("on")).toBe(true);
     expect(document.getElementById("flow-state-sync")?.classList.contains("on")).toBe(false);
-    expect(document.getElementById("about-flows-summary")?.textContent).toMatch(/sends a little data/);
     expect(document.getElementById("version-number")?.textContent).toBe("0.0.0-test");
     expect(document.getElementById("version-build")?.textContent).toBe("Chrome");
     // This jsdom harness has no real rules/rulesets.json to fetch, so the
     // count stays the "—" placeholder rather than a made-up number.
     expect(document.getElementById("version-rules")?.textContent).toBe("—");
-    expect(document.getElementById("disclosure-sync-recipient")?.textContent).toBe("Google");
+    expect(document.getElementById("disclosure-sync-recipient")?.textContent).toContain("Google");
   });
 });
 
@@ -496,7 +490,7 @@ describe("About: connection states are plain text, with a way to change them", (
 
     expect(document.querySelectorAll("#about-flows .pill").length).toBe(0);
     const links = [...document.querySelectorAll<HTMLButtonElement>("#about-flows .flow-change")];
-    expect(links.map((b) => b.dataset.reveal)).toEqual(["protection-cname-label", "protection-leakedPassword-label", "sync-toggle-label"]);
+    expect(links.map((b) => b.dataset.reveal)).toEqual(["protection-leakedPassword-label", "protection-cname-label", "sync-toggle-label"]);
     expect(links[2]?.getAttribute("aria-label")).toBe("Change: Settings sync");
     for (const link of links) expect(document.getElementById(link.dataset.reveal!), link.dataset.reveal).not.toBeNull();
   });

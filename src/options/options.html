@@ -333,96 +333,83 @@
                as any change to what the product sends. -->
           <div class="panel panel-bare">
             <section class="sec" data-page="settings" id="a-about">
+              <div><h2 data-i18n="aboutVersionTitle">Version</h2></div>
               <div>
-                <h2 data-i18n="tabAbout">About</h2>
-                <p class="lead" data-i18n="aboutLead2">Your version, and what leaves your device.</p>
-              </div>
-              <div class="about-stack">
-                <div class="ab-card ab-id">
-                  <img src="icons/icon48.png" alt="" />
-                  <div class="ab-id-text">
-                    <div class="ab-name">Moat <span id="version-number">—</span></div>
-                    <div class="ab-meta"><span id="version-build">—</span> · <span id="version-rules">—</span> <span data-i18n="aboutRulesUnit">filter entries</span></div>
-                  </div>
-                  <div class="ab-act">
+                <div class="setting-rows inset">
+                  <div class="setting-row">
+                    <div>
+                      <span class="setting-title">Moat <span id="version-number">—</span></span>
+                      <span class="setting-desc"><span id="version-build">—</span>, <span id="version-rules">—</span> <span data-i18n="aboutRulesUnit">filter entries</span></span>
+                      <span class="setting-desc" id="version-updated">—</span>
+                    </div>
                     <button type="button" class="ab-btn" id="about-check-fixes" data-i18n="aboutCheckFixes">Check for filter fixes</button>
-                    <small id="version-updated">—</small>
                   </div>
                 </div>
                 <p class="about-note" id="managed-notice" hidden>
                   <span data-i18n="aboutManagedNote">Your organization manages this copy of Moat and set the policies shown here. Your administrator can see and change those policies, but not your browsing history.</span>
                 </p>
-                <div class="ab-card">
-                  <div class="ab-head">
-                    <h3 data-i18n="aboutFlowsTitle">What Moat connects to</h3>
-                    <p id="about-flows-summary"></p>
-                  </div>
-                  <ul class="flow-rows" id="about-flows">
-                    <li class="flow-row" data-flow="blocking">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6z" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureBlockingName">Blocking &amp; filtering</b><span data-i18n="aboutSentBlocking">Runs on your device.</span></span>
-                      <span class="flow-to none" data-i18n="commonNobody">Nobody</span>
-                      <span class="flow-state on" data-i18n="commonAlwaysOn">always on</span>
+              </div>
+            </section>
+            <section class="sec" data-page="settings" id="a-flows">
+              <div><h2 data-i18n="aboutFlowsTitle">What Moat connects to</h2></div>
+              <div>
+                <ul class="setting-rows inset" id="about-flows">
+                    <li class="setting-row flow-row" data-flow="blocking">
+                      <div><span class="setting-title" data-i18n="flowBlockingName">Blocking</span><span class="setting-desc" data-i18n="flowBlockingDesc">Happens on your computer</span></div>
+                      <span class="flow-state on" data-i18n="flowAlways">Always</span>
                     </li>
-                    <li class="flow-row" data-flow="stats">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6 4 4 6-8" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureStatsName">Statistics</b><span data-i18n="aboutSentStats">Counts stay on your device.</span></span>
-                      <span class="flow-to none" data-i18n="commonNobody">Nobody</span>
-                      <span class="flow-state on" data-i18n="commonAlwaysOn">always on</span>
-                    </li>
-                    <li class="flow-row" data-flow="updates">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureUpdatesName">Daily list updates</b><span data-i18n="aboutSentUpdates">Downloads signed lists once a day. Sends nothing about you.</span></span>
-                      <span class="flow-to" data-i18n="optionsDisclosureUpdatesRecipient">GitHub Pages, a file host</span>
+                    <li class="setting-row flow-row" data-flow="updates">
+                      <div><span class="setting-title" data-i18n="flowListsName">New block lists</span><span class="setting-desc" data-i18n="flowListsDesc">Downloaded once a day</span></div>
                       <span class="flow-state on" data-i18n="commonOn">on</span>
                     </li>
-                    <!-- Chrome only: Firefox looks these up with its own DNS (options.ts). -->
-                    <li class="flow-row" data-flow="hidden" id="flow-hidden">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureCnameName">Catch hidden trackers</b><span data-i18n="aboutSentCname">Addresses that might be hidden trackers, just before they load.</span></span>
-                      <span class="flow-to" id="disclosure-cname-recipient" data-i18n="optionsDisclosureCnameRecipient">Cloudflare</span>
-                      <span class="flow-end"><span class="flow-state" id="flow-state-hidden" data-i18n="commonOff">off</span><button type="button" class="linklike flow-change" data-reveal="protection-cname-label" data-i18n="aboutFlowChange">Change</button></span>
+                    <li class="setting-row flow-row" data-flow="breach">
+                      <div><span class="setting-title" data-i18n="flowBreachName">Leaked password check</span><span class="setting-desc" data-i18n="flowBreachDesc">Never sends your password</span></div>
+                      <span class="flow-end"><span class="flow-state" id="flow-state-breach" data-i18n="commonOff">off</span><button type="button" class="ab-btn flow-change" data-reveal="protection-leakedPassword-label" data-i18n="aboutFlowChange">Change</button></span>
                     </li>
-                    <li class="flow-row" data-flow="breach">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3M6 11h12v9H6z" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureBreachName">Warn about leaked passwords</b><span data-i18n="aboutSentBreach">A short scrambled piece of a password, never the password.</span></span>
-                      <span class="flow-to" data-i18n="optionsDisclosureBreachRecipient">Have I Been Pwned</span>
-                      <span class="flow-end"><span class="flow-state" id="flow-state-breach" data-i18n="commonOff">off</span><button type="button" class="linklike flow-change" data-reveal="protection-leakedPassword-label" data-i18n="aboutFlowChange">Change</button></span>
+                    <li class="setting-row flow-row" data-flow="hidden" id="flow-hidden">
+                      <div><span class="setting-title" data-i18n="flowHiddenName">Hidden tracker check</span><span class="setting-desc" data-i18n="flowHiddenDesc">Asks Cloudflare about a site</span></div>
+                      <span class="flow-end"><span class="flow-state" id="flow-state-hidden" data-i18n="commonOff">off</span><button type="button" class="ab-btn flow-change" data-reveal="protection-cname-label" data-i18n="aboutFlowChange">Change</button></span>
                     </li>
-                    <li class="flow-row" data-flow="sync">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0114-5M20 12a8 8 0 01-14 5M18 3v4h-4M6 21v-4h4" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureSyncName">Settings sync</b><span data-i18n="optionsDisclosureSyncSent">Your Moat settings. No browsing data.</span></span>
-                      <span class="flow-to" id="disclosure-sync-recipient">Your browser vendor</span>
-                      <span class="flow-end"><span class="flow-state" id="flow-state-sync" data-i18n="commonOff">off</span><button type="button" class="linklike flow-change" data-reveal="sync-toggle-label" data-i18n="aboutFlowChange">Change</button></span>
+                    <li class="setting-row flow-row" data-flow="sync">
+                      <div><span class="setting-title" data-i18n="flowSyncName">Settings sync</span><span class="setting-desc"><span id="disclosure-sync-recipient">Through your browser account</span></span></div>
+                      <span class="flow-end"><span class="flow-state" id="flow-state-sync" data-i18n="commonOff">off</span><button type="button" class="ab-btn flow-change" data-reveal="sync-toggle-label" data-i18n="aboutFlowChange">Change</button></span>
                     </li>
-                    <!-- Shown only when this build has the report service (options.ts). -->
-                    <li class="flow-row" data-flow="reports" id="flow-reports" hidden>
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureReportsName">Problem reports</b><span data-i18n="aboutSentReports">Only when you press Send, and you see all of it first.</span></span>
-                      <span class="flow-to" data-i18n="optionsDisclosureReportsRecipient">Moat's developer, privately</span>
-                      <span class="flow-state" data-i18n="optionsDisclosureReportsWhen">when you send</span>
-                    </li>
-                    <li class="flow-row" data-flow="checkin" id="flow-checkin" hidden>
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9.5h8M8 12.5h5" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureCheckinName">Check-in question</b><span data-i18n="aboutSentCheckin">Only when you answer. Never a site.</span></span>
-                      <span class="flow-to" data-i18n="optionsDisclosureCheckinRecipient">Moat's developer, privately</span>
-                      <span class="flow-state" data-i18n="optionsDisclosureCheckinWhen">when you answer</span>
-                    </li>
-                    <li class="flow-row" data-flow="goodbye" id="flow-goodbye">
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureGoodbyeName">Uninstall page</b><span data-i18n="aboutSentGoodbye">When you remove Moat, a page asks why. It gets only the version.</span></span>
-                      <span class="flow-to" data-i18n="optionsDisclosureGoodbyeRecipient">samuelabhinav.com</span>
-                      <span class="flow-state" data-i18n="optionsDisclosureGoodbyeWhen">when you remove Moat</span>
+                    <li class="setting-row flow-row" data-flow="feedback">
+                      <div><span class="setting-title" data-i18n="flowFeedbackName">Feedback</span><span class="setting-desc" data-i18n="flowFeedbackDesc">Only when you send it</span></div>
+                      <span class="flow-state" data-i18n="flowYouChoose">You choose</span>
                     </li>
                     <!-- Shown only when an organization's policy set up Athena (options.ts). -->
-                    <li class="flow-row" data-flow="org" id="flow-org" hidden>
-                      <span class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20" /></svg></span>
-                      <span class="flow-text"><b data-i18n="optionsDisclosureOrgName">Organization security events</b><span data-i18n="optionsDisclosureOrgSent">For threats Moat blocked: a category, risk level, time and domain. Never the full address or the page.</span></span>
-                      <span class="flow-to" data-i18n="optionsDisclosureOrgRecipient">Your organization's own server</span>
+                    <li class="setting-row flow-row" data-flow="org" id="flow-org" hidden>
+                      <div><span class="setting-title" data-i18n="optionsDisclosureOrgName">Organization security events</span><span class="setting-desc" data-i18n="optionsDisclosureOrgSent">For threats Moat blocked: a category, risk level, time and domain. Never the full address or the page.</span></div>
                       <span class="flow-state on" data-i18n="optionsDisclosureOrgWhen">set by your IT team</span>
                     </li>
-                  </ul>
+                </ul>
+              </div>
+            </section>
+            <section class="sec" data-page="settings" id="a-shortcut">
+              <div><h2 data-i18n="aboutShortcutTitle">Keyboard shortcut</h2></div>
+              <div>
+                <div class="setting-rows inset">
+                  <div class="setting-row">
+                    <div><span class="setting-title" data-i18n="aboutShortcutRow">Turn Moat on or off</span><span class="setting-desc keys" id="shortcut-keys"></span></div>
+                    <button type="button" class="ab-btn" id="shortcut-change" data-i18n="aboutShortcutChange">Change</button>
+                  </div>
                 </div>
+              </div>
+            </section>
+            <section class="sec" data-page="settings" id="a-docs">
+              <div><h2 data-i18n="aboutHelpTitle">Documents</h2></div>
+              <div>
+                <ul class="ab-links">
+                  <li><a href="https://samuelabhinav.com/moat/privacy/" target="_blank" rel="noopener"><span data-i18n="optionsPrivacyPolicyLink">Full privacy policy</span><span class="chev" aria-hidden="true">›</span></a></li>
+                  <li><a href="https://samuelabhinav.com/moat/whats-new/" target="_blank" rel="noopener"><span data-i18n="optionsChangelogLink">Changelog</span><span class="chev" aria-hidden="true">›</span></a></li>
+                  <li><a href="https://github.com/Samuelabhinav37/moat" target="_blank" rel="noopener"><span data-i18n="optionsSourceCodeLink">Source code</span><span class="ext-note"><span aria-hidden="true">GitHub ↗</span><span class="sr-only" data-i18n="aboutOpensGithub">(opens GitHub)</span></span></a></li>
+                  <li><a href="logger.html" target="_blank" rel="noopener"><span data-i18n="optionsDiagnosticsLink">Diagnostics</span><span class="chev" aria-hidden="true">›</span></a></li>
+                  <li><a href="licenses.html" target="_blank"><span data-i18n="optionsThirdPartyNoticesLink">Third-party licenses</span><span class="chev" aria-hidden="true">›</span></a></li>
+                </ul>
+              </div>
+            </section>
+            <div hidden>
                 <!-- Light, dark, or the device's own setting (ui/theme.ts). -->
                 <div class="ab-card ab-appearance" id="appearance">
                   <div class="setting-row">
@@ -438,28 +425,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="ab-two">
-                  <div class="ab-card ab-kb">
-                    <h3 data-i18n="aboutShortcutTitle">Keyboard shortcut</h3>
-                    <div class="ab-kb-row">
-                      <span class="keys" id="shortcut-keys"></span>
-                      <button type="button" class="ab-btn" id="shortcut-change" data-i18n="aboutShortcutChange">Change</button>
-                    </div>
-                    <span class="ab-kb-desc" data-i18n="aboutShortcutDesc">Turns Moat on or off on every site.</span>
-                  </div>
-                  <div class="ab-card">
-                    <div class="ab-head"><h3 data-i18n="aboutHelpTitle">Documents</h3></div>
-                    <ul class="ab-links">
-                    <li><a href="https://samuelabhinav.com/moat/privacy/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6z" /></svg><span data-i18n="optionsPrivacyPolicyLink">Full privacy policy</span><span class="chev" aria-hidden="true">›</span></a></li>
-                    <li><a href="https://samuelabhinav.com/moat/whats-new/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" /></svg><span data-i18n="optionsChangelogLink">Changelog</span><span class="chev" aria-hidden="true">›</span></a></li>
-                    <li><a href="https://github.com/Samuelabhinav37/moat" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l-5-6 5-6M15 6l5 6-5 6" /></svg><span data-i18n="optionsSourceCodeLink">Source code</span><span class="ext-note"><span aria-hidden="true">GitHub ↗</span><span class="sr-only" data-i18n="aboutOpensGithub">(opens GitHub)</span></span></a></li>
-                    <li><a href="logger.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16h.01M12 21a9 9 0 100-18 9 9 0 000 18z" /></svg><span data-i18n="optionsDiagnosticsLink">Diagnostics</span><span class="chev" aria-hidden="true">›</span></a></li>
-                    <li><a href="licenses.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l3 3v13H6zM9 12h6M9 16h6" /></svg><span data-i18n="optionsThirdPartyNoticesLink">Third-party licenses</span><span class="chev" aria-hidden="true">›</span></a></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </section>
+            </div>
           </div>
 
           <!-- Backup and sync. Grouped by where the data goes: the file stays
