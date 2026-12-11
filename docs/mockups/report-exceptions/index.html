@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moat mockup: popup Report and Exceptions, Gentle Monster style</title>
+<style>
+:root{--page:#f2f3f5;--paper:#fff;--ink:#000;--quiet:#64666c;--line:#dadde2;--fill:#e8eaed;--on-ink:#fff;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.dark{--page:#121314;--paper:#1b1c1e;--ink:#eeeff1;--quiet:#9a9ca2;--line:#2c2e32;--fill:#26282b;--on-ink:#121314}
+*{box-sizing:border-box}
+body{margin:0;background:#d9dbe0;color:#000;font:400 15px/1.5 var(--sans)}
+.doc{max-width:1360px;margin:0 auto;padding:48px 32px 120px}
+.doc>h1{font-weight:300;font-size:40px;margin:0 0 6px}.doc>p{color:#4a4c52;margin:0 0 8px;max-width:820px}
+.doc>h2{font-weight:300;font-size:28px;margin:64px 0 6px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-top:20px}
+.label{font-size:13px;color:#4a4c52;margin:0 0 8px}
+/* ---------------- popup, true size (300 px) */
+.pop{width:300px;padding:20px;background:var(--page);color:var(--ink);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);font-size:14px}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}.brand svg{width:22px;height:22px}
+.gear{width:18px;height:18px;color:var(--quiet)}
+.bar{display:flex;align-items:center;gap:6px;margin:0 0 4px -6px}
+.back{width:28px;height:28px;display:grid;place-items:center;border-radius:99px;color:var(--ink)}.back svg{width:18px;height:18px}
+.close{margin-left:auto;color:var(--quiet);font-size:20px;line-height:1}
+.step{margin-left:auto;color:var(--quiet);font-size:12px}
+.t{font:300 20px/1.2 var(--sans);letter-spacing:-.02em;margin:2px 0 2px}
+.site{color:var(--quiet);font-size:12px;margin-bottom:16px}
+.q{font-size:12px;color:var(--quiet);margin:16px 0 8px}
+.box{display:flex;align-items:center;justify-content:center;height:40px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);font-size:13px;color:var(--ink)}
+.box.on{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.stack{display:grid;gap:6px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.field{border-radius:8px;background:var(--paper);padding:8px 12px 10px;margin-top:16px}
+.field small{display:block;font-size:11px;color:var(--quiet)}
+.field div{min-height:36px;font-size:13px;color:var(--quiet)}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px}
+.tg{width:34px;height:20px;border-radius:99px;background:var(--line);position:relative}.tg::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ink)}.tg.on::after{left:16px;background:var(--on-ink)}
+.send{display:flex;align-items:center;justify-content:center;height:44px;margin-top:16px;border-radius:8px;background:var(--ink);color:var(--on-ink);font-size:13px}
+.send.off{opacity:.3}
+.quiet{display:block;text-align:center;margin-top:12px;color:var(--quiet);font-size:12px}
+.opt{display:flex;align-items:center;justify-content:space-between;height:44px;border-bottom:1px solid var(--line);font-size:14px}
+.opt:first-child{border-top:1px solid var(--line)}
+.opt i{font-style:normal;color:var(--quiet)}
+.done{text-align:center;padding:28px 0 8px}.done .t{margin-bottom:8px}.done p{color:var(--quiet);font-size:13px;margin:0 0 6px}
+/* ---------------- Exceptions page, true width (shown at 1200 px) */
+.pagewrap{width:1200px;background:var(--page);color:var(--ink);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 32px}
+.top .brand{font-size:18px;gap:10px}.top .brand svg{width:28px;height:28px}
+.pill{height:36px;padding:0 18px;border-radius:99px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;font-size:14px}
+.col{width:560px;margin:0 auto;padding:40px 0 96px}
+.ptitle{text-align:center;font:300 40px/1.1 var(--sans);letter-spacing:-.03em;margin:0 0 28px}
+.tabs{display:flex;justify-content:center;gap:6px;margin-bottom:28px}
+.tabs span{height:30px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;font-size:13px;color:var(--quiet)}
+.tabs span.on{background:var(--fill);color:var(--ink)}
+.search{display:flex;align-items:center;gap:10px;height:40px;border-bottom:1px solid var(--ink);color:var(--quiet);font-size:14px;margin-bottom:28px}.search svg{width:16px;height:16px}
+.lbl{font-size:12px;color:var(--quiet);margin:0 0 10px}
+.site-row{display:grid;grid-template-columns:28px 1fr auto auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.site-row:first-of-type{border-top:1px solid var(--line)}
+.ico{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:600}
+.nm{font-size:15px}.nm small{display:block;color:var(--quiet);font-size:12px}
+.state{color:var(--quiet);font-size:13px}
+.mini{display:flex;gap:6px}.mini span{height:26px;padding:0 10px;border-radius:6px;background:var(--fill);display:inline-flex;align-items:center;font-size:12px;color:var(--ink)}
+.wide{display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);font-size:13px;margin-top:10px}
+.foot{text-align:center;color:var(--quiet);font-size:13px;margin-top:24px}
+.empty{text-align:center;color:var(--ink);font-size:14px;padding:48px 0 32px}
+.form .fld{border-radius:8px;background:var(--paper);padding:8px 12px 10px;margin-bottom:6px}
+.form .fld small{display:block;font-size:11px;color:var(--quiet)}.form .fld div{font-size:14px;min-height:20px}
+.form .chev{float:right;color:var(--quiet)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.btns span{display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;font-size:13px;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper)}
+.btns span.go{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.note{font-size:13px;color:#4a4c52;max-width:300px}
+.note b{font-weight:600}
+</style></head><body><div class="doc">
+<h1>Popup Report and Exceptions</h1>
+<p>Both follow Gentle Monster's own forms on Mobbin: rectangles with 8 px corners instead of round pills, white fields with the label inside, one black full-width button, a back arrow at the top and a step count like their prescription drawer. True size: the popup is 300 px wide, the Exceptions page is shown at 1200 px.</p>
+
+<h2>Popup: Report a problem</h2>
+<p>A puts everything on one screen. B asks one thing per screen, the way Gentle Monster's prescription drawer does (1/3, 2/3, 3/3). Both drop the extra links (Pause Moat here, More options, What will be sent moves to a quiet line).</p>
+
+<div class="row">
+ <div><p class="label">A, one screen (dark)</p>
+ <div class="pop dark"><div class="ph"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+  <div class="bar"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></div>
+  <div class="t">Report a problem</div><div class="site">CNN</div>
+  <div class="q" style="margin-top:0">What's wrong?</div>
+  <div class="stack"><span class="box on">Ads still showing</span><span class="box">Site broken or won't load</span><span class="box">Cookie banner still showing</span><span class="box">Something else</span></div>
+  <div class="q">Did turning Moat off here fix it?</div>
+  <div class="three"><span class="box">Yes</span><span class="box">No</span><span class="box on">Not tried</span></div>
+  <div class="field"><small>Anything else (optional)</small><div></div></div>
+  <div class="sw"><span>Include the page address</span><span class="tg"></span></div>
+  <span class="send">Send report</span>
+  <span class="quiet">What gets sent</span>
+ </div></div>
+
+ <div><p class="label">A, one screen (light)</p>
+ <div class="pop"><div class="ph"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+  <div class="bar"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span></div>
+  <div class="t">Report a problem</div><div class="site">CNN</div>
+  <div class="q" style="margin-top:0">What's wrong?</div>
+  <div class="stack"><span class="box on">Ads still showing</span><span class="box">Site broken or won't load</span><span class="box">Cookie banner still showing</span><span class="box">Something else</span></div>
+  <div class="q">Did turning Moat off here fix it?</div>
+  <div class="three"><span class="box">Yes</span><span class="box">No</span><span class="box on">Not tried</span></div>
+  <div class="field"><small>Anything else (optional)</small><div></div></div>
+  <div class="sw"><span>Include the page address</span><span class="tg"></span></div>
+  <span class="send">Send report</span>
+  <span class="quiet">What gets sent</span>
+ </div></div>
+
+ <div><p class="label">B, step 1 of 3</p>
+ <div class="pop dark"><div class="ph"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+  <div class="bar"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><span class="step">1 / 3</span></div>
+  <div class="t">What's wrong?</div><div class="site">CNN</div>
+  <div><span class="opt">Ads still showing<i>›</i></span><span class="opt">Site broken or won't load<i>›</i></span><span class="opt">Cookie banner still showing<i>›</i></span><span class="opt">Something else<i>›</i></span></div>
+ </div></div>
+
+ <div><p class="label">B, step 2 of 3</p>
+ <div class="pop dark"><div class="ph"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+  <div class="bar"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><span class="step">2 / 3</span></div>
+  <div class="t">Did turning Moat off here fix it?</div><div class="site">Ads still showing</div>
+  <div class="stack"><span class="box">Yes</span><span class="box">No</span><span class="box">Not tried</span></div>
+ </div></div>
+
+ <div><p class="label">B, step 3 of 3</p>
+ <div class="pop dark"><div class="ph"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+  <div class="bar"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span><span class="step">3 / 3</span></div>
+  <div class="t">Anything else?</div><div class="site">Optional</div>
+  <div class="field" style="margin-top:0"><small>Note</small><div style="min-height:72px"></div></div>
+  <div class="sw"><span>Include the page address</span><span class="tg"></span></div>
+  <span class="send">Send report</span>
+  <span class="quiet">What gets sent</span>
+ </div></div>
+
+ <div><p class="label">Sent (A and B)</p>
+ <div class="pop dark"><div class="ph"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span></div>
+  <div class="done"><div class="t">Thanks, it's sent</div><p>Reference A7K2</p></div>
+  <span class="send">Done</span>
+ </div></div>
+</div>
+
+<h2>Exceptions</h2>
+<p>Gentle Monster's account pages: a centred narrow column, a small centred title, pill tabs, an underlined search field, list rows with small grey Edit and Remove buttons, and full-width outlined buttons to add. Adding a site uses their address form: white fields with the label inside, Back beside a black Save.</p>
+
+<div class="row"><div><p class="label">With sites (light)</p>
+<div class="pagewrap"><div class="top"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span><span class="pill">Done</span></div>
+ <div class="col">
+  <h3 class="ptitle">Exceptions</h3>
+  <div class="tabs"><span class="on">All</span><span>Turned off</span><span>Hidden</span><span>Always blocked</span><span>Never blocked</span></div>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Search sites</div>
+  <div class="site-row"><span class="ico" style="background:#cc0000">C</span><span class="nm">CNN<small>cnn.com</small></span><span class="state">Turned off</span><span class="mini"><span>Edit</span><span>Remove</span></span></div>
+  <div class="site-row"><span class="ico" style="background:#bb1919">B</span><span class="nm">BBC<small>bbc.com</small></span><span class="state">2 things hidden</span><span class="mini"><span>Edit</span><span>Remove</span></span></div>
+  <div class="site-row"><span class="ico" style="background:#5a5d63">T</span><span class="nm">Taboola<small>taboola.com</small></span><span class="state">Always blocked</span><span class="mini"><span>Edit</span><span>Remove</span></span></div>
+  <div class="site-row"><span class="ico" style="background:#1a73e8">G</span><span class="nm">Google Docs<small>docs.google.com</small></span><span class="state">Never blocked</span><span class="mini"><span>Edit</span><span>Remove</span></span></div>
+  <span class="wide" style="margin-top:28px">Add a site</span>
+  <span class="wide">Hide something on a page</span>
+  <p class="foot">Sites you turn off still block dangerous pages.</p>
+ </div></div></div></div>
+
+<div class="row">
+ <div><p class="label">Empty (dark)</p>
+ <div class="pagewrap dark" style="width:640px"><div class="top"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span><span class="pill">Done</span></div>
+  <div class="col" style="width:480px">
+   <h3 class="ptitle">Exceptions</h3>
+   <div class="empty">No exceptions yet</div>
+   <span class="wide">Add a site</span><span class="wide">Hide something on a page</span>
+  </div></div></div>
+
+ <div><p class="label">Add a site (light)</p>
+ <div class="pagewrap" style="width:640px"><div class="top"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#030307"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg>Moat</span><span class="pill">Done</span></div>
+  <div class="col form" style="width:480px">
+   <h3 class="ptitle">Add a site</h3>
+   <div class="fld"><small>Site</small><div>nytimes.com</div></div>
+   <div class="fld"><small>What Moat does there</small><div>Turn off until I turn it back on <span class="chev">⌄</span></div></div>
+   <div class="btns"><span>Back</span><span class="go">Save</span></div>
+  </div></div></div>
+</div>
+</div></body></html>
