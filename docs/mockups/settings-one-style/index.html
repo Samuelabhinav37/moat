@@ -48,9 +48,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* items: floating objects with tiny names, like the GM product grid */
 .shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 0;max-width:1000px;margin:28px auto 0;min-height:118px}
 .it{width:78px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;border-radius:12px}
-.it .pic{position:relative;width:64px;height:64px;transition:transform .2s}
+.it .pic{position:relative;width:64px;height:76px;overflow:visible;transition:transform .2s}
 .it:hover .pic{transform:translateY(-3px)}
-.it .kai-slot{position:absolute;left:10px;top:4px;width:44px;height:50px}
+.it .kai-slot{position:absolute;left:10px;top:22px;width:44px;height:50px}
 .it svg{position:absolute;left:0;bottom:10px;width:64px}
 .it span{font-size:12px;color:var(--faint)}
 .it[aria-pressed=true] span{color:var(--ink)}
@@ -79,6 +79,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .seg{display:flex;gap:6px}
 .seg button{height:34px;padding:0 16px;border-radius:99px;font-size:14px;color:var(--quiet)}
 .seg button[aria-pressed=true]{background:var(--chip);color:var(--ink)}
+.kai-outfit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.fig .hover,.fig .shadow{animation:none}}
 </style></head><body>
 
