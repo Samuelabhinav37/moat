@@ -2,6 +2,7 @@
 // if you like, Send. "What will be sent" shows the exact report first, and
 // "More options" opens the full report page (copy, GitHub, a typed site).
 import browser from "webextension-polyfill";
+import { siteName } from "../shared/siteName";
 import { getMessageOrFallback } from "../shared/i18n";
 import { reportLines, validateReport, type PauseAnswer, type ReportCategory } from "../shared/problemReport";
 import { detectPreset } from "../shared/filterPresets";
@@ -10,7 +11,7 @@ import { getEffectiveSettings } from "../background/settings";
 import { browserLabel, buildReport, type ReportEnvironment } from "../report/reportForm";
 import { sendReport } from "../report/sendReport";
 import { noteTrouble } from "../background/checkin";
-import type { GetReportContextMessage, ReportContextResponse, ToggleSiteMessage } from "../types";
+import type { GetReportContextMessage, ReportContextResponse } from "../types";
 
 const t = (key: string, fallback: string, subs?: string | string[]) =>
   getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback, subs);
@@ -28,7 +29,6 @@ export function initReportPanel(doc: Document): void {
   const preview = $("rp-preview");
   const status = $("rp-status");
   const send = $<HTMLButtonElement>("rp-send");
-  const pauseNow = $<HTMLButtonElement>("rp-pause-now");
 
   let tabId: number | null = null;
   let hostname = "";
@@ -67,7 +67,7 @@ export function initReportPanel(doc: Document): void {
     tabId = tab.id;
     hostname = url.hostname.replace(/^www\./, "");
     pageUrl = url.href;
-    $("rp-host").textContent = hostname;
+    $("rp-host").textContent = siteName(hostname);
     main.hidden = true;
     panel.hidden = false;
     refresh();
@@ -97,20 +97,6 @@ export function initReportPanel(doc: Document): void {
   $("rp-back").addEventListener("click", close);
   form.addEventListener("input", refresh);
   form.addEventListener("change", refresh);
-
-  pauseNow.addEventListener("click", async () => {
-    if (tabId === null || !hostname) return;
-    await browser.runtime.sendMessage({ type: "toggle-site", hostname, disabled: true, from: "report" } satisfies ToggleSiteMessage);
-    await browser.tabs.reload(tabId).catch(() => {});
-    pauseNow.hidden = true;
-    setStatus(t("popupReportPausedHint", "Moat is paused here and the page reloaded. Check it, then answer above."));
-  });
-
-  $("rp-more").addEventListener("click", async (event) => {
-    event.preventDefault();
-    await browser.tabs.create({ url: browser.runtime.getURL(`report.html${tabId !== null ? `?tab=${tabId}` : ""}`) });
-    window.close();
-  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

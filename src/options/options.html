@@ -214,16 +214,16 @@
               <div><b id="ex-empty-title" data-i18n="exEmptyTitle">No exceptions yet</b><span id="ex-empty-hint" data-i18n="exEmptyHint">Pause a site, hide part of a page or block a site, and it shows here.</span></div>
             </div>
             <form class="ex-add" id="ex-add-form" hidden>
-              <input type="text" id="ex-add-input" placeholder="example.com" data-i18n-placeholder="commonHostnamePlaceholder" aria-label="Site" data-i18n-aria-label="exAddSite" autocomplete="off" />
-              <select id="ex-add-state" aria-label="What Moat does there" data-i18n-aria-label="exAddWhat">
+              <label class="ex-fld"><small data-i18n="exAddSite">Site</small><input type="text" id="ex-add-input" placeholder="example.com" data-i18n-placeholder="commonHostnamePlaceholder" aria-label="Site" data-i18n-aria-label="exAddSite" autocomplete="off" /></label>
+              <label class="ex-fld"><small data-i18n="exAddWhat">What Moat does there</small><select id="ex-add-state" aria-label="What Moat does there" data-i18n-aria-label="exAddWhat">
                 <option value="always" data-i18n="exAddPause">Pause until I turn it back on</option>
                 <option value="hour" data-i18n="exAddPauseHour">Pause for 1 hour</option>
                 <option value="day" data-i18n="exAddPauseDay">Pause for 1 day</option>
                 <option value="block" data-i18n="exAddBlock">Always block</option>
                 <option value="allow" data-i18n="exAddAllow">Never block</option>
-              </select>
-              <button type="submit" class="primary" id="ex-add-submit" data-i18n="exAdd">Add</button>
+              </select></label>
               <button type="button" id="ex-add-cancel" data-i18n="commonCancel">Cancel</button>
+              <button type="submit" class="primary" id="ex-add-submit" data-i18n="exAdd">Add</button>
             </form>
             <div class="ex-foot">
               <button type="button" class="ex-foot-btn" id="ex-add-open" aria-controls="ex-add-form" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span data-i18n="exAddOpen">Add a site</span></button>

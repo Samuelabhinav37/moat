@@ -545,45 +545,51 @@ main.wrap > .head { display: none; }
    Fields are filled with the label inside, one black full-width button. */
 .popup-page .sub-panel[hidden], .popup-page main[hidden] { display: none; }
 .popup-page .sub-panel, .popup-page .report-panel { padding: 0 0 4px; text-align: left; }
-.popup-page .rp-head { gap: 4px; margin: 0 0 14px -6px; }
+.popup-page .rp-head { flex-direction: column; align-items: flex-start; gap: 4px; margin: 0 0 16px -6px; }
+.popup-page .rp-head h2 { margin-left: 6px; }
 .popup-page .rp-back { color: var(--id-ink); border-radius: 99px; }
 .popup-page .rp-back:hover { background: var(--s1); }
-.popup-page .rp-head h2 { font: 300 20px/1.2 var(--id-sans); letter-spacing: -.02em; color: var(--id-ink); }
+.popup-page .rp-head h2 { font: 300 20px/1.2 var(--id-sans); margin-top: 4px; letter-spacing: -.02em; color: var(--id-ink); }
 .popup-page .rp-host { margin-top: 2px; font: 400 12px/1.3 var(--id-sans); letter-spacing: 0; color: var(--id-quiet); }
-/* Report: plain rows for the four reasons, words for the pause answer */
-.popup-page .rp-cats { display: block; border-top: 1px solid var(--id-line); }
-.popup-page .rp-cat { flex-direction: row; align-items: center; gap: 0; min-height: 40px; padding: 0 2px; border-bottom: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; color: var(--id-ink); font: 400 14px/1.3 var(--id-sans); cursor: pointer; }
+/* Report a problem (mockup A, docs/mockups/report-exceptions): Gentle
+   Monster's form. Square-cornered boxes, a filled note with its label inside,
+   a switch, one black button; What will be sent is a quiet line under it. */
+.popup-page .rp-q, .popup-page .rp-pause legend { margin: 14px 0 8px; padding: 0; color: var(--id-quiet); font: 400 12px/1.3 var(--id-sans); }
+.popup-page .rp-q { margin-top: 0; }
+.popup-page .rp-cats { display: grid; grid-template-columns: 1fr; gap: 6px; border: 0; }
+.popup-page .rp-cat, .popup-page .rp-chips span { display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--id-paper); box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1.2 var(--id-sans); text-align: center; cursor: pointer; }
 .popup-page .rp-cat svg { display: none; }
-.popup-page .rp-cat:hover { background: none; color: var(--id-ink); }
-.popup-page .rp-cat::after { content: ""; flex: none; width: 14px; height: 14px; margin-left: auto; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--id-line); }
-.popup-page .rp-cat:has(input:checked) { background: none; box-shadow: none; }
-.popup-page .rp-cat:has(input:checked)::after { box-shadow: inset 0 0 0 4px var(--id-ink); }
-.popup-page .rp-cat:has(input:focus-visible) { outline: 2px solid var(--id-ink); outline-offset: 2px; }
-.popup-page .rp-pause { margin-top: 18px; }
-.popup-page .rp-pause legend { margin-bottom: 8px; color: var(--id-quiet); font-size: 13px; }
-.popup-page .rp-chips { display: inline-flex; gap: 0; padding: 3px; border-radius: 99px; background: var(--id-fill); }
-.popup-page .rp-chips span { padding: 6px 12px; border-radius: 99px; background: none; color: var(--id-quiet); font: 400 12px/1 var(--id-sans); }
-.popup-page .rp-chips input:checked + span { background: var(--id-paper); color: var(--id-ink); font-weight: 400; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-.popup-page .rp-chips input:focus-visible + span { outline: 2px solid var(--id-ink); }
-.popup-page .rp-link { display: block; margin-top: 10px; color: var(--id-quiet); font-size: 12px; text-decoration: none; }
-.popup-page .rp-link:hover { color: var(--id-ink); }
-.popup-page #rp-note { margin-top: 16px; padding: 12px; border: 0; border-radius: 10px; background: var(--id-paper); color: var(--id-ink); font: 13px/1.4 var(--id-sans); resize: none; }
-.popup-page #rp-note::placeholder { color: var(--id-quiet); }
-.popup-page .rp-check { gap: 8px; margin-top: 12px; color: var(--id-ink); font-size: 13px; }
-.popup-page .rp-check input { accent-color: var(--id-ink); }
-.popup-page .rp-preview { margin-top: 12px; color: var(--id-quiet); font-size: 12px; }
-.popup-page .rp-preview[open] summary { margin-bottom: 4px; }
-.popup-page .rp-preview summary { list-style: none; }
-.popup-page .rp-preview summary::-webkit-details-marker { display: none; }
-.popup-page .rp-preview pre { background: var(--id-paper); color: var(--id-quiet); }
-.popup-page .rp-send { height: 44px; margin-top: 16px; padding: 0; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font: 400 14px/1 var(--id-sans); }
+.popup-page .rp-cat:hover, .popup-page .rp-chips span:hover { background: var(--id-paper); box-shadow: inset 0 0 0 1px var(--id-quiet); }
+.popup-page .rp-cat:has(input:checked), .popup-page .rp-chips input:checked + span { background: var(--id-ink); color: var(--id-on-ink); box-shadow: none; font-weight: 400; }
+.popup-page .rp-cat:has(input:focus-visible), .popup-page .rp-chips input:focus-visible + span { outline: 2px solid var(--id-ink); outline-offset: 2px; }
+.popup-page .rp-pause { margin: 0; padding: 0; border: 0; }
+.popup-page .rp-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0; background: none; }
+.popup-page .rp-chips label { display: block; }
+.popup-page .rp-field { display: block; margin-top: 14px; padding: 8px 12px 6px; border-radius: 8px; background: var(--id-paper); cursor: text; }
+.popup-page .rp-field small { display: block; color: var(--id-quiet); font-size: 11px; }
+.popup-page .rp-field #rp-note { display: block; width: 100%; margin: 2px 0 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--id-ink); font: 13px/1.4 var(--id-sans); resize: none; outline: none; }
+.popup-page .rp-field:focus-within { box-shadow: inset 0 0 0 1px var(--id-ink); }
+.popup-page .rp-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--id-ink); font-size: 13px; cursor: pointer; }
+.popup-page .rp-sw input { appearance: none; flex: none; position: relative; width: 34px; height: 20px; margin: 0; border-radius: 99px; background: var(--id-line); cursor: pointer; transition: background .2s; }
+.popup-page .rp-sw input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+.popup-page .rp-sw input:checked { background: var(--id-ink); }
+.popup-page .rp-sw input:checked::after { left: 16px; background: var(--id-on-ink); }
+.popup-page .rp-sw input:focus-visible { outline: 2px solid var(--id-ink); outline-offset: 2px; }
+.popup-page .rp-send { height: 44px; margin-top: 16px; padding: 0; border-radius: 8px; background: var(--id-ink); color: var(--id-on-ink); font: 400 13px/1 var(--id-sans); }
 .popup-page .rp-send:hover:not(:disabled) { background: var(--id-ink); opacity: .85; }
 .popup-page .rp-send:disabled { opacity: .3; }
-.popup-page .rp-more { margin-top: 12px; color: var(--id-quiet); font-size: 12px; text-decoration: none; }
-.popup-page .rp-more:hover { color: var(--id-ink); }
-.popup-page .rp-done { padding: 24px 0 8px; color: var(--id-quiet); font-size: 13px; }
-.popup-page .rp-done svg { color: var(--id-ink); }
-.popup-page .rp-done h3 { font: 300 20px/1.2 var(--id-sans); color: var(--id-ink); }
+.popup-page .rp-preview { margin-top: 12px; color: var(--id-quiet); font-size: 12px; text-align: center; }
+.popup-page .rp-preview summary { list-style: none; cursor: pointer; }
+.popup-page .rp-preview summary::-webkit-details-marker { display: none; }
+.popup-page .rp-preview summary:hover { color: var(--id-ink); }
+.popup-page .rp-preview[open] { text-align: left; }
+.popup-page .rp-preview[open] summary { margin-bottom: 6px; text-align: center; }
+.popup-page .rp-preview pre { border-radius: 8px; background: var(--id-paper); color: var(--id-quiet); }
+.popup-page .rp-check { gap: 8px; margin: 6px 0; color: var(--id-ink); font-size: 12px; }
+.popup-page .rp-check input { accent-color: var(--id-ink); }
+.popup-page .rp-done { padding: 28px 0 8px; color: var(--id-quiet); font-size: 13px; }
+.popup-page .rp-done svg { display: none; }
+.popup-page .rp-done h3 { margin: 0 0 8px; font: 300 20px/1.2 var(--id-sans); letter-spacing: -.02em; color: var(--id-ink); }
 .popup-page .rp-done a { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
 .popup-page #site-card.is-paused .kai-say { display: none; }
 
@@ -600,10 +606,47 @@ body.id-blocked, body.id-warning { display: grid; place-items: center; min-heigh
 .id-report main, .id-report .wrap, .id-report > .page { max-width: 560px; margin-left: auto; margin-right: auto; }
 .id-report h1, .id-report .lead { text-align: center; }
 .id-report input[type="text"], .id-report input:not([type]), .id-report textarea { background: var(--id-paper); }
-.ex-sec .glyph-tile { display: none; }
-.ex-sec .ex-group { border: 0; border-radius: 14px; background: var(--id-paper); box-shadow: none; }
-.ex-sec .ex-empty b { font-weight: 400; }
-.ex-sec > .ex-title { margin: 72px 0 40px; font: 300 56px/1.02 var(--id-sans); letter-spacing: -.03em; color: var(--id-ink); }
+/* Exceptions (mockup docs/mockups/report-exceptions): Gentle Monster's
+   account pages. A narrow centred column, small tabs, an underlined search,
+   plain lined rows with grey Edit and Remove buttons, full-width outlined
+   buttons to add, and a white-field form with Cancel beside a black Add. */
+.ex-sec { max-width: 560px; margin-left: auto !important; margin-right: auto !important; }
+.ex-sec .glyph-tile, .ex-sec #ex-empty-hint { display: none; }
+.ex-sec > .ex-title { margin: 72px 0 28px; text-align: center; font: 300 40px/1.1 var(--id-sans); letter-spacing: -.03em; color: var(--id-ink); }
+.ex-sec .ex-toolbar { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 24px; margin: 0 0 24px; }
+.ex-sec #ex-filter { align-self: center; gap: 4px; padding: 0; background: none; box-shadow: none; }
+.ex-sec #ex-filter button { height: 30px; padding: 0 14px; border-radius: 99px; background: none; box-shadow: none; color: var(--id-quiet); font: 400 13px/1 var(--id-sans); }
+.ex-sec #ex-filter button[aria-pressed="true"] { background: var(--id-fill); color: var(--id-ink); }
+.ex-sec .ex-search { flex: none; min-height: 40px; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--id-ink); color: var(--id-quiet); }
+.ex-sec .ex-search:focus-within { box-shadow: inset 0 -2px 0 var(--id-ink); }
+.ex-sec .ex-search input { color: var(--id-ink); }
+.ex-sec .ex-group { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.ex-sec .ex-rows:not(:empty) { border-top: 1px solid var(--id-line); }
+.ex-sec .ex-row { gap: 14px; min-height: 0; padding: 14px 0; box-shadow: none; border-bottom: 1px solid var(--id-line); }
+.ex-sec .ex-row + .ex-row { box-shadow: none; }
+.ex-sec .ex-row > .site-icon { width: 28px; height: 28px; border-radius: 7px; }
+.ex-sec .ex-name { font-weight: 400; color: var(--id-ink); }
+.ex-sec .ex-sub { color: var(--id-quiet); font-size: 12px; }
+.ex-sec .ex-link { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
+.ex-sec .ex-tools { display: flex; align-items: center; gap: 6px; flex: none; }
+.ex-sec .ex-tools .pop-btn, .ex-sec .ex-remove { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--id-fill); box-shadow: none; color: var(--id-ink); font: 400 12px/1 var(--id-sans); cursor: pointer; }
+.ex-sec .ex-tools .pop-btn:hover, .ex-sec .ex-remove:hover { background: var(--id-line); }
+.ex-sec .ex-empty:not([hidden]) { justify-content: center; padding: 40px 0 24px; text-align: center; }
+.ex-sec .ex-empty b { font-weight: 400; color: var(--id-ink); }
+.ex-sec .ex-foot { display: grid; gap: 8px; margin-top: 28px; padding: 0; border: 0; box-shadow: none; }
+.ex-sec .ex-foot-btn { justify-content: center; width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--id-paper); box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1 var(--id-sans); }
+.ex-sec .ex-foot-btn svg { display: none; }
+.ex-sec .ex-foot-btn:hover { box-shadow: inset 0 0 0 1px var(--id-ink); }
+.ex-sec .ex-add:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 28px; padding: 0; box-shadow: none; }
+.ex-sec .ex-add:not([hidden]) ~ .ex-foot { display: none; }
+.ex-sec .ex-fld { grid-column: 1 / -1; display: block; padding: 8px 12px 6px; border-radius: 8px; background: var(--id-paper); }
+.ex-sec .ex-fld:focus-within { box-shadow: inset 0 0 0 1px var(--id-ink); }
+.ex-sec .ex-fld small { display: block; color: var(--id-quiet); font-size: 11px; }
+.ex-sec .ex-fld input, .ex-sec .ex-fld select { width: 100%; min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--id-ink); font: 400 14px/1.4 var(--id-sans); outline: none; }
+.ex-sec .ex-add button { height: 44px; margin-top: 10px; border: 0; border-radius: 8px; background: var(--id-paper); box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 13px/1 var(--id-sans); }
+.ex-sec .ex-add button.primary { background: var(--id-ink); box-shadow: none; color: var(--id-on-ink); }
+.ex-sec .ex-note, .ex-sec .ex-status { text-align: center; color: var(--id-quiet); font-size: 13px; }
+.ex-sec .ex-note { margin-top: 24px; }
 .id-report .moat-header { position: absolute; top: 24px; left: 32px; margin: 0; padding: 0; }
 /* main.wrap above is the options page's; the report page shares the class */
 body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px !important; }
@@ -647,3 +690,7 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 :root.id-more #protection-groups .sub-h { padding: 0; }
 :root.id-more #protection-groups .pgroup .sub-h { margin: 22px 0 2px; }
 :root.id-more #protection-groups .pgroup:first-child .sub-h { margin-top: 12px; }
+.popup-page .rp-pause { margin-top: 14px; }
+.popup-page .rp-pause legend { margin-top: 0; }
+.popup-page .rp-back:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.ex-sec #pick-element-button { padding: 0; border-radius: 8px; font-weight: 400; }

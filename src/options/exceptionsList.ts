@@ -76,6 +76,7 @@ export interface ExceptionLabels {
   showAgain: string;
   reset: string;
   undoFix: string;
+  remove: string;
 }
 
 export interface ExceptionHandlers {
@@ -140,7 +141,17 @@ export function buildExceptionRow(
     (state) => handlers.setState(site, state, pop.querySelector("button")!),
     "pop-btn pop-btn-sm"
   );
-  row.append(icon(site.hostname), text, pop);
+  const tools = doc.createElement("span");
+  tools.className = "ex-tools";
+  tools.append(pop);
+  // Remove puts the site back to Moat's usual blocking (with Undo in the toast)
+  if (site.state !== "protected") {
+    const remove = Object.assign(doc.createElement("button"), { type: "button", className: "ex-remove", textContent: labels.remove });
+    remove.setAttribute("aria-label", `${labels.remove}: ${name}`);
+    remove.addEventListener("click", () => handlers.setState(site, "protected", remove));
+    tools.append(remove);
+  }
+  row.append(icon(site.hostname), text, tools);
   return row;
 }
 

@@ -680,35 +680,34 @@
     <section class="report-panel" id="report-panel" hidden aria-labelledby="rp-title">
       <div class="rp-head">
         <button type="button" class="rp-back" id="rp-back" aria-label="Back" data-i18n-aria-label="popupReportBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
-        <h2 id="rp-title"><span data-i18n="reportWhatLabel">What's wrong?</span> <span class="rp-host" id="rp-host"></span></h2>
+        <h2 id="rp-title"><span data-i18n="popupReportShort">Report a problem</span> <span class="rp-host" id="rp-host"></span></h2>
       </div>
       <form id="rp-form" novalidate>
-        <div class="rp-cats" role="radiogroup" aria-labelledby="rp-title">
+        <p class="rp-q" id="rp-what" data-i18n="reportWhatLabel">What's wrong?</p>
+        <div class="rp-cats" role="radiogroup" aria-labelledby="rp-what">
           <label class="rp-cat"><input type="radio" name="rp-cat" value="ads" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10zM16.5 9.5a3.5 3.5 0 010 5" /></svg><span data-i18n="reportCategoryAds">Ads still showing</span></label>
           <label class="rp-cat"><input type="radio" name="rp-cat" value="broken" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M10 13l4 4M14 13l-4 4" /></svg><span data-i18n="reportCategoryBroken">Site broken or won't load</span></label>
           <label class="rp-cat"><input type="radio" name="rp-cat" value="cookie" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-8-8 3 3 0 004 4 3 3 0 004 4z" /><path d="M9 10h.01M14 15h.01M9 15h.01" /></svg><span data-i18n="reportCategoryCookie">Cookie banner still showing</span></label>
           <label class="rp-cat"><input type="radio" name="rp-cat" value="other" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01" /></svg><span data-i18n="reportCategoryOther">Something else</span></label>
         </div>
         <fieldset class="rp-pause">
-          <legend data-i18n="reportPauseLabel">Does pausing Moat on this site fix it?</legend>
+          <legend data-i18n="reportPauseLabel">Did turning Moat off here fix it?</legend>
           <div class="rp-chips">
             <label><input type="radio" name="rp-pause" value="yes" /><span data-i18n="reportPauseYes">Yes</span></label>
             <label><input type="radio" name="rp-pause" value="no" /><span data-i18n="reportPauseNo">No</span></label>
-            <label><input type="radio" name="rp-pause" value="untried" checked /><span data-i18n="reportPauseUntried">Haven't tried</span></label>
+            <label><input type="radio" name="rp-pause" value="untried" checked /><span data-i18n="reportPauseUntried">Not tried</span></label>
           </div>
-          <button type="button" class="rp-link" id="rp-pause-now" data-i18n="reportPauseNow">Pause Moat here and reload the page</button>
         </fieldset>
-        <textarea id="rp-note" rows="2" maxlength="2000" placeholder="Anything else? (optional)" data-i18n-placeholder="reportNoteLabel"></textarea>
+        <label class="rp-field"><small data-i18n="reportNoteLabel">Anything else? (optional)</small><textarea id="rp-note" rows="2" maxlength="2000"></textarea></label>
+        <label class="rp-sw"><span data-i18n="reportIncludeUrl">Include the full page address</span><input type="checkbox" id="rp-url" role="switch" /></label>
+        <p class="rp-status" id="rp-status" role="status"></p>
+        <button type="submit" class="rp-send" id="rp-send" disabled data-i18n="reportSend">Send report</button>
         <details class="rp-preview">
           <summary data-i18n="reportPreview">What will be sent</summary>
           <label class="rp-check" id="rp-blocked-row" hidden><input type="checkbox" id="rp-blocked" checked /><span id="rp-blocked-label"></span></label>
-          <label class="rp-check"><input type="checkbox" id="rp-url" /><span data-i18n="reportIncludeUrl">Include the full page address</span></label>
           <pre id="rp-preview"></pre>
           <p data-i18n="reportPreviewHint">It goes to Moat's developer as a private report, never to the site. The report service doesn't store your IP address.</p>
         </details>
-        <p class="rp-status" id="rp-status" role="status"></p>
-        <button type="submit" class="rp-send" id="rp-send" disabled data-i18n="reportSend">Send report</button>
-        <a href="#" class="rp-more" id="rp-more" data-i18n="popupReportMore">More options</a>
       </form>
       <div class="rp-done" id="rp-done" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.5 2.5L16 9.5" /></svg>

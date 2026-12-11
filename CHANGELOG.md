@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.370
+
+### Changed
+- Popup Report a problem follows mockup A: square-cornered choices, a filled note field, a switch for the page address and one black Send button. "Pause Moat here" and "More options" links are gone.
+- Exceptions follows the Gentle Monster mockup: a narrow centred column, small tabs, an underlined search, lined rows with Edit and Remove, full-width add buttons and a white-field add form.
+
+### Added
+- Exceptions rows have a Remove button that puts the site back to Moat's usual blocking, with Undo.
+
 ## 0.11.369
 
 ### Removed

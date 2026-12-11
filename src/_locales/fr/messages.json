@@ -1391,7 +1391,7 @@
     "message": "Autre chose"
   },
   "reportPauseLabel": {
-    "message": "Mettre Moat en pause sur ce site règle-t-il le problème ?"
+    "message": "Désactiver Moat ici a-t-il réglé le problème ?"
   },
   "reportPauseYes": {
     "message": "Oui"

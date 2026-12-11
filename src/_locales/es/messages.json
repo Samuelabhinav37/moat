@@ -1391,7 +1391,7 @@
     "message": "Otra cosa"
   },
   "reportPauseLabel": {
-    "message": "¿Se arregla al pausar Moat en este sitio?"
+    "message": "¿Se arregló al desactivar Moat aquí?"
   },
   "reportPauseYes": {
     "message": "Sí"
@@ -1400,7 +1400,7 @@
     "message": "No"
   },
   "reportPauseUntried": {
-    "message": "No lo he probado"
+    "message": "No probado"
   },
   "reportPauseNow": {
     "message": "Pausar Moat aquí y recargar la página"

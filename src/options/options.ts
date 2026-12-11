@@ -1196,6 +1196,7 @@ const exLabels: ExceptionLabels = {
   showAgain: tFallback("exShowAgain", "Show again"),
   reset: tFallback("popupOverrideReset", "Reset"),
   undoFix: tFallback("popupFixUndo", "Undo"),
+  remove: tFallback("commonRemove", "Remove"),
 };
 
 /** Leaves one state for another: off the old list, onto the new one. */

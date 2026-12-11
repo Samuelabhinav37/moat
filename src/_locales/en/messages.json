@@ -1435,7 +1435,7 @@
     "description": "Problem category."
   },
   "reportPauseLabel": {
-    "message": "Does pausing Moat on this site fix it?",
+    "message": "Did turning Moat off here fix it?",
     "description": "Question: does pausing Moat fix the problem."
   },
   "reportPauseYes": {
@@ -1447,7 +1447,7 @@
     "description": "Answer to the pause question."
   },
   "reportPauseUntried": {
-    "message": "Haven't tried",
+    "message": "Not tried",
     "description": "Answer to the pause question."
   },
   "reportPauseNow": {
