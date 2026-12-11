@@ -79,13 +79,13 @@ function newsPage() {
 }
 
 // The retry-loop stand-in only answers the site it was measured on.
+// fetch, not XHR: uBO's CNN fix (no-xhr-if brightline.tv, 0.11.377) answers
+// this host's XHR inside the page with an empty body before the stand-in can.
 function stubSitePage() {
   return `<!doctype html><html><body><script>
-      const x = new XMLHttpRequest();
-      x.open("GET", "http://${STUB_HOST}/config/v3/1018.json");
-      x.onload = () => (window.__stub = { status: x.status, body: x.responseText });
-      x.onerror = () => (window.__stub = { error: true });
-      x.send();
+      fetch("http://${STUB_HOST}/config/v3/1018.json")
+        .then(async (r) => (window.__stub = { status: r.status, body: await r.text() }))
+        .catch(() => (window.__stub = { error: true }));
     </script></body></html>`;
 }
 
