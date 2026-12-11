@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moat UI/UX audit, 0.11.363</title>
+<style>
+:root{--page:#f2f3f5;--paper:#fff;--ink:#000;--quiet:#64666c;--line:#dadde2;--red:#c4302b;--green:#2e7d4f}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:400 15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+.page{max-width:1100px;margin:0 auto;padding:56px 32px 120px}
+h1{font:300 48px/1.1 inherit;font-family:inherit;letter-spacing:-.02em;margin:0 0 8px}
+.sub{color:var(--quiet);margin:0 0 48px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:56px}
+.sum div{background:var(--paper);border-radius:14px;padding:20px 22px}
+.sum b{display:block;font:300 40px/1 inherit;font-family:inherit;margin-bottom:6px}
+.sum span{color:var(--quiet);font-size:14px}
+h2{font:300 24px/1.2 inherit;font-family:inherit;margin:56px 0 16px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:14px 16px;vertical-align:top;border-top:1px solid var(--line);font-size:14px}
+th{border-top:0;color:var(--quiet);font-weight:400;font-size:13px}
+td:first-child{width:36px;color:var(--quiet);font-variant-numeric:tabular-nums}
+.st{white-space:nowrap;font-size:13px}
+.open{color:var(--red)}.done{color:var(--green)}.part{color:#a8670b}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--line)}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.shots a{display:block;background:var(--paper);border-radius:14px;padding:10px;text-decoration:none;color:var(--quiet);font-size:13px}
+.shots img{width:100%;border-radius:8px;display:block;margin-bottom:6px}
+</style></head><body><main class="page">
+<h1>UI/UX audit</h1>
+<p class="sub">Moat 0.11.363, every screen in light and dark at 1440 px, plus all 11 popup states over CNN. It rechecks this morning's 20 findings and adds new ones.</p>
+
+<div class="sum">
+ <div><b>8</b><span>Fixed since the last audit</span></div>
+ <div><b>16</b><span>Still open</span></div>
+ <div><b>3</b><span>Partly fixed</span></div>
+</div>
+
+<h2>Still open, worst first</h2>
+<table>
+<tr><th>#</th><th>Where</th><th>Problem</th><th>Fix</th><th>State</th></tr>
+<tr><td>1</td><td>All settings</td><td>Still the old style: Protection / Backup and sync / About tabs, (i) icons, small grey group labels. It also repeats the "Protection" title that is now in the short Settings above it</td><td>Same titles and white panels as the new Settings, one long page, no tabs</td><td class="st open">Open</td></tr>
+<tr><td>2</td><td>Popup, Report panel</td><td>Old style: tile grid, blue Send report, checkboxes, underlined link, More options</td><td>Plain words like Settings, black button</td><td class="st open">Open</td></tr>
+<tr><td>3</td><td>Popup, counts and Site settings</td><td>Popup grows past one screen and scrolls</td><td>Your pick from the popup-size mockup (A in place, B own screen; I recommend B)</td><td class="st open">Waiting on you</td></tr>
+<tr><td>4</td><td>Popup, site off</td><td>Three actions at once: Reload page, Turn back on, Back on in 1 hour / 1 day</td><td>Reload only right after turning off; the timer as plain words under it</td><td class="st open">Open</td></tr>
+<tr><td>5</td><td>Popup, Moat off everywhere</td><td>Says "Moat is off here" when it is off everywhere</td><td>"Moat is off"</td><td class="st part">Button fixed, words open</td></tr>
+<tr><td>6</td><td>Popup, every state</td><td>Kai's bubble "If a site breaks, turn me off there" stays and touches the gear</td><td>Show once after install, then only on Something not right</td><td class="st open">Open</td></tr>
+<tr><td>7</td><td>Popup, check-in</td><td>Five controls for one question (Great, Okay, Not well, Not now, Don't ask again)</td><td>Three words and a quiet close</td><td class="st open">Open</td></tr>
+<tr><td>8</td><td>Exceptions page</td><td>Old card style (blue icon tile, bordered box). Still reachable from links</td><td>Fold into Settings › Turned off, or restyle</td><td class="st open">Open</td></tr>
+<tr><td>9</td><td>Block page</td><td>Sits high on the page, no logo, two-sentence explanation</td><td>Centre it, logo, one sentence</td><td class="st open">Open</td></tr>
+<tr><td>10</td><td>Warning page without details</td><td>Says "Blocked by organization policy" and shows the raw fallback "this page"</td><td>Default to the plain Moat reason</td><td class="st open">Open</td></tr>
+<tr><td>11</td><td>Report page</td><td>Left-aligned form, grey filled fields, two-sentence intro</td><td>Centre, white fields like the Settings panels, one sentence</td><td class="st open">Open</td></tr>
+<tr><td>12</td><td>Set-up, every step</td><td>The title jumps between steps (95 to 115 px, then 340 px from Pin on)</td><td>Fix the title's top line</td><td class="st open">Open</td></tr>
+<tr><td>13</td><td>Set-up, look</td><td>Two ways to pick: the word list, plus arrows and a pager under Kai</td><td>Use the new accessory pictures from Settings; drop arrows and pager</td><td class="st open">Open</td></tr>
+<tr><td>14</td><td>Set-up, name and done</td><td>The caption under Kai says "Plain, The original" even after naming; Done never shows the name</td><td>Caption is Kai's name</td><td class="st open">Open</td></tr>
+<tr><td>15</td><td>Set-up, pin onward</td><td>Kai drops its stand and jumps to a new place</td><td>Keep the stand, smaller, same place</td><td class="st open">Open</td></tr>
+<tr><td>16</td><td>Kai scenes</td><td>Butterflies and fireflies are 4 to 6 px specks that read as dust</td><td>1.5 times bigger, or only on big stands</td><td class="st open">Open</td></tr>
+<tr><td>17</td><td>All settings</td><td>Same switch twice ("Block ads" and "Block YouTube ads", "Hide cookie pop-ups" and "Reject cookie banners")</td><td>Each setting in one place (comes with #1)</td><td class="st open">Open</td></tr>
+<tr><td>18</td><td>Site page</td><td>Some sites still get a letter tile ("C" for CNN) when Chrome has no icon cached</td><td>Ask Chrome's favicon store first, letter only as the last fallback</td><td class="st part">Kind pages fixed</td></tr>
+<tr><td>19</td><td>Set-up, watch</td><td>Demo pop-up used to cover the story text</td><td>Now sits over the page side; recheck at 1280 px</td><td class="st part">Looks fixed</td></tr>
+</table>
+
+<h2>Fixed since the last audit</h2>
+<table>
+<tr><th>#</th><th>What</th><th>Version</th></tr>
+<tr><td>1</td><td>Settings in the approved v4 layout: Kai left, outfits as accessories, stands as pictures, titles beside white panels</td><td class="st done">0.11.362</td></tr>
+<tr><td>2</td><td>No Back pill on site and kind pages; the logo, browser Back or Escape returns Home</td><td class="st done">0.11.361</td></tr>
+<tr><td>3</td><td>Long site names (Mountainhardwear) shrink to fit instead of breaking mid-word</td><td class="st done">0.11.361</td></tr>
+<tr><td>4</td><td>Opening All settings no longer turns the new titles into small underlined labels</td><td class="st done">0.11.363</td></tr>
+<tr><td>5</td><td>Home kinds open their own page (no more deep links only)</td><td class="st done">0.11.360</td></tr>
+<tr><td>6</td><td>Old Trackers and Security pages with disagreeing numbers removed</td><td class="st done">0.11.360</td></tr>
+<tr><td>7</td><td>Moat off everywhere: Turn back on is a solid button</td><td class="st done">0.11.360</td></tr>
+<tr><td>8</td><td>Black outfits stay visible in dark Settings</td><td class="st done">0.11.362</td></tr>
+</table>
+
+<h2>Screens</h2>
+<div class="shots">
+ <a href="../../.cache/opt/ui-out/settings-light-1440.png"><img src="../../.cache/opt/ui-out/settings-light-1440.png" alt="">Settings, light</a>
+ <a href="../../.cache/opt/ui-out/settings-dark-1440.png"><img src="../../.cache/opt/ui-out/settings-dark-1440.png" alt="">Settings, dark</a>
+ <a href="../../.cache/opt/ui-out/site-mountainhardwear.com.png"><img src="../../.cache/opt/ui-out/site-mountainhardwear.com.png" alt="">Site page, long name</a>
+ <a href="../../.cache/opt/ui-out/sheet-popup.png"><img src="../../.cache/opt/ui-out/sheet-popup.png" alt="">All popup states</a>
+ <a href="../../.cache/opt/ui-out/sheet-pages.png"><img src="../../.cache/opt/ui-out/sheet-pages.png" alt="">Pages</a>
+ <a href="../../.cache/opt/ui-out/sheet-welcome.png"><img src="../../.cache/opt/ui-out/sheet-welcome.png" alt="">Set-up steps</a>
+</div>
+</main></body></html>
