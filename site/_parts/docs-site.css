@@ -14,7 +14,7 @@ footer.site { margin-top: 40px; }
 }
 /* doc.css reserves a scrollbar gutter; the site's other pages don't, so the nav would shift. */
 html { scrollbar-gutter: auto; }
-.nav .btn-blue { background: var(--blue); color: #fff; border: 0; box-shadow: none; }
-.nav .btn-blue:hover { background: var(--blue-deep); }
+.nav .btn-blue { background: #f5f5f7; color: #000; border: 0; box-shadow: none; }
+.nav .btn-blue:hover { background: #d2d2d7; }
 /* Pages without a contents list (What's New) sit in the middle. */
 .wrap:not(.has-toc) > main { margin-left: auto; margin-right: auto; }
