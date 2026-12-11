@@ -260,8 +260,8 @@
   .howto-pane h3 { font-size: clamp(26px, 2.6vw, 32px); }
   .howto-pane > p { margin-top: 12px; color: var(--soft); font-weight: 500; }
   .howto-pane ol { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 8px; }
-  .howto-pane li { counter-increment: st; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; font-size: 16px; padding: 9px 10px; margin-left: -10px; border-radius: 12px; color: var(--soft-2); transition: background .25s, color .25s; }
-  .howto-pane li::before { content: "0" counter(st); width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; transition: background .25s; }
+  .howto-pane li { counter-increment: st; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; font-size: 16px; padding: 9px 10px; margin-left: -10px; border-radius: 12px; color: var(--soft-2); transition: background .25s, color .25s; }
+  .howto-pane li::before { display: none; content: "0" counter(st); width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--ink); font-size: 12px; font-weight: 700; place-items: center; transition: background .25s; }
   .howto-pane li.on { background: rgba(255, 255, 255, .07); color: var(--ink); }
   .howto-pane li.on::before { background: #fff; color: #111; }
   .howto-pane li b, .howto-pane .tip b { font-weight: 600; color: var(--ink); }
@@ -583,11 +583,11 @@
       </div>
 
       <div class="howto-strip" role="tablist" aria-label="Tasks">
-        <button role="tab" id="how-t1" aria-controls="how-1" aria-selected="true"><span class="n">1</span>Fix a site that breaks</button>
-        <button role="tab" id="how-t2" aria-controls="how-2" aria-selected="false" tabindex="-1"><span class="n">2</span>Hide something</button>
-        <button role="tab" id="how-t3" aria-controls="how-3" aria-selected="false" tabindex="-1"><span class="n">3</span>Email links</button>
-        <button role="tab" id="how-t4" aria-controls="how-4" aria-selected="false" tabindex="-1"><span class="n">4</span>Choose what it blocks</button>
-        <button role="tab" id="how-t5" aria-controls="how-5" aria-selected="false" tabindex="-1"><span class="n">5</span>Report a problem</button>
+        <button role="tab" id="how-t1" aria-controls="how-1" aria-selected="true">Fix a site that breaks</button>
+        <button role="tab" id="how-t2" aria-controls="how-2" aria-selected="false" tabindex="-1">Hide something</button>
+        <button role="tab" id="how-t3" aria-controls="how-3" aria-selected="false" tabindex="-1">Email links</button>
+        <button role="tab" id="how-t4" aria-controls="how-4" aria-selected="false" tabindex="-1">Choose what it blocks</button>
+        <button role="tab" id="how-t5" aria-controls="how-5" aria-selected="false" tabindex="-1">Report a problem</button>
       </div>
 
     </div>
@@ -625,15 +625,15 @@
     </div>
     <div class="start">
       <div class="step" data-reveal>
-        <span class="n">Step 1</span><h3>Add it</h3><p>Free on the Chrome Web Store</p>
+        <h3>Add it</h3><p>Free on the Chrome Web Store</p>
         <div class="vis"><span class="store-pill"><img src="icons/logo.svg" width="44" height="44" alt=""><span><b>Moat</b><span>Ad blocker</span></span><i>Add to Chrome</i></span></div>
       </div>
       <div class="step" data-reveal style="--i:1">
-        <span class="n">Step 2</span><h3>Pin it</h3><p>Puzzle piece, then the pin</p>
+        <h3>Pin it</h3><p>Puzzle piece, then the pin</p>
         <div class="vis"><img class="toolbar" src="shots/v5/toolbar.webp" width="1491" height="76" alt="The Moat icon pinned next to the address bar, showing 27 blocked." loading="lazy"></div>
       </div>
       <div class="step" data-reveal style="--i:2">
-        <span class="n">Step 3</span><h3>Browse</h3><p>Moat works on every site</p>
+        <h3>Browse</h3><p>Moat works on every site</p>
         <div class="vis top"><img class="pop" src="shots/v6/pop-on.webp" width="312" height="432" alt="Moat's popup: Kai on its stand, 8 blocked." loading="lazy"></div>
       </div>
     </div>
