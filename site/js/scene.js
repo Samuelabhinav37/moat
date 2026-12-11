@@ -29,36 +29,37 @@
   // the next screen (data-s on .view items).
   var HOWTO = [
     { start: "1a", url: "wired.com/story/best-password-managers", steps: [
-      { li: 0, say: "Site acting up? Click my icon, up by the address bar.", go: [".tb-moat", .5, .55], then: "1b" },
-      { li: 1, say: "Flip the switch. Moat pauses on this site only.", go: ['img[data-s="1b"]', .79, .59], then: "1c" },
-      { li: 2, say: "The page reloads without Moat. Every other site stays protected.", reload: true, happy: true }
+      { li: 0, say: "Site acting up? Click my icon.", go: [".tb-moat", .5, .55], then: "1b" },
+      { li: 1, say: "Click Turn off. Only this site.", go: ['img[data-s="1b 2b"]', .5, .772], then: "1c" },
+      { li: 2, say: "The page reloads without me. Other sites stay safe.", reload: true, happy: true }
     ] },
     { start: "2a", url: "recipes.example/tomato-soup", steps: [
-      { li: 0, say: "See that app banner? Click my icon first.", go: [".tb-moat", .5, .55], then: "2b" },
-      { li: 0, say: "Now pick Hide something on this page.", go: ['img[data-s="2b"]', .46, .85], then: "2c" },
-      { li: 1, say: "Point at the banner and click it.", go: ['img[data-s="2c"]', .5, .3], then: "2d" },
+      { li: 0, say: "See that banner? Click my icon.", go: [".tb-moat", .5, .55], then: "2b" },
+      { li: 0, say: "Then Something not right?", go: ['img[data-s="1b 2b"]', .5, .907], then: "2m" },
+      { li: 1, say: "Pick Hide something.", go: ['img[data-s="2m 5m"]', .47, .858], then: "2c" },
+      { li: 1, say: "Click the banner.", go: ['img[data-s="2c"]', .5, .3], then: "2d" },
       { li: 2, say: "Choose Hide on recipes.example.", go: ['img[data-s="2d"]', .234, .525], then: "2e" },
-      { li: 2, say: "Gone. It stays gone next time too.", happy: true }
+      { li: 2, say: "Gone for good.", happy: true }
     ] },
     { start: "3a", url: "mail.example/inbox", steps: [
-      { li: 0, say: "Here's a normal email. Click its link.", go: [".mail-btn", .5, .5], then: "3b", url: "www.awin1.com/cread.php?awinmid=1&ued=https%3A%2F%2Fexample.com" },
-      { li: 1, say: "That link went through a tracker first, so I stopped it." },
-      { li: 2, say: "Click Go to example.com to skip the tracker.", go: ['img[data-s="3b"]', .363, .434], then: "3c", url: "example.com/landing" },
-      { li: 2, say: "And you land where the email meant to send you.", happy: true }
+      { li: 0, say: "A normal email. Click its link.", go: [".mail-btn", .5, .5], then: "3b", url: "www.awin1.com/cread.php?awinmid=1&ued=https%3A%2F%2Fexample.com" },
+      { li: 1, say: "That link went through a tracker, so I stopped it." },
+      { li: 2, say: "Click Go to example.com.", go: ['img[data-s="3b"]', .39, .578], then: "3c", url: "example.com/landing" },
+      { li: 2, say: "And you land where the email meant.", happy: true }
     ] },
     { start: "1a", url: "wired.com/story/best-password-managers", steps: [
-      { li: 0, say: "My settings are one click away. Open my icon.", go: [".tb-moat", .5, .55], then: "1b" },
-      { li: 0, say: "Then Settings, at the top.", go: ['img[data-s="1b"]', .83, .063], then: "4a", url: "Moat › Settings › Protection" },
-      { li: 1, say: "Protection is where your level lives. Balanced is the default." },
-      { li: 2, say: "Want more privacy? Pick Strict.", go: ['img[data-s="4a"]', .72, .44], then: "4b" },
-      { li: 2, say: "Strict blocks more. If a site breaks, Light blocks less.", happy: true }
+      { li: 0, say: "Open my icon.", go: [".tb-moat", .5, .55], then: "1b" },
+      { li: 0, say: "Then the gear, top right.", go: ['img[data-s="1b 2b"]', .872, .083], then: "4a", url: "Moat › Settings" },
+      { li: 1, say: "Protection has a switch for each job." },
+      { li: 2, say: "Turn off what you don't want.", go: ['img[data-s="4a"]', .927, .405], then: "4b" },
+      { li: 2, say: "Saved. Turn it back on any time.", happy: true }
     ] },
     { start: "1a", url: "wired.com/story/best-password-managers", steps: [
       { li: 0, say: "Spotted a problem? Open my icon.", go: [".tb-moat", .5, .55], then: "1b" },
-      { li: 0, say: "Pick Report a problem.", go: ['img[data-s="1b"]', .5, .923], then: "5a", url: "Moat › Report a problem" },
-      { li: 1, say: "Say what's wrong.", go: ['img[data-s="5a"]', .115, .255], then: "5b" },
-      { li: 2, say: "Open What will be sent. You see all of it first.", go: ['img[data-s="5b"]', .2, .814], then: "5c" },
-      { li: 2, say: "Then send it. No account needed.", go: ['img[data-s="5c"]', .17, .931], happy: true }
+      { li: 0, say: "Then Something not right?", go: ['img[data-s="1b 2b"]', .5, .907], then: "5m" },
+      { li: 1, say: "Pick Report a problem.", go: ['img[data-s="2m 5m"]', .47, .948], then: "5a", url: "Moat › Report a problem" },
+      { li: 2, say: "Say what's wrong.", go: ['img[data-s="5a"]', .47, .365], then: "5b" },
+      { li: 2, say: "Then send it. No account needed.", happy: true }
     ] }
   ];
   var stageEl = document.getElementById("howstage");

@@ -202,7 +202,8 @@
   .tabs-demo .pg { margin-top: 10px; height: 270px; border-radius: 8px 8px 0 0; background: #fbf7f1; padding: 22px 24px; font-family: Georgia, serif; color: #2b211b; }
   .tabs-demo .pg h5 { margin: 0 0 8px; font-size: 22px; }
   .tabs-demo .pg p { margin: 0; font: 13.5px/1.6 system-ui, sans-serif; color: #6b5d52; }
-  .tabs-demo .pg .ph { margin-top: 16px; height: 120px; border-radius: 10px; background: radial-gradient(60% 80% at 50% 60%, #c8442a, #6e2316); }
+  .tabs-demo .pg .ph { margin-top: 16px; height: 120px; border-radius: 10px; background: linear-gradient(#e4e4e6, #f7f7f8) center / auto no-repeat; display: grid; place-items: center; }
+  .tabs-demo .pg .ph img { height: 92px; width: auto; }
 
   /* get started */
   .start { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -269,21 +270,20 @@
   .tb-url { flex: 1; height: 28px; border-radius: 14px; background: #202124; color: #e8eaed; font: 13px system-ui, sans-serif; display: flex; align-items: center; padding: 0 14px; white-space: nowrap; overflow: hidden; }
   .tb-moat { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; background: #4a4b4f; color: #fff; transition: background .2s; }
   .tb-moat svg { width: 19px; height: 19px; }
-  .howstage[data-show$="b"] .tb-moat { background: #5f6a85; }
+  .howstage:is([data-show$="b"], [data-show$="m"]) .tb-moat { background: #5f6a85; }
   .view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #fbf8f3; transition: opacity .2s; }
   .view > * { position: absolute; opacity: 0; transition: opacity .3s ease; }
   .view .scr { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
   .view img.scr[data-s~="1a"] { object-position: left top; }
   .view img.zoom { inset: auto; left: -35%; top: -12.7%; width: 170%; height: 170%; }
-  .view .popimg { top: 6px; right: 10px; width: 31%; max-width: 250px; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px #37343b, 0 24px 48px -12px rgba(0, 0, 0, .6); transform: translateY(-6px) scale(.98); transform-origin: top right; transition: opacity .25s, transform .3s cubic-bezier(.2, .7, .2, 1); }
+  .view .popimg { top: 6px; right: 10px; width: 31%; max-width: 250px; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 24px 48px -12px rgba(0, 0, 0, .6); transform: translateY(-6px) scale(.98); transform-origin: top right; transition: opacity .25s, transform .3s cubic-bezier(.2, .7, .2, 1); }
   .view .on { opacity: 1; }
   .view .popimg.on { transform: none; }
-  .view .panel { background: #141317; display: flex; align-items: center; justify-content: center; padding: 4%; }
+  .view .panel { background: #e9ece9; display: flex; align-items: center; justify-content: center; padding: 4%; }
   .view .panel img { position: absolute; width: 92%; height: auto; opacity: 0; transition: opacity .25s; }
   .view .panel img.on { opacity: 1; }
   .view .report { align-items: flex-start; padding-top: 0; }
-  .view .report img { width: 54%; top: 0; }
-  .view .report img[data-s="5c"] { top: auto; bottom: 0; }
+  .view .report img { width: auto; height: 96%; top: 2%; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
   .view .mail { background: #eef0f4; display: grid; place-items: center; }
   .mail-card { width: 62%; background: #fff; border-radius: 12px; padding: 6% 7%; color: #1f2328; font: 15px/1.5 system-ui, sans-serif; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .25); }
   .mail-from { margin: 0 0 14px; font-weight: 600; } .mail-from span { color: #6b7280; font-weight: 400; margin-left: 6px; }
@@ -447,8 +447,8 @@
       <div class="laptop">
         <div class="lid">
           <div class="screen compare" id="compare2">
-            <img src="shots/v4/dailypost-after.webp" srcset="shots/v4/dailypost-after-1200.webp 1200w, shots/v4/dailypost-after.webp 2400w" sizes="(max-width: 1000px) 92vw, 900px" width="2400" height="1500" alt="The Daily Post with Moat: the article starts right under the menu, with no ads.">
-            <div class="before-wrap"><img class="before-img" src="shots/v4/dailypost-before.webp" srcset="shots/v4/dailypost-before-1200.webp 1200w, shots/v4/dailypost-before.webp 2400w" sizes="(max-width: 1000px) 92vw, 900px" width="2400" height="1500" alt="The same page without Moat: a large mattress ad above the article, a travel ad beside it and a bank ad pinned to the bottom."></div>
+            <img src="shots/v6/byte-clean.webp" srcset="shots/v6/byte-clean-1200.webp 1200w, shots/v6/byte-clean.webp 2400w" sizes="(max-width: 1000px) 92vw, 900px" width="2400" height="1499" alt="The Daily Byte with Moat: just the stories.">
+            <div class="before-wrap"><img class="before-img" src="shots/v6/byte-ads.webp" srcset="shots/v6/byte-ads-1200.webp 1200w, shots/v6/byte-ads.webp 2400w" sizes="(max-width: 1000px) 92vw, 900px" width="2400" height="1499" alt="The same page without Moat: a prize banner, a fake ad and a pop-up over the stories."></div>
             <span class="lbl l">Without Moat</span><span class="lbl r">With Moat</span>
             <div class="handle" aria-hidden="true"><div class="knob"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <input class="range" type="range" min="0" max="100" value="100" aria-label="Slide to switch Moat on and watch the cookies go" aria-valuetext="Without Moat">
@@ -459,7 +459,7 @@
       <div class="kai float" data-kai style="--d:-2s" aria-hidden="true"><img src="characters/kai-face.webp" width="438" height="525" alt=""></div>
       <p class="scene-hint" id="scene-hint" aria-hidden="true">Slide to switch Moat on</p>
     </div>
-    <p class="cap">Drag to compare. The Daily Post is a demo site. The blocking is real Moat.</p>
+    <p class="cap">Drag to compare. The Daily Byte is a demo page.</p>
   </section>
 
   <!-- ============ TRACKERS ============ -->
@@ -472,17 +472,17 @@
         <span class="stamp">Blocked</span>
         <div class="pose"><img class="char float" src="characters/crumb.webp" width="712" height="720" alt=""></div>
         <p class="name">Crumb</p>
-        <p class="what">The tracker. It follows you from site to site and writes down what you do.</p>
+        <p class="what">Follows you from site to site.</p>
       </div>
       <div class="proof">
         <div class="report" id="report">
-          <div class="top"><span class="shield">7</span><span class="who2"><b>dailypost.example</b><span>4 ads and 3 trackers blocked. Some of them:</span></span></div>
+          <div class="top"><span class="shield">5</span><span class="who2"><b>The Daily Byte</b><span>5 trackers blocked</span></span></div>
           <ul>
-            <li>securepubads.g.doubleclick.net <i>Blocked</i></li>
-            <li>static.criteo.net <i>Blocked</i></li>
-            <li>connect.facebook.net <i>Blocked</i></li>
-            <li>c.amazon-adsystem.com <i>Blocked</i></li>
-            <li>www.googletagmanager.com <i>Blocked</i></li>
+            <li>Google Ads <i>Blocked</i></li>
+            <li>Criteo <i>Blocked</i></li>
+            <li>Facebook <i>Blocked</i></li>
+            <li>Amazon Ads <i>Blocked</i></li>
+            <li>Google Tag Manager <i>Blocked</i></li>
           </ul>
         </div>
       </div>
@@ -499,7 +499,7 @@
         <span class="stamp">Answered</span>
         <div class="pose"><img class="char float" src="characters/nag.webp" width="612" height="720" alt=""></div>
         <p class="name">Nag</p>
-        <p class="what">The cookie banner. It asks you to accept everything, on every site.</p>
+        <p class="what">Asks you to accept everything, on every site.</p>
       </div>
       <div class="proof">
         <div class="steps-film" id="steps-film" aria-label="Moat answering a cookie banner on Simmer, a demo site: it opens the settings, switches off performance, functional and targeting cookies, saves, and the banner closes." role="img">
@@ -510,7 +510,7 @@
           <img src="shots/v5/step-4.webp" width="1040" height="600" alt="" loading="lazy">
           <img src="shots/v5/step-5.webp" width="1040" height="600" alt="" loading="lazy">
         </div>
-        <div class="steps-cap" aria-hidden="true"><span>Banner found</span><span>Settings opened</span><span>Optional cookies off</span><span>Saved and closed</span></div>
+        <div class="steps-cap" aria-hidden="true"><span>Found</span><span>Opened</span><span>Extras off</span><span>Closed</span></div>
       </div>
     </div>
   </section>
@@ -525,12 +525,12 @@
         <span class="stamp">Closed</span>
         <div class="pose"><img class="char float" src="characters/popsy.webp" width="490" height="720" alt=""></div>
         <p class="name">Popsy</p>
-        <p class="what">The hijacked pop-up. It sneaks a new tab open when you click.</p>
+        <p class="what">Opens a new tab when you click.</p>
       </div>
       <div class="proof">
         <div class="tabs-demo" id="tabs-demo" aria-hidden="true">
-          <div class="strip"><span class="t on"><i></i>Slow-roast tomato soup</span><span class="t bad"><i></i>you-won-a-prize.example</span></div>
-          <div class="page"><div class="omni">simmer.example/tomato-soup</div><div class="pg"><h5>Slow-roast tomato soup</h5><p>Roast the tomatoes cut side up with the garlic until the edges catch.</p><div class="ph"></div></div></div>
+          <div class="strip"><span class="t on"><i></i>The Daily Byte</span><span class="t bad"><i></i>single-robots.example</span></div>
+          <div class="page"><div class="omni">dailybyte.news</div><div class="pg"><h5>Local robot blocks its millionth ad</h5><p>Kai declined a medal. "I'd rather have a quiet page," it said.</p><div class="ph"><img src="characters/kai-face.webp" width="438" height="525" alt="" loading="lazy"></div></div></div>
         </div>
       </div>
     </div>
@@ -543,7 +543,7 @@
   <section id="how" class="wrap">
     <div class="head">
       <h2 data-reveal>How to use Moat.</h2>
-      <p data-reveal style="--i:1">Moat works on its own. When a site breaks or an ad gets through, here's what to do.</p>
+      <p data-reveal style="--i:1">Moat works on its own. For the rare moment it doesn't, here's what to do.</p>
     </div>
     <div class="guide" data-reveal>
       <div class="peek float" data-kai id="kai" aria-hidden="true"><img src="characters/kai-face.webp" width="438" height="525" alt=""></div>
@@ -555,53 +555,53 @@
 
           <div class="howto-pane" id="how-1" role="tabpanel" aria-labelledby="how-t1">
             <h3>Fix a site that breaks</h3>
-            <p>Now and then a site won't load right with ads blocked. You can pause Moat on just that site.</p>
+            <p>Page acting up? Turn Moat off for just that site.</p>
             <ol>
-              <li><span>Click the <b>Moat icon</b> next to the address bar.</span></li>
-              <li><span>Turn off the <b>switch</b> next to the site's name.</span></li>
+              <li><span>Click the <b>Moat icon</b>.</span></li>
+              <li><span>Click <b>Turn off</b>.</span></li>
               <li><span>The page reloads without Moat.</span></li>
             </ol>
-            <p class="tip">Every other site stays protected. Turn the switch back on whenever you like.</p>
+            <p class="tip">Every other site stays protected.</p>
           </div>
           <div class="howto-pane" id="how-2" role="tabpanel" aria-labelledby="how-t2" hidden>
-            <h3>Hide anything the lists miss</h3>
-            <p>A banner or box the filter lists don't catch? Point at it and it's gone, every time you visit.</p>
+            <h3>Hide something</h3>
+            <p>A box the lists missed? Hide it for good.</p>
             <ol>
-              <li><span>Click the <b>Moat icon</b>, then <b>Hide something on this page</b>.</span></li>
-              <li><span>Point at the thing you want gone and click it.</span></li>
+              <li><span>Click the <b>Moat icon</b>, then <b>Something not right?</b></span></li>
+              <li><span>Click <b>Hide something</b>, then the box.</span></li>
               <li><span>Click <b>Hide on</b> the site's name.</span></li>
             </ol>
-            <p class="tip">Got too little or too much? Use <b>Select more</b> or <b>Select less</b>. You can bring anything back in Settings.</p>
+            <p class="tip">Bring it back any time in Settings.</p>
           </div>
           <div class="howto-pane" id="how-3" role="tabpanel" aria-labelledby="how-t3" hidden>
-            <h3>Get past tracked email links</h3>
-            <p>Many emails send their links through a tracker first. Moat stops the tracker and shows you where the link was going.</p>
+            <h3>Email links</h3>
+            <p>Many email links pass through a tracker first. Moat stops it.</p>
             <ol>
-              <li><span>Click the link in your email as usual.</span></li>
-              <li><span>Moat stops the tracker page.</span></li>
-              <li><span>Click <b>Go to</b> the site's name to skip it.</span></li>
+              <li><span>Click the link as usual.</span></li>
+              <li><span>Moat stops the tracker.</span></li>
+              <li><span>Click <b>Go to</b> the site's name.</span></li>
             </ol>
-            <p class="tip"><b>Open anyway</b> loads the page once. A site on a scam or phishing list gets a stronger warning instead.</p>
+            <p class="tip"><b>Open anyway</b> loads the page once.</p>
           </div>
           <div class="howto-pane" id="how-4" role="tabpanel" aria-labelledby="how-t4" hidden>
-            <h3>Choose how much Moat blocks</h3>
-            <p>Balanced suits most people. Go Strict for more privacy, or Light if sites keep breaking.</p>
+            <h3>Choose what Moat blocks</h3>
+            <p>Everything starts on. Turn off what you don't want.</p>
             <ol>
-              <li><span>Click the <b>Moat icon</b>, then <b>Settings</b>.</span></li>
-              <li><span>Open <b>Protection</b>.</span></li>
-              <li><span>Pick <b>Light</b>, <b>Balanced</b> or <b>Strict</b>.</span></li>
+              <li><span>Click the <b>Moat icon</b>, then the gear.</span></li>
+              <li><span>Find <b>Protection</b>.</span></li>
+              <li><span>Flip a switch.</span></li>
             </ol>
-            <p class="tip">Extras like blocking cross-site cookies sit just below. Each one has its own switch.</p>
+            <p class="tip">More choices sit in <b>All settings</b>.</p>
           </div>
           <div class="howto-pane" id="how-5" role="tabpanel" aria-labelledby="how-t5" hidden>
-            <h3>Tell us when something's off</h3>
-            <p>An ad got through, or a page broke? Send a report to Moat's developer in a few clicks.</p>
+            <h3>Report a problem</h3>
+            <p>An ad got through, or a page broke? Tell us.</p>
             <ol>
-              <li><span>Click the <b>Moat icon</b>, then <b>Report a problem</b>.</span></li>
-              <li><span>Pick what's wrong.</span></li>
-              <li><span>Check <b>What will be sent</b>, then click <b>Send report</b>.</span></li>
+              <li><span>Click the <b>Moat icon</b>, then <b>Something not right?</b></span></li>
+              <li><span>Click <b>Report a problem</b>.</span></li>
+              <li><span>Pick what's wrong and send.</span></li>
             </ol>
-            <p class="tip">You see exactly what gets sent before you send it. No account needed.</p>
+            <p class="tip">No account needed.</p>
           </div>
           <button class="btn btn-line next" type="button" id="how-next">Next</button>
         </div>
@@ -613,13 +613,13 @@
             <span class="tb-moat"><svg viewBox="0 0 32 32"><line x1="24" y1="8" x2="16" y2="16" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="currentColor"/><circle cx="16" cy="16" r="2.8" fill="currentColor" fill-opacity=".85"/><circle cx="9" cy="25" r="2.2" fill="currentColor" fill-opacity=".7"/><circle cx="5.5" cy="11" r="2" fill="currentColor" fill-opacity=".62"/></svg></span>
           </div>
           <div class="view">
-            <!-- 1: pause -->
-            <img class="scr" data-s="1a 1b 1c" src="shots/hero-after-1200.webp" width="1200" height="675" alt="" loading="lazy">
-            <img class="popimg" data-s="1b" src="shots/pop-on.png" width="260" height="507" alt="" loading="lazy">
-            <img class="popimg" data-s="1c" src="shots/pop-paused.png" width="260" height="349" alt="" loading="lazy">
+            <!-- 1: pause (the popup shots are shared by tasks 1, 2, 4 and 5) -->
+            <img class="scr" data-s="1a 1b 1c 5m" src="shots/hero-after-1200.webp" width="1200" height="675" alt="" loading="lazy">
+            <img class="popimg" data-s="1b 2b" src="shots/v6/pop-on.webp" width="312" height="432" alt="" loading="lazy">
+            <img class="popimg" data-s="2m 5m" src="shots/v6/pop-menu.webp" width="332" height="510" alt="" loading="lazy">
+            <img class="popimg" data-s="1c" src="shots/v6/pop-off.webp" width="312" height="484" alt="" loading="lazy">
             <!-- 2: hide -->
-            <img class="scr" data-s="2a 2b" src="shots/how/recipe.webp" width="1440" height="900" alt="" loading="lazy">
-            <img class="popimg" data-s="2b" src="shots/how/pop-recipe.webp" width="280" height="539" alt="" loading="lazy">
+            <img class="scr" data-s="2a 2b 2m" src="shots/how/recipe.webp" width="1440" height="900" alt="" loading="lazy">
             <img class="scr" data-s="2c" src="shots/how/pick-hover.webp" width="1440" height="900" alt="" loading="lazy">
             <img class="scr" data-s="2d" src="shots/how/pick-panel.webp" width="1440" height="900" alt="" loading="lazy">
             <img class="scr" data-s="2e" src="shots/how/pick-done.webp" width="1440" height="900" alt="" loading="lazy">
@@ -632,12 +632,12 @@
                 <span class="mail-btn">Track your package</span>
               </div>
             </div>
-            <img class="scr zoom" data-s="3b" src="shots/how/blocked.webp" width="1440" height="900" alt="" loading="lazy">
+            <img class="scr" data-s="3b" src="shots/v6/stopped.webp" width="1440" height="900" alt="" loading="lazy">
             <div class="scr landing" data-s="3c"><div><h4>Example Domain</h4><p>The page the email link was taking you to, without the tracker in between.</p></div></div>
             <!-- 4: level -->
-            <div class="scr panel" data-s="4a 4b"><img data-s="4a" src="shots/how/level-balanced.webp" width="1086" height="332" alt="" loading="lazy"><img data-s="4b" src="shots/how/level-strict.webp" width="1086" height="332" alt="" loading="lazy"></div>
+            <div class="scr panel" data-s="4a 4b"><img data-s="4a" src="shots/v6/set-4a.webp" width="1856" height="524" alt="" loading="lazy"><img data-s="4b" src="shots/v6/set-4b.webp" width="1856" height="524" alt="" loading="lazy"></div>
             <!-- 5: report -->
-            <div class="scr panel report" data-s="5a 5b 5c"><img data-s="5a" src="shots/how/report-0.webp" width="608" height="796" alt="" loading="lazy"><img data-s="5b" src="shots/how/report-1.webp" width="608" height="796" alt="" loading="lazy"><img data-s="5c" src="shots/how/report-2.webp" width="608" height="1000" alt="" loading="lazy"></div>
+            <div class="scr panel report" data-s="5a 5b"><img data-s="5a" src="shots/v6/pop-report.webp" width="332" height="510" alt="" loading="lazy"><img data-s="5b" src="shots/v6/pop-report-ads.webp" width="332" height="510" alt="" loading="lazy"></div>
           </div>
           <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 3 6.6 3.1-1.4-3-6.5h6.4Z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
           <span class="ripple" id="ripple"></span>
@@ -646,9 +646,9 @@
 
       <div class="howto-strip" role="tablist" aria-label="Tasks">
         <button role="tab" id="how-t1" aria-controls="how-1" aria-selected="true"><span class="n">1</span>Fix a site that breaks</button>
-        <button role="tab" id="how-t2" aria-controls="how-2" aria-selected="false" tabindex="-1"><span class="n">2</span>Hide what the lists miss</button>
-        <button role="tab" id="how-t3" aria-controls="how-3" aria-selected="false" tabindex="-1"><span class="n">3</span>Tracked email links</button>
-        <button role="tab" id="how-t4" aria-controls="how-4" aria-selected="false" tabindex="-1"><span class="n">4</span>Choose how much it blocks</button>
+        <button role="tab" id="how-t2" aria-controls="how-2" aria-selected="false" tabindex="-1"><span class="n">2</span>Hide something</button>
+        <button role="tab" id="how-t3" aria-controls="how-3" aria-selected="false" tabindex="-1"><span class="n">3</span>Email links</button>
+        <button role="tab" id="how-t4" aria-controls="how-4" aria-selected="false" tabindex="-1"><span class="n">4</span>Choose what it blocks</button>
         <button role="tab" id="how-t5" aria-controls="how-5" aria-selected="false" tabindex="-1"><span class="n">5</span>Report a problem</button>
       </div>
 
@@ -696,7 +696,7 @@
       </div>
       <div class="step" data-reveal style="--i:2">
         <span class="n">Step 3</span><h3>Browse like normal.</h3><p>Moat works on every site from the start. Open it any time to see what it blocked.</p>
-        <div class="vis top"><img class="pop" src="shots/v4/dailypost-popup.webp" width="560" height="1086" alt="Moat's popup on The Daily Post: 7 blocked, 4 ads and 3 trackers." loading="lazy"></div>
+        <div class="vis top"><img class="pop" src="shots/v6/pop-on.webp" width="312" height="432" alt="Moat's popup: Kai on its stand, 8 blocked." loading="lazy"></div>
       </div>
     </div>
   </section>
