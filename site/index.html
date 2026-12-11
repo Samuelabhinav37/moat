@@ -156,11 +156,6 @@
   .cap { margin-top: 24px; text-align: center; font-size: 14px; color: var(--soft); }
 
   /* feature tiles: the cookie on the left, Moat's real answer on the right */
-  .stops { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .stop { border-radius: 30px; background: var(--tile); padding: 48px 24px 32px; display: grid; justify-items: center; gap: 20px; }
-  .stop .char { height: 220px; width: auto; }
-  .stop p { margin: 0; font-size: 21px; font-weight: 600; }
-  @media (max-width: 760px) { .stops { grid-template-columns: 1fr; gap: 14px; } .stop { grid-template-columns: 96px 1fr; justify-items: start; align-items: center; padding: 18px 24px; } .stop .char { height: 96px; justify-self: center; } }
   .feature { margin-top: 64px; border-radius: 30px; background: var(--tile); overflow: hidden; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 540px; }
   .feature.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .feature.flip .who { order: 2; }
@@ -464,16 +459,7 @@
   </section>
 
   <!-- ============ WHAT IT STOPS ============ -->
-  <section id="stops" class="wrap">
-    <div class="head">
-      <h2 data-reveal>Kept out</h2>
-    </div>
-    <div class="stops">
-      <div class="stop" data-reveal style="--i:0"><img class="char float" src="characters/crumb.webp" width="712" height="720" alt=""><p>Trackers</p></div>
-      <div class="stop" data-reveal style="--i:1"><img class="char float" src="characters/nag.webp" width="612" height="720" alt="" style="--d:-1.5s"><p>Cookie banners</p></div>
-      <div class="stop" data-reveal style="--i:2"><img class="char float" src="characters/popsy.webp" width="490" height="720" alt="" style="--d:-3s"><p>Surprise tabs</p></div>
-    </div>
-  </section>
+  
 
   <!-- ============ HOW TO USE IT ============ -->
   <!-- Kai talks through each task while a cursor clicks through real Moat
