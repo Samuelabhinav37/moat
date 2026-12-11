@@ -5547,5 +5547,80 @@
         "example": "Google"
       }
     }
+  },
+  "diagnosticsChecked": {
+    "message": "Checked just now"
+  },
+  "diagnosticsCheckAgain": {
+    "message": "Check again"
+  },
+  "diagnosticsOnPage": {
+    "message": "On this page"
+  },
+  "diagnosticsWrong": {
+    "message": "Something wrong?"
+  },
+  "diagnosticsReport": {
+    "message": "Report a problem"
+  },
+  "diagnosticsCopy": {
+    "message": "Copy details for a bug report"
+  },
+  "diagnosticsCopyNote": {
+    "message": "Version and what ran. No page address"
+  },
+  "diagnosticsCopyButton": {
+    "message": "Copy"
+  },
+  "diagnosticsCopied": {
+    "message": "Copied"
+  },
+  "diagnosticsDidGrayscale": {
+    "message": "Dimmed YouTube ads"
+  },
+  "diagnosticsDidFeed": {
+    "message": "Hid sponsored posts"
+  },
+  "diagnosticsDidConsent": {
+    "message": "Said no to the cookie banner"
+  },
+  "diagnosticsDidSearchSlop": {
+    "message": "Hid low-quality search results"
+  },
+  "diagnosticsDidLeakedPassword": {
+    "message": "Checked a password for leaks"
+  },
+  "diagnosticsDidFingerprint": {
+    "message": "Stopped the site recognizing your device"
+  },
+  "diagnosticsDidCname": {
+    "message": "Caught hidden trackers"
+  },
+  "diagnosticsDidBlockNone": {
+    "message": "Nothing blocked yet"
+  },
+  "diagnosticsHasntRun": {
+    "message": "Hasn't run"
+  },
+  "diagnosticsTitleNoSite": {
+    "message": "Open a website, then come back and check again"
+  },
+  "diagnosticsDidBlock": {
+    "message": "Blocked $COUNT$ ads and trackers",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "diagnosticsTitleWorking": {
+    "message": "Moat is working on $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
   }
 }

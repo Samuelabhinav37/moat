@@ -5235,5 +5235,80 @@
         "example": "Google"
       }
     }
+  },
+  "diagnosticsChecked": {
+    "message": "Vérifié à l'instant"
+  },
+  "diagnosticsCheckAgain": {
+    "message": "Vérifier à nouveau"
+  },
+  "diagnosticsOnPage": {
+    "message": "Sur cette page"
+  },
+  "diagnosticsWrong": {
+    "message": "Un problème ?"
+  },
+  "diagnosticsReport": {
+    "message": "Signaler un problème"
+  },
+  "diagnosticsCopy": {
+    "message": "Copier les détails pour un rapport de bug"
+  },
+  "diagnosticsCopyNote": {
+    "message": "Version et ce qui a tourné. Pas d'adresse de page"
+  },
+  "diagnosticsCopyButton": {
+    "message": "Copier"
+  },
+  "diagnosticsCopied": {
+    "message": "Copié"
+  },
+  "diagnosticsDidGrayscale": {
+    "message": "Publicités YouTube atténuées"
+  },
+  "diagnosticsDidFeed": {
+    "message": "Publications sponsorisées masquées"
+  },
+  "diagnosticsDidConsent": {
+    "message": "Bannière de cookies refusée"
+  },
+  "diagnosticsDidSearchSlop": {
+    "message": "Résultats de recherche médiocres masqués"
+  },
+  "diagnosticsDidLeakedPassword": {
+    "message": "Mot de passe vérifié contre les fuites"
+  },
+  "diagnosticsDidFingerprint": {
+    "message": "A empêché le site de reconnaître votre appareil"
+  },
+  "diagnosticsDidCname": {
+    "message": "Traqueurs cachés détectés"
+  },
+  "diagnosticsDidBlockNone": {
+    "message": "Rien de bloqué pour l'instant"
+  },
+  "diagnosticsHasntRun": {
+    "message": "Pas exécuté"
+  },
+  "diagnosticsTitleNoSite": {
+    "message": "Ouvrez un site, puis revenez vérifier"
+  },
+  "diagnosticsDidBlock": {
+    "message": "$COUNT$ publicités et traqueurs bloqués",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "diagnosticsTitleWorking": {
+    "message": "Moat fonctionne sur $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
   }
 }

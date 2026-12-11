@@ -524,20 +524,6 @@ main.wrap > .head { display: none; }
 .id-report .moat-header { padding-top: 28px; margin-bottom: 24px; }
 
 /* ------------------------------------------------ Diagnostics, blocked, warning */
-.id-logger .page-head { display: flex !important; align-items: center; gap: 16px; }
-.id-logger .page-title { font: 300 48px/1.05 var(--id-sans) !important; letter-spacing: -.035em; }
-.id-logger .page-host { color: var(--id-quiet); }
-.id-logger #diag-refresh { margin-left: auto; min-height: 40px; padding: 0 20px; border-radius: 99px; font-weight: 400; background: var(--id-ink); border-color: var(--id-ink); color: var(--id-on-ink); }
-.id-logger .page-desc { color: var(--id-quiet); }
-.id-logger h2, .id-logger h3, .id-logger table.matches th, .id-logger [class*="label"] { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500; }
-.id-logger summary { color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
-.id-logger .moat-brand span { font-family: var(--id-sans); font-weight: 600; }
-.id-logger .logger-head { padding-top: 28px; }
-.id-blocked .mark, .id-blocked .by { display: none; }
-.id-warning #hostname { display: block; padding: 0; border: 0; background: none; font: 400 17px/1.4 var(--id-sans); color: var(--id-quiet); }
-.id-warning .badge { color: var(--id-quiet); font-weight: 400; }
-.id-logger * { text-transform: none !important; }
-.id-logger summary, .id-logger summary * { font-weight: 400 !important; }
 
 /* ------------------------------------------- popup: own screens (audit v2)
    Counts, Site settings and Report open as their own screen with a back
@@ -717,6 +703,11 @@ body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px
 @keyframes id-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
 @media (max-width: 640px) { .toast { left: 50%; right: auto; bottom: 16px; max-width: calc(100% - 32px); } }
 
+.id-blocked .mark, .id-blocked .by { display: none; }
+.id-warning #hostname { display: block; padding: 0; border: 0; background: none; font: 400 17px/1.4 var(--id-sans); color: var(--id-quiet); }
+.id-warning .badge { color: var(--id-quiet); font-weight: 400; }
+
+.gm-row[hidden], .gm-sec[hidden] { display: none; }
 /* Standalone pages (Licenses, Diagnostics): Settings layout, mockup docs/mockups/old-pages */
 .gm-top { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 32px; }
 .gm-brand { display: flex; align-items: center; gap: 10px; color: var(--id-ink); font: 400 18px/1 var(--id-sans); text-decoration: none; }
@@ -760,3 +751,15 @@ a.gm-row:focus-visible { outline: 2px solid var(--id-ink); outline-offset: 2px; 
 :root.id-more #a-backup .ab-btn.primary { background: var(--id-ink); color: var(--id-on-ink); }
 :root.id-more #a-backup .bk-import > summary svg { display: none; }
 :root.id-more #a-backup .bk-import > summary::after { width: auto; height: auto; background: none; -webkit-mask: none; mask: none; color: var(--id-quiet); font-size: 13px; }
+
+/* Diagnostics (logger.html) */
+body.id-logger .diag-title { margin-bottom: 14px; }
+body.id-logger .diag-checked { display: flex; align-items: center; gap: 12px; margin: 0 0 56px; color: var(--id-quiet); font-size: 14px; }
+body.id-logger .diag-dev-panel { padding-bottom: 14px; overflow-x: auto; }
+body.id-logger .diag-dev-panel input[type="checkbox"] { accent-color: var(--id-ink); }
+body.id-logger .matches { width: 100%; border-collapse: collapse; color: var(--id-ink); font: 400 12px/1.4 var(--id-sans); }
+body.id-logger .matches th { padding: 10px 8px 8px 0; color: var(--id-quiet); font-weight: 400; text-align: left; }
+body.id-logger .matches td { padding: 8px 8px 8px 0; border-top: 1px solid var(--hairline); }
+body.id-logger .matches td.url { max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.id-logger .ruleset-chip { color: var(--id-quiet); }
+body.id-logger #diag-more { margin-top: 12px; }

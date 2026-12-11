@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.374
+
+### Changed
+- Diagnostics gives one plain answer, like Home: "Moat is working on <site>", Checked just now with Check again, then On this page in plain sentences ("Blocked 14 ads and trackers", "Said no to the cookie banner"). Page checks that haven't run show in grey with the careful reason, never as an error.
+- Something wrong? has Report a problem (opens the report with the site filled in) and Copy details for a bug report (version and what ran, no page address).
+- The rule-match table shows only on unpacked builds, as Rule matches. Old bold labels, pill, stray dash and browser triangle are gone.
+
 ## 0.11.373
 
 ### Changed

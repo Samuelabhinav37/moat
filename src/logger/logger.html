@@ -26,418 +26,56 @@
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="components.css" />
     <script src="theme-boot.js"></script>
-    <style>
-      body {
-        margin: 0;
-      }
-      .shell {
-        max-width: 860px;
-        margin: 0 auto;
-        padding: 30px 28px 48px;
-      }
-      .logger-head {
-        margin-bottom: 24px;
-      }
-      .diag-summary {
-        margin: 18px 0 0;
-        font-size: 16px;
-        line-height: 1.55;
-        color: var(--fg);
-      }
-      .bug-details > summary {
-        cursor: pointer;
-        color: var(--accent);
-        font-weight: 600;
-        margin-bottom: 16px;
-      }
-      .page-head {
-        display: flex;
-        align-items: baseline;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .page-title {
-        font-size: 17px;
-        font-weight: 600;
-        margin: 0;
-      }
-      .page-host {
-        font-size: 12.5px;
-        color: var(--muted);
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-      }
-      .page-head button {
-        margin-left: auto;
-      }
-      .page-desc {
-        margin: 9px 0 0;
-        font-size: 12.5px;
-        line-height: 1.6;
-        color: var(--muted);
-        max-width: 64ch;
-      }
-
-      .metric-row {
-        display: flex;
-        align-items: flex-end;
-        flex-wrap: wrap;
-        gap: 22px 36px;
-        margin: 26px 0 4px;
-      }
-      .hero-value {
-        font-size: 34px;
-        font-weight: 600;
-        line-height: 1;
-        letter-spacing: -0.02em;
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-        font-variant-numeric: tabular-nums;
-      }
-      .hero-value .of-muted {
-        color: var(--muted);
-      }
-      .metric-baseline {
-        font-size: 12.5px;
-        color: var(--muted);
-        margin: 9px 0 0;
-      }
-      .metric-right-group {
-        margin-left: auto;
-        display: flex;
-        gap: 30px;
-      }
-      .secondary-value {
-        font-size: 22px;
-        font-weight: 600;
-        line-height: 1;
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-        font-variant-numeric: tabular-nums;
-      }
-      .secondary-value.caution {
-        color: var(--caution);
-      }
-      .metric-label {
-        font-size: 12.5px;
-        color: var(--muted);
-        margin: 6px 0 0;
-      }
-      .section-divider {
-        border: none;
-        border-top: 1px solid var(--border);
-        margin: 22px 0 0;
-      }
-      .group-heading {
-        display: flex;
-        align-items: baseline;
-        gap: 10px;
-        flex-wrap: wrap;
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--muted);
-        margin: 20px 0 10px;
-      }
-      .group-heading .group-note {
-        text-transform: none;
-        letter-spacing: normal;
-        font-size: 12px;
-        font-weight: 400;
-      }
-
-      /* ---------- Heuristic rows ---------- */
-      .heuristic-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 11px 0;
-        border-bottom: 1px solid var(--hairline);
-      }
-      .heuristic-row:last-child {
-        border-bottom: none;
-      }
-      .heuristic-row .state {
-        flex: none;
-        margin-top: 6px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-      }
-      .heuristic-row .state.fired {
-        background: var(--on);
-      }
-      .heuristic-row .state.off {
-        border: 1px solid var(--selected);
-        margin-top: 6px;
-      }
-      /* Silent uses a triangle glyph, not a dot -- state must not depend on
-         hue alone, same rule as the stale-rule marker in Custom Rules. */
-      .heuristic-row svg.state-icon {
-        flex: none;
-        width: 13px;
-        height: 13px;
-        margin-top: 3px;
-        color: var(--caution);
-      }
-      .heuristic-row .h-body {
-        flex: 1;
-        min-width: 0;
-      }
-      .heuristic-row .h-name {
-        font-size: 13.5px;
-        font-weight: 600;
-      }
-      .heuristic-row .h-name.off {
-        color: var(--muted);
-        font-weight: 600;
-      }
-      /* A small tag after the name, spaced by CSS rather than a dash. */
-      .heuristic-row .h-name .off-tag {
-        margin-left: 8px;
-        padding: 1px 7px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        font-size: 11.5px;
-        font-weight: 400;
-      }
-      .heuristic-row .h-detail {
-        font-size: 12.5px;
-        color: var(--muted);
-        margin-top: 3px;
-      }
-      .heuristic-row .h-detail.caution {
-        color: var(--caution);
-      }
-      .heuristic-row .h-detail code {
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-      }
-      .heuristic-row .h-id {
-        flex: none;
-        margin-top: 2px;
-        font-size: 11.5px;
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-        color: var(--muted);
-      }
-      .scope-note {
-        margin: 10px 0 0;
-        font-size: 12px;
-        line-height: 1.6;
-        color: var(--muted);
-      }
-
-      /* ---------- Rule matches ---------- */
-      .caveat-pill {
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--muted);
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 2px 9px;
-        text-transform: none;
-        letter-spacing: normal;
-      }
-      .unavailable-note {
-        display: flex;
-        gap: 13px;
-        align-items: flex-start;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 20px 22px;
-      }
-      .unavailable-note[hidden] {
-        display: none;
-      }
-      .unavailable-note svg {
-        flex: none;
-        width: 15px;
-        height: 15px;
-        color: var(--muted);
-        margin-top: 2px;
-      }
-      .unavailable-note .un-title {
-        font-size: 13px;
-        font-weight: 600;
-      }
-      .unavailable-note p {
-        margin: 5px 0 0;
-        font-size: 12.5px;
-        line-height: 1.6;
-        color: var(--muted);
-        max-width: 62ch;
-      }
-      .unavailable-note code {
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-      }
-      .log-filter {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin: 4px 0 12px;
-        font-size: 13.5px;
-        cursor: pointer;
-      }
-      .log-filter[hidden] {
-        display: none;
-      }
-      #diag-more {
-        margin-top: 12px;
-      }
-      table.matches {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12.5px;
-      }
-      table.matches[hidden] {
-        display: none;
-      }
-      table.matches th {
-        text-align: left;
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        color: var(--muted);
-        padding: 0 12px 9px 0;
-        border-bottom: 1px solid var(--border);
-      }
-      table.matches td {
-        padding: 9px 12px 9px 0;
-        border-bottom: 1px solid var(--hairline);
-        color: var(--muted);
-        font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-        font-size: 12px;
-      }
-      table.matches td.url {
-        color: var(--fg);
-        word-break: break-all;
-      }
-      .ruleset-chip {
-        display: inline-block;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        font-size: 11px;
-        font-weight: 600;
-        background: var(--border);
-        border-radius: 5px;
-        padding: 2px 7px;
-      }
-      .ruleset-chip.live {
-        background: var(--on);
-        color: var(--on-fg);
-      }
-      /* Apple-style pass, same as the other Moat pages: neutral surfaces, the
-         system SF type, a large title and a narrow reading column. */
-      :root { --bg: #0a0a0c; --card: #161618; --border: #262629; --hairline: #232326; --muted: #a1a1a6; }
-      :root[data-theme="light"] { --bg: #ffffff; --card: #f5f5f7; --border: #e5e5ea; --hairline: #ececf0; --muted: #6e6e73; }
-      body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif; font-size: 17px; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
-      .shell { max-width: 760px; padding: 64px 24px 96px; }
-      .page-title { font-size: clamp(32px, 4vw, 44px) !important; font-weight: 600; letter-spacing: -0.025em; }
-      .diag-summary { font-size: 19px; line-height: 1.42; color: var(--muted); }
-    </style>
     <link rel="stylesheet" href="identity.css" />
   </head>
+  <!-- One plain answer, like Home (mockup docs/mockups/old-pages). logger.ts fills it. -->
   <body class="id-logger">
-    <main class="shell">
-      <header class="moat-header logger-head"><a class="moat-brand" href="options.html#about"><img src="icons/icon48.png" alt="" /><span>Moat</span></a></header>
-      <div class="page-head">
-        <h1 class="page-title" data-i18n="diagnosticsTitle">Diagnostics</h1>
-        <span class="page-host" id="diag-host">—</span>
-        <button type="button" id="diag-refresh" class="primary" data-i18n="commonRefresh">Refresh</button>
-      </div>
-      <p class="page-desc" data-i18n="diagnosticsDesc">
-        What Moat actually did on the active tab, and what it was supposed to do but didn't.
-      </p>
+    <header class="gm-top">
+      <a class="gm-brand" href="options.html#overview"><img src="icons/icon48.png" alt="" />Moat</a>
+      <a class="gm-pill" href="options.html#about" data-i18n="idDone">Done</a>
+    </header>
+    <main class="gm-wrap" id="main">
+      <h1 class="gm-h1 diag-title" id="diag-summary" role="status"></h1>
+      <p class="diag-checked"><span data-i18n="diagnosticsChecked">Checked just now</span><button type="button" id="diag-refresh" class="gm-grey" data-i18n="diagnosticsCheckAgain">Check again</button></p>
 
-      <!-- The answer first, in a sentence (Firefox's Troubleshooting
-           Information leads the same way). logger.ts writes it. -->
-      <p class="diag-summary" id="diag-summary" role="status"></p>
+      <section class="gm-sec" id="diag-page" hidden>
+        <h2 data-i18n="diagnosticsOnPage">On this page</h2>
+        <!-- What Moat did, then the page checks that haven't run (background/liveHeuristics.ts). -->
+        <div class="gm-panel" id="diag-heuristic-rows"></div>
+      </section>
 
-      <hr class="section-divider" />
-
-      <div class="group-heading">
-        <span data-i18n="diagnosticsHeuristicsHeading">Page checks</span>
-        <span class="group-note" data-i18n="diagnosticsHeuristicsNote">
-          Small scripts that work on the page itself, like rejecting cookie banners. One can stop working when a site changes its layout.
-        </span>
-      </div>
-
-      <!-- Rows are rendered by logger.ts from the "get-log-entries" response's
-           heuristics array (background/index.ts, backed by
-           background/liveHeuristics.ts + shared/heuristicScope.ts). -->
-      <div id="diag-heuristic-rows"></div>
-
-      <p class="scope-note" id="diag-scope-note" hidden></p>
-
-      <hr class="section-divider" />
-
-      <!-- Numbers and raw rule matches: for a bug report, not for reading. -->
-      <details class="bug-details" id="diag-details">
-        <summary data-i18n="diagnosticsDetails">Details for a bug report</summary>
-        <div class="metric-row">
-          <div>
-            <div class="hero-value">
-              <span id="diag-fired">—</span><span class="of-muted">/<span id="diag-applicable">—</span></span>
-            </div>
-            <p class="metric-baseline" data-i18n="diagnosticsHeroLabel">
-              page checks that apply here ran on this page load
-            </p>
-          </div>
-          <div class="metric-right-group">
-            <div>
-              <div class="secondary-value" id="diag-silent">—</div>
-              <p class="metric-label" data-i18n="diagnosticsSilentLabel">silent on this page</p>
-            </div>
-            <div>
-              <div class="secondary-value" id="diag-matches">—</div>
-              <p class="metric-label" data-i18n="diagnosticsMatchesLabel">rule matches</p>
-            </div>
-          </div>
+      <section class="gm-sec">
+        <h2 data-i18n="diagnosticsWrong">Something wrong?</h2>
+        <div class="gm-panel">
+          <a class="gm-row" href="report.html" id="diag-report"><span class="t"><span data-i18n="diagnosticsReport">Report a problem</span></span><span class="chev" aria-hidden="true">›</span></a>
+          <div class="gm-row"><span class="t"><span data-i18n="diagnosticsCopy">Copy details for a bug report</span><small data-i18n="diagnosticsCopyNote">Version and what ran. No page address</small></span><button type="button" class="gm-grey" id="diag-copy" data-i18n="diagnosticsCopyButton">Copy</button></div>
         </div>
+      </section>
 
-        <div class="group-heading">
-          <span data-i18n="diagnosticsMatchesHeading">Rule matches</span>
-          <!-- DR-17: the caveat lives HERE, on the section it limits -- not on
-               the page title, where it would declare the whole surface dead on
-               a store install. -->
-          <span class="caveat-pill" data-i18n="diagnosticsUnpackedOnly">Unpacked builds only</span>
+      <!-- Per-request rule matches: onRuleMatchedDebug only fires for unpacked
+           Chrome builds, so this whole section shows only there. -->
+      <section class="gm-sec" id="diag-dev" hidden>
+        <h2><span data-i18n="diagnosticsMatchesHeading">Rule matches</span><small data-i18n="diagnosticsUnpackedOnly">Unpacked builds only</small></h2>
+        <div class="gm-panel diag-dev-panel">
+          <label class="gm-row" id="diag-filter" hidden>
+            <span class="t"><span data-i18n="diagnosticsBlockedOnly">Blocked requests only</span></span>
+            <input type="checkbox" id="diag-blocked-only" checked />
+          </label>
+          <table class="matches" id="diag-matches-table" hidden>
+            <thead>
+              <tr>
+                <th data-i18n="diagnosticsColTime">Time</th>
+                <th data-i18n="diagnosticsColRule">Rule</th>
+                <th data-i18n="diagnosticsColType">Type</th>
+                <th data-i18n="diagnosticsColUrl">URL</th>
+              </tr>
+            </thead>
+            <tbody id="diag-matches-body"></tbody>
+          </table>
+          <button type="button" class="gm-grey" id="diag-more" hidden></button>
+          <p class="gm-row" id="diag-matches-empty" hidden data-i18n="diagnosticsMatchesEmpty">No matches recorded yet for this tab. Reload the page and refresh.</p>
         </div>
-
-        <div class="unavailable-note" id="diag-matches-unavailable">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-            <circle cx="8" cy="8" r="6.2" />
-            <path d="M8 5.2v3.4M8 10.9v.2" />
-          </svg>
-          <div>
-            <div class="un-title" data-i18n="diagnosticsUnavailableTitle">Not available on this build</div>
-            <!-- Not data-i18n: applyStaticI18n replaces an element's whole
-                 textContent, which would delete the embedded <code>, same
-                 convention as options.html's own prose blocks. -->
-            <p>
-              Per-request rule matches come from <code>onRuleMatchedDebug</code>, which Chrome only
-              fires for extensions loaded unpacked, and Firefox doesn't implement. Everything above
-              works on every build.
-            </p>
-          </div>
-        </div>
-
-        <label class="log-filter" id="diag-filter" hidden>
-          <input type="checkbox" id="diag-blocked-only" checked />
-          <span data-i18n="diagnosticsBlockedOnly">Blocked requests only</span>
-        </label>
-        <table class="matches" id="diag-matches-table" hidden>
-          <thead>
-            <tr>
-              <th data-i18n="diagnosticsColTime">Time</th>
-              <th data-i18n="diagnosticsColRule">Rule</th>
-              <th data-i18n="diagnosticsColType">Type</th>
-              <th data-i18n="diagnosticsColUrl">URL</th>
-            </tr>
-          </thead>
-          <tbody id="diag-matches-body"></tbody>
-        </table>
-        <button type="button" id="diag-more" hidden></button>
-        <p class="metric-label" id="diag-matches-empty" hidden data-i18n="diagnosticsMatchesEmpty">
-          No matches recorded yet for this tab. Reload the page and refresh.
-        </p>
-      </details>
+      </section>
     </main>
 
     <script src="logger.js"></script>

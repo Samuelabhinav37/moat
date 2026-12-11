@@ -5235,5 +5235,80 @@
         "example": "Google"
       }
     }
+  },
+  "diagnosticsChecked": {
+    "message": "Gerade geprüft"
+  },
+  "diagnosticsCheckAgain": {
+    "message": "Erneut prüfen"
+  },
+  "diagnosticsOnPage": {
+    "message": "Auf dieser Seite"
+  },
+  "diagnosticsWrong": {
+    "message": "Stimmt etwas nicht?"
+  },
+  "diagnosticsReport": {
+    "message": "Problem melden"
+  },
+  "diagnosticsCopy": {
+    "message": "Details für einen Fehlerbericht kopieren"
+  },
+  "diagnosticsCopyNote": {
+    "message": "Version und was lief. Keine Seitenadresse"
+  },
+  "diagnosticsCopyButton": {
+    "message": "Kopieren"
+  },
+  "diagnosticsCopied": {
+    "message": "Kopiert"
+  },
+  "diagnosticsDidGrayscale": {
+    "message": "YouTube-Werbung abgedunkelt"
+  },
+  "diagnosticsDidFeed": {
+    "message": "Gesponserte Beiträge ausgeblendet"
+  },
+  "diagnosticsDidConsent": {
+    "message": "Cookie-Banner abgelehnt"
+  },
+  "diagnosticsDidSearchSlop": {
+    "message": "Minderwertige Suchergebnisse ausgeblendet"
+  },
+  "diagnosticsDidLeakedPassword": {
+    "message": "Ein Passwort auf Leaks geprüft"
+  },
+  "diagnosticsDidFingerprint": {
+    "message": "Hat verhindert, dass die Seite dein Gerät erkennt"
+  },
+  "diagnosticsDidCname": {
+    "message": "Versteckte Tracker erkannt"
+  },
+  "diagnosticsDidBlockNone": {
+    "message": "Noch nichts blockiert"
+  },
+  "diagnosticsHasntRun": {
+    "message": "Nicht gelaufen"
+  },
+  "diagnosticsTitleNoSite": {
+    "message": "Öffne eine Website und prüfe dann erneut"
+  },
+  "diagnosticsDidBlock": {
+    "message": "$COUNT$ Werbungen und Tracker blockiert",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "diagnosticsTitleWorking": {
+    "message": "Moat arbeitet auf $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
   }
 }

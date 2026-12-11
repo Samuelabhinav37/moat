@@ -10,7 +10,6 @@ function tFallback(key: string, fallback: string, substitutions?: string | strin
 
 applyStaticI18n(document, (key, subs) => browser.i18n.getMessage(key, subs));
 
-const SVG_NS = "http://www.w3.org/2000/svg";
 
 async function getDiagnostics(): Promise<LogEntriesResponse> {
   const message: GetLogEntriesMessage = { type: "get-log-entries" };
@@ -28,32 +27,27 @@ function isLiveRule(ruleId: number): boolean {
   return ruleId >= LIVE_DYNAMIC_RULE_ID_START && ruleId < LIVE_DYNAMIC_RULE_ID_START + MAX_LIVE_DYNAMIC_RULES;
 }
 
-/** Silent uses a triangle glyph, not a dot -- state must not depend on hue
- * alone, same rule as the stale-rule marker in Custom Rules (see
- * options.ts's buildStaleTriangleIcon, a visually distinct icon for a
- * different meaning). Built via the DOM rather than an innerHTML template --
- * web-ext lint flags any innerHTML assignment it can't statically prove is a
- * literal, even a safe hardcoded one, as UNSAFE_VAR_ASSIGNMENT. */
-function buildSilentIcon(): SVGSVGElement {
-  const icon = document.createElementNS(SVG_NS, "svg");
-  icon.setAttribute("class", "state-icon");
-  icon.setAttribute("viewBox", "0 0 16 16");
-  icon.setAttribute("fill", "none");
-  icon.setAttribute("stroke", "currentColor");
-  icon.setAttribute("stroke-width", "1.7");
-  icon.setAttribute("stroke-linecap", "round");
-  icon.setAttribute("aria-hidden", "true");
-
-  const outline = document.createElementNS(SVG_NS, "path");
-  outline.setAttribute("d", "M8 2.5l6 11H2l6-11z");
-  const stem = document.createElementNS(SVG_NS, "path");
-  stem.setAttribute("d", "M8 6.6v3M8 11.6v.2");
-
-  icon.append(outline, stem);
-  return icon;
+/** What a page check did, as a plain sentence ("Said no to the cookie banner"). */
+function firedSentence(id: DiagnosticsHeuristicRow["id"]): string {
+  switch (id) {
+    case "grayscaleAds":
+      return tFallback("diagnosticsDidGrayscale", "Dimmed YouTube ads");
+    case "feedAdRemoval":
+      return tFallback("diagnosticsDidFeed", "Hid sponsored posts");
+    case "cookieBannerReject":
+      return tFallback("diagnosticsDidConsent", "Said no to the cookie banner");
+    case "searchSlop":
+      return tFallback("diagnosticsDidSearchSlop", "Hid low-quality search results");
+    case "leakedPasswordCheck":
+      return tFallback("diagnosticsDidLeakedPassword", "Checked a password for leaks");
+    case "fingerprint":
+      return tFallback("diagnosticsDidFingerprint", "Stopped the site recognizing your device");
+    case "cnameUncloak":
+      return tFallback("diagnosticsDidCname", "Caught hidden trackers");
+  }
 }
 
-/** Hedged, never a confirmed-error claim -- "silent" is an inference. A feed
+/** Hedged, never a confirmed-error claim -- "hasn't run" is an inference. A feed
  * scanner that hasn't fired may mean the site's markup changed, or may just
  * mean the user hasn't scrolled past a sponsored post yet. */
 function silentDetailFor(id: DiagnosticsHeuristicRow["id"]): string {
@@ -84,56 +78,44 @@ function silentDetailFor(id: DiagnosticsHeuristicRow["id"]): string {
   }
 }
 
-function buildHeuristicRow(def: (typeof HEURISTIC_DEFS)[number], row: DiagnosticsHeuristicRow): HTMLElement {
-  const wrap = document.createElement("div");
-  wrap.className = "heuristic-row";
-
-  const body = document.createElement("div");
-  body.className = "h-body";
-  const name = document.createElement("div");
-  name.textContent = tFallback(...def.titleKey);
-
-  if (!row.on) {
-    wrap.append((() => {
-      const dot = document.createElement("span");
-      dot.className = "state off";
-      return dot;
-    })());
-    name.className = "h-name off";
-    const offTag = document.createElement("span");
-    offTag.className = "off-tag";
-    offTag.textContent = tFallback("diagnosticsOffTag", "Off");
-    name.append(offTag);
-    body.append(name);
-  } else if (row.fired) {
-    const dot = document.createElement("span");
-    dot.className = "state fired";
-    wrap.append(dot);
-    name.className = "h-name";
-    body.append(name);
-    const detail = document.createElement("div");
-    detail.className = "h-detail";
-    // Label and number, so no language needs a plural form.
-    const times = tFallback("diagnosticsFiredTimes", `Times it acted on this page: ${row.fired.count}`, String(row.fired.count));
-    const at = formatTime(row.fired.lastFiredAt).split(".")[0]!;
-    detail.textContent = `${times} · ${tFallback("diagnosticsLastAt", `Last: ${at}`, at)}`;
-    body.append(detail);
-  } else {
-    wrap.append(buildSilentIcon());
-    name.className = "h-name";
-    body.append(name);
-    const detail = document.createElement("div");
-    detail.className = "h-detail caution";
-    detail.textContent = silentDetailFor(def.id);
-    body.append(detail);
+function plainRow(text: string, detail?: string, state?: string): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "gm-row";
+  const t = document.createElement("span");
+  t.className = "t";
+  const main = document.createElement("span");
+  main.textContent = text;
+  t.append(main);
+  if (detail) {
+    const small = document.createElement("small");
+    small.textContent = detail;
+    t.append(small);
   }
+  row.append(t);
+  if (state) {
+    const v = document.createElement("span");
+    v.className = "v";
+    v.textContent = state;
+    row.append(v);
+  }
+  return row;
+}
 
-  const idEl = document.createElement("span");
-  idEl.className = "h-id";
-  idEl.textContent = def.id;
-
-  wrap.append(body, idEl);
-  return wrap;
+/** The page's rows: what Moat did, then the checks that apply here but haven't run. */
+export function pageRows(response: Pick<LogEntriesResponse, "blocked" | "heuristics">): HTMLElement[] {
+  const blocked = response.blocked ?? 0;
+  const rows = [
+    plainRow(
+      blocked > 0
+        ? tFallback("diagnosticsDidBlock", `Blocked ${blocked.toLocaleString()} ads and trackers`, blocked.toLocaleString())
+        : tFallback("diagnosticsDidBlockNone", "Nothing blocked yet")
+    ),
+  ];
+  const byId = new Map(response.heuristics.map((row) => [row.id, row]));
+  const watched = HEURISTIC_DEFS.map((def) => ({ def, row: byId.get(def.id) })).filter(({ row }) => row?.on && row.appliesHere);
+  for (const { def, row } of watched) if (row!.fired) rows.push(plainRow(firedSentence(def.id)));
+  for (const { def, row } of watched) if (!row!.fired) rows.push(plainRow(tFallback(...def.titleKey), silentDetailFor(def.id), tFallback("diagnosticsHasntRun", "Hasn't run")));
+  return rows;
 }
 
 // Rules that match without stopping anything (allow exceptions, header
@@ -158,73 +140,36 @@ async function loadUncounted(): Promise<Map<string, Set<number>>> {
 const PAGE_SIZE = 200;
 let shown = PAGE_SIZE;
 
-/** The page in one sentence: "On example.com, Moat blocked 7 requests.
- * 2 of 3 page checks ran." */
-export function summarize(response: Pick<LogEntriesResponse, "hostname" | "blocked" | "heuristics">): string {
-  if (!response.hostname) return tFallback("diagnosticsSummaryNoSite", "Open a website, then come back here and press Refresh.");
-  const host = response.hostname;
-  const blocked = response.blocked ?? 0;
-  const sentences = [
-    blocked > 0
-      ? tFallback("diagnosticsSummaryBlocked", `On ${host}, Moat blocked ${blocked.toLocaleString()} requests.`, [host, blocked.toLocaleString()])
-      : tFallback("diagnosticsSummaryNone", `On ${host}, Moat hasn't blocked anything yet.`, host),
-  ];
-  const watched = response.heuristics.filter((row) => row.on && row.appliesHere);
-  if (watched.length) {
-    const ran = watched.filter((row) => row.fired !== null).length;
-    sentences.push(tFallback("diagnosticsSummaryChecks", `${ran} of ${watched.length} page checks ran.`, [String(ran), String(watched.length)]));
-  }
-  return sentences.join(" ");
+/** The answer as the page title: "Moat is working on example.com". */
+export function summarize(response: Pick<LogEntriesResponse, "hostname">): string {
+  if (!response.hostname) return tFallback("diagnosticsTitleNoSite", "Open a website, then come back and check again");
+  return tFallback("diagnosticsTitleWorking", `Moat is working on ${response.hostname}`, response.hostname);
 }
 
-function renderSummary(response: LogEntriesResponse): void {
-  document.getElementById("diag-summary")!.textContent = summarize(response);
+/** Copy details: version, browser and what ran. Never the page address. */
+export function detailsText(response: Pick<LogEntriesResponse, "blocked" | "heuristics" | "entries">, version: string, userAgent: string): string {
+  const lines = [`Moat ${version}`, userAgent, `blocked: ${response.blocked ?? 0}`, `rule matches: ${response.entries.length}`];
+  for (const row of response.heuristics) {
+    lines.push(`${row.id}: ${!row.on ? "off" : !row.appliesHere ? "n/a" : row.fired ? `ran ${row.fired.count}` : "hasn't run"}`);
+  }
+  return lines.join("\n");
 }
+
+let lastResponse: LogEntriesResponse | null = null;
 
 async function render(): Promise<void> {
   const response = await getDiagnostics();
 
-  document.getElementById("diag-host")!.textContent = response.hostname || "—";
-  renderSummary(response);
+  lastResponse = response;
+  document.getElementById("diag-summary")!.textContent = summarize(response);
+  (document.getElementById("diag-page") as HTMLElement).hidden = !response.hostname;
+  (document.getElementById("diag-report") as HTMLAnchorElement).href = response.hostname ? `report.html?site=${encodeURIComponent(response.hostname)}` : "report.html";
+  document.getElementById("diag-heuristic-rows")!.replaceChildren(...pageRows(response));
 
-  const rowsContainer = document.getElementById("diag-heuristic-rows")!;
-  const scopeNote = document.getElementById("diag-scope-note") as HTMLElement;
-
-  const byId = new Map(response.heuristics.map((row) => [row.id, row]));
-  const inScope = HEURISTIC_DEFS.filter((def) => byId.get(def.id)?.appliesHere);
-  const outOfScope = HEURISTIC_DEFS.filter((def) => !byId.get(def.id)?.appliesHere);
-
-  rowsContainer.replaceChildren(
-    ...inScope.map((def) => buildHeuristicRow(def, byId.get(def.id)!))
-  );
-
-  if (outOfScope.length > 0) {
-    scopeNote.hidden = false;
-    // A plain list after the sentence, so no language has to agree a verb
-    // with how many there are.
-    const names = outOfScope.map((def) => tFallback(...def.titleKey)).join(", ");
-    scopeNote.textContent = tFallback("diagnosticsScopeNote", `Not listed because they don't apply to this page: ${names}.`, names);
-  } else {
-    scopeNote.hidden = true;
-  }
-
-  const watchable = inScope.map((def) => byId.get(def.id)!).filter((row) => row.on);
-  const firedCount = watchable.filter((row) => row.fired !== null).length;
-  document.getElementById("diag-fired")!.textContent = String(firedCount);
-  document.getElementById("diag-applicable")!.textContent = String(watchable.length);
-  document.getElementById("diag-silent")!.textContent = String(watchable.length - firedCount);
-  document.getElementById("diag-matches")!.textContent = String(response.entries.length);
-
-  const unavailable = document.getElementById("diag-matches-unavailable") as HTMLElement;
   const table = document.getElementById("diag-matches-table") as HTMLElement;
   const empty = document.getElementById("diag-matches-empty") as HTMLElement;
-
-  unavailable.hidden = response.supported;
-  if (!response.supported) {
-    table.hidden = true;
-    empty.hidden = true;
-    return;
-  }
+  (document.getElementById("diag-dev") as HTMLElement).hidden = !response.supported;
+  if (!response.supported) return;
 
   const blockedOnly = (document.getElementById("diag-blocked-only") as HTMLInputElement).checked;
   const skip = blockedOnly ? await loadUncounted() : new Map<string, Set<number>>();
@@ -280,6 +225,18 @@ document.getElementById("diag-refresh")!.addEventListener("click", () => {
 document.getElementById("diag-blocked-only")!.addEventListener("change", () => {
   shown = PAGE_SIZE;
   void render();
+});
+const copyButton = document.getElementById("diag-copy") as HTMLButtonElement;
+copyButton.addEventListener("click", () => {
+  if (!lastResponse) return;
+  const label = copyButton.textContent;
+  void navigator.clipboard.writeText(detailsText(lastResponse, browser.runtime.getManifest().version, navigator.userAgent)).then(
+    () => {
+      copyButton.textContent = tFallback("diagnosticsCopied", "Copied");
+      window.setTimeout(() => (copyButton.textContent = label), 1500);
+    },
+    () => undefined
+  );
 });
 document.getElementById("diag-more")!.addEventListener("click", () => {
   shown += PAGE_SIZE;

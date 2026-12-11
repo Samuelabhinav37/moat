@@ -5235,5 +5235,80 @@
         "example": "Google"
       }
     }
+  },
+  "diagnosticsChecked": {
+    "message": "Comprobado ahora mismo"
+  },
+  "diagnosticsCheckAgain": {
+    "message": "Volver a comprobar"
+  },
+  "diagnosticsOnPage": {
+    "message": "En esta página"
+  },
+  "diagnosticsWrong": {
+    "message": "¿Algo va mal?"
+  },
+  "diagnosticsReport": {
+    "message": "Informar de un problema"
+  },
+  "diagnosticsCopy": {
+    "message": "Copiar detalles para un informe de error"
+  },
+  "diagnosticsCopyNote": {
+    "message": "Versión y lo que se ejecutó. Sin la dirección de la página"
+  },
+  "diagnosticsCopyButton": {
+    "message": "Copiar"
+  },
+  "diagnosticsCopied": {
+    "message": "Copiado"
+  },
+  "diagnosticsDidGrayscale": {
+    "message": "Atenuó los anuncios de YouTube"
+  },
+  "diagnosticsDidFeed": {
+    "message": "Ocultó publicaciones patrocinadas"
+  },
+  "diagnosticsDidConsent": {
+    "message": "Rechazó el aviso de cookies"
+  },
+  "diagnosticsDidSearchSlop": {
+    "message": "Ocultó resultados de búsqueda de baja calidad"
+  },
+  "diagnosticsDidLeakedPassword": {
+    "message": "Comprobó si una contraseña se filtró"
+  },
+  "diagnosticsDidFingerprint": {
+    "message": "Impidió que el sitio reconociera tu dispositivo"
+  },
+  "diagnosticsDidCname": {
+    "message": "Detectó rastreadores ocultos"
+  },
+  "diagnosticsDidBlockNone": {
+    "message": "Nada bloqueado todavía"
+  },
+  "diagnosticsHasntRun": {
+    "message": "No se ha ejecutado"
+  },
+  "diagnosticsTitleNoSite": {
+    "message": "Abre un sitio web y vuelve a comprobar"
+  },
+  "diagnosticsDidBlock": {
+    "message": "Bloqueó $COUNT$ anuncios y rastreadores",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "diagnosticsTitleWorking": {
+    "message": "Moat funciona en $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      }
+    }
   }
 }

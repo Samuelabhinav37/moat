@@ -49,12 +49,14 @@ describe("shared components stay shared", () => {
   it("gives every branded page the shared header and brand", () => {
     for (const page of BRANDED) {
       const html = read(page);
-      expect(html, page).toMatch(/<header class="[^"]*\bmoat-header\b/);
-      expect(html, page).toMatch(/class="moat-brand\b/);
+      // moat-header, or gm-top on the standalone pages in the Settings look (identity.css)
+      expect(html, page).toMatch(/<header class="[^"]*\b(moat-header|gm-top)\b/);
+      expect(html, page).toMatch(/class="(moat|gm)-brand\b/);
     }
     const docs = read("scripts/docs/buildDocs.mjs");
     expect(docs).toContain('class="bar moat-header"');
     expect(docs).toContain('class="moat-brand"');
+    expect(docs).toContain('class="gm-top"');
   });
 
   it("draws every 24px UI icon at one stroke width (2.4 is kept for checkmarks)", () => {

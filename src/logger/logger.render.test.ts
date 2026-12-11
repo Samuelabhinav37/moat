@@ -89,25 +89,34 @@ describe("logger.html (Diagnostics) render", () => {
   it("actually finishes populating the page (catches a crash partway through render())", async () => {
     await renderLogger();
     expect(caughtErrors).toEqual([]);
-    // 5 of the mock's 7 heuristics apply to the fixture's hostname (see
-    // mockExtensionBrowser.ts's get-log-entries fixture) -- fingerprint and
-    // cnameUncloak fired, cookieBannerReject and leakedPasswordCheck are on
-    // but silent, feedAdRemoval is off; grayscaleAds/searchSlop don't apply
-    // and are excluded from the list entirely.
-    expect(document.querySelectorAll("#diag-heuristic-rows .heuristic-row").length).toBe(5);
-    expect(document.getElementById("diag-host")?.textContent).toBe("example.com");
-    expect(document.getElementById("diag-scope-note")?.hidden).toBe(false);
+    // The mock (mockExtensionBrowser.ts get-log-entries): fingerprint and
+    // cnameUncloak fired; cookieBannerReject and leakedPasswordCheck are on but
+    // haven't run; feedAdRemoval is off; grayscaleAds/searchSlop don't apply.
+    // So: the blocked line, two things Moat did, two that haven't run.
+    const rows = [...document.querySelectorAll("#diag-heuristic-rows .gm-row")].map((r) => r.querySelector(".t > span")?.textContent);
+    expect(rows).toEqual(["Nothing blocked yet", "Stopped the site recognizing your device", "Caught hidden trackers", expect.any(String), expect.any(String)]);
+    expect(document.querySelectorAll("#diag-heuristic-rows .v").length).toBe(2);
+    expect(document.getElementById("diag-dev")?.hidden).toBe(false);
     expect(document.getElementById("diag-matches-table")?.hidden).toBe(false);
     expect(document.querySelectorAll("#diag-matches-body tr").length).toBe(1);
   });
 
-  it("says what happened in a sentence, and keeps the raw numbers under Details", async () => {
+  it("answers in the title, and sends Report a problem with the site", async () => {
     await renderLogger();
-    expect(document.getElementById("diag-summary")?.textContent).toBe("On example.com, Moat hasn't blocked anything yet. 2 of 4 page checks ran.");
-    const details = document.getElementById("diag-details") as HTMLDetailsElement;
-    expect(details.open).toBe(false);
-    expect(details.contains(document.getElementById("diag-matches-table"))).toBe(true);
-    expect(details.contains(document.getElementById("diag-fired"))).toBe(true);
+    expect(document.getElementById("diag-summary")?.textContent).toBe("Moat is working on example.com");
+    expect(document.getElementById("diag-report")?.getAttribute("href")).toBe("report.html?site=example.com");
+  });
+
+  it("copies details without the page address", async () => {
+    await renderLogger();
+    const { detailsText } = await import("./logger");
+    const text = detailsText(
+      { blocked: 3, entries: [], heuristics: [{ id: "fingerprint", on: true, appliesHere: true, fired: { count: 2, lastFiredAt: 0 } }, { id: "cookieBannerReject", on: true, appliesHere: true, fired: null }] },
+      "1.2.3",
+      "UA"
+    );
+    expect(text).toBe("Moat 1.2.3\nUA\nblocked: 3\nrule matches: 0\nfingerprint: ran 2\ncookieBannerReject: hasn't run");
+    expect(text).not.toContain("example.com");
   });
 
   it("has no practically-invisible text (the v0.11.89 bug class)", async () => {
