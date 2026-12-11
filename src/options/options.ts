@@ -390,7 +390,8 @@ const SVG_NS_ICON = "http://www.w3.org/2000/svg";
 
 // Blocking level's "Annoyances": the page-clutter fixes, the code's own
 // `annoyances` group. Every other row lives on Privacy.
-const FEATURE_IDS = ["consentReject", "grayscale", "feedScan", "searchSlop"] as const;
+// consentReject is Settings' "Hide cookie pop-ups" switch, so it isn't listed twice.
+const FEATURE_IDS = ["grayscale", "feedScan", "searchSlop"] as const;
 
 // Privacy, split into three groups so a long screen reads as a few short
 // lists. Rows a browser doesn't have (the Firefox-only ones) just drop out.
@@ -1917,6 +1918,14 @@ idMore.addEventListener("click", () => {
   const open = document.documentElement.classList.toggle("id-more");
   idMore.setAttribute("aria-expanded", String(open));
 });
+// Old links to a settings tab (#backup, #about) open All settings at that part.
+const DEEP_PART: Record<string, string> = { "#backup": "a-backup", "#about": "a-about" };
+if (DEEP_PART[location.hash]) {
+  idMore.click();
+  // shortcut: waits a beat for the settings to render; hook into render() if this ever lands short.
+  const part = DEEP_PART[location.hash]!;
+  setTimeout(() => document.getElementById(part)?.scrollIntoView(), 400);
+}
 
 
 // ---------- Restore undo ----------

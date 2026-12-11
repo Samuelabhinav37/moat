@@ -648,3 +648,33 @@ body.id-blocked, body.id-warning { display: grid; place-items: center; min-heigh
 /* main.wrap above is the options page's; the report page shares the class */
 body.id-report main.wrap { max-width: 560px !important; padding: 112px 24px 96px !important; }
 .id-report #send { width: 100%; min-height: 48px; }
+
+/* ---------------------------------------------- All settings (audit v2)
+   One page, no tabs: each part is a title on the left and a white panel on
+   the right, the same as the short Settings above it. No (i) buttons. */
+:root, :root[data-theme="light"], :root[data-theme="dark"] { --switch-on: var(--id-ink); --switch-focus: var(--id-ink); }
+:root.id-more .ex-info { display: none !important; }
+:root.id-more #advanced .panel, :root.id-more #advanced ~ .panel { margin-top: 88px; }
+:root.id-more .sec[data-page="settings"]:not(.id-settings) { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 120px; align-items: start; margin-top: 0; }
+:root.id-more .sec[data-page="settings"]:not(.id-settings) > div:first-child > h2 { padding: 0; border: 0; font: 300 24px/1.2 var(--id-sans); letter-spacing: -.01em; color: var(--id-ink); }
+:root.id-more .sec[data-page="settings"]:not(.id-settings) > div:first-child > .lead { margin-top: 10px; font-size: 13px; }
+:root.id-more .sec[data-page="settings"]:not(.id-settings) > div:last-child { padding: 6px 22px 10px; border-radius: 14px; background: var(--id-paper); }
+:root.id-more .sec[data-page="settings"]:not(.id-settings) .setting-rows > .setting-row:last-child { border-bottom: 0; }
+:root.id-more .pgroup:first-child .sub-h { margin-top: 14px; }
+@media (max-width: 760px) {
+  :root.id-more .sec[data-page="settings"]:not(.id-settings) { grid-template-columns: 1fr; gap: 16px; }
+}
+:root.id-more #a-about > div:first-child { display: block; }
+:root.id-more #a-about > .about-stack { padding: 0; background: none; gap: 16px; }
+:root.id-more #a-about .ab-card { border: 0; border-radius: 14px; background: var(--id-paper); box-shadow: none; }
+/* Icons stay (some are grid cells) but drop their blue tiles */
+:root.id-more #a-about .ab-card [class*="icon"], :root.id-more #a-about .ab-card .glyph-tile { background: none !important; box-shadow: none !important; color: var(--id-ink) !important; }
+/* What Moat connects to: who it reaches goes under the name, the state on the right */
+:root.id-more .flow-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 2px 14px; padding: 14px 2px; }
+:root.id-more .flow-icon { grid-row: 1 / span 2; }
+:root.id-more .flow-text { grid-column: 2; grid-row: 1; }
+:root.id-more .flow-to { grid-column: 2; grid-row: 2; justify-self: start; color: var(--id-quiet); font-size: 13px; }
+:root.id-more .flow-state { grid-column: 3; grid-row: 1 / span 2; }
+/* Colours already sits in Settings' Look */
+:root.id-more #appearance { display: none; }
+:root.id-more .ab-links svg { background: none !important; box-shadow: none !important; color: var(--id-ink) !important; }

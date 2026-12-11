@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.366
+
+### Changed
+- All settings is one page with no tabs: Privacy, Annoyances, Lists, About and Backup and sync each have a title on the left and a white panel on the right, like Settings.
+- No (i) buttons, no blue tiles or blue switches.
+- "Reject cookie banners" and Appearance are gone from All settings; Settings' "Hide cookie pop-ups" and Colours already set them.
+- What Moat connects to: who each part reaches sits under its name.
+- Old #backup and #about links open All settings at that part.
+
 ## 0.11.365
 
 ### Changed

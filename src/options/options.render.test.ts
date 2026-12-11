@@ -79,7 +79,7 @@ describe("options.html render", () => {
     await renderOptions();
     expect(document.getElementById("version-number")?.textContent).toBe("0.0.0-test");
     expect(document.getElementById("protection-groups")?.children.length).toBeGreaterThan(0);
-    expect(document.getElementById("feature-rows")?.children.length).toBe(4);
+    expect(document.getElementById("feature-rows")?.children.length).toBe(3);
     expect(caughtErrors).toEqual([]);
   });
 
@@ -145,7 +145,7 @@ describe("Previously-orphaned i18n keys that turned out to be real content gaps"
 describe("Where things live (docs/research/settings-ia-2026-09.md)", () => {
   // A screen, or a tab of the Exceptions screen.
   const inSection = (page: string, selector: string) =>
-    Array.from(document.querySelectorAll(`section[data-page="${page}"], section[data-tab="${page}"]`)).some((section) => section.querySelector(selector));
+    Array.from(document.querySelectorAll(`section[data-page="${page}"], section#a-${page}`)).some((section) => section.querySelector(selector));
   const rowTitles = (id: string) => Array.from(document.querySelectorAll(`#${id} .setting-title`), (el) => el.textContent);
 
   it("puts the pause box on Paused sites and the blocker import with the backup", async () => {

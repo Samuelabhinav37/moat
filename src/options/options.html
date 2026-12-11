@@ -188,14 +188,6 @@
           </div>
         </section>
 
-        <section class="sec set-tabs" data-page="settings">
-          <div class="seg-ctl" role="tablist" aria-label="Settings" data-i18n-aria-label="settingsTitle">
-            <button type="button" role="tab" data-tab-btn="protection" data-i18n="navGroupProtection">Protection</button>
-            <button type="button" role="tab" data-tab-btn="backup" data-i18n="tabBackup">Backup and sync</button>
-            <button type="button" role="tab" data-tab-btn="about" data-i18n="tabAbout">About</button>
-          </div>
-        </section>
-
         <!-- Exceptions: one list of sites, each once, with one menu for what
              Moat does there (exceptionsList.ts), the way Safari lists its
              per-website settings. -->
@@ -248,7 +240,7 @@
                three-step meter and what it adds. Essential/Custom live under
                Advanced; a note appears here when one of those is active. -->
           <!-- shortcut: hidden, not deleted (options.ts still renders it); delete with its code when the old settings page goes. -->
-          <section class="sec" data-page="settings" data-tab="protection" id="p-level" hidden>
+          <section class="sec" data-page="settings" id="p-level" hidden>
             <div>
               <h2 data-i18n="levelTitle">Level</h2>
             </div>
@@ -280,7 +272,7 @@
 
           <!-- Privacy extras -->
           <div class="panel">
-            <section class="sec" data-page="settings" data-tab="protection" id="p-privacy">
+            <section class="sec" data-page="settings" id="p-privacy">
               <div>
                 <h2 data-i18n="navPrivacy">Privacy</h2>
               </div>
@@ -290,7 +282,7 @@
 
           <!-- Annoyances -->
           <div class="panel">
-            <section class="sec" data-page="settings" data-tab="protection" id="p-annoy">
+            <section class="sec" data-page="settings" id="p-annoy">
               <div>
                 <h2 data-i18n="featuresTitle">Annoyances</h2>
               </div>
@@ -300,7 +292,7 @@
 
           <!-- Filter lists -->
           <div class="panel">
-            <section class="sec" data-page="settings" data-tab="protection" id="p-lists">
+            <section class="sec" data-page="settings" id="p-lists">
               <div>
                 <h2 data-i18n="secLists">Lists</h2>
                 <p class="lead" data-i18n="listsLead2">Turning a list on or off makes it your own mix.</p>
@@ -340,7 +332,7 @@
                paragraph. Keep it in sync with PRIVACY.md, in the same commit
                as any change to what the product sends. -->
           <div class="panel panel-bare">
-            <section class="sec" data-page="settings" data-tab="about" id="a-about">
+            <section class="sec" data-page="settings" id="a-about">
               <div>
                 <h2 data-i18n="tabAbout">About</h2>
                 <p class="lead" data-i18n="aboutLead2">Your version, and what leaves your device.</p>
@@ -473,7 +465,7 @@
           <!-- Backup and sync. Grouped by where the data goes: the file stays
                on this device; sync is the one control that sends anything. -->
           <div class="panel">
-            <section class="sec" data-page="settings" data-tab="backup" id="a-backup">
+            <section class="sec" data-page="settings" id="a-backup">
               <div>
                 <h2 data-i18n="tabBackup">Backup and sync</h2>
                 <p class="lead" data-i18n="backupLead2">Keep your settings safe, or take them to another computer.</p>
