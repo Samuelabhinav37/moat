@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.360
+
+### Removed
+- The old Trackers, Sites and Security pages, the side menu, the old settings search, the range switch, the checkup card and the corner Kai assistant. Their old links open Home. Blocking is unchanged.
+
+### Changed
+- A kind's page and a site's page sit below the top bar: Back on the left, the kinds centred, nothing overlapping the search.
+
 ## 0.11.359
 
 ### Added

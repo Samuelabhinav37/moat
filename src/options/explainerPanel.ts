@@ -6,8 +6,20 @@
 // for it while it's open). On phones it opens the picture inside the row.
 
 import { SCREEN_SCENES, buildScene, hasScene } from "./explainers";
-import { makeKai } from "./kaiGuide";
 import type { KaiInstance } from "../ui/kai/kaiLife";
+
+// A Kai for the panel: the live one, or a still stand-in when the engine is missing.
+const STILL_KAI: Omit<KaiInstance, "root"> = {
+  mood: "neutral", thinking: false,
+  setMood() {}, do() {}, blink() {}, lookAt() {}, pointAt() {}, talk() {}, think() {}, lightAntenna() {}, react() {},
+};
+
+/** The live Kai inside `host`, or a still one if the engine isn't there. */
+function makeKai(host: HTMLElement, imgWidth: 160 | 320 | 640 = 320): KaiInstance {
+  const factory = host.ownerDocument.defaultView?.Kai;
+  return factory ? factory(host, { src: "characters/", imgWidth, calm: true }) : { ...STILL_KAI, root: host };
+}
+
 
 type Translate = (key: string, fallback: string) => string;
 

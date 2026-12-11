@@ -32,8 +32,10 @@ describe("pageFromHash", () => {
     expect(DEFAULT_PAGE).toBe("overview");
   });
 
-  it("has Trackers as its own Insights screen again", () => {
-    expect(pageFromHash("#trackers")).toBe("trackers");
+  it("sends the removed Trackers, Sites and Security links Home", () => {
+    expect(pageFromHash("#trackers")).toBe("overview");
+    expect(pageFromHash("#sites")).toBe("overview");
+    expect(pageFromHash("#security")).toBe("overview");
   });
 
   it("sends the old Protection, Backup and About links to their Settings tab", () => {

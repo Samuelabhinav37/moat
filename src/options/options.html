@@ -16,28 +16,7 @@
     <div id="shell">
       <header class="topbar moat-header">
         <div class="moat-brand">
-          <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="dash-nav" aria-expanded="true" aria-label="Collapse menu" data-i18n-aria-label="navCollapse">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><line class="b1" x1="4" y1="7" x2="20" y2="7" /><line class="b2" x1="4" y1="12" x2="20" y2="12" /><line class="b3" x1="4" y1="17" x2="20" y2="17" /></svg>
-          </button>
           <img src="icons/icon48.png" alt="" /><span>Moat</span><a href="#overview" class="id-homelink" aria-label="Home" data-i18n-aria-label="navDashboard"></a>
-        </div>
-        <div class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" /></svg>
-          <input
-            type="search"
-            id="settings-search"
-            placeholder="Search settings"
-            data-i18n-placeholder="searchPlaceholder"
-            aria-label="Search settings"
-            data-i18n-aria-label="searchPlaceholder"
-            role="combobox"
-            aria-expanded="false"
-            aria-controls="search-results"
-            aria-autocomplete="list"
-            autocomplete="off"
-          />
-          <kbd class="search-key" aria-hidden="true">/</kbd>
-          <ul class="search-results" id="search-results" role="listbox" hidden></ul>
         </div>
         <!-- Home: find any site Moat has seen (identityView.ts findSites). -->
         <div class="id-search" id="id-search">
@@ -51,9 +30,6 @@
         </div>
       </header>
 
-      <!-- One screen per task (see dashboard.ts). The nav is a full sidebar,
-           an icon rail, or a drawer depending on the window (navMode.ts). -->
-      <div class="nav-scrim" id="nav-scrim" hidden></div>
       <aside class="help-panel" id="help-panel" aria-labelledby="help-panel-title" hidden>
         <div class="hp-head">
           <h2 id="help-panel-title" data-i18n="settingsHelp">Help</h2>
@@ -61,13 +37,6 @@
         </div>
         <div class="hp-body"></div>
       </aside>
-      <nav class="dash-nav" id="dash-nav" aria-label="Settings" data-i18n-aria-label="settingsTitle">
-        <a href="#overview" data-page="overview" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6z" /><path class="ni-up" d="M14 4h6v4h-6z" /><path class="ni-down" d="M4 20h6v-3H4z" /></svg><span class="nav-name" data-i18n="navDashboard">Dashboard</span></a>
-        <a href="#trackers" data-page="trackers" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path class="ni-sweep" d="m12 12 5.5-5.5" /></svg><span class="nav-name" data-i18n="navTrackers">Trackers</span></a>
-        <a href="#sites" data-page="sites" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17" /><path class="ni-meridian" d="M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17" /></svg><span class="nav-name" data-i18n="navInsightSites">Sites</span></a>
-        <a href="#security" data-page="security" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z" /><path class="ni-tick" d="M9 12l2 2 4-4" /></svg><span class="nav-name" data-i18n="navSecurity">Security</span><span class="nav-dot" id="nav-dot-security" hidden></span></a>
-        <a href="#exceptions" data-page="exceptions" data-nav-link><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ni-hand-wave" d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7-6.5 7-2.5 0-4-1.5-5.5-4l-2-3.5a1.5 1.5 0 0 1 2.6-1.5L8 13" /></svg><span class="nav-name" data-i18n="navExceptions">Exceptions</span><span class="count" id="nav-count-exceptions" hidden></span></a>
-      </nav>
 
       <div class="toast" id="saved-toast" role="status" aria-live="polite" hidden>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
@@ -85,12 +54,6 @@
             <button type="button" class="ex-info" id="page-info" hidden aria-expanded="false">
               <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" /><path d="M10 9v4.6" /><circle class="ex-info-dot" cx="10" cy="6.4" r="0.9" /></svg>
             </button>
-          </div>
-          <!-- How many days Dashboard, Trackers, Sites and Security cover (options.ts usageRange). -->
-          <div class="seg-ctl range-ctl" id="range-ctl" role="group" aria-label="Range" data-i18n-aria-label="rangeLabel" hidden>
-            <button type="button" data-range="7" aria-pressed="false" data-i18n="range7">7 days</button>
-            <button type="button" data-range="14" aria-pressed="false" data-i18n="range14">14 days</button>
-            <button type="button" data-range="30" aria-pressed="true" data-i18n="range30">30 days</button>
           </div>
         </div>
 
@@ -114,23 +77,7 @@
         <!-- Overview (desktop only): the week at a glance, from the counts
              Moat already keeps on this device (usageStats.ts). -->
         <section class="sec overview" data-page="overview" aria-labelledby="page-title">
-          <!-- Real state (options.ts renderOverviewStatus): on, off, or lists that failed to update. -->
-          <!-- a header element, not a div: .dash-solo hides a section's first div -->
-          <header class="ov-hero">
-          <!-- Pressing the level opens a menu of the three levels (popMenu.ts). -->
-          <div class="ov-status" id="ov-status" data-state="on">
-            <span class="glyph-tile tile-ok ov-status-tile" aria-hidden="true"><svg class="ov-status-ok" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" /><path d="M8.8 12.2l2.3 2.3 4.3-4.6" /></svg><svg class="ov-status-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" /><path d="M12 10v4.5M12 17.2v.01" /></svg></span>
-            <div class="ov-status-text">
-              <b id="ov-status-title" data-i18n="ovStatusProtecting">Moat is protecting you</b>
-              <span class="ov-status-msg" id="ov-status-msg" hidden></span>
-              <a href="#paused" class="ov-status-on" id="ov-status-paused" hidden></a>
-            </div>
-            <span class="ov-status-on pop-wrap"><button type="button" class="pop-btn" id="ov-level" aria-haspopup="menu" aria-expanded="false"><span class="pop-text" id="ov-status-level"></span><svg class="pop-ud" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 5l3-3 3 3M2 9l3 3 3-3" /></svg></button></span>
-            <button type="button" class="ab-btn" id="ov-status-action" hidden></button>
-          </div>
-          </header>
-          <!-- The new Home (identityView.ts renderHome). The tiles, chart and
-               cards below stay for the old pages' links and are hidden. -->
+          <!-- Home (identityView.ts renderHome). -->
           <article class="id-home" id="id-home">
             <div class="id-hero">
               <div>
@@ -190,53 +137,6 @@
               </div>
             </section>
           </article>
-          <!-- Four tiles pick what the chart shows (dashboardView.ts). -->
-          <div id="ov-tiles"></div>
-          <div class="ov-card db-card" id="ov-chart-card"></div>
-          <div class="ov-card ov-empty-block" id="ov-week-empty" hidden>
-            <p class="ov-empty" data-i18n="ovWeekEmpty">Nothing blocked yet. Browse a few sites and this fills in.</p>
-            <button type="button" class="ab-btn check-moat" data-i18n="ovCheckMoat">Check Moat is working</button>
-          </div>
-          <!-- Filled by renderOverviewTops; grey stand-ins until then. -->
-          <div class="db-pair" id="ov-pair1"><div class="ov-card skel-card" aria-hidden="true"><span class="skel-bar" style="width: 45%"></span><span class="skel-bar"></span><span class="skel-bar" style="width: 70%"></span></div><div class="ov-card skel-card" aria-hidden="true"><span class="skel-bar" style="width: 45%"></span><span class="skel-bar"></span><span class="skel-bar" style="width: 70%"></span></div></div>
-          <div class="db-pair" id="ov-pair2"></div>
-          <!-- Guided checkup (checkup.ts): a few choices, one at a time. -->
-          <div class="ov-card ov-checkup">
-            <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" /><path d="M19 3v3M17.5 4.5h3" /></svg></span>
-            <div>
-              <h2 data-i18n="checkupCardTitle2">Make Moat fit how you browse</h2>
-              <p data-i18n="checkupCardLead2">Answer 3 quick questions and see the suggested settings.</p>
-            </div>
-            <button type="button" class="ab-btn" id="checkup-start" data-i18n="checkupStart">Start</button>
-          </div>
-        </section>
-
-        <!-- Insights (insightsView.ts) -->
-        <section class="sec ins-sec" data-page="trackers">
-          <div class="ov-card">
-            <div class="ttl ttl-row"><h2 data-i18n="insTopTrackers">Top trackers</h2><p id="t-who-take"></p></div>
-            <div class="ins-list-box"><div id="t-who"><span class="skel-bar" aria-hidden="true"></span><span class="skel-bar" aria-hidden="true"></span><span class="skel-bar" aria-hidden="true" style="width: 60%"></span></div></div>
-          </div>
-          <div class="ov-card">
-            <div class="ttl"><h2 data-i18n="insPurposeTitle">Purpose</h2></div>
-            <div id="t-what"></div>
-          </div>
-        </section>
-        <section class="sec ins-sec" data-page="sites">
-          <div class="ov-card">
-            <div class="ttl ttl-row"><h2 data-i18n="insSitesTitle2">Most blocked</h2><p id="s-take"></p></div>
-            <div id="s-table"></div>
-          </div>
-        </section>
-        <section class="sec ins-sec" data-page="security">
-          <div class="ov-card">
-            <div class="ttl ttl-row"><h2 data-i18n="checkTitle">Safety check</h2><p id="sec-check-take"></p></div>
-            <div class="check-rows" id="sec-check"></div>
-          </div>
-          <div class="ov-card">
-            <div class="ttl ttl-row"><h2 data-i18n="insStoppedTitle">Pages Moat stopped</h2><p id="sec-stops-take"></p></div>
-            <div id="sec-list"></div>
-          </div>
         </section>
 
         <!-- The short Settings (identityView.ts). "All settings" opens the full set below. -->

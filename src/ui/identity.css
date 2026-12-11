@@ -192,7 +192,7 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 /* ---------------------------------------------------------- options page */
 /* One column, logo left and gear right, no sidebar, search or help button.
    "All settings" (html.id-more) brings the full settings back. */
-.dash-nav, .nav-scrim, .topbar .search, .topbar #help-button, .topbar .nav-toggle, .page-head, .nav-dot { display: none !important; }
+.topbar #help-button, .page-head { display: none !important; }
 #shell { display: block !important; }
 .topbar.moat-header {
   position: static; display: flex; justify-content: space-between; align-items: center; max-width: 928px; margin: 0 auto;
@@ -213,9 +213,7 @@ main.wrap { max-width: 928px !important; margin: 0 auto !important; padding: 0 2
 main.wrap > .head { display: none; }
 
 /* Home: the old dashboard parts stay in the page, hidden. */
-.overview > :not(.id-home):not(#ov-week-empty) { display: none !important; }
 .overview:not(.dash-off) { display: block !important; }
-#ov-week-empty { display: none !important; }
 /* Home (docs/mockups/editorial-v3): two screens that snap. The top bar is frosted glass. */
 :root[data-page="overview"] { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
 .topbar.moat-header { position: sticky; top: 0; z-index: 20; display: grid !important; grid-template-columns: 1fr minmax(0, 420px) 1fr; gap: 24px; max-width: none; padding: 14px 32px; background: color-mix(in srgb, var(--id-page) 66%, transparent); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); }
@@ -277,17 +275,20 @@ main.wrap > .head { display: none; }
 
 /* A site's or kind's page: chart left, name, number, one switch and its sites right. */
 .id-home.in-detail > :not(.id-detail) { display: none; }
-.id-detail { min-height: calc(100vh - 72px); margin-top: -64px; padding: 4px 0 64px; }
+/* Below the top bar, never over it: Back on the left, the kinds centred, the page centred in what is left. */
+.id-detail { min-height: calc(100vh - 72px); padding: 20px 0 0; box-sizing: border-box; }
 .id-detail:not([hidden]) { display: flex; flex-direction: column; }
-.id-detail .id-page { margin-block: auto; padding-bottom: 32px; }
+.id-detail .id-page { margin-block: auto; padding: 24px 0 56px; }
 .id-detail:has(#id-tabs[hidden]) .id-detail-top { border-color: transparent; }
-.id-detail-top { position: relative; z-index: 21; display: flex; justify-content: flex-start; align-items: center; height: 52px; border-bottom: 1px solid var(--id-line); }
-.id-tabs { position: static; display: flex; align-self: stretch; gap: 32px; }
+.id-detail-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 52px; border-bottom: 1px solid var(--id-line); }
+.id-detail-top .id-close { justify-self: start; }
+.id-detail-top .id-tabs { grid-column: 2; }
+.id-tabs { position: relative; display: flex; align-self: stretch; gap: 32px; }
 .id-tabs[hidden] { display: none; }
 .id-tabs button { display: flex; align-items: center; height: 100%; padding: 0; border: 0; background: none; color: var(--id-quiet); font: 400 15px/1.2 var(--id-sans); cursor: pointer; }
 .id-tabs button[aria-current] { color: var(--id-ink); }
 .id-tabs i { position: absolute; bottom: -1px; z-index: 1; left: 0; height: 2px; background: var(--id-ink); transition: transform .45s var(--id-ease), width .45s var(--id-ease); }
-.id-close { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 36px; margin: 0 28px 0 -4px; padding: 0 16px 0 10px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 14px/1 var(--id-sans); cursor: pointer; transition: background .2s; }
+.id-close { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 36px; margin: 0 0 0 -4px; padding: 0 16px 0 10px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px var(--id-line); color: var(--id-ink); font: 400 14px/1 var(--id-sans); cursor: pointer; transition: background .2s; }
 .id-close:hover { background: var(--id-fill); }
 .id-close svg { width: 16px; height: 16px; }
 .id-page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 72px; margin-top: 32px; }
@@ -335,7 +336,6 @@ main.wrap > .head { display: none; }
 .id-settings .id-seg { margin-top: 0; }
 /* Settings > Kai (kaiSettings.ts): Kai on its stand beside plain-word picks,
    the same quiet style as the welcome page: the chosen word in ink with a short rule. */
-html[data-page="settings"] .kai-guide { display: none; }
 .id-kai-set { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 24px; }
 #kai-set-fig.kai-fig { --fig-w: 220px; }
 #kai-set-fig.kai-fig #kai-set { --kai-w: calc(var(--fig-w) * .34); }
@@ -369,7 +369,6 @@ html[data-page="settings"] .kai-guide { display: none; }
   .id-title { font-size: 44px; }
 }
 /* Home already has Kai in the middle of the page. */
-:root[data-page="overview"] .kai-guide { display: none; }
 
 /* ------------------------------------------------------ block and warning */
 .id-blocked main, .id-warning main { max-width: 560px; background: none; border: 0; box-shadow: none; text-align: center; }

@@ -39,13 +39,11 @@ afterEach(() => {
   vi.doUnmock("webextension-polyfill");
 });
 
-let createdTabs: string[] = [];
 let sentMessages: Record<string, unknown>[] = [];
 
 async function renderOptions(settings?: Partial<Settings>, storage?: Record<string, unknown>): Promise<void> {
   const mock = createMockBrowser({ hostname: "example.com", settings, storage });
   const { browser } = mock;
-  createdTabs = mock.createdTabs;
   sentMessages = mock.sentMessages;
   vi.doMock("webextension-polyfill", () => ({ default: browser }));
   loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
@@ -206,7 +204,6 @@ describe("Where things live (docs/research/settings-ia-2026-09.md)", () => {
     expect(rows.map((row) => row.querySelector(".ex-name")?.textContent)).toEqual(["Alpha", "Beta", "Gamma", "Zeta"]);
     expect(rows.map((row) => row.querySelector(".pop-text")?.textContent)).toEqual(["Paused", "Paused", "Always block", "Paused"]);
     expect(rows[0]!.title).toBe("alpha.example");
-    expect(document.getElementById("nav-count-exceptions")?.textContent).toBe("4");
   });
 
   it("filters and searches the list", async () => {
@@ -461,7 +458,6 @@ describe("Level cards", () => {
     expect(document.getElementById("ex-rows")?.children.length).toBe(0);
     expect(document.getElementById("ex-empty")?.hidden).toBe(false);
     expect(document.getElementById("ex-empty-title")?.textContent).toBe("No exceptions yet");
-    expect(document.getElementById("nav-count-exceptions")?.hidden).toBe(true);
   });
 });
 
@@ -506,47 +502,6 @@ describe("About: connection states are plain text, with a way to change them", (
   });
 });
 
-describe("Overview status banner tells the truth", () => {
-  const banner = () => document.getElementById("ov-status") as HTMLElement;
-
-  it("shows the level as a menu of the three levels, and paused sites, when on", async () => {
-    await renderOptions({ enabled: true, disabledSites: ["a.example", "b.example"] });
-
-    expect(banner().dataset.state).toBe("on");
-    expect(document.getElementById("ov-status-title")?.textContent).toBe("Moat is protecting you");
-    expect(document.getElementById("ov-status-paused")?.textContent).toBe("Paused on 2 sites");
-    expect(document.getElementById("ov-status-action")?.hidden).toBe(true);
-
-    const level = document.getElementById("ov-level") as HTMLButtonElement;
-    level.click();
-    expect(level.getAttribute("aria-expanded")).toBe("true");
-    const items = [...document.querySelectorAll<HTMLElement>(".pop-menu .pop-item")];
-    expect(items.map((item) => item.querySelector("b")?.textContent)).toEqual(["Light", "Balanced", "Strict"]);
-    // A customized level ("Strict, customized") ticks the level it came from.
-    const checked = items.filter((item) => item.getAttribute("aria-checked") === "true");
-    expect(checked).toHaveLength(1);
-    expect(document.getElementById("ov-status-level")?.textContent).toContain(checked[0]!.querySelector("b")!.textContent!);
-    items[0]!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    expect(level.getAttribute("aria-expanded")).toBe("false");
-  });
-
-  it("says protection is off, with a Turn on button", async () => {
-    await renderOptions({ enabled: false });
-
-    expect(banner().dataset.state).toBe("off");
-    expect(document.getElementById("ov-status-title")?.textContent).toBe("Protection is off.");
-    expect(document.getElementById("ov-status-action")?.textContent).toBe("Turn on");
-  });
-
-  it("says the lists failed to update, with Try again", async () => {
-    await renderOptions({ enabled: true }, { liveUpdateStatus: { ok: false, timestamp: Date.now() } });
-
-    expect(banner().dataset.state).toBe("failed");
-    expect(document.getElementById("ov-status-title")?.textContent).toBe("Lists couldn't update.");
-    expect(document.getElementById("ov-status-action")?.hidden).toBe(false);
-  });
-});
-
 describe("About › Appearance", () => {
   it("shows the saved choice and switches the page when another is picked", async () => {
     localStorage.clear();
@@ -561,45 +516,6 @@ describe("About › Appearance", () => {
     radio("light").click();
     expect(localStorage.getItem("moat-theme")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
-  });
-});
-
-describe("Security: a stopped page can be reported as a mistake", () => {
-  it("opens the report page with the site and the reason filled in", async () => {
-    await renderOptions(undefined, { usageStats: { days: {}, pageStops: [{ hostname: "surveymonkey.com", time: Date.now() }] } });
-
-    const button = document.querySelector<HTMLButtonElement>("#sec-list .stop-report")!;
-    expect(button.getAttribute("aria-label")).toBe("Report a mistake: surveymonkey.com");
-    button.click();
-    expect(createdTabs.at(-1)).toMatch(/report\.html\?site=surveymonkey\.com&reason=false-alarm$/);
-  });
-});
-
-describe("Security: pages Moat stopped", () => {
-  it("lists dangerous pages with what they were, and folds the rest away", async () => {
-    const now = Date.now();
-    await renderOptions(undefined, {
-      usageStats: {
-        days: {},
-        pageStops: [
-          { hostname: "old.example", time: now - 3000 },
-          { hostname: "pop.example", time: now - 2000, list: "popups", kind: "ads" },
-          { hostname: "mine.example", time: now - 1500, list: "custom", kind: "custom" },
-          { hostname: "paypa1-secure.top", time: now - 1000, list: "phishing-urls", kind: "danger" },
-        ],
-      },
-    });
-    const loud = [...document.querySelectorAll<HTMLElement>("#sec-list .stop-list-danger .stop-row")];
-    expect(loud.map((r) => r.querySelector("b")?.textContent)).toEqual(["paypa1-secure.top", "old.example"]);
-    expect(loud[0]!.querySelector("small")?.textContent).toMatch(/^Fake sign-in page · /);
-    expect(loud[0]!.querySelector<HTMLElement>(".stop-text")?.title).toMatch(/^Phishing: fake sign-in pages/);
-    expect(loud[0]!.querySelector(".glyph-tile.tile-danger")).not.toBeNull();
-    expect(document.querySelector("#sec-list .stop-tip")).not.toBeNull();
-    const folds = [...document.querySelectorAll<HTMLDetailsElement>("#sec-list .stop-fold")];
-    expect(folds.map((f) => f.querySelector("summary")?.textContent)).toEqual(["1 ad or tracker page never loaded", "1 page on a block list you or your organization set"]);
-    // Your own list isn't Moat's to correct.
-    expect(folds[1]!.querySelector(".stop-report")).toBeNull();
-    expect(document.getElementById("sec-stops-take")?.textContent).toBe("2 dangerous pages");
   });
 });
 
@@ -626,87 +542,6 @@ describe("Switches that change a browser setting", () => {
     flip();
     await settle();
     expect(sent.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { webrtcLeakProtection: true } });
-  });
-});
-
-describe("Security: Safety check", () => {
-  it("says all is well when protection is on", async () => {
-    await renderOptions({ enabled: true, disabledSites: [], customAllowedDomains: [] });
-    const rows = [...document.querySelectorAll<HTMLElement>("#sec-check .check-row")];
-    expect(rows.filter((r) => r.dataset.state === "warn")).toHaveLength(0);
-    expect(document.getElementById("sec-check-take")?.textContent).toBe("");
-  });
-
-  it("flags danger lists switched off, paused sites and Never block, with a fix for each", async () => {
-    await renderOptions({ enabled: true, filterGroups: { "phishing-urls": false, scam: false }, disabledSites: ["a.example"], customAllowedDomains: ["b.example", "c.example"] } as Partial<Settings>);
-    const rows = [...document.querySelectorAll<HTMLElement>("#sec-check .check-row")];
-    const titles = rows.map((r) => r.querySelector("b")?.textContent);
-    expect(titles).toContain("Phishing, Scams off");
-    expect(titles).toContain("Paused on 1 site");
-    expect(titles).toContain("2 sites in Never block");
-    expect(document.getElementById("sec-check-take")?.textContent).toBe("One thing needs a look.");
-    const lists = rows.find((r) => r.querySelector("b")?.textContent === "Phishing, Scams off")!;
-    lists.querySelector<HTMLButtonElement>("button")!.click();
-    await settle();
-    const sent = sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)!;
-    expect((sent.patch as Partial<Settings>).filterGroups).toMatchObject({ "phishing-urls": true, scam: true });
-  });
-
-  it("flags Chrome's Safe Browsing when it's off, with a way to Chrome's settings", async () => {
-    const { browser, createdTabs: opened } = createMockBrowser({ hostname: "example.com", settings: { enabled: true } });
-    (browser.privacy as unknown as Record<string, unknown>).services = { safeBrowsingEnabled: { get: () => Promise.resolve({ value: false }) } };
-    vi.doMock("webextension-polyfill", () => ({ default: browser }));
-    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
-    await import("./options");
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
-    const row = [...document.querySelectorAll<HTMLElement>("#sec-check .check-row")].find((r) => r.querySelector("b")?.textContent === "Chrome's Safe Browsing is off")!;
-    expect(row.dataset.state).toBe("warn");
-    row.querySelector<HTMLButtonElement>("button")!.click();
-    expect(opened).toEqual(["chrome://settings/security"]);
-  });
-
-  it("offers to undo a restore that turned protection off", async () => {
-    await renderOptions({ enabled: true }, { importUndo: { time: Date.now() - 1000, before: { enabled: true }, risky: true } });
-    const row = [...document.querySelectorAll<HTMLElement>("#sec-check .check-row")].find((r) => r.querySelector("b")?.textContent?.startsWith("Settings restored from a file"))!;
-    expect(row.dataset.state).toBe("warn");
-    expect(document.getElementById("import-undo")?.hidden).toBe(false);
-    row.querySelector<HTMLButtonElement>("button")!.click();
-    await settle();
-    expect(sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { enabled: true } });
-    // Undone once: the offer goes away.
-    expect(document.getElementById("import-undo")?.hidden).toBe(true);
-  });
-});
-
-describe("Sites: one row per site", () => {
-  it("puts a site's addresses together and opens to its blocks, companies and addresses", async () => {
-    const d = new Date();
-    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const day = {
-      date,
-      total: 50,
-      hostnames: ["www.news.example", "live.news.example"],
-      hostCounts: { "www.news.example": 40, "live.news.example": 10 },
-      hostKinds: { "www.news.example": { ads: 10, trackers: 28, popups: 2 }, "live.news.example": { ads: 5, trackers: 5, popups: 0 } },
-      signals: {},
-      companies: { Google: { count: 20, hostnames: ["www.news.example"] }, Meta: { count: 8, hostnames: ["live.news.example"] } },
-      kinds: { ads: 15, trackers: 33, popups: 2 },
-    };
-    await renderOptions({ disabledSites: [] }, { usageStats: { days: { [date]: day } } });
-    const rows = [...document.querySelectorAll<HTMLElement>("#s-rows .sr")];
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.querySelector(".sr-name")?.textContent).toBe("News");
-    // No line under the name: the kinds are in the opened panel.
-    expect(rows[0]!.querySelector(".sr-sub")).toBeNull();
-    const open = rows[0]!.querySelector<HTMLButtonElement>(".sr-btn")!;
-    open.click();
-    expect(open.getAttribute("aria-expanded")).toBe("true");
-    expect([...rows[0]!.querySelectorAll(".sp-tile")].map((t) => t.textContent)).toEqual(["15Ads", "33Trackers", "2Pop-ups"]);
-    const companies = [...rows[0]!.querySelectorAll(".site-panel .rr-site span:last-child")].map((n) => n.textContent);
-    expect(companies).toEqual(["Google", "Meta"]);
-    expect([...rows[0]!.querySelectorAll(".sp-host-name")].map((n) => n.textContent)).toEqual(["news.example", "live.news.example"]);
   });
 });
 
@@ -763,109 +598,6 @@ describe("Pausing for a while", () => {
   });
 });
 
-describe("Overview: this week or last week", () => {
-  function twoWeeks(): Record<string, unknown> {
-    const days: Record<string, unknown> = {};
-    for (let i = 0; i < 14; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      const total = i < 7 ? 30 : 10;
-      days[date] = { date, total, hostnames: ["a.example"], signals: {}, companies: {}, kinds: { ads: total, trackers: 0, popups: 0 } };
-    }
-    return { usageStats: { days } };
-  }
-
-  it("shows four tiles; with 7 days picked, compares with the 7 before", async () => {
-    await renderOptions(undefined, twoWeeks());
-    const tiles = () => [...document.querySelectorAll<HTMLElement>("#ov-tiles .db-tile")];
-    expect(tiles().map((t) => t.querySelector(".db-name")?.textContent)).toEqual(["Blocked", "Trackers", "Pop-ups", "Dangerous pages"]);
-    // 30 days: the 30 before were never counted, so no change is claimed.
-    expect(tiles()[0]!.querySelector(".db-num")?.textContent).toBe("280");
-    expect(tiles()[0]!.querySelector(".db-badge")).toBeNull();
-    expect(tiles()[3]!.querySelector(".db-foot")?.textContent).toBe("Nothing stopped");
-    expect(document.querySelectorAll("#ov-chart-card .db-bar")).toHaveLength(30);
-
-    document.querySelector<HTMLButtonElement>('#range-ctl [data-range="7"]')!.click();
-    await settle();
-    expect(tiles()[0]!.querySelector(".db-num")?.textContent).toBe("210");
-    expect(tiles()[0]!.querySelector(".db-badge")?.textContent).toBe("↑ 200%");
-    expect(document.querySelectorAll("#ov-chart-card .db-bar")).toHaveLength(7);
-  });
-
-  it("a tile picks what the chart shows", async () => {
-    await renderOptions(undefined, twoWeeks());
-    document.querySelectorAll<HTMLButtonElement>("#ov-tiles .db-pick")[2]!.click();
-    expect(document.querySelectorAll("#ov-tiles .db-tile")[2]!.classList.contains("is-on")).toBe(true);
-    expect(document.querySelector("#ov-chart-card h2")?.textContent).toBe("Pop-ups per day");
-  });
-
-  it("averages only the days Moat has counted, and names a busiest day once there is a week", async () => {
-    await renderOptions(undefined, twoWeeks());
-    // 14 counted days of 280 blocks: 20 a day, not 280 spread over 30.
-    const stats = () => [...document.querySelectorAll("#ov-chart-card .db-stats > div")].map((d) => d.textContent);
-    expect(stats()[0]).toBe("Per day20");
-    expect(stats()).toHaveLength(2);
-  });
-
-  it("leaves out the busiest day for a new install", async () => {
-    const d = new Date();
-    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    await renderOptions(undefined, { usageStats: { days: { [date]: { date, total: 23, hostnames: [], signals: {}, companies: {}, kinds: { ads: 3, trackers: 20, popups: 0 } } } } });
-    const stats = [...document.querySelectorAll("#ov-chart-card .db-stats > div")].map((el) => el.textContent);
-    expect(stats).toEqual(["Per day23"]);
-  });
-});
-
-describe("Overview: the week in a sentence, and a calm sidebar", () => {
-  function week(stopAt: number): Record<string, unknown> {
-    const d = new Date();
-    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const day = { date, total: 40, hostnames: ["news.example"], hostCounts: { "news.example": 40 }, signals: {}, companies: { Google: { count: 30, hostnames: ["news.example"] } }, kinds: { ads: 10, trackers: 30, popups: 0 } };
-    return { usageStats: { days: { [date]: day }, pageStops: [{ hostname: "bad.example", time: stopAt }] } };
-  }
-
-  it("lists top trackers and sites, and a site's menu pauses Moat there", async () => {
-    await renderOptions(undefined, week(Date.now()));
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(document.querySelector("#ov-pair1 .db-row-name")?.textContent).toBe("Google");
-    expect(document.querySelector("#ov-pair2 .db-row-name")?.textContent).toBe("News");
-    expect(document.querySelector("#ov-pair2 .db-card:last-child .db-row-name")?.textContent).toBe("bad.example");
-    document.querySelector<HTMLButtonElement>("#ov-pair2 .db-more")!.click();
-    const items = [...document.querySelectorAll<HTMLElement>(".pop-menu .pop-item")];
-    expect(items.map((item) => item.textContent)).toEqual(["Pause on this site", "Open in Sites"]);
-  });
-
-  it("puts a red dot on Security for a page stopped since it was last opened, and clears it there", async () => {
-    localStorage.setItem("moat-security-seen", String(Date.now() - 60_000));
-    await renderOptions(undefined, week(Date.now()));
-    const dot = document.getElementById("nav-dot-security")!;
-    expect(dot.hidden).toBe(false);
-    location.hash = "#security";
-    window.dispatchEvent(new HashChangeEvent("hashchange"));
-    expect(dot.hidden).toBe(true);
-    expect(Number(localStorage.getItem("moat-security-seen"))).toBeGreaterThan(Date.now() - 5_000);
-    location.hash = "";
-  });
-
-  it("shows no dot when nothing new was stopped", async () => {
-    localStorage.setItem("moat-security-seen", String(Date.now()));
-    await renderOptions(undefined, week(Date.now() - 86_400_000));
-    expect(document.getElementById("nav-dot-security")!.hidden).toBe(true);
-  });
-});
-
-describe("Empty cards say why, and offer one thing to do", () => {
-  it("offers to check Moat is working, which opens that Help guide", async () => {
-    await renderOptions(undefined, { usageStats: { days: {} } });
-    const empty = document.getElementById("ov-week-empty")!;
-    expect(empty.hidden).toBe(false);
-    empty.querySelector<HTMLButtonElement>(".check-moat")!.click();
-    expect(document.getElementById("help-panel")!.hidden).toBe(false);
-    expect(document.querySelector("#help-panel .hp-body")?.textContent).toContain("Check Moat yourself");
-  });
-});
-
 describe("Keyboard and screen-reader basics", () => {
   it("starts with a skip link to the content", async () => {
     await renderOptions();
@@ -873,5 +605,18 @@ describe("Keyboard and screen-reader basics", () => {
     expect(skip.className).toBe("skip-link");
     expect(skip.getAttribute("href")).toBe("#main");
     expect(document.getElementById("main")?.tagName).toBe("MAIN");
+  });
+});
+
+
+describe("Backup: undo a restore", () => {
+  it("offers to undo a restore that turned protection off", async () => {
+    await renderOptions({ enabled: true }, { importUndo: { time: Date.now() - 1000, before: { enabled: true }, risky: true } });
+    expect(document.getElementById("import-undo")?.hidden).toBe(false);
+    document.getElementById("import-undo-button")!.click();
+    await settle();
+    expect(sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { enabled: true } });
+    // Undone once: the offer goes away.
+    expect(document.getElementById("import-undo")?.hidden).toBe(true);
   });
 });

@@ -1,5 +1,8 @@
 import browser, { type Manifest } from "webextension-polyfill";
+// The Kai engine, before the costumes and extras that add to it.
+import "../ui/kai/kaiLife.js";
 import "../ui/kai/kaiCostumes.js";
+import "../ui/kai/kaiExtras.js";
 import { wearSavedKaiStyle } from "../ui/kai/kaiStyle";
 import { initKaiSettings } from "./kaiSettings";
 import { getEffectiveSettings, getSyncStatus } from "../background/settings";
@@ -12,31 +15,21 @@ import { isSupported as isCnameUncloakChromeSupported } from "../background/cnam
 import { detectPreset, isGroupOn, presetDifference, presetPatch, type PresetName } from "../shared/filterPresets";
 import { summarizeFilterLists, type RulesetManifestEntry } from "../shared/rulesetManifest";
 import { getUsageSummary } from "../background/usageStats";
-import { isDangerStop } from "../shared/usageStatsState";
-import { applyLongList, type LongListLabels } from "./longList";
 import { buildSiteIcon, faviconUrl } from "./siteIcon";
-import { buildGlyphTile, stopGlyph } from "./glyphs";
-import { openPopMenu } from "./popMenu";
 import { buildExceptionRow, exceptionSites, matchesFilter, sharedNames, type ExceptionFilter, type ExceptionHandlers, type ExceptionLabels, type ExceptionSite, type SiteState } from "./exceptionsList";
 import { siteName } from "../shared/siteName";
 import { initDashboard, pageFromHash, tabFromHash } from "./dashboard";
 import { buildExplainer, helpSceneFor, initExplainerPanel } from "./explainerPanel";
-import { buildBrandLogo, buildBrandTile, prependBrand, type BrandId } from "./brandIcons";
+import { buildBrandTile, prependBrand, type BrandId } from "./brandIcons";
 import { REPORT_ENDPOINT } from "../shared/reportEndpoint";
 import { SITE_URLS } from "../shared/siteUrls";
 import { optionalFlowsOn } from "../shared/networkFlows";
-import { initSettingsSearch, revealSetting } from "./settingsSearch";
+import { revealSetting } from "./settingsSearch";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
 import { openPauseMenu } from "./pauseMenu";
 import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDuration";
-import { initNavMode } from "./navMode";
-import { TOPICS, initHelpPanel } from "./helpPanel";
-import { initKaiGuide } from "./kaiGuide";
-import { LEVELS, openCheckup, type Level } from "./checkup";
+import { initHelpPanel } from "./helpPanel";
 import { LIST_LABELS, SECTION_TITLES, groupLists } from "./filterListLabels";
-import { buildCard, buildDayChart, buildGauge, buildList, buildTiles, busiestWeekday, type Tile } from "./dashboardView";
-import { buildReachRows, purposeLabel, purposeShares } from "./insightsView";
-import { groupLabel, groupSites, type SiteGroup } from "./siteGroups";
 import { closeHomeDetail, fade, openHomeKind, openHomeSite, pickHomeKind, renderAllowedSites, renderHome, renderSearchResults, type HomeKind, type HomePeriod } from "./identityView";
 import { createSavedToast } from "./savedToast";
 import { getLastBackupAt, recordBackupTaken } from "../background/backupStats";
@@ -70,10 +63,8 @@ import type {
   ToggleSiteMessage,
   UsageSignal,
   UsageSummaryResponse,
-  BlockKinds,
 } from "../types";
 import { STORAGE_KEY } from "../types";
-import type { CompanyInfo } from "./trackerView";
 import { siteOverrideEntries, type SiteOverrideEntry } from "./siteOverrides";
 import { applyStaticI18n, getMessageOrFallback } from "../shared/i18n";
 import { parseFilterListImport } from "../shared/filterListImport";
@@ -171,75 +162,17 @@ for (const [flow, brand] of [["updates", "github"], ["breach", "haveibeenpwned"]
   if (to) prependBrand(to, brand);
 }
 initDashboard(window, (page) => {
-  // The Dashboard's title is a greeting by time of day, like Cluster's.
-  if (page === "overview") document.getElementById("page-title")!.textContent = greeting(new Date().getHours());
-  (document.getElementById("range-ctl") as HTMLElement).hidden = !["overview", "trackers", "sites", "security"].includes(page);
   explainerPanel.showScreen(page);
 });
-const helpPanel = initHelpPanel(document, {
+// Help topics still open from links such as the block page's options.html#help/danger.
+initHelpPanel(document, {
   t: tFallback,
   currentScreen: () => pageFromHash(window.location.hash),
   report: () => void browser.tabs.create({ url: browser.runtime.getURL("report.html") }),
   docsUrl: SITE_URLS.faq,
   testPageUrl: "https://d3ward.github.io/toolz/adblock.html",
 });
-// Kai in the bottom-right corner: plain questions; each answer opens the
-// right screen and outlines the control (kaiGuide.ts). It also reacts to
-// what happens here: protection off and on, a paused site, a milestone.
-const kaiGuide = initKaiGuide(document, {
-  t: tFallback,
-  currentScreen: () => pageFromHash(window.location.hash),
-  isOff: () => document.getElementById("ov-status")?.dataset.state === "off",
-  turnOn: () => void setSettings({ enabled: true }).then(() => render()),
-  openHelp: () => helpPanel.open(),
-  questions: [
-    { id: "pause", ask: ["kaiQPause", "How do I pause Moat on a site?"], answer: ["kaiAPause2", "On the site, click the Moat icon next to the address bar and turn off its switch. You can also press Add a site here."], hash: "#exceptions", target: "#ex-add-open" },
-    { id: "level", ask: ["kaiQLevel", "Where do I change how much Moat blocks?"], answer: ["kaiALevel", "Under Protection, pick a level. Balanced suits most people."], hash: "#blocking", target: "#level-cards" },
-    { id: "blocked", ask: ["kaiQBlocked", "Where do I see what Moat blocked?"], answer: ["kaiABlocked", "Overview shows your week. Trackers shows who tried to follow you, and Sites shows where."], hash: "#overview", target: ".ov-week" },
-    { id: "hide", ask: ["kaiQHide", "How do I hide something on a page?"], answer: ["kaiAHide2", "On the page, click the Moat icon and choose Hide something. Sites where you hid something are listed here."], hash: "#exceptions", target: "#pick-element-button" },
-    { id: "block", ask: ["kaiQBlock", "How do I always block a site?"], answer: ["kaiABlock2", "Press Add a site, type the site and pick Always block."], hash: "#exceptions", target: "#ex-add-open" },
-    { id: "backup", ask: ["kaiQBackup", "How do I keep my settings on another computer?"], answer: ["kaiABackup", "Under Backup and sync, save a backup file or turn on sync."], hash: "#backup", target: "#a-backup" },
-    { id: "broken", ask: ["kaiQBroken", "A site isn't working"], answer: ["kaiABroken", "Let's fix it step by step."], run: () => helpPanel.openTopic("load") },
-    { id: "working", ask: ["kaiQWorking", "Is Moat working?"], answer: ["kaiAWorking", "Here's how to check."], run: () => helpPanel.openTopic("verify") },
-    { id: "data", ask: ["kaiQData", "Does Moat collect my data?"], answer: ["kaiAData", "No. Blocking runs on your device, with no account and no analytics. The daily list updates carry nothing about you."] },
-  ],
-  firstOn: {
-    overview: ["blocked", "working"],
-    protection: ["level", "broken"],
-    exceptions: ["pause", "hide", "block"],
-    backup: ["backup"],
-    trackers: ["blocked"],
-    sites: ["pause", "broken"],
-    security: ["broken"],
-    about: ["working", "data"],
-  },
-});
-initNavMode(window, {
-  collapse: tFallback("navCollapse", "Collapse menu"),
-  expand: tFallback("navExpand", "Expand menu"),
-  open: tFallback("navOpen", "Menu"),
-  close: tFallback("navClose", "Close menu"),
-});
-
 // ---------- Search settings and the "Saved" toast ----------
-
-initSettingsSearch(
-  document.getElementById("settings-search") as HTMLInputElement,
-  document.getElementById("search-results") as HTMLUListElement,
-  {
-    noResults: tFallback("searchNoResults", "No settings match."),
-    translate: tFallback,
-    extraItems: () =>
-      TOPICS.map((topic) => ({
-        title: tFallback(topic.title[0], topic.title[1]),
-        detail: tFallback(topic.sub[0], topic.sub[1]),
-        where: tFallback("settingsHelp", "Help"),
-        page: pageFromHash(window.location.hash),
-        target: document.body,
-        open: () => helpPanel.openTopic(topic.id),
-      })),
-  }
-);
 
 const savedToast = createSavedToast(
   document.getElementById("saved-toast") as HTMLElement,
@@ -636,14 +569,6 @@ function normalizeHostname(input: string): string | null {
   }
 }
 
-/** The search box and "Show all" on Sites' and Trackers' long lists. */
-const longListLabels: LongListLabels = {
-  search: tFallback("listSearch", "Search"),
-  showAll: (count) => tFallback("listShowAll", `Show all ${count}`, String(count)),
-  showFewer: tFallback("listShowFewer", "Show fewer"),
-  noMatches: tFallback("listNoMatches", "No matches."),
-};
-
 // Chrome only: the manifest asks for "favicon" there (see siteIcon.ts).
 const faviconsSupported = (browser.runtime.getManifest().permissions ?? []).includes("favicon");
 const siteIcon = (hostname: string) =>
@@ -850,28 +775,10 @@ function renderProtectionGroups(settings: Settings, usage: UsageSummaryResponse)
   protectionGroupsEl.replaceChildren(...privacyRows);
 }
 
-/** Days Dashboard, Trackers, Sites and Security cover, ending today. One
- * choice for all four, kept on this device. */
-const RANGE_KEY = "settingsRange";
-const RANGES = [7, 14, 30];
+/** Days of counts loaded for Home, ending today (This month needs 30). */
 let usageRange = 30;
-const rangeCtl = document.getElementById("range-ctl") as HTMLElement;
-function syncRangeButtons(): void {
-  for (const b of rangeCtl.querySelectorAll<HTMLButtonElement>("[data-range]")) b.setAttribute("aria-pressed", String(Number(b.dataset.range) === usageRange));
-}
-for (const b of rangeCtl.querySelectorAll<HTMLButtonElement>("[data-range]")) {
-  b.addEventListener("click", () => {
-    usageRange = Number(b.dataset.range);
-    syncRangeButtons();
-    void browser.storage.local.set({ [RANGE_KEY]: usageRange }).catch(() => {});
-    void render();
-  });
-}
 
 async function renderProtectionTab(settings: Settings): Promise<void> {
-  const stored = (await browser.storage.local.get(RANGE_KEY))[RANGE_KEY];
-  if (typeof stored === "number" && RANGES.includes(stored)) usageRange = stored;
-  syncRangeButtons();
   const usage = await getUsageSummary(usageRange);
   lastSettings = settings;
   lastUsage = usage;
@@ -883,7 +790,6 @@ function renderLiveStatus(
   status: Awaited<ReturnType<typeof getLiveUpdateStatus>>,
   youtubeStatus?: Awaited<ReturnType<typeof getYoutubeQuickFixesStatus>>
 ): void {
-  renderOverviewListsAge(status);
   if (!liveStatus) return;
   if (!status) {
     liveStatus.textContent = tFallback("optionsLiveStatusNotChecked", "Not checked yet.");
@@ -924,85 +830,6 @@ function renderLiveStatus(
   }
   liveStatus.textContent = text;
 }
-
-/** "Lists updated 3 hours ago" on Overview's status line. */
-let overviewLiveStatus: Awaited<ReturnType<typeof getLiveUpdateStatus>> = null;
-let overviewSettings: Settings | null = null;
-const ovStatus = document.getElementById("ov-status") as HTMLElement;
-const ovStatusAction = document.getElementById("ov-status-action") as HTMLButtonElement;
-
-/** The banner says what is true now: on (with level, list age and paused
- * sites), off, or on but with lists that failed to update. Each problem
- * state has one button that fixes it. */
-function renderOverviewStatus(): void {
-  if (!overviewSettings) return;
-  const state = !overviewSettings.enabled ? "off" : overviewLiveStatus && !overviewLiveStatus.ok ? "failed" : "on";
-  ovStatus.dataset.state = state;
-  kaiGuide.protection(state === "off");
-  const title = document.getElementById("ov-status-title") as HTMLElement;
-  const msg = document.getElementById("ov-status-msg") as HTMLElement;
-  msg.hidden = ovStatusAction.hidden = state === "on";
-  const pausedEl = document.getElementById("ov-status-paused") as HTMLElement;
-  pausedEl.hidden = true;
-  if (state === "on") {
-    title.textContent = tFallback("ovStatusProtecting", "Moat is protecting you");
-    const paused = overviewSettings.disabledSites.length;
-    pausedEl.hidden = paused === 0;
-    pausedEl.textContent =
-      paused === 1 ? tFallback("ovStatusPausedOne", "Paused on 1 site") : tFallback("ovStatusPausedMany", `Paused on ${paused} sites`, String(paused));
-  } else if (state === "off") {
-    title.textContent = tFallback("ovStatusOff", "Protection is off.");
-    msg.textContent = tFallback("ovStatusOffMsg", "Ads and trackers load on every site.");
-    ovStatusAction.textContent = tFallback("ovStatusTurnOn", "Turn on");
-  } else {
-    title.textContent = tFallback("ovStatusFailed", "Lists couldn't update.");
-    msg.textContent = tFallback("ovStatusFailedMsg", "Moat is still blocking with the lists it has.");
-    ovStatusAction.textContent = tFallback("ovStatusRetry", "Try again");
-  }
-}
-
-ovStatusAction.addEventListener("click", async () => {
-  if (ovStatus.dataset.state === "off") {
-    await setSettings({ enabled: true });
-    await render();
-  } else {
-    await checkForFixes(ovStatusAction);
-  }
-});
-
-/** A failed update turns the banner into "Lists couldn't update"; when the
- * lists were last updated is on Security's Safety check. */
-function renderOverviewListsAge(status: Awaited<ReturnType<typeof getLiveUpdateStatus>>): void {
-  overviewLiveStatus = status;
-  renderOverviewStatus();
-}
-
-/** The level on Overview is a pop-up button: pressing it lists the three
- * levels, each with one line on what it adds, and picking one applies it. */
-const ovLevel = document.getElementById("ov-level") as HTMLButtonElement;
-const LEVEL_MENU: Record<Level, [string, string]> = {
-  lite: ["levelMenuLight", "Blocks ads. Fewest broken sites."],
-  standard: ["levelMenuBalanced", "Also blocks trackers. Best for most people."],
-  strict: ["levelMenuStrict", "Also hides cookie banners. Some sites may break."],
-};
-ovLevel.addEventListener("click", () => {
-  if (ovLevel.getAttribute("aria-expanded") === "true") return;
-  const settings = overviewSettings;
-  if (!settings) return;
-  const preset = detectPreset(settings);
-  const current = (LEVELS as readonly string[]).includes(preset) ? (preset as Level) : preset === "custom" ? (presetDifference(settings).base as Level) : null;
-  openPopMenu(
-    document,
-    ovLevel,
-    tFallback("levelTitle", "Level"),
-    LEVELS.map((level) => ({ value: level, label: levelLabel(level), desc: tFallback(...LEVEL_MENU[level]) })),
-    current,
-    (level) => {
-      document.getElementById("ov-status-level")!.textContent = levelLabel(level);
-      void applyLevel(level);
-    }
-  );
-});
 
 // ---------- Filter Lists tab ----------
 
@@ -1388,7 +1215,6 @@ function setSiteState(site: ExceptionSite, to: SiteState, anchor: HTMLElement): 
     void (async () => {
       const before = { state: site.state, until: lastSettings?.pausedUntil[site.hostname] };
       await moveSite(site.hostname, site.state, to, until);
-      if (to === "paused") kaiGuide.moment({ name: "paused" });
       await render();
       savedToast.offerUndo(tFallback("exStateDone", `${name}: ${exLabels.states[to].label}`, [name, exLabels.states[to].label]), tFallback("toastUndo", "Undo"), () => {
         void moveSite(site.hostname, to, before.state, before.until).then(() => render());
@@ -1443,11 +1269,6 @@ function undoSiteFix(site: ExceptionSite): void {
 
 function renderExceptions(settings: Settings): void {
   const all = exceptionSites(settings, (h) => pausedNote(settings, h));
-  const count = document.getElementById("nav-count-exceptions");
-  if (count) {
-    count.textContent = all.length ? all.length.toLocaleString() : "";
-    count.hidden = all.length === 0;
-  }
   const query = exSearch.value.trim().toLowerCase();
   const shown = all.filter((site) => matchesFilter(site, exFilter) && (!query || `${siteName(site.hostname)} ${site.hostname}`.toLowerCase().includes(query)));
   const shared = sharedNames(all);
@@ -1517,7 +1338,6 @@ exAddForm.addEventListener("submit", (event) => {
       }
     } else {
       await setSiteDisabled(hostname, true, pauseEnd(choice as PauseLength, Date.now()), "exceptions");
-      kaiGuide.moment({ name: "paused" });
     }
     exAddInput.value = "";
     closeAddForm();
@@ -1782,11 +1602,6 @@ function timeAgo(at: number, now: number): string {
   return rel.format(Math.round(minutes / 1440), "day");
 }
 
-function greeting(hour: number): string {
-  if (hour < 12) return tFallback("greetMorning", "Good morning");
-  return hour < 18 ? tFallback("greetAfternoon", "Good afternoon") : tFallback("greetEvening", "Good evening");
-}
-
 function pauseMenuLabels(hostname: string) {
   return {
     title: tFallback("pauseMenuTitle", `Pause Moat on ${hostname}`, hostname),
@@ -1802,7 +1617,6 @@ async function render(): Promise<void> {
   await renderProtectionTab(settings);
   if (lastUsage) {
     renderOverview(settings, lastUsage);
-    void renderInsights(settings, lastUsage);
   }
 
   renderSyncStatus(settings.syncEnabled, await getSyncStatus());
@@ -1923,122 +1737,8 @@ document.getElementById("import-undo-button")?.addEventListener("click", () => v
 
 // ---------- Overview ----------
 
-function levelLabel(preset: PresetName | "custom"): string {
-  switch (preset) {
-    case "lite":
-      return tFallback("presetLite", "Light");
-    case "essential":
-      return tFallback("presetEssential", "Essential");
-    case "standard":
-      return tFallback("presetStandard", "Balanced");
-    case "strict":
-      return tFallback("presetStrict", "Strict");
-    case "off":
-      return tFallback("ovLevelOff", "Off");
-    default:
-      return tFallback("ovLevelCustom", "Your own mix");
-  }
-}
-
-/** Kai is proud once when this week's total passes 1,000, 10,000 or
- * 100,000, only while Overview is on screen. Remembered per week. */
-const KAI_MILESTONES = [1000, 10000, 100000];
-function celebrateWeek(week: number): void {
-  if (pageFromHash(window.location.hash) !== "overview") return;
-  const reached = KAI_MILESTONES.filter((m) => week >= m).pop();
-  if (!reached) return;
-  const weekNo = Math.floor(Date.now() / (7 * 86400000));
-  let seen = { w: -1, m: 0 };
-  try { seen = { ...seen, ...JSON.parse(localStorage.getItem("moat-kai-milestone") ?? "{}") }; } catch { /* first time */ }
-  if (seen.w === weekNo && seen.m >= reached) return;
-  try { localStorage.setItem("moat-kai-milestone", JSON.stringify({ w: weekNo, m: reached })); } catch { /* still fine */ }
-  kaiGuide.moment({ name: "milestone", count: reached });
-}
-
-/** The Dashboard, after Cluster's: four tiles pick what one bar chart shows.
- * Everything covers usage.range days, ending today. */
-let pickedTile = 0;
-
 function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
-  const preset = detectPreset(settings);
-  document.getElementById("ov-status-level")!.textContent =
-    preset === "custom" ? tFallback("ovLevelCustomized", `${levelLabel(presetDifference(settings).base)}, customized`, levelLabel(presetDifference(settings).base)) : levelLabel(preset);
-  overviewSettings = settings;
-  renderOverviewStatus();
-  celebrateWeek(usage.sparkline.slice(-7).reduce((a, b) => a + b, 0));
-
   const range = usage.range;
-  const before = usage.previousWeek;
-  const total = usage.sparkline.reduce((a, b) => a + b, 0);
-  document.getElementById("ov-week-empty")!.hidden = total > 0;
-  const tiles: Tile[] = [
-    { name: tFallback("dbBlocked", "Blocked"), days: usage.sparkline, before: before?.total, open: () => (location.hash = "sites"), openLabel: tFallback("dbOpenSites", "Open Sites") },
-    { name: tFallback("navTrackers", "Trackers"), days: usage.dailyKinds.map((k) => k.trackers), before: before?.kinds.trackers, open: () => (location.hash = "trackers"), openLabel: tFallback("dbOpenTrackers", "Open Trackers") },
-    { name: tFallback("dbPopups", "Pop-ups"), days: usage.dailyKinds.map((k) => k.popups), before: before?.kinds.popups, open: () => (location.hash = "sites"), openLabel: tFallback("dbOpenSites", "Open Sites") },
-    {
-      name: tFallback("dbDanger", "Dangerous pages"),
-      days: usage.dailyDanger,
-      before: before?.danger,
-      calm: tFallback("dbNothingStopped", "Nothing stopped"),
-      open: () => (location.hash = "security"),
-      openLabel: tFallback("dbOpenSecurity", "Open Security"),
-    },
-  ];
-  const today = new Date();
-  const dayAgo = (i: number) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() - (range - 1 - i));
-    return d;
-  };
-  const todayLabel = tFallback("ovToday", "Today");
-  const paint = (focus: boolean) => {
-    const tile = tiles[pickedTile]!;
-    document.getElementById("ov-tiles")!.replaceChildren(
-      buildTiles(document, tiles, pickedTile, range, tFallback, (i) => {
-        pickedTile = i;
-        paint(true);
-      })
-    );
-    const days = tile.days.map((value, i) => {
-      const kinds = usage.dailyKinds[i];
-      // Under Blocked the tip splits the day by kind.
-      const detail =
-        pickedTile === 0 && kinds && value
-          ? [`${tFallback("ovKindAds", "Ads")} ${kinds.ads.toLocaleString()}`, `${tFallback("ovKindTrackers", "Trackers")} ${kinds.trackers.toLocaleString()}`, `${tFallback("ovKindPopups", "Pop-ups")} ${kinds.popups.toLocaleString()}`]
-          : undefined;
-      return { value, label: i === range - 1 ? todayLabel : dayAgo(i).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }), detail };
-    });
-    const sum = tile.days.reduce((a, b) => a + b, 0);
-    // Count from the first day Moat blocked anything, so a new install's
-    // average isn't spread over days it wasn't there.
-    const counted = range - Math.max(0, usage.sparkline.findIndex((n) => n > 0));
-    const busy = counted >= 7 ? busiestWeekday(tile.days.slice(-counted), today) : null;
-    const stat = (label: string, value: string) => {
-      const box = document.createElement("div");
-      box.append(Object.assign(document.createElement("span"), { textContent: label }), Object.assign(document.createElement("b"), { textContent: value }));
-      return box;
-    };
-    const stats = document.createElement("div");
-    stats.className = "db-stats";
-    stats.append(
-      stat(tFallback("dbPerDay", "Per day"), Math.round(sum / counted).toLocaleString()),
-      // 2024-01-07 was a Sunday, so 7 + busy is that weekday.
-      ...(busy === null ? [] : [stat(tFallback("dbBusiestDay", "Busiest day"), new Date(2024, 0, 7 + busy).toLocaleDateString(undefined, { weekday: "long" }))])
-    );
-    const head = document.createElement("div");
-    head.className = "db-card-head";
-    head.append(Object.assign(document.createElement("h2"), { textContent: tFallback("dbPerDayTitle", `${tile.name} per day`, tile.name) }), stats);
-    const short = (i: number) => dayAgo(i).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    document.getElementById("ov-chart-card")!.replaceChildren(
-      head,
-      buildDayChart(document, days, tFallback("dbChartLabel", `${tile.name} per day, last ${range} days`, [tile.name, String(range)]), [short(0), short(Math.floor((range - 1) / 2)), todayLabel])
-    );
-    if (focus) document.querySelectorAll<HTMLButtonElement>("#ov-tiles .db-pick")[pickedTile]?.focus();
-  };
-  paint(false);
-
-  renderSecurityDot(usage);
-  void renderOverviewTops(settings, usage);
   // The summary covers usageRange days; Home asks for more only when it needs them.
   if (homePeriod !== "today" && homePeriod > range) homePeriod = 7;
   renderHome(
@@ -2123,7 +1823,10 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
     const value = b.dataset.homeRange!;
     homePeriod = value === "today" ? "today" : (Number(value) as 7 | 30);
     if (homePeriod === "today" || homePeriod <= usageRange) void render();
-    else rangeCtl.querySelector<HTMLButtonElement>(`[data-range="${value}"]`)?.click();
+    else {
+      usageRange = homePeriod;
+      void render();
+    }
   });
 }
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-kind]")) b.addEventListener("click", () => pickHomeKind(document, b.dataset.idKind as HomeKind));
@@ -2214,471 +1917,9 @@ idMore.addEventListener("click", () => {
   idMore.setAttribute("aria-expanded", String(open));
 });
 
-const SECURITY_SEEN_KEY = "moat-security-seen";
 
-/** A red dot on Security when a page was stopped since it was last opened.
- * The time it was last opened is a per-device nicety, so localStorage. */
-function renderSecurityDot(usage: UsageSummaryResponse): void {
-  const dot = document.getElementById("nav-dot-security");
-  if (!dot) return;
-  let seen = 0;
-  try {
-    seen = Number(localStorage.getItem(SECURITY_SEEN_KEY)) || 0;
-  } catch {
-    // Storage blocked: no dot.
-    seen = Infinity;
-  }
-  const onSecurity = pageFromHash(location.hash) === "security";
-  dot.hidden = onSecurity || !usage.pageStops.some((stop) => isDangerStop(stop) && stop.time > seen);
-}
+// ---------- Restore undo ----------
 
-function markSecuritySeen(): void {
-  try {
-    localStorage.setItem(SECURITY_SEEN_KEY, String(Date.now()));
-  } catch {
-    // Storage blocked: nothing to remember.
-  }
-  const dot = document.getElementById("nav-dot-security");
-  if (dot) dot.hidden = true;
-}
-
-window.addEventListener("hashchange", () => {
-  if (pageFromHash(location.hash) === "security") markSecuritySeen();
-});
-if (pageFromHash(location.hash) === "security") markSecuritySeen();
-
-
-/** Why a card is empty, plus the one thing to do about it: check Moat is
- * working (the Help panel's step-through). */
-function emptyWithCheck(text: string): HTMLElement {
-  const block = document.createElement("div");
-  block.className = "ov-empty-block";
-  const p = Object.assign(document.createElement("p"), { className: "ov-top-empty", textContent: text });
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "ab-btn check-moat", textContent: tFallback("ovCheckMoat", "Check Moat is working") });
-  block.append(p, button);
-  return block;
-}
-
-document.addEventListener("click", (event) => {
-  if ((event.target as HTMLElement).closest(".check-moat")) helpPanel.openTopic("verify");
-});
-
-/** A tracker company's mark: its logo where Moat carries one, else its own
- * site's icon from the browser's cache, else its first letter. */
-const COMPANY_BRANDS: Record<string, BrandId> = { Google: "google", Meta: "meta", Facebook: "meta", TikTok: "tiktok", ByteDance: "tiktok", X: "x", Twitter: "x" };
-function companyIcon(company: string, info: Record<string, CompanyInfo> | null): HTMLElement {
-  const brand = COMPANY_BRANDS[company];
-  if (brand) {
-    const tile = Object.assign(document.createElement("span"), { className: "site-icon has-img" });
-    tile.setAttribute("aria-hidden", "true");
-    tile.append(buildBrandLogo(document, brand, 16));
-    return tile;
-  }
-  const host = info ? companyHost(info, company) : "";
-  return host ? siteIcon(host) : buildSiteIcon(document, company, null);
-}
-
-/** A stopped page in a few words: what kind of page it was. */
-function stopKindName(stop: UsageSummaryResponse["pageStops"][number]): string {
-  switch (stopGlyph(stop.list, stop.kind)) {
-    case "phishing":
-      return tFallback("stopKindPhishing", "Fake sign-in page");
-    case "scam":
-      return tFallback("stopKindScam", "Fake shop");
-    case "malware":
-      return tFallback("stopKindMalware", "Malware");
-    case "blocked":
-      return stop.kind === "ads" ? tFallback("stopKindAds", "Ad page") : tFallback("stopKindCustom", "On a block list");
-    default:
-      return tFallback("stopKindDanger", "Dangerous site");
-  }
-}
-
-/** The Dashboard's lower cards: purposes, top trackers, most blocked sites
- * (each with a menu to pause it) and dangerous pages stopped. */
-async function renderOverviewTops(settings: Settings, usage: UsageSummaryResponse): Promise<void> {
-  const info = await loadCompanyInfo();
-  const companies = [...usage.companiesThisWeek].sort((a, b) => b.count - a.count || b.hostnameCount - a.hostnameCount);
-  const sites = groupSites(usage.topSites);
-  // Only dangerous stops: the rest live folded on the Security page.
-  const danger = usage.pageStops.filter(isDangerStop);
-  const empty = (text: string) => Object.assign(document.createElement("p"), { className: "db-empty", textContent: text });
-  const all = (href: string) => ({ label: tFallback("dbShowAll", "Show all"), href });
-
-  document.getElementById("ov-pair1")!.replaceChildren(
-    buildCard(document, tFallback("dbPurposeTitle", "Trackers by purpose"), purposeGauge(usage)),
-    buildCard(
-      document,
-      tFallback("insTopTrackers", "Top trackers"),
-      companies.length
-        ? buildList(document, companies.slice(0, 5).map((c) => ({ icon: companyIcon(c.company, info), name: c.company, count: c.count, open: () => openCompanyOnTrackers(c.company) })))
-        : empty(tFallback("dbNoTrackers", "No trackers yet")),
-      companies.length > 5 ? all("#trackers") : undefined
-    )
-  );
-  document.getElementById("ov-pair2")!.replaceChildren(
-    buildCard(
-      document,
-      tFallback("dbSitesTitle", "Most blocked sites"),
-      sites.length
-        ? buildList(
-            document,
-            sites.slice(0, 5).map((g) => {
-              const hostnames = g.members.map((m) => m.hostname);
-              const name = siteName(g.site);
-              return {
-                icon: siteIcon(hostnames[0]!),
-                name,
-                title: groupLabel(g),
-                count: g.count,
-                open: () => openSiteOnSites(hostnames[0]!),
-                menuLabel: tFallback("dbSiteMenu", `More for ${name}`, name),
-                menu: (button: HTMLButtonElement) => siteMenu(settings, button, name, hostnames),
-              };
-            })
-          )
-        : empty(tFallback("dbNoSites", "No sites yet")),
-      sites.length > 5 ? all("#sites") : undefined
-    ),
-    buildCard(
-      document,
-      tFallback("insStoppedTitle", "Pages Moat stopped"),
-      danger.length
-        ? buildList(document, danger.slice(0, 5).map((stop) => ({ icon: stopIcon(stop), name: stop.hostname, note: stopKindName(stop), title: relativeTime(stop.time), open: () => (location.hash = "security") })))
-        : empty(tFallback("dbNothingStopped", "Nothing stopped")),
-      danger.length > 5 ? all("#security") : undefined
-    )
-  );
-}
-
-/** Trackers by purpose as a half ring: the three biggest and the rest as
- * Other, so four shades at most. Each name's hover text says what it means. */
-function purposeGauge(usage: UsageSummaryResponse): HTMLElement {
-  const shares = purposeShares(usage.purposes);
-  if (!shares.length) return Object.assign(document.createElement("p"), { className: "db-empty", textContent: tFallback("dbNoTrackers", "No trackers yet") });
-  const toTrackers = () => {
-    if (pageFromHash(location.hash) !== "trackers") location.hash = "trackers";
-  };
-  const parts = shares.slice(0, 3).map((p) => ({ ...purposeLabel(p.category, tFallback), count: p.count }));
-  const rest = shares.slice(3).reduce((sum, p) => sum + p.count, 0);
-  if (rest) parts.push({ ...purposeLabel("misc", tFallback), count: rest });
-  return buildGauge(document, parts.map((p) => ({ label: p.name, title: p.desc, count: p.count, onPick: toTrackers })), tFallback("dbTrackersUnit", "trackers"));
-}
-
-/** A site's ⋯ menu on the Dashboard: pause Moat there (asking for how long,
- * as the Sites switch does), turn it back on, or open it on Sites. */
-function siteMenu(settings: Settings, button: HTMLButtonElement, name: string, hostnames: string[]): void {
-  const paused = hostnames.every((h) => settings.disabledSites.includes(h));
-  const set = (disabled: boolean, until?: number) =>
-    void (async () => {
-      for (const h of hostnames) await setSiteDisabled(h, disabled, until, disabled ? "sites" : undefined);
-      await render();
-    })();
-  openPopMenu(
-    document,
-    button,
-    name,
-    [
-      paused ? { value: "resume" as const, label: tFallback("dbResume", "Turn Moat back on") } : { value: "pause" as const, label: tFallback("dbPause", "Pause on this site") },
-      { value: "open" as const, label: tFallback("dbOpenInSites", "Open in Sites") },
-    ],
-    null,
-    (choice) => {
-      if (choice === "open") openSiteOnSites(hostnames[0]!);
-      else if (choice === "resume") set(false);
-      else
-        openPauseMenu(document, button, pauseMenuLabels(name), (until) => {
-          if (until !== null) set(true, pauseEnd(until, Date.now()));
-        });
-    }
-  );
-}
-
-// ---------- Insights: Trackers, Sites, Security ----------
-
-function companyHost(info: Record<string, CompanyInfo>, company: string): string {
-  try {
-    return info[company]?.url ? new URL(info[company]!.url!).hostname : "";
-  } catch {
-    return "";
-  }
-}
-
-/** A company's own site, once the company list has loaded. */
-function companyHostCache(company: string): string {
-  return companyInfoCache ? companyHost(companyInfoCache, company) : "";
-}
-
-function setTakeaway(id: string, parts: (string | { bold: string })[]): void {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.replaceChildren(
-    ...parts.map((part) => {
-      if (typeof part === "string") return document.createTextNode(part);
-      const b = document.createElement("b");
-      b.textContent = part.bold;
-      return b;
-    })
-  );
-}
-
-async function renderInsights(settings: Settings, usage: UsageSummaryResponse): Promise<void> {
-  const info = await loadCompanyInfo();
-  const sitesThisWeek = Math.max(usage.weekSiteCount, 1);
-  // Most blocked first, the order the Highlights card uses.
-  const companies = [...usage.companiesThisWeek].sort((a, b) => b.count - a.count || b.hostnameCount - a.hostnameCount);
-
-  // Trackers: the week's total sits on the list it adds up.
-  setTakeaway("t-who-take", companies.length ? [{ bold: usage.weekKinds.trackers.toLocaleString() }, ` ${tFallback("insBlockedWord", "blocked")}`] : [tFallback("ovTopTrackersEmpty", "No tracker companies this week yet.")]);
-  // Rows go straight into #t-who so the long-list search and "Show all"
-  // attach once (inside the card), not on every render.
-  const whoList = document.getElementById("t-who");
-  const reach = buildReachRows(
-    document,
-    companies.map((c) => {
-      return {
-        company: c.company,
-        icon: companyIcon(c.company, info),
-        sites: c.hostnameCount,
-        ofSites: sitesThisWeek,
-        blocks: c.count,
-        description: info[c.company]?.description ?? "",
-        seenOn: (usage.companySites[c.company] ?? []).map((hostname) => ({ hostname, icon: siteIcon(hostname) })),
-        url: info[c.company]?.url ?? null,
-      };
-    }),
-    tFallback,
-    openSiteOnSites
-  );
-  if (whoList) {
-    whoList.classList.add("reach");
-    whoList.replaceChildren(...reach.children);
-    applyLongList(whoList, longListLabels);
-  }
-  document.getElementById("t-what")?.replaceChildren(purposeGauge(usage));
-
-  renderSitesPage(settings, usage);
-  await renderSecurityPage(settings, usage);
-}
-
-// ---------- Sites ----------
-
-/** One row per site (docs.google.com and mail.google.com under google.com),
- * most blocks first. A row opens to what was blocked there, the companies
- * seen there and, for a site with several addresses, each address. */
-function renderSitesPage(settings: Settings, usage: UsageSummaryResponse): void {
-  const host = document.getElementById("s-table");
-  if (!host) return;
-  const groups = groupSites(usage.topSites);
-  const top = groups[0];
-  // How many sites, not a total: the per-site counts leave out blocks that
-  // no site could be named for, so they wouldn't add up to Overview's.
-  setTakeaway("s-take", top ? [groups.length === 1 ? tFallback("insSitesOne", "1 site") : tFallback("insSitesMany", `${groups.length} sites`, String(groups.length))] : []);
-  if (!groups.length) {
-    host.replaceChildren(emptyWithCheck(tFallback("insSitesEmpty", "Nothing blocked yet. Open a site you use often, then come back.")));
-    return;
-  }
-  let rows = document.getElementById("s-rows");
-  if (!rows) {
-    rows = Object.assign(document.createElement("div"), { id: "s-rows", className: "site-rows" });
-    const box = Object.assign(document.createElement("div"), { className: "site-box" });
-    box.append(rows);
-    host.replaceChildren(box);
-  }
-  rows.replaceChildren(...groups.map((group) => buildSiteRow(settings, group)));
-  applyLongList(rows, longListLabels);
-}
-
-type TopSite = UsageSummaryResponse["topSites"][number];
-
-function addKinds(members: readonly TopSite[]): BlockKinds | null {
-  if (members.every((m) => !m.kinds)) return null;
-  return members.reduce((sum, m) => ({ ads: sum.ads + (m.kinds?.ads ?? 0), trackers: sum.trackers + (m.kinds?.trackers ?? 0), popups: sum.popups + (m.kinds?.popups ?? 0) }), { ads: 0, trackers: 0, popups: 0 });
-}
-
-/** Moat's switch for a set of addresses: on unless every one is paused.
- * Turning it off asks for how long, as everywhere else. */
-function siteSwitch(settings: Settings, hostnames: string[], labelId: string, name: string, row: HTMLElement): HTMLElement {
-  const paused = hostnames.every((h) => settings.disabledSites.includes(h));
-  row.classList.toggle("off", paused);
-  const wrap = document.createElement("span");
-  wrap.className = "site-switch";
-  wrap.append(
-    buildSwitch(!paused, labelId, (on) => {
-      row.classList.toggle("off", !on);
-      if (on) {
-        void (async () => {
-          for (const h of hostnames) await setSiteDisabled(h, false);
-          await render();
-        })();
-        return;
-      }
-      const input = wrap.querySelector<HTMLInputElement>("input")!;
-      openPauseMenu(document, input.closest("label")!, pauseMenuLabels(name), (choice) => {
-        if (choice === null) {
-          input.checked = true;
-          row.classList.remove("off");
-          input.focus();
-          return;
-        }
-        void (async () => {
-          for (const h of hostnames) await setSiteDisabled(h, true, pauseEnd(choice, Date.now()), "sites");
-          await render();
-        })();
-      });
-    })
-  );
-  wrap.title = tFallback("siteSwitchTip", "Turn off to pause Moat on this site");
-  const until = paused ? pausedNote(settings, hostnames[0]!) : null;
-  if (until) wrap.append(Object.assign(document.createElement("small"), { className: "row-note", textContent: until }));
-  return wrap;
-}
-
-function buildSiteRow(settings: Settings, group: SiteGroup<TopSite>): HTMLElement {
-  const name = siteName(group.site);
-  const hostnames = group.members.map((m) => m.hostname);
-  const item = document.createElement("div");
-  item.className = "sr";
-  item.dataset.open = "false";
-  item.dataset.search = hostnames.join(" ");
-  item.dataset.hosts = hostnames.join(" ");
-  const head = document.createElement("div");
-  head.className = "sr-head";
-  const open = document.createElement("button");
-  open.type = "button";
-  open.className = "sr-btn";
-  open.setAttribute("aria-expanded", "false");
-  const labelId = `site-row-${group.site}`;
-  const text = document.createElement("span");
-  text.className = "sr-text";
-  const title = Object.assign(document.createElement("span"), { className: "sr-name", id: labelId, textContent: name });
-  open.title = groupLabel(group);
-  const kinds = addKinds(group.members);
-  text.append(title);
-  const total = Object.assign(document.createElement("span"), { className: "sr-total", textContent: group.count.toLocaleString() });
-  open.append(siteIcon(group.members[0]!.hostname), text, total, Object.assign(document.createElement("span"), { className: "rr-chev" }));
-  head.append(open, siteSwitch(settings, hostnames, labelId, name, item));
-
-  const more = document.createElement("div");
-  more.className = "rr-more";
-  more.append(buildSitePanel(settings, group, kinds));
-  open.addEventListener("click", () => {
-    const show = item.dataset.open !== "true";
-    item.dataset.open = String(show);
-    open.setAttribute("aria-expanded", String(show));
-  });
-  item.append(head, more);
-  return item;
-}
-
-/** A site's panel (Safari's Privacy Report opens a site the same way): the
- * week's blocks there by kind, the companies seen there (each opens on
- * Trackers), each address when there are several, and a way to report a
- * problem. */
-function buildSitePanel(settings: Settings, group: SiteGroup<TopSite>, kinds: BlockKinds | null): HTMLElement {
-  const panel = document.createElement("div");
-  panel.className = "rr-inner site-panel";
-
-  if (kinds) {
-    const tiles = document.createElement("div");
-    tiles.className = "sp-tiles";
-    for (const [label, count] of [
-      [tFallback("ovKindAdsTitle", "Ads"), kinds.ads],
-      [tFallback("ovKindTrackersTitle", "Trackers"), kinds.trackers],
-      [tFallback("ovKindPopupsTitle", "Pop-ups"), kinds.popups],
-    ] as const) {
-      const tile = document.createElement("div");
-      tile.className = "sp-tile";
-      tile.append(Object.assign(document.createElement("b"), { textContent: count.toLocaleString() }), Object.assign(document.createElement("span"), { textContent: label }));
-      tiles.append(tile);
-    }
-    panel.append(tiles);
-  }
-
-  const companies: string[] = [];
-  for (const m of group.members) for (const c of m.companies ?? []) if (!companies.includes(c)) companies.push(c);
-  panel.append(Object.assign(document.createElement("h4"), { className: "rr-label", textContent: tFallback("siteCompaniesSeen", "Tracker companies seen here") }));
-  if (companies.length) {
-    const list = document.createElement("ul");
-    list.className = "rr-sites";
-    for (const company of companies.slice(0, 10)) {
-      const li = document.createElement("li");
-      const b = Object.assign(document.createElement("button"), { type: "button", className: "rr-site" });
-      const host = companyHostCache(company);
-      b.append(host ? siteIcon(host) : buildSiteIcon(document, company, null), Object.assign(document.createElement("span"), { textContent: company }));
-      b.title = tFallback("insOpenCompany", `See ${company} on Trackers`, company);
-      b.addEventListener("click", () => openCompanyOnTrackers(company));
-      li.append(b);
-      list.append(li);
-    }
-    if (companies.length > 10) list.append(Object.assign(document.createElement("li"), { className: "rr-site-more", textContent: tFallback("siteCompaniesMore", `and ${companies.length - 10} more`, String(companies.length - 10)) }));
-    panel.append(list);
-  } else {
-    panel.append(Object.assign(document.createElement("p"), { className: "sp-none", textContent: tFallback("siteNoCompanies", "None that Moat could name.") }));
-  }
-
-  if (group.members.length > 1) {
-    panel.append(Object.assign(document.createElement("h4"), { className: "rr-label", textContent: tFallback("siteAddressesTitle", "Addresses on this site") }));
-    const list = document.createElement("div");
-    list.className = "sp-hosts";
-    for (const m of group.members) {
-      const row = document.createElement("div");
-      row.className = "sp-host";
-      const id = `site-host-${m.hostname}`;
-      row.append(
-        Object.assign(document.createElement("span"), { className: "sp-host-name", id, textContent: m.hostname.replace(/^www\./, "") }),
-        Object.assign(document.createElement("span"), { className: "sp-host-n", textContent: m.count.toLocaleString() }),
-        siteSwitch(settings, [m.hostname], id, m.hostname.replace(/^www\./, ""), row)
-      );
-      list.append(row);
-    }
-    panel.append(list);
-  }
-
-  const report = Object.assign(document.createElement("button"), { type: "button", className: "rr-learn sp-report", textContent: tFallback("siteReport", "Report a problem with this site") });
-  report.addEventListener("click", () => {
-    void browser.tabs.create({ url: browser.runtime.getURL(`report.html?${new URLSearchParams({ site: group.members[0]!.hostname })}`) });
-  });
-  panel.append(report);
-  return panel;
-}
-
-/** Opens Sites at the row holding `hostname`, opened and in view. */
-function openSiteOnSites(hostname: string): void {
-  location.hash = "sites";
-  requestAnimationFrame(() => {
-    const row = [...document.querySelectorAll<HTMLElement>("#s-rows .sr")].find((r) => (r.dataset.hosts ?? "").split(" ").includes(hostname));
-    if (!row) return;
-    revealListRow(row);
-    if (row.dataset.open !== "true") row.querySelector<HTMLButtonElement>(".sr-btn")?.click();
-    row.scrollIntoView({ block: "center", behavior: "smooth" });
-    row.querySelector<HTMLButtonElement>(".sr-btn")?.focus({ preventScroll: true });
-  });
-}
-
-/** Opens Trackers at `company`'s row, opened and in view. */
-function openCompanyOnTrackers(company: string): void {
-  location.hash = "trackers";
-  requestAnimationFrame(() => {
-    const row = [...document.querySelectorAll<HTMLElement>("#t-who .rr")].find((r) => r.dataset.company === company);
-    if (!row) return;
-    revealListRow(row);
-    if (row.dataset.open !== "true") row.querySelector<HTMLButtonElement>(".rr-btn")?.click();
-    row.scrollIntoView({ block: "center", behavior: "smooth" });
-    row.querySelector<HTMLButtonElement>(".rr-btn")?.focus({ preventScroll: true });
-  });
-}
-
-/** A row past the first few of a long list is hidden until "Show all". */
-function revealListRow(row: HTMLElement): void {
-  if (!row.hidden) return;
-  const more = row.parentElement?.closest(".site-box, .ins-list-box")?.nextElementSibling;
-  more?.querySelector<HTMLButtonElement>("button")?.click();
-}
-
-// ---------- Security ----------
-
-const SECURITY_GROUPS = ["phishing-urls", "scam", "malicious-urls", "badware"];
 const IMPORT_UNDO_KEY = "importUndo";
 /** How long "Undo" stays offered after restoring from a file. */
 const IMPORT_UNDO_DAYS = 14;
@@ -2704,266 +1945,7 @@ async function undoImport(): Promise<void> {
   await render();
 }
 
-function relativeTime(time: number): string {
-  const minutes = Math.round((time - Date.now()) / 60_000);
-  const rel = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
-  if (Math.abs(minutes) < 60) return rel.format(minutes, "minute");
-  if (Math.abs(minutes) < 1440) return rel.format(Math.round(minutes / 60), "hour");
-  return rel.format(Math.round(minutes / 1440), "day");
-}
 
-type CheckState = "ok" | "warn" | "info";
-
-/** One Safety check row: a status mark, what's true, and the fix when there is one. */
-function checkRow(state: CheckState, title: string, detail: string, action?: { label: string; run: () => void }): HTMLElement {
-  const row = document.createElement("div");
-  row.className = "check-row";
-  row.dataset.state = state;
-  const mark = buildGlyphTile(document, state === "ok" ? "tick" : state === "warn" ? "warn" : "info", `glyph-tile check-tile${state === "ok" ? " tile-ok" : state === "warn" ? " tile-warn" : ""}`);
-  const text = document.createElement("div");
-  text.className = "check-text";
-  text.append(Object.assign(document.createElement("b"), { textContent: title }));
-  if (detail) text.append(Object.assign(document.createElement("small"), { textContent: detail }));
-  row.append(mark, text);
-  if (action) {
-    const b = Object.assign(document.createElement("button"), { type: "button", className: state === "warn" ? "ab-btn primary" : "ab-btn", textContent: action.label });
-    b.addEventListener("click", action.run);
-    row.append(b);
-  }
-  return row;
-}
-
-/** Whether Chrome's own Safe Browsing is on, or null where the browser
- * doesn't expose it (Firefox). Extensions can read it but never turn it on. */
-async function safeBrowsingOn(): Promise<boolean | null> {
-  const privacy = browser.privacy as { services?: { safeBrowsingEnabled?: { get(details: object): Promise<{ value: unknown }> } } } | undefined;
-  const setting = privacy?.services?.safeBrowsingEnabled;
-  if (!setting) return null;
-  try {
-    return (await setting.get({})).value !== false;
-  } catch {
-    return null;
-  }
-}
-
-async function renderSecurityPage(settings: Settings, usage: UsageSummaryResponse): Promise<void> {
-  const [live, undo, safeBrowsing] = await Promise.all([getLiveUpdateStatus().catch(() => null), getImportUndo(), safeBrowsingOn()]);
-  const rows: HTMLElement[] = [];
-
-  rows.push(
-    settings.enabled
-      ? checkRow("ok", tFallback("checkOnTitle", "Moat is on"), "")
-      : checkRow("warn", tFallback("checkOffTitle", "Moat is off"), tFallback("checkOffDetail", "Nothing is blocked, including dangerous sites."), {
-          label: tFallback("checkTurnOn", "Turn on"),
-          run: () => void setSettings({ enabled: true }).then(() => render()),
-        })
-  );
-
-  const off = SECURITY_GROUPS.filter((g) => settings.filterGroups[g] === false);
-  const names = off.map((g) => tFallback(LIST_LABELS[g]!.nameKey, LIST_LABELS[g]!.name));
-  rows.push(
-    off.length
-      ? checkRow("warn", tFallback("checkListsOffTitle", `${names.join(", ")} off`, names.join(", ")), tFallback("checkListsOffDetail", "Moat won't stop these dangerous sites."), {
-          label: tFallback("checkTurnOn", "Turn on"),
-          run: () => void setSettings({ filterGroups: { ...settings.filterGroups, ...Object.fromEntries(off.map((g) => [g, true])) } }).then(() => render()),
-        })
-      : checkRow("ok", tFallback("checkListsOnTitle", "Dangerous-site lists are on"), "")
-  );
-
-  // Chrome's own check for dangerous sites catches what Google has crawled;
-  // Moat's daily lists are the second net for scams too new for it.
-  if (safeBrowsing !== null) {
-    rows.push(
-      safeBrowsing
-        ? checkRow("ok", tFallback("checkSafeBrowsingOnTitle", "Chrome's Safe Browsing is on"), "")
-        : checkRow("warn", tFallback("checkSafeBrowsingOffTitle", "Chrome's Safe Browsing is off"), tFallback("checkSafeBrowsingOffDetail", "Chrome's own check for dangerous sites. Only you can turn it on."), {
-            label: tFallback("checkOpenChromeSettings", "Open settings"),
-            run: () => void browser.tabs.create({ url: "chrome://settings/security" }),
-          })
-    );
-  }
-
-  if (live) {
-    rows.push(
-      live.ok
-        ? checkRow("ok", tFallback("checkUpdatedTitle", "Lists are up to date"), tFallback("ovListsUpdated", `Lists updated ${relativeTime(live.timestamp)}`, relativeTime(live.timestamp)))
-        : checkRow("warn", tFallback("checkUpdateFailedTitle", "Lists couldn't update"), tFallback("checkUpdateFailedDetail", "Moat keeps using the lists it has and tries again soon."))
-    );
-  }
-
-  rows.push(
-    settings.leakedPasswordCheck
-      ? checkRow("ok", tFallback("checkPwOnTitle", "Leaked password warnings are on"), "")
-      : checkRow("info", tFallback("checkPwOffTitle", "Leaked password warnings are off"), "", {
-          label: tFallback("checkTurnOn", "Turn on"),
-          run: () => void setSettings({ leakedPasswordCheck: true }).then(() => render()),
-        })
-  );
-
-  const paused = settings.disabledSites.length;
-  if (paused) {
-    rows.push(
-      checkRow("info", (paused === 1 ? tFallback("checkPausedOne", "Paused on 1 site") : tFallback("checkPausedTitle", `Paused on ${paused} sites`, String(paused))), tFallback("checkPausedDetail2", "Dangerous sites are still stopped there."), {
-        label: tFallback("checkReview", "Review"),
-        run: () => (location.hash = "paused"),
-      })
-    );
-  }
-  const allowed = settings.customAllowedDomains.length;
-  if (allowed) {
-    rows.push(
-      checkRow("info", (allowed === 1 ? tFallback("checkAllowedOne", "1 site in Never block") : tFallback("checkAllowedTitle", `${allowed} sites in Never block`, String(allowed))), tFallback("checkAllowedDetail2", "Dangerous sites are still stopped there."), {
-        label: tFallback("checkReview", "Review"),
-        run: () => (location.hash = "exceptions"),
-      })
-    );
-  }
-  if (undo) {
-    const when = new Date(undo.time).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-    rows.push(
-      checkRow(undo.risky ? "warn" : "info", tFallback("checkRestoredTitle", `Settings restored from a file on ${when}`, when), undo.risky ? tFallback("checkRestoredRisky", "That file turned some protection off. Undo it if you didn't make it yourself.") : tFallback("checkRestoredDetail", "You can put your settings back to how they were."), {
-        label: tFallback("checkUndo", "Undo restore"),
-        run: () => void undoImport(),
-      })
-    );
-  }
-
-  const warnings = rows.filter((r) => r.dataset.state === "warn").length;
-  // Silent when all is well: the rows already say so.
-  setTakeaway("sec-check-take", warnings ? [warnings === 1 ? tFallback("checkTakeWarnOne", "One thing needs a look.") : tFallback("checkTakeWarnMany", `${warnings} things need a look.`, String(warnings))] : []);
-  document.getElementById("sec-check")?.replaceChildren(...rows);
-  renderStops(usage.pageStops);
-}
-
-/** Pages Moat stopped: dangerous ones first, each saying what it was and
- * what to do; the rest folded into one line each. */
-function renderStops(stops: UsageSummaryResponse["pageStops"]): void {
-  const list = document.getElementById("sec-list");
-  if (!list) return;
-  const danger = stops.filter(isDangerStop);
-  const ads = stops.filter((s) => s.kind === "ads");
-  const custom = stops.filter((s) => s.kind === "custom" || s.kind === "policy");
-  // A bare count on the card, like Sites' "19 sites".
-  setTakeaway("sec-stops-take", danger.length ? [danger.length === 1 ? tFallback("secStopsDangerOne", "1 dangerous page") : tFallback("secStopsDangerMany", `${danger.length} dangerous pages`, String(danger.length))] : []);
-  const parts: HTMLElement[] = [];
-  if (danger.length) {
-    const group = document.createElement("div");
-    group.className = "stop-list-danger";
-    for (const stop of danger) group.append(stopRow(stop, true));
-    parts.push(group);
-    if (danger.some((s) => s.list === "phishing-urls" || s.list === "scam")) {
-      parts.push(Object.assign(document.createElement("p"), { className: "stop-tip", textContent: tFallback("secPhishTip2", "Typed a password or card number on one of these? Change that password and tell your bank.") }));
-    }
-  }
-  for (const [items, summary] of [
-    [ads, (ads.length === 1 ? tFallback("secAdPagesOne", "1 ad or tracker page never loaded") : tFallback("secAdPagesMany", `${ads.length} ad and tracker pages never loaded`, String(ads.length)))],
-    [custom, (custom.length === 1 ? tFallback("secCustomOne", "1 page on a block list you or your organization set") : tFallback("secCustomMany", `${custom.length} pages on block lists you or your organization set`, String(custom.length)))],
-  ] as const) {
-    if (!items.length) continue;
-    const details = document.createElement("details");
-    details.className = "stop-fold";
-    details.append(Object.assign(document.createElement("summary"), { textContent: summary }));
-    for (const stop of items) details.append(stopRow(stop, false));
-    parts.push(details);
-  }
-  list.replaceChildren(...(parts.length ? parts : [Object.assign(document.createElement("p"), { className: "db-empty", textContent: tFallback("dbNothingStopped", "Nothing stopped") })]));
-}
-
-/** What a stopped page was, in a few words. */
-function stopWhy(stop: UsageSummaryResponse["pageStops"][number]): string {
-  if (stop.list === "custom") return tFallback("blockedListCustom", "Your block list");
-  if (stop.list === "policy") return tFallback("blockedListPolicy", "Your organization's policy");
-  if (stop.list === "lookalike") return tFallback("secStopLookalike", "A new site made to look like a well-known one");
-  const label = stop.list ? LIST_LABELS[stop.list] : undefined;
-  if (!label) return tFallback("secStopUnknown", "On a danger list Moat couldn't name");
-  return stop.kind === "danger" ? `${tFallback(label.nameKey, label.name)}: ${tFallback(label.descKey, label.desc).replace(/\.$/, "").toLowerCase()}` : tFallback(label.nameKey, label.name);
-}
-
-/** A stopped page never loaded, so the browser has no icon for it: a tile
- * that says what kind of page it was, red for a dangerous one. */
-function stopIcon(stop: UsageSummaryResponse["pageStops"][number]): HTMLElement {
-  const glyph = stopGlyph(stop.list, stop.kind);
-  return buildGlyphTile(document, glyph, glyph === "blocked" ? "glyph-tile" : "glyph-tile tile-danger");
-}
-
-function stopRow(stop: UsageSummaryResponse["pageStops"][number], loud: boolean): HTMLElement {
-  const row = document.createElement("div");
-  row.className = loud ? "stop-row loud" : "stop-row";
-  const text = document.createElement("div");
-  text.className = "stop-text";
-  text.append(Object.assign(document.createElement("b"), { textContent: stop.hostname }), Object.assign(document.createElement("small"), { textContent: `${stopKindName(stop)} · ${relativeTime(stop.time)}` }));
-  text.title = stopWhy(stop);
-  row.append(stopIcon(stop), text);
-  // A safe page on a danger list can't be allowed from here (the security
-  // lists outrank "Never block", see rulePriorities.ts), so the fix is to
-  // tell the developer. Your own list and your organization's aren't
-  // Moat's to correct.
-  if (stop.kind !== "custom" && stop.kind !== "policy") {
-    const report = Object.assign(document.createElement("button"), { type: "button", className: "rr-learn stop-report", textContent: loud ? tFallback("secNotDangerous", "Not dangerous?") : tFallback("insReportMistake", "Report a mistake") });
-    report.setAttribute("aria-label", tFallback("insReportMistakeFor", `Report a mistake: ${stop.hostname}`, stop.hostname));
-    report.addEventListener("click", () => {
-      const params = new URLSearchParams({ site: stop.hostname, reason: "false-alarm" });
-      void browser.tabs.create({ url: browser.runtime.getURL(`report.html?${params}`) });
-    });
-    row.append(report);
-  }
-  return row;
-}
-
-
-// ---------- Review your protection (checkup.ts) ----------
-
-const LEVEL_DESC: Record<Level, [string, string]> = {
-  lite: ["levelLightDesc", "Blocks ads, pop-ups, and dangerous sites like scams and malware. Trackers still load, so sites that depend on them keep working."],
-  standard: ["levelBalancedDesc", "Everything in Light, plus trackers, tracking added to links, and fake login sites. Recommended."],
-  strict: ["levelStrictDesc", "Everything in Balanced, plus cookie banners and social media buttons. It also makes your device harder for sites to recognize and keeps your IP address private in video calls. A few sites may break."],
-};
-const CHECKUP_PRIVACY = ["cookies", "webrtc"];
-const CHECKUP_ANNOYANCES = ["consentReject", "grayscale", "feedScan", "searchSlop"];
-
-document.getElementById("checkup-start")?.addEventListener("click", () => {
-  void getEffectiveSettings().then((settings) => {
-    const preset = detectPreset(settings);
-    const asSwitch = (id: string) => {
-      const def = PROTECTIONS.find((p) => p.id === id)!;
-      return { key: def.settingKey, title: tFallback(...def.titleKey), desc: tFallback(...def.descKey) };
-    };
-    openCheckup(document, {
-      t: tFallback,
-      settings,
-      // A customized level counts as the level it was changed from.
-      currentLevel: (LEVELS as readonly string[]).includes(preset) ? (preset as Level) : preset === "custom" ? (presetDifference(settings).base as Level) : null,
-      levelPatch: (level) => presetPatch(level),
-      levelName: (level) => levelLabel(level),
-      levelDesc: (level) => tFallback(...LEVEL_DESC[level]),
-      privacy: CHECKUP_PRIVACY.map(asSwitch),
-      annoyances: CHECKUP_ANNOYANCES.map(asSwitch),
-      apply: (patch, before) => {
-        void setSettings(patch).then(() => {
-          void render();
-          savedToast.offerUndo(tFallback("checkupApplied", "Protection updated. It applies to pages you open or reload."), tFallback("toastUndo", "Undo"), () => {
-            void setSettings(before).then(() => render());
-          });
-        });
-      },
-    });
-  });
-});
-
-// company name -> { description, url }, fetched once on first view. Lazy on
-// purpose: it's ~450KB of text nobody needs unless they open this tab.
-let companyInfoCache: Record<string, CompanyInfo> | null = null;
-
-async function loadCompanyInfo(): Promise<Record<string, CompanyInfo>> {
-  if (companyInfoCache) return companyInfoCache;
-  try {
-    const url = browser.runtime.getURL("rules/company-info.json");
-    companyInfoCache = (await (await fetch(url)).json()) as Record<string, CompanyInfo>;
-  } catch {
-    companyInfoCache = {};
-  }
-  return companyInfoCache;
-}
 
 // Holds the parsed, already-validated payload between "file chosen" and
 // "Apply this import" clicked -- nothing is sent to the background, and

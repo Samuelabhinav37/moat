@@ -1,16 +1,19 @@
-// The Settings dashboard: a sidebar with one screen per task, picked by the
-// URL hash (#paused, #filters, ...) so Back and bookmarks work. Every section
-// stays in the page; this only marks which ones belong to the current
-// screen, and the CSS hides the rest. Same at every width: navMode.ts only
-// changes how the sidebar itself is shown.
+// The Settings page: one screen per task, picked by the URL hash (#paused,
+// #filters, ...) so Back and bookmarks work. Every section stays in the page;
+// this only marks which ones belong to the current screen, and the CSS hides
+// the rest.
 
-export const PAGE_KEYS = ["overview", "trackers", "sites", "security", "exceptions", "settings"] as const;
+export const PAGE_KEYS = ["overview", "exceptions", "settings"] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 export const DEFAULT_PAGE: PageKey = "overview";
 
 /** Screens that were folded into another, so old links and bookmarks still
  * land, on the right card where there is one. */
 const MOVED: Record<string, { page: PageKey; anchor?: string; tab?: string }> = {
+  // Trackers, Sites and Security were removed (0.11.360): Home has their counts.
+  trackers: { page: "overview" },
+  sites: { page: "overview" },
+  security: { page: "overview" },
   paused: { page: "exceptions", tab: "paused" },
   hidden: { page: "exceptions", tab: "hidden" },
   rules: { page: "exceptions", tab: "rules" },
