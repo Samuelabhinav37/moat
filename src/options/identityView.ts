@@ -221,6 +221,15 @@ export function closeHomeDetail(doc: Document): void {
   doc.getElementById("id-detail")!.hidden = true;
 }
 
+// Big page title that never breaks a name mid-word: shrink until the longest word fits.
+function fitName(h: HTMLElement, text: string): void {
+  h.textContent = text;
+  h.style.fontSize = "";
+  h.style.overflowWrap = "";
+  for (let px = 52; h.scrollWidth > h.clientWidth && px > 26; px -= 2) h.style.fontSize = `${px - 2}px`;
+  if (h.scrollWidth > h.clientWidth) h.style.overflowWrap = "anywhere"; // a name too long even at 26px
+}
+
 function renderDetail(doc: Document, opening = false): void {
   if (!last || !detail) return;
   const { data, t } = last;
@@ -238,7 +247,7 @@ function renderDetail(doc: Document, opening = false): void {
     const host = detail.site;
     const name = data.siteName(host);
     $("id-d-icon").replaceChildren(data.siteIcon(host));
-    $("id-d-name").textContent = name;
+    fitName($("id-d-name"), name);
     // Every address with the same name counts (google.com and www.google.com are one Google).
     const perDay = data.dailySites.slice(-win).map((list) => sum(list.filter((s) => s.hostname === host || data.siteName(s.hostname) === name).map((s) => allKinds(s.kinds))));
     $("id-d-num").textContent = n(sum(perDay.slice(-days(data))));
@@ -253,7 +262,7 @@ function renderDetail(doc: Document, opening = false): void {
   line.style.width = `${on.offsetWidth}px`;
   line.style.transform = `translateX(${on.offsetLeft}px)`;
   $("id-d-icon").replaceChildren();
-  $("id-d-name").textContent = on.textContent;
+  fitName($("id-d-name"), on.textContent ?? "");
   $("id-d-num").textContent = n(total(data, k));
   const values = series(data, k);
   drawChart(doc, "id-plot2", "id-axis2", values, data.period === "today", () => {});

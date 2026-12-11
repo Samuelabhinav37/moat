@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.361
+
+### Changed
+- A site's or kind's page has no Back button. The Moat logo, the browser's Back or Escape returns to Home.
+- A long site name on its page gets smaller until it fits, instead of breaking mid-word.
+
 ## 0.11.360
 
 ### Removed

@@ -1831,7 +1831,7 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-home-range]")) {
 }
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-kind]")) b.addEventListener("click", () => pickHomeKind(document, b.dataset.idKind as HomeKind));
 // A site's or kind's page is one step in the browser's history: Back (the
-// button, the browser's, or Escape) returns to where it was opened from.
+// logo, the browser's, or Escape) returns to where it was opened from.
 let detailReturn: string | null = null;
 function openDetail(open: () => void): void {
   if (!(history.state as { moatDetail?: boolean } | null)?.moatDetail) history.pushState({ moatDetail: true }, "");
@@ -1846,7 +1846,8 @@ addEventListener("popstate", () => !document.getElementById("id-detail")!.hidden
 const goBack = () => ((history.state as { moatDetail?: boolean } | null)?.moatDetail ? history.back() : leaveDetail());
 document.getElementById("id-open")!.addEventListener("click", () => openDetail(() => openHomeKind(document)));
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-tab]")) b.addEventListener("click", () => openHomeKind(document, b.dataset.idTab as HomeKind));
-document.getElementById("id-close")!.addEventListener("click", goBack);
+// No Back button (Gentle Monster style): the logo, the browser's Back or Escape return.
+document.querySelector(".id-homelink")!.addEventListener("click", (e) => { if (!document.getElementById("id-detail")!.hidden) { e.preventDefault(); goBack(); } });
 addEventListener("keydown", (e) => e.key === "Escape" && !document.getElementById("id-detail")!.hidden && goBack());
 document.addEventListener("moat-open-site", (e) => openDetail(() => openHomeSite(document, (e as CustomEvent<string>).detail)));
 // Site search in the top bar: type, arrow through the hits, Enter opens the site's page. "/" focuses it.
