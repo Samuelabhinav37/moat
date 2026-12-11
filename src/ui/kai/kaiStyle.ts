@@ -3,6 +3,7 @@
 import browser from "webextension-polyfill";
 import type { KaiInstance } from "./kaiLife";
 import { KAI_STANDS, type KaiStand } from "./kaiStand";
+import { KAI_THEME_CACHE_KEY, applyTheme } from "../theme";
 
 export const KAI_LOOKS = ["plain", "pirate", "king", "detective", "chef", "wizard", "cowboy", "astronaut", "ninja", "hero", "captain", "viking"] as const;
 export const KAI_TEMPERS = ["quiet", "chatty", "cheeky"] as const;
@@ -24,13 +25,29 @@ export function cleanKaiStyle(raw: unknown): KaiStyle {
   return { look, temper, name, stand };
 }
 
+/** The page tint follows the stand and the accent follows the outfit (identity.css). Cached for the next first paint. */
+export function themeFromKai(style: KaiStyle, win: Window = window): void {
+  const next = JSON.stringify({ stand: style.stand, look: style.look });
+  try {
+    if (win.localStorage.getItem(KAI_THEME_CACHE_KEY) === next) return;
+    win.localStorage.setItem(KAI_THEME_CACHE_KEY, next);
+  } catch {
+    // Storage blocked: no cache, the page still changes below.
+  }
+  applyTheme(undefined, win);
+}
+
 export async function loadKaiStyle(): Promise<KaiStyle> {
   const got = await browser.storage.local.get(KEY);
-  return cleanKaiStyle(got[KEY]);
+  const style = cleanKaiStyle(got[KEY]);
+  themeFromKai(style);
+  return style;
 }
 
 export async function saveKaiStyle(style: KaiStyle): Promise<void> {
-  await browser.storage.local.set({ [KEY]: cleanKaiStyle(style) });
+  const clean = cleanKaiStyle(style);
+  await browser.storage.local.set({ [KEY]: clean });
+  themeFromKai(clean);
 }
 
 export function applyKaiStyle(kai: KaiInstance | undefined, style: KaiStyle): void {

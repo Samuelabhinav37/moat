@@ -9,6 +9,8 @@
 export type ThemeChoice = "system" | "light" | "dark";
 
 export const THEME_CACHE_KEY = "moat-theme";
+/** Kai's stand and outfit, cached like the theme so the tint is there on first paint (kaiStyle.ts writes it). */
+export const KAI_THEME_CACHE_KEY = "moat-kai-theme";
 
 export function resolveTheme(choice: string | null | undefined, prefersLight: boolean): "light" | "dark" {
   if (choice === "light" || choice === "dark") return choice;
@@ -33,7 +35,22 @@ export function rememberTheme(choice: string, win: Window = window): void {
   applyTheme(choice, win);
 }
 
+function readKaiTheme(win: Window): { stand?: string; look?: string } {
+  try {
+    const raw = JSON.parse(win.localStorage.getItem(KAI_THEME_CACHE_KEY) ?? "{}") as unknown;
+    return raw && typeof raw === "object" ? (raw as { stand?: string; look?: string }) : {};
+  } catch {
+    return {};
+  }
+}
+
 export function applyTheme(choice: string | null = readCachedChoice(), win: Window = window): void {
   const prefersLight = typeof win.matchMedia === "function" && win.matchMedia("(prefers-color-scheme: light)").matches;
-  win.document.documentElement.dataset.theme = resolveTheme(choice, prefersLight);
+  const root = win.document.documentElement;
+  const kai = readKaiTheme(win);
+  // identity.css only knows the names it lists; anything else just gets no tint.
+  root.dataset.kaiStand = typeof kai.stand === "string" ? kai.stand : "plain";
+  root.dataset.kaiLook = typeof kai.look === "string" ? kai.look : "plain";
+  // The night garden stand is dark whatever the light or dark choice.
+  root.dataset.theme = kai.stand === "night" ? "dark" : resolveTheme(choice, prefersLight);
 }

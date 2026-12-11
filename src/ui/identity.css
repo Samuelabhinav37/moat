@@ -789,3 +789,41 @@ body.id-logger #diag-more { margin-top: 12px; }
 .id-report #preview[open] > summary::after { transform: rotate(90deg); }
 .id-report #preview > :not(summary) { margin: 0 16px 14px; }
 .id-report fieldset:has(#site-input:not([hidden])), .id-report fieldset:has(#site-fixed:not([hidden])) { display: block; }
+
+/* Kai themes (mockup docs/mockups/kai-themes). The stand tints the page about 7%,
+   the outfit colours one detail: switches when on, the solid buttons and Turn off.
+   Plain stand and no outfit look exactly like before. theme.ts sets the attributes. */
+html { background: var(--id-page); }
+:root[data-kai-stand="meadow"] { --kai-tint: #4f8f46; }
+:root[data-kai-stand="bonsai"] { --kai-tint: #8a6f4e; }
+:root[data-kai-stand="island"] { --kai-tint: #2f6f9e; }
+:root[data-kai-stand="snow"] { --kai-tint: #7fa6c4; }
+:root[data-kai-stand="night"] { --kai-tint: #3a4a8a; }
+:root[data-theme="light"]:is([data-kai-stand="meadow"], [data-kai-stand="bonsai"], [data-kai-stand="island"], [data-kai-stand="snow"]) {
+  --id-page: color-mix(in srgb, var(--kai-tint) 7%, #f2f3f5);
+  --id-paper: color-mix(in srgb, var(--kai-tint) 1.5%, #ffffff);
+  --id-fill: color-mix(in srgb, var(--kai-tint) 9%, #e8eaed);
+}
+:root[data-theme="dark"]:is([data-kai-stand="meadow"], [data-kai-stand="bonsai"], [data-kai-stand="island"], [data-kai-stand="snow"], [data-kai-stand="night"]) {
+  --id-page: color-mix(in srgb, var(--kai-tint) 14%, #121314);
+  --id-paper: color-mix(in srgb, var(--kai-tint) 6%, #1b1c1e);
+  --id-fill: color-mix(in srgb, var(--kai-tint) 9%, #26282b);
+}
+:root[data-kai-look="pirate"] { --kai-acc: #8a6a20; }
+:root[data-kai-look="king"] { --kai-acc: #7a1022; }
+:root[data-kai-look="detective"] { --kai-acc: #6e5434; }
+:root[data-kai-look="chef"] { --kai-acc: #6b6e76; }
+:root[data-kai-look="wizard"] { --kai-acc: #4b3a9a; }
+:root[data-kai-look="cowboy"] { --kai-acc: #8b5a2b; }
+:root[data-kai-look="astronaut"] { --kai-acc: #2a6de0; }
+:root[data-kai-look="ninja"] { --kai-acc: #3a4048; }
+:root[data-kai-look="hero"] { --kai-acc: #c8302b; }
+:root[data-kai-look="captain"] { --kai-acc: #1c2440; }
+:root[data-kai-look="viking"] { --kai-acc: #525861; }
+/* Dark outfit colours would vanish on a dark page: lift them toward white. */
+:root[data-theme="dark"] { --kai-acc-on: color-mix(in srgb, var(--kai-acc) 45%, #ffffff); }
+:root[data-theme="light"] { --kai-acc-on: var(--kai-acc); }
+:root[data-kai-look]:not([data-kai-look="plain"]) .switch input:checked + .track { background: var(--kai-acc-on); }
+:root[data-kai-look]:not([data-kai-look="plain"]) :is(.id-pill.solid, .gm-pill) { background: var(--kai-acc-on); color: #fff; }
+:root[data-theme="dark"][data-kai-look]:not([data-kai-look="plain"]) :is(.id-pill.solid, .gm-pill) { color: #121314; }
+:root[data-kai-look]:not([data-kai-look="plain"]) #site-action { color: var(--kai-acc-on); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kai-acc-on) 45%, transparent); }

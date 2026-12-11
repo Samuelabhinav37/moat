@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { applyTheme, resolveTheme } from "./theme";
+import { KAI_THEME_CACHE_KEY, applyTheme, resolveTheme } from "./theme";
 
 describe("resolveTheme", () => {
   it("uses a picked theme as is", () => {
@@ -21,5 +21,24 @@ describe("applyTheme", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     applyTheme("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+});
+
+describe("Kai theme", () => {
+  it("puts Kai's stand and outfit on <html>, and the night stand is always dark", () => {
+    const root = document.documentElement;
+    localStorage.removeItem(KAI_THEME_CACHE_KEY);
+    applyTheme("light");
+    expect([root.dataset.kaiStand, root.dataset.kaiLook]).toEqual(["plain", "plain"]);
+    localStorage.setItem(KAI_THEME_CACHE_KEY, JSON.stringify({ stand: "meadow", look: "cowboy" }));
+    applyTheme("light");
+    expect([root.dataset.kaiStand, root.dataset.kaiLook, root.dataset.theme]).toEqual(["meadow", "cowboy", "light"]);
+    localStorage.setItem(KAI_THEME_CACHE_KEY, JSON.stringify({ stand: "night", look: "ninja" }));
+    applyTheme("light");
+    expect(root.dataset.theme).toBe("dark");
+    localStorage.setItem(KAI_THEME_CACHE_KEY, "not json");
+    applyTheme("light");
+    expect([root.dataset.kaiStand, root.dataset.theme]).toEqual(["plain", "light"]);
+    localStorage.removeItem(KAI_THEME_CACHE_KEY);
   });
 });

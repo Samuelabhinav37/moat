@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.376
+
+### Added
+- Kai themes (mockup docs/mockups/kai-themes): Kai's stand tints the page background, and the outfit colours switches, solid buttons and Turn off. Night garden is always dark. Plain stand and no outfit look as before. Cached so there is no flash on open.
+
 ## 0.11.375
 
 ### Changed
