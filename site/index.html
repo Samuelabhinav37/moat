@@ -260,10 +260,10 @@
   .howto-pane h3 { font-size: clamp(26px, 2.6vw, 32px); }
   .howto-pane > p { margin-top: 12px; color: var(--soft); font-weight: 500; }
   .howto-pane ol { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 8px; }
-  .howto-pane li { counter-increment: st; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; font-size: 16px; padding: 9px 10px; margin-left: -10px; border-radius: 12px; color: var(--soft-2); transition: background .25s, color .25s; }
-  .howto-pane li::before { display: none; content: "0" counter(st); width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--ink); font-size: 12px; font-weight: 700; place-items: center; transition: background .25s; }
+  .howto-pane li { counter-increment: st; display: grid; grid-template-columns: 4px 1fr; gap: 14px; align-items: center; font-size: 16px; padding: 9px 10px; margin-left: -10px; border-radius: 12px; color: var(--soft-2); transition: background .25s, color .25s; }
+  .howto-pane li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--soft-2); transition: background .25s; }
   .howto-pane li.on { background: rgba(255, 255, 255, .07); color: var(--ink); }
-  .howto-pane li.on::before { background: #fff; color: #111; }
+  .howto-pane li.on::before { background: var(--ink); }
   .howto-pane li b, .howto-pane .tip b { font-weight: 600; color: var(--ink); }
   .howto-pane .tip { margin-top: 18px; font-size: 15px; color: var(--soft); }
   .howto .next { margin-top: 24px; background: none; border: 0; padding: 0; font: inherit; font-size: 17px; color: var(--link); cursor: pointer; }
