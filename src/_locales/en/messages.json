@@ -634,7 +634,7 @@
     "message": "This site was blocked"
   },
   "warningLede": {
-    "message": "Your organization's security policy blocks this site. It isn't on one of Moat's own lists."
+    "message": "Your organization's security policy blocks this site."
   },
   "warningGoBack": {
     "message": "Go back"
@@ -1407,7 +1407,7 @@
     "description": "Title of the Report a problem page."
   },
   "reportLead": {
-    "message": "Tell Moat's developer what went wrong. You'll see everything that gets sent before you send it.",
+    "message": "Tell Moat's developer what went wrong.",
     "description": "Intro under the Report a problem title."
   },
   "reportSiteLabel": {
@@ -3278,7 +3278,7 @@
     "description": "Block page heading for a site blocked by an organization's policy."
   },
   "blockedWhyPhishing": {
-    "message": "Moat's Phishing list says this is a fake sign-in page. It may try to steal your passwords or card details."
+    "message": "Moat's Phishing list says this fake sign-in page may steal your passwords or card details."
   },
   "blockedWhyScam": {
     "message": "Moat's Scams list says this is a scam site, like a fake shop or giveaway."
@@ -3293,7 +3293,7 @@
     "message": "It's on one of Moat's lists of dangerous sites."
   },
   "blockedWhyAds": {
-    "message": "It's on $LIST$. Whole pages from these sites usually show only ads, or send you somewhere else.",
+    "message": "It's on $LIST$, a list of sites whose pages show only ads.",
     "placeholders": {
       "list": {
         "content": "$1",
@@ -3303,16 +3303,16 @@
     "description": "Block page reason for an ad or tracker list. LIST is like \"Moat's Pop-up ads list\"."
   },
   "blockedWhyAdsUnknown": {
-    "message": "It's on one of Moat's lists of ad and tracker sites. Whole pages from these usually show only ads, or send you somewhere else."
+    "message": "It's on one of Moat's lists of sites whose pages show only ads."
   },
   "blockedWhyUnknown": {
-    "message": "It's on one of Moat's lists. Moat couldn't tell which one this time, so it may be a dangerous site."
+    "message": "It's on one of Moat's lists and may be dangerous."
   },
   "blockedWhyCustom": {
     "message": "It's on your own block list in Moat's settings."
   },
   "blockedWhyPolicy": {
-    "message": "Your organization's policy blocks it. Ask your IT team if you need it."
+    "message": "Your organization's policy blocks it."
   },
   "blockedListCustom": {
     "message": "Your block list"

@@ -20,8 +20,10 @@ async function reportOverride(reason: string): Promise<void> {
 
 async function render(): Promise<void> {
   const { hostname } = await getBlockReason();
-  document.getElementById("hostname")!.textContent =
-    hostname ?? getMessageOrFallback((key) => browser.i18n.getMessage(key), "warningHostnameFallback", "this page");
+  // Opened without a site (typed in): no name line rather than "this page".
+  const hostLine = document.getElementById("hostname")!;
+  if (hostname) hostLine.textContent = hostname;
+  else hostLine.hidden = true;
 }
 
 document.getElementById("go-back")!.addEventListener("click", () => {

@@ -18,7 +18,7 @@ applyStaticI18n(document, (key, subs) => browser.i18n.getMessage(key, subs));
 function dangerReason(list: string): string {
   switch (list) {
     case "phishing-urls":
-      return msg("blockedWhyPhishing", "Moat's Phishing list says this is a fake sign-in page. It may try to steal your passwords or card details.");
+      return msg("blockedWhyPhishing", "Moat's Phishing list says this fake sign-in page may steal your passwords or card details.");
     case "scam":
       return msg("blockedWhyScam", "Moat's Scams list says this is a scam site, like a fake shop or giveaway.");
     case "malicious-urls":
@@ -63,11 +63,11 @@ function render(): void {
     danger: dangerReason(list),
     ads:
       list === UNKNOWN_LIST
-        ? msg("blockedWhyAdsUnknown", "It's on one of Moat's lists of ad and tracker sites. Whole pages from these usually show only ads, or send you somewhere else.")
-        : msg("blockedWhyAds", `It's on ${listName(list)}. Whole pages from these sites usually show only ads, or send you somewhere else.`, listName(list)),
+        ? msg("blockedWhyAdsUnknown", "It's on one of Moat's lists of sites whose pages show only ads.")
+        : msg("blockedWhyAds", `It's on ${listName(list)}, a list of sites whose pages show only ads.`, listName(list)),
     custom: msg("blockedWhyCustom", "It's on your own block list in Moat's settings."),
-    policy: msg("blockedWhyPolicy", "Your organization's policy blocks it. Ask your IT team if you need it."),
-    unknown: msg("blockedWhyUnknown", "It's on one of Moat's lists. Moat couldn't tell which one this time, so it may be a dangerous site."),
+    policy: msg("blockedWhyPolicy", "Your organization's policy blocks it."),
+    unknown: msg("blockedWhyUnknown", "It's on one of Moat's lists and may be dangerous."),
     lookalike: msg("blockedWhyLookalike", "It was set up in the last few weeks with a name made to look like a well-known site. Don't sign in or pay here unless you're sure."),
   };
   document.getElementById("title")!.textContent = titles[kind];

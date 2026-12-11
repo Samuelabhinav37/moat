@@ -32,7 +32,7 @@ describe("blocked.html", () => {
     await openPage(q("https://paypa1-secure.top/login", "phishing-urls", "danger"));
     expect(document.body.dataset.kind).toBe("danger");
     expect(text("title")).toBe("This site may be dangerous");
-    expect(text("why")).toBe("paypa1-secure.top. Moat's Phishing list says this is a fake sign-in page. It may try to steal your passwords or card details.");
+    expect(text("why")).toBe("paypa1-secure.top. Moat's Phishing list says this fake sign-in page may steal your passwords or card details.");
     expect(text("list-name")).toBe("Moat's Phishing list");
     expect(text("address")).toBe("https://paypa1-secure.top/login");
     expect((document.getElementById("report") as HTMLAnchorElement).href).toBe("chrome-extension://moat/report.html?site=paypa1-secure.top&reason=false-alarm");
@@ -61,7 +61,7 @@ describe("blocked.html", () => {
   it("explains an ad list in plain words", async () => {
     await openPage(q("https://pop.example/", "popups", "ads"));
     expect(text("title")).toBe("Moat stopped this page");
-    expect(text("why")).toContain("It's on Moat's Pop-up ads list.");
+    expect(text("why")).toContain("It's on Moat's Pop-up ads list, a list of sites whose pages show only ads.");
   });
 
   it("points a site on your own list to the list, and an organization's block to IT", async () => {
@@ -110,7 +110,7 @@ describe("blocked.html", () => {
 
   it("treats a stop it couldn't trace to a list as carefully as a dangerous one", async () => {
     await openPage(q("https://maybe.example/", "unknown", "unknown"));
-    expect(text("why")).toContain("may be a dangerous site");
+    expect(text("why")).toContain("may be dangerous");
     expect(document.getElementById("open-anyway")!.hidden).toBe(true);
     expect(document.getElementById("danger-proceed")!.hidden).toBe(false);
   });

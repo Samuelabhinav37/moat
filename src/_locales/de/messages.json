@@ -632,7 +632,7 @@
     "message": "Diese Website wurde blockiert"
   },
   "warningLede": {
-    "message": "Die Sicherheitsrichtlinie deiner Organisation blockiert diese Website. Sie steht auf keiner von Moats eigenen Listen."
+    "message": "Die Sicherheitsrichtlinie deiner Organisation blockiert diese Website."
   },
   "warningGoBack": {
     "message": "Zurück"
@@ -1370,7 +1370,7 @@
     "message": "Problem melden"
   },
   "reportLead": {
-    "message": "Sag dem Entwickler von Moat, was nicht geklappt hat. Du siehst alles, was gesendet wird, bevor du es sendest."
+    "message": "Sag dem Entwickler von Moat, was nicht geklappt hat."
   },
   "reportSiteLabel": {
     "message": "Website"
@@ -3113,7 +3113,7 @@
     "description": "Block page heading for a site blocked by an organization's policy."
   },
   "blockedWhyPhishing": {
-    "message": "Laut Moats Phishing-Liste ist das eine gefälschte Anmeldeseite. Sie könnte versuchen, deine Passwörter oder Kartendaten zu stehlen."
+    "message": "Laut Moats Phishing-Liste ist das eine gefälschte Anmeldeseite, die deine Passwörter oder Kartendaten stehlen könnte."
   },
   "blockedWhyScam": {
     "message": "Laut Moats Betrugs-Liste ist das eine Betrugsseite, etwa ein falscher Shop oder ein falsches Gewinnspiel."
@@ -3128,7 +3128,7 @@
     "message": "Sie steht auf einer von Moats Listen gefährlicher Websites."
   },
   "blockedWhyAds": {
-    "message": "Sie steht auf $LIST$. Seiten dieser Websites zeigen meist nur Werbung oder leiten dich woandershin.",
+    "message": "Sie steht auf $LIST$, einer Liste von Websites, die nur Werbung zeigen.",
     "placeholders": {
       "list": {
         "content": "$1",
@@ -3138,16 +3138,16 @@
     "description": "Block page reason for an ad or tracker list. LIST is like \"Moat's Pop-up ads list\"."
   },
   "blockedWhyAdsUnknown": {
-    "message": "Sie steht auf einer von Moats Listen für Werbe- und Tracker-Websites. Seiten dieser Websites zeigen meist nur Werbung oder leiten dich woandershin."
+    "message": "Sie steht auf einer von Moats Listen mit Websites, die nur Werbung zeigen."
   },
   "blockedWhyUnknown": {
-    "message": "Sie steht auf einer von Moats Listen. Diesmal konnte Moat nicht erkennen, auf welcher, also könnte sie gefährlich sein."
+    "message": "Sie steht auf einer von Moats Listen und könnte gefährlich sein."
   },
   "blockedWhyCustom": {
     "message": "Sie steht auf deiner eigenen Sperrliste in Moats Einstellungen."
   },
   "blockedWhyPolicy": {
-    "message": "Die Richtlinie deiner Organisation blockiert sie. Frag dein IT-Team, wenn du sie brauchst."
+    "message": "Die Richtlinie deiner Organisation blockiert sie."
   },
   "blockedListCustom": {
     "message": "Deine Sperrliste"

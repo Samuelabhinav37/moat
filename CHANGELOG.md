@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.365
+
+### Changed
+- Block and warning pages: Moat's logo in the corner, the message in the middle of the window, one sentence of reason.
+- Report page: a narrow centred column, white fields and one full-width Send report button; one-sentence intro.
+- Exceptions page: a title like Settings, a white panel and no coloured icon tile.
+
+### Fixed
+- Warning page opened without a site no longer shows "this page".
+
 ## 0.11.364
 
 ### Changed
