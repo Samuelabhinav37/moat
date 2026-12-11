@@ -30,7 +30,7 @@
   .omni { flex:1; height:30px; border-radius:999px; background:var(--omni); color:var(--omni-ink); font:13px/30px var(--sans); padding:0 16px; }
   .omni span { opacity:.6; }
   .ext { width:28px; height:28px; display:grid; place-items:center; border-radius:50%; }
-  .ext svg { width:17px; height:17px; }
+  .ext svg { width:16px; height:16px; display:block; }
 
   .site { padding:90px 80px; color:#111; font-family:Georgia,serif; display:flex; flex-direction:column; align-items:center; text-align:center; }
   [data-theme="dark"] .site { color:#eee; }
@@ -56,7 +56,7 @@
     box-shadow:0 0 0 1px var(--n-line), 0 6px 20px -6px rgba(0,0,0,.22); backdrop-filter:blur(12px);
     opacity:0; transform:translate(-50%,-6px); transition:opacity .22s var(--ease), transform .22s var(--ease); pointer-events:none; }
   .notice.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
-  .notice svg { width:15px; height:15px; flex:none; color:var(--n-quiet); }
+  .notice svg { width:16px; height:16px; flex:none; color:var(--n-ink); opacity:.7; }
   .notice button { height:24px; padding:0 12px; border:0; border-radius:999px; background:var(--n-btn); color:var(--n-btn-ink); font:500 12px/1 var(--sans); cursor:pointer; }
   .notice button:hover { opacity:.85; }
   .notice.done { padding-right:14px; }
@@ -81,22 +81,22 @@
     <div class="tabs"><i></i><i></i><i></i><div class="tab">Notes</div></div>
     <div class="toolbar"><span class="nav">←</span><span class="nav">→</span><span class="nav">↻</span>
       <div class="omni">notes.example<span>/login</span></div>
-      <div class="ext"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="8" cy="24" r="3"/><circle cx="16" cy="16" r="3"/><circle cx="24" cy="8" r="4"/><path d="M8 24 16 16 24 8" stroke="currentColor" stroke-width="2.2"/></svg></div>
+      <div class="ext"><svg viewBox="0 0 32 32" shape-rendering="geometricPrecision"><rect width="32" height="32" rx="7" fill="#030307"/><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2"/><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="24" cy="8" r="4" fill="#fff"/><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)"/><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)"/><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)"/></svg></div>
     </div>
     <div class="site"><h3>Welcome back</h3><p>Sign in to see your notes</p>
       <div class="btns"><button id="signin">Continue with Google</button><button id="share">Open the share window</button></div>
       <small>The first is a sign-in and just opens. The second is a pop-up Moat doesn't know</small></div>
     <div class="win"><div class="wbar"><span class="t"></span><span class="close">✕</span></div><div class="wbody"><b class="h"></b><span class="s"></span></div></div>
     <div class="notice" role="status">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="10" height="10" rx="2"/><path d="M8 1.5h6.5V8"/><path d="M14.5 1.5 9 7"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg>
       <span class="msg">Pop-up blocked</span><button>Allow</button>
     </div>
   </div>
 
   <div class="size"><em>Actual size</em>
-    <div class="notice"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="10" height="10" rx="2"/><path d="M8 1.5h6.5V8"/><path d="M14.5 1.5 9 7"/></svg><span>Pop-up blocked</span><button>Allow</button></div>
+    <div class="notice"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg><span>Pop-up blocked</span><button>Allow</button></div>
     <em>after Allow</em>
-    <div class="notice done"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="3" width="10" height="10" rx="2"/><path d="M8 1.5h6.5V8"/><path d="M14.5 1.5 9 7"/></svg><span>Pop-ups allowed here</span></div>
+    <div class="notice done"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5 8 8"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg><span>Pop-ups allowed here</span></div>
   </div>
 
   <div class="notes">
