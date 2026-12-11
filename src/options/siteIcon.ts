@@ -138,7 +138,22 @@ function defaultIconPixels(doc: Document, src: string): Promise<Uint8ClampedArra
 const verdicts = new Map<string, "globe" | "light" | "ok">();
 const tints = new Map<string, string | null>();
 
-export function buildSiteIcon(doc: Document, hostname: string, src: string | null): HTMLElement {
+/** The same icon URL for the site's www. page, or null if it already is one.
+ * Chrome keys cached icons by page, so a bare domain (cnn.com) often has none
+ * while www.cnn.com does. */
+export function withWww(iconUrl: string): string | null {
+  const url = new URL(iconUrl);
+  const page = url.searchParams.get("pageUrl");
+  if (!page) return null;
+  const pageUrl = new URL(page);
+  if (pageUrl.hostname.startsWith("www.")) return null;
+  pageUrl.hostname = `www.${pageUrl.hostname}`;
+  url.searchParams.set("pageUrl", pageUrl.toString());
+  return url.toString();
+}
+
+export function buildSiteIcon(doc: Document, hostname: string, first: string | null): HTMLElement {
+  let src = first;
   const tile = doc.createElement("span");
   tile.className = "site-icon";
   tile.setAttribute("aria-hidden", "true");
@@ -154,23 +169,29 @@ export function buildSiteIcon(doc: Document, hostname: string, src: string | nul
     // Keep the letter until the icon has loaded and turned out to be the
     // site's own.
     img.addEventListener("load", () => {
+      const url = src!;
       // Off the critical path: the letter tile shows until the browser is idle.
       const idle = (doc.defaultView as (Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }) | null)?.requestIdleCallback;
       const later = (cb: () => void) => (idle ? idle(cb, { timeout: 1500 }) : setTimeout(cb, 0));
-      later(() => void defaultIconPixels(doc, src).then((globe) => {
+      later(() => void defaultIconPixels(doc, url).then((globe) => {
         // The same site shows up in several lists: check its icon once.
-        let verdict = verdicts.get(src);
+        let verdict = verdicts.get(url);
         if (!verdict) {
           const pixels = readPixels(doc, img);
           verdict = samePixels(pixels, globe) ? "globe" : pixels && isLightIcon(pixels) ? "light" : "ok";
-          verdicts.set(src, verdict);
+          verdicts.set(url, verdict);
         }
-        if (verdict === "globe") return;
-        if (verdict === "ok" && !tints.has(src)) {
+        if (verdict === "globe") {
+          // One more try at the www. page before settling on the letter.
+          const www = withWww(url);
+          if (www) img.src = src = www;
+          return;
+        }
+        if (verdict === "ok" && !tints.has(url)) {
           const pixels = readPixels(doc, img);
-          tints.set(src, pixels ? plateTint(pixels) : null);
+          tints.set(url, pixels ? plateTint(pixels) : null);
         }
-        const tint = verdict === "ok" ? tints.get(src) : null;
+        const tint = verdict === "ok" ? tints.get(url) : null;
         if (tint) tile.style.setProperty("--plate", tint);
         tile.textContent = "";
         delete tile.dataset.letter;

@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.368
+
+### Fixed
+- Site icons: when Chrome has no icon for a bare domain (cnn.com), Moat asks for its www. page before falling back to a letter, so CNN and the BBC show their logos.
+
 ## 0.11.367
 
 ### Changed

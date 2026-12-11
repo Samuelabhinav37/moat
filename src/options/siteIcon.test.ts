@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { buildSiteIcon, faviconUrl, isLightIcon, plateTint, samePixels, siteInitial } from "./siteIcon";
+import { buildSiteIcon, faviconUrl, isLightIcon, plateTint, samePixels, siteInitial, withWww } from "./siteIcon";
 
 const getURL = (path: string) => `chrome-extension://abc${path}`;
 
@@ -82,5 +82,15 @@ describe("plateTint", () => {
   it("leaves grey and black icons on a plain plate", () => {
     expect(plateTint(pixels([20, 20, 20, 255], [128, 128, 128, 255], [255, 255, 255, 255], [0, 0, 0, 0]))).toBeNull();
     expect(plateTint(pixels([0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]))).toBeNull();
+  });
+});
+
+describe("withWww", () => {
+  it("asks for the www. page of a bare domain, once", () => {
+    const bare = faviconUrl("cnn.com", getURL, true)!;
+    const www = withWww(bare)!;
+    expect(new URL(new URL(www).searchParams.get("pageUrl")!).hostname).toBe("www.cnn.com");
+    expect(new URL(www).searchParams.get("size")).toBe("64");
+    expect(withWww(www)).toBeNull();
   });
 });
