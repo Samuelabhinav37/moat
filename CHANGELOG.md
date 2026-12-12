@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.379
+
+### Fixed
+- **Faster pages on sites with Ad Shield.** About 600 sites (allrecipes, simplyrecipes, The Verge, TechRadar and others) noticed Moat and loaded a heavy backup ad script that rebuilt the page. Moat now runs AdGuard's fix for this, so the backup never loads. Nothing that was blocked before is let through.
+
 ## 0.11.378
 
 ### Added

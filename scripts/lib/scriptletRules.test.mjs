@@ -26,6 +26,14 @@ describe("parseScriptletRules", () => {
     expect(rules).toEqual({});
   });
 
+  it("keeps trusted-replace-argument (uBO's Ad Shield fix) but no other trusted scriptlet", () => {
+    const { names, rules } = parseScriptletRules([
+      "a.com#%#//scriptlet('trusted-replace-argument', 'Element.prototype.setAttribute', '1', 'replace:/error-report/', '')\nb.com#%#//scriptlet('trusted-set-constant', 'x', '1')",
+    ]);
+    expect(names).toEqual(["trusted-replace-argument"]);
+    expect(Object.keys(rules)).toEqual(["a.com"]);
+  });
+
   it("leaves YouTube to Moat's own handling", () => {
     const { rules } = parseScriptletRules(["youtube.com,m.youtube.com,youtube.*,example.com##+js(set, ytInitialPlayerResponse.adSlots, undefined)"]);
     expect(Object.keys(rules)).toEqual(["example.com"]);

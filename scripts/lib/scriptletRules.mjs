@@ -21,8 +21,11 @@ export const SCRIPTLET_BUCKETS = 64;
 
 // Left out: window.open (the pop-up guard does that), logging and debugging
 // helpers, and "trusted" scriptlets that rewrite responses and page HTML,
-// which break the most when a site changes.
-const SKIP = /^(trusted|log|debug|preventWindowOpen|noWindowOpen|windowOpenDefuser)/i;
+// which break the most when a site changes. trusted-replace-argument stays:
+// it only edits one call's argument, and AdGuard uses it to stop Ad Shield's
+// fallback loader (~600 sites: allrecipes, simplyrecipes, theverge...), which
+// otherwise rebuilds the page and costs ~0.15 s of main thread per load.
+const SKIP = /^(trusted(?!ReplaceArgument$)|log|debug|preventWindowOpen|noWindowOpen|windowOpenDefuser)/i;
 
 const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
