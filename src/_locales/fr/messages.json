@@ -4641,6 +4641,9 @@
   "idBlocking": {
     "message": "Blocage"
   },
+  "idYoutubeAds": {
+    "message": "Pubs YouTube"
+  },
   "idBlockAds": {
     "message": "Bloquer les publicités"
   },

@@ -841,3 +841,8 @@ html { background: var(--id-page); }
 .popup-page .more-panel .actions { display: block; margin: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
 .popup-page .more-panel .actions .act { min-height: 56px; border-top: 0; }
 .popup-page .more-panel .act small { display: block; margin-top: 2px; color: var(--id-quiet); font-size: 11.5px; line-height: 1.3; }
+
+/* Protection rows with the logo of the site they act on (Pie-style, words stay ink). */
+.id-lab { display: inline-flex; align-items: center; gap: 10px; }
+.id-logos { display: inline-flex; gap: 4px; }
+.id-logos svg { display: block; width: 20px; height: 20px; }

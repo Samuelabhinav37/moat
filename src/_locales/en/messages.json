@@ -4950,6 +4950,10 @@
   "idBlocking": {
     "message": "Blocking"
   },
+  "idYoutubeAds": {
+    "message": "YouTube ads",
+    "description": "Settings > Protection row: blocks YouTube video ads (logo before it)."
+  },
   "idBlockAds": {
     "message": "Block ads"
   },

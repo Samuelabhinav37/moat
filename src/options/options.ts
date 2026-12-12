@@ -21,7 +21,7 @@ import { buildExceptionRow, exceptionSites, matchesFilter, sharedNames, type Exc
 import { siteName } from "../shared/siteName";
 import { initDashboard, pageFromHash, tabFromHash } from "./dashboard";
 import { buildExplainer, helpSceneFor, initExplainerPanel } from "./explainerPanel";
-import { buildBrandTile, prependBrand, type BrandId } from "./brandIcons";
+import { buildBrandLogo, buildBrandTile, prependBrand, type BrandId } from "./brandIcons";
 import { SITE_URLS } from "../shared/siteUrls";
 import { revealSetting } from "./settingsSearch";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
@@ -1762,6 +1762,7 @@ function idSwitchOn(settings: Settings, name: string): boolean {
 function renderIdSettings(settings: Settings): void {
   idSettings = settings;
   for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) sw.setAttribute("aria-checked", String(idSwitchOn(settings, sw.dataset.idSwitch!)));
+  for (const sw of document.querySelectorAll<HTMLElement>("[data-id-key]")) sw.setAttribute("aria-checked", String(settings[sw.dataset.idKey as IdKey] === true));
   for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) b.setAttribute("aria-checked", String(b.dataset.idTheme === settings.theme));
   renderAllowedSites(
     document,
@@ -1790,6 +1791,21 @@ for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) {
     sw.setAttribute("aria-checked", String(next));
     setIdSwitch(idSettings, sw.dataset.idSwitch!, next);
   });
+}
+// The plain on/off rows (YouTube ads, sponsored posts, the privacy ones): one setting each.
+// setSettings asks for Chrome's permission where a row needs one; declined, render() puts it back.
+type IdKey = "grayscaleUnblockableAds" | "aggressiveFeedAdRemoval" | "hideSeoSpamResults" | "blockThirdPartyCookies" | "cnameUncloaking" | "fingerprintResistance" | "webrtcLeakProtection";
+for (const sw of document.querySelectorAll<HTMLElement>("[data-id-key]")) {
+  sw.addEventListener("click", () => {
+    if (!idSettings) return;
+    const key = sw.dataset.idKey as IdKey;
+    const next = idSettings[key] !== true;
+    sw.setAttribute("aria-checked", String(next));
+    void setSettings({ [key]: next }).then(() => render());
+  });
+}
+for (const holder of document.querySelectorAll<HTMLElement>("[data-brands]")) {
+  for (const id of holder.dataset.brands!.split(" ")) holder.append(buildBrandLogo(document, id as BrandId, 20));
 }
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) {
   b.addEventListener("click", () => document.querySelector<HTMLInputElement>(`.theme-choice input[value="${b.dataset.idTheme}"]`)?.click());

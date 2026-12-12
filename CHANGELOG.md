@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.384
+
+### Changed
+- **Every switch is in Settings > Protection now.** YouTube ads and Hide sponsored posts sit under Block ads, with the YouTube and Instagram logos before them. Hide low-quality search results, Block all cross-site cookies, Catch hidden trackers, Stop sites recognizing your device and Keep your IP address private follow below.
+
 ## 0.11.383
 
 ### Fixed
