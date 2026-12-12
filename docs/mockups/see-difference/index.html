@@ -20,7 +20,7 @@
   .lead { margin-top: 18px; font-size: 19px; color: #5d625f; line-height: 1.4; }
   .actions { margin-top: 36px; display: flex; gap: 26px; align-items: center; }
   .actions .next { height: 52px; padding: 0 32px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 500 17px "Segoe UI"; }
-  .actions .back { font-size: 17px; color: #6a6f6c; }
+  .actions .back { font: 17px "Segoe UI"; color: #6a6f6c; background: none; border: 0; cursor: pointer; } .actions .next { cursor: pointer; } .actions .next:hover { background: #333; }
 
   /* the browser with four real sites */
   .browser { position: absolute; left: 430px; top: 112px; width: 640px; height: 540px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 24px 60px rgba(30,40,35,.18); }
@@ -62,7 +62,7 @@
     <div class="progress"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="off"></i></div>
     <h1>See the difference</h1>
     <p class="lead">Real sites, before and after me.</p>
-    <div class="actions"><button class="next">Next</button><span class="back">Back</span></div>
+    <div class="actions"><button class="next" id="next">Next</button><button class="back" id="back">Back</button></div>
   </section>
 
   <div class="browser">
@@ -99,6 +99,9 @@ function play(i) {
 }
 function mood(happy) { $("kai-a").style.opacity = happy ? 0 : 1; $("kai-b").style.opacity = happy ? 1 : 0; $("say").textContent = happy ? "All gone! Try another tab" : "Pick a site and watch the ads go"; }
 $("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) play(+t.dataset.i); });
+// Mockup only: Next and Back step through the four sites. In the real set-up, Next goes on to "If a site breaks".
+$("next").addEventListener("click", () => play((cur + 1) % SITES.length));
+$("back").addEventListener("click", () => play((cur + SITES.length - 1) % SITES.length));
 play(0);
 </script>
 </body>
