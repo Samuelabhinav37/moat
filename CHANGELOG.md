@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.387
+
+### Changed
+- **Hide low-quality search results has a real list now.** About 900 copycat, AI-written and ad-farm sites, up from 11 dead ones. It updates every day with Moat's other lists. Very popular sites are never on it.
+
 ## 0.11.386
 
 ### Removed

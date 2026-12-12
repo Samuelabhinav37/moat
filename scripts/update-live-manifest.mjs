@@ -38,6 +38,7 @@ const TRACKED_FILES = [
   "security-domains.json",
   "ad-domains.json",
   "lookalike-domains.json",
+  "search-slop-domains.json",
   "site-exceptions.json",
 ].filter((name) => existsSync(join(liveDir, name)));
 

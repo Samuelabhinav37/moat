@@ -9,6 +9,8 @@ import { engineConfigFor, runSearchSlopPass } from "./searchSlopFilter";
 import { getEffectiveSettingsHere, isDisabled } from "./siteDisabled";
 import { effectiveValue } from "../shared/perSiteOverrides";
 import type { RecordUsageSignalMessage } from "../types";
+import { LIVE_SEARCH_SLOP_KEY } from "../shared/liveSearchSlop";
+import { cleanSecurityDomains } from "../shared/liveSecurity";
 
 function reportHidden(count: number): void {
   if (count <= 0) return;
@@ -21,13 +23,17 @@ function reportHidden(count: number): void {
   browser.runtime.sendMessage(message).catch(() => {});
 }
 
+/** The list shipped with this version plus the one fetched since. */
 async function readSeoSpamDomains(): Promise<string[]> {
-  try {
-    const list = (await (await fetch(browser.runtime.getURL("rules/seo-spam-domains.json"))).json()) as unknown;
-    return Array.isArray(list) ? list.filter((d): d is string => typeof d === "string") : [];
-  } catch {
-    return [];
-  }
+  const bundled = fetch(browser.runtime.getURL("rules/seo-spam-domains.json"))
+    .then((r) => r.json() as Promise<unknown>)
+    .catch(() => []);
+  const live = browser.storage.local
+    .get(LIVE_SEARCH_SLOP_KEY)
+    .then((s) => s[LIVE_SEARCH_SLOP_KEY])
+    .catch(() => []);
+  const [a, b] = await Promise.all([bundled, live]);
+  return cleanSecurityDomains([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]);
 }
 
 async function isEnabled(): Promise<boolean> {

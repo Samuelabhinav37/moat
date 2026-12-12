@@ -17,6 +17,9 @@ name: Daily security lists
 # imitate a brand (scripts/update-live-lookalikes.mjs). Moat warns on those
 # with a page that has "Open anyway".
 #
+# And live/search-slop-domains.json: low-quality sites that "Hide
+# low-quality search results" folds away (scripts/update-live-search-slop.mjs).
+#
 # A day that trips the size guardrails (a list that shrank by more than
 # half, or more than max(5,000, 25%) domains changed) is NOT published:
 # it goes to a pull request on chore/security-live for a person to check.
@@ -68,6 +71,8 @@ jobs:
           ads=$?
           node scripts/update-live-lookalikes.mjs
           look=$?
+          node scripts/update-live-search-slop.mjs
+          slop=$?
           set -e
           # 0 = fine, 3 = needs review; anything else is a failure and
           # leaves the published lists as they are. A failed ad list only
@@ -77,7 +82,8 @@ jobs:
           if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then exit "$code"; fi
           if [ "$ads" -ne 0 ] && [ "$ads" -ne 3 ]; then echo "::warning::ad list skipped today (exit $ads)"; ads=0; fi
           if [ "$look" -ne 0 ] && [ "$look" -ne 3 ]; then echo "::warning::lookalike list skipped today (exit $look)"; look=0; fi
-          if [ "$ads" -eq 3 ] || [ "$look" -eq 3 ]; then code=3; fi
+          if [ "$slop" -ne 0 ] && [ "$slop" -ne 3 ]; then echo "::warning::search-result list skipped today (exit $slop)"; slop=0; fi
+          if [ "$ads" -eq 3 ] || [ "$look" -eq 3 ] || [ "$slop" -eq 3 ]; then code=3; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           if [ -n "$(git status --porcelain live/)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
