@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moat store images v4, round 5</title>
+<title>Moat store images v4, round 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
@@ -11,102 +11,109 @@
   .wrap { width: 1280px; margin: 0 auto; }
   .note { font-size: 16px; line-height: 1.55; margin: 0 0 32px; max-width: 780px; }
   .note h1 { font-size: 28px; margin-bottom: 10px; }
-  .row-title { font: 600 13px Inter; margin: 48px 0 12px; color: #444; }
+  .row-title { font: 600 13px Inter; margin: 56px 0 12px; color: #444; }
 
-  /* one store image, 1280x800: black stage, blue horizon, grain, a soft blur behind the picture */
-  .frame { --blue: #5b8cff; position: relative; width: 1280px; height: 800px; overflow: hidden; background: #050608; color: #f4f4f2; isolation: isolate; }
-  .frame::before { content: ""; position: absolute; left: 50%; top: 66%; width: 2400px; height: 2400px; border-radius: 50%; transform: translateX(-50%); z-index: -2;
-    background: radial-gradient(closest-side, #050608 93%, rgba(59,130,246,.85) 96.5%, rgba(147,197,253,.9) 97.6%, rgba(59,130,246,.3) 98.6%, transparent 100%);
-    box-shadow: 0 -40px 160px rgba(37,99,235,.5), 0 -6px 40px rgba(147,197,253,.3); }
-  .frame::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .09; mix-blend-mode: screen;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .haze { position: absolute; left: 50%; top: 470px; width: 900px; height: 420px; transform: translate(-50%,-50%); border-radius: 50%; z-index: -1;
-    background: radial-gradient(closest-side, rgba(91,140,255,.32), rgba(91,140,255,.08) 60%, transparent); filter: blur(30px); }
+  /* one store image: 1280x800 */
+  .frame { --bg: #f1f2f4; --ink: #111; --mute: rgba(17,17,17,.55); --win: #fff; --bar: #e7e8ea;
+    position: relative; width: 1280px; height: 800px; overflow: hidden; background: var(--bg); color: var(--ink); margin-bottom: 24px; }
+  .frame.black { --bg: #0b0b0c; --ink: #f4f4f2; --mute: rgba(244,244,242,.55); --win: #1c1c1e; --bar: #2a2a2d; }
+  .mark { position: absolute; top: 40px; left: 0; right: 0; text-align: center; font: 400 22px "Instrument Serif"; letter-spacing: .14em; }
+  .head { position: absolute; top: 96px; left: 0; right: 0; text-align: center; }
+  .label { font: 500 13px Inter; color: var(--mute); }
+  .head h2 { font: 400 66px/1 "Instrument Serif"; margin: 14px 0 14px; letter-spacing: -.005em; }
+  .head p { font: 400 20px Inter; color: var(--mute); }
 
-  .logo { position: absolute; left: 56px; top: 48px; display: flex; align-items: center; gap: 11px; font: 600 23px Inter; letter-spacing: -.01em; z-index: 4; }
-  .logo img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
-  .big { position: absolute; top: 74px; left: 0; right: 0; text-align: center; font: 400 66px/1 "Instrument Serif"; letter-spacing: -.005em; z-index: 4; }
-  .big em { font-style: normal; color: var(--blue); }
+  /* a quiet browser window; the screenshot fills it */
+  .win { position: absolute; background: var(--win); border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.18); }
+  .frame.black .win { box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); }
+  .win .bar { height: 34px; background: var(--bar); display: flex; align-items: center; gap: 7px; padding: 0 14px; position: relative; }
+  .win .bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(128,128,128,.4); }
+  .win .bar span { position: absolute; left: 50%; transform: translateX(-50%); font: 400 12px Inter; color: var(--mute); background: var(--win); padding: 4px 18px; border-radius: 6px; }
+  .win .bar b { position: absolute; right: 12px; top: 8px; width: 18px; height: 18px; background: url(img/logo.png) center/cover; border-radius: 4px; }
+  .win .body { position: relative; overflow: hidden; }
+  .win .body img.shot { position: absolute; left: 0; top: 0; width: 100%; }
+  .blur { position: absolute; backdrop-filter: blur(7px); background: rgba(128,128,128,.15); }
+  .box { position: absolute; border: 2px solid #e5484d; border-radius: 3px; }
+  .box::after { content: "AD"; position: absolute; left: -2px; top: -20px; font: 600 11px Inter; color: #fff; background: #e5484d; padding: 2px 6px; border-radius: 3px 3px 0 0; }
+  .cap { position: absolute; font: 500 13px Inter; color: var(--mute); }
+  .chip { position: absolute; display: flex; align-items: center; gap: 8px; background: #fff; color: #111; font: 500 15px Inter; padding: 8px 14px 8px 10px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .chip img { width: 20px; height: 20px; border-radius: 5px; }
+  .popup { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); }
+  .popup img { display: block; width: 100%; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.28); }
+  .kai { position: absolute; left: 50%; transform: translateX(-50%); }
+  .trio { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 72px; font: 500 14px Inter; color: var(--mute); }
 
-  /* the app window in the middle, Cluster-style glow */
-  .win { position: absolute; left: 50%; top: 190px; width: 780px; transform: translateX(-50%); border-radius: 14px; overflow: hidden; background: #fff; z-index: 1;
-    box-shadow: 0 40px 120px rgba(37,99,235,.35), 0 0 0 1px rgba(255,255,255,.1); }
-  .win .bar { height: 32px; background: #f2f1ef; display: flex; align-items: center; gap: 6px; padding: 0 13px; position: relative; }
-  .win .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d9d6d1; }
-  .win .bar span { position: absolute; left: 50%; transform: translateX(-50%); font: 400 12px Inter; color: #6b6b6b; background: #fff; padding: 3px 22px; border-radius: 6px; }
-  .win .bar span.bad { color: #c4383c; }
-  .win .bar b { position: absolute; right: 12px; top: 7px; width: 18px; height: 18px; background: url(img/logo.svg) center/cover; }
-  .win .shot { position: relative; height: 510px; overflow: hidden; }
-  .win .shot img { display: block; width: 100%; }
-  .blur { position: absolute; backdrop-filter: blur(8px); background: rgba(128,128,128,.12); }
-  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
-
-  /* cut-out cards fanned around the window */
-  .card { position: absolute; z-index: 3; filter: drop-shadow(0 28px 36px rgba(0,0,0,.55)); }
-  .card img { display: block; width: 100%; border-radius: 12px; }
-  .card.ad { outline: 2px solid #e5484d; border-radius: 12px; }
-  .card.ad::after { content: "AD"; position: absolute; left: 10px; top: 10px; font: 700 12px Inter; color: #fff; background: #e5484d; padding: 3px 7px; border-radius: 4px; }
-  .pill { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; background: #fff; color: #111; font: 600 18px Inter; padding: 12px 20px 12px 13px; border-radius: 999px; box-shadow: 0 24px 50px rgba(0,0,0,.5); white-space: nowrap; }
-  .pill img { width: 26px; height: 26px; border-radius: 7px; }
-  .pill.dark { background: #16181d; color: #f4f4f2; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 24px 50px rgba(0,0,0,.6); }
-  .pill .dot { width: 22px; height: 22px; border-radius: 50%; background: rgba(229,72,77,.18); color: #ff6b6f; font: 700 14px/22px Inter; text-align: center; }
-
-  .desc { background: #fff; padding: 48px 56px; margin-top: 56px; max-width: 760px; font-size: 16px; line-height: 1.65; }
+  .desc { background: #fff; padding: 48px 56px; margin-top: 56px; max-width: 820px; font-size: 16px; line-height: 1.6; }
   .desc h1 { font-size: 22px; margin-bottom: 4px; }
   .desc .k { color: #888; font-size: 13px; margin: 28px 0 10px; }
-  .desc p { margin-bottom: 16px; }
+  .desc p { margin-bottom: 18px; }
+  .desc b { display: block; font-weight: 600; letter-spacing: .02em; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="note">
-    <h1>Store images and description, round 5</h1>
-    Logo top left, the headline and picture in the middle, in the layout of round 3. The pictures are built like the Cluster page on your portfolio: the real app window in the middle with a blue glow, and cut-out pieces of the real screens floating around it. Behind everything: black, the glowing blue horizon, a soft blur and fine grain. New sharp captures throughout.
+    <h1>Store images and description, redesigned</h1>
+    The picture does the talking, like a Gentle Monster campaign: one idea per image, a small caps label, a short serif line and one plain sentence under it, in the plain Privacy Badger voice. Every picture is the real Moat on a real page. Grey on top, black below. The description is at the bottom.
   </div>
-  <div id="frames"></div>
+  <div id="grey"></div>
+  <div id="black"></div>
 
   <div class="desc">
     <h1>Store description</h1>
     <div class="k">Short description, 89 of 132 characters</div>
     <p>Blocks ads, trackers and scam sites. No account, and nothing you do leaves your browser</p>
     <div class="k">Full description</div>
-    <p>Moat blocks ads, trackers and pop-ups, so the web is quieter and pages load faster. It works as soon as you add it, and there is nothing to set up.</p>
-    <p>Pages load without ads, including on YouTube and Twitch, and sponsored posts disappear from your feeds. Companies hide trackers in pages to follow you from site to site. Moat blocks them and answers cookie banners for you. Pop-up tabs and sneaky redirects stay shut, and if you are about to open a known scam or dangerous site, Moat stops you first and tells you why.</p>
-    <p>If a site ever looks wrong, open Moat and press Turn off. That site loads as normal, and every other site stays protected.</p>
-    <p>Moat has no account and doesn't collect what you do online. No advertiser can pay to get through. Its lists update every day, and the code is open for anyone to read.</p>
-    <p>To get help or report a problem, visit https://samuelabhinav.com/moat/support/<br>Source code: https://github.com/Samuelabhinav37/moat</p>
+    <p>Moat keeps the web quiet. Ads, trackers and pop-ups are removed before a page appears, and there is nothing to set up.</p>
+    <p><b>NO ADS</b>Pages load clean, YouTube and Twitch included. Sponsored posts disappear from your feeds.</p>
+    <p><b>NOBODY WATCHING</b>Companies hide trackers in pages to follow you from site to site. Moat blocks them, and answers cookie banners for you.</p>
+    <p><b>NO SURPRISES</b>Pop-up tabs and sneaky redirects stay shut. Before a known scam or dangerous site opens, Moat stops you and tells you why.</p>
+    <p><b>ONE SWITCH</b>If a site looks wrong, open Moat and press Turn off. That site loads as normal, and every other site stays protected.</p>
+    <p><b>WHAT MOAT DOESN'T DO</b>There is no account, and Moat doesn't collect what you do online. No advertiser can pay to get through. Its lists update every day, and the code is open for anyone to read.</p>
+    <p>Source code: https://github.com/Samuelabhinav37/moat<br>Help: https://samuelabhinav.com/moat/support/</p>
   </div>
 </div>
 
 <script>
-const V = "img/v5/";
-const shell = (title, inner) => `<div class="haze"></div><div class="logo"><img src="img/logo.svg" alt="">Moat</div><h2 class="big">${title}</h2>${inner}`;
-// screenshots are 1100x720 CSS px; overlay rects are in those px, scaled to the 780px window
-const s = 780 / 1100, r = (a) => `left:${a[0] * s}px;top:${a[1] * s}px;width:${a[2] * s}px;height:${a[3] * s}px`;
-const win = (url, img, extra = "", cls = "") => `<div class="win"><div class="bar"><i></i><i></i><i></i><span class="${cls}">${url}</span><b></b></div><div class="shot"><img src="${V}${img}" alt="">${extra}</div></div>`;
-const card = (img, x, y, w, rot, cls = "") => `<div class="card ${cls}" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)"><img src="${img}" alt=""></div>`;
-const pill = (html, x, y, rot, cls = "") => `<div class="pill ${cls}" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${html}</div>`;
-const moat = `<img src="img/logo.svg" alt="">`;
+// Screenshots are 1280x800 CSS px (2x files). Boxes are in those CSS px, scaled to the window.
+const win = ({ x, y, w, h, round, url, img, top = 0, boxes = [], blurs = [], extra = "" }) => {
+  const s = w / 1280, px = (r) => `left:${r[0] * s}px;top:${(r[1] - top) * s}px;width:${r[2] * s}px;height:${r[3] * s}px`;
+  return `<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px${round ? ";border-radius:12px" : ""}">
+    <div class="bar"><i></i><i></i><i></i><span>${url}</span><b></b></div>
+    <div class="body" style="height:${h - 34}px"><img class="shot" src="img/${img}" style="top:${-top * s}px" alt="">
+      ${blurs.map((r) => `<div class="blur" style="${px(r)}"></div>`).join("")}
+      ${boxes.map((r) => `<div class="blur" style="${px(r)}"></div><div class="box" style="${px(r)}"></div>`).join("")}
+      ${extra}</div></div>`;
+};
+const head = (label, title, sub) => `<div class="mark">MOAT</div><div class="head"><div class="label">${label}</div><h2>${title}</h2><p>${sub}</p></div>`;
+const chip = (text, x, y) => `<div class="chip" style="left:${x}px;top:${y}px"><img src="img/logo.png" alt="">${text}</div>`;
 
 const frames = [
-  // 1. the ads Moat took off this page float away from it
-  shell("The recipe, <em>not the ads</em>", win("allrecipes.com", "recipe-moat.png") +
-    card(V + "cut-ad2.png", 40, 360, 300, -8, "ad") + card(V + "cut-ad1.png", 960, 300, 270, 7, "ad") +
-    pill(moat + "Ads removed", 905, 610, 4)),
-  // 2. video starts straight away
-  shell("Press play, <em>and it plays</em>", win("youtube.com", "youtube.png", `<div class="blur" style="${r([760, 600, 340, 120])}"></div>`) +
-    pill(moat + "No ads", 120, 300, -6) + card("img/kai-neutral.png", 1010, 470, 170, 7)),
-  // 3. the scam page never opens
-  shell("<em>Stopped</em> at the door", win("secure-account-verify-login.com", "blocked.png", "", "bad") +
-    pill(`<span class="dot">!</span>secure-account-verify-login.com`, 60, 330, -6, "dark") + pill(moat + "Moat stopped this site", 870, 600, 5)),
-  // 4. the real popup, one switch
-  shell("If a site breaks, <em>turn me off</em> there", win("allrecipes.com", "recipe-moat.png", `<div class="dim"></div>`) +
-    card(V + "popup.png", 860, 250, 320, 5)),
-  // 5. Kai alone over the horizon
-  shell("<em>Yours</em> alone", `<img src="img/kai-neutral.png" style="position:absolute;left:50%;top:210px;height:430px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))" alt="">` +
-    pill("No account", 250, 330, -7, "dark") + pill("Nothing collected", 860, 300, 6, "dark") + pill("Open source", 880, 560, -4, "dark") + pill("Trackers blocked", 230, 580, 5, "dark")),
+  // 1. the pain first: the same recipe with and without Moat
+  () => head("NO ADS", "The recipe, not the ads", "Moat removes ads before the page appears") +
+    `<div class="cap" style="left:56px;top:316px">WITHOUT MOAT</div><div class="cap" style="left:656px;top:316px">WITH MOAT</div>` +
+    win({ x: 56, y: 342, w: 568, h: 389, round: 1, url: "allrecipes.com", img: "recipe-none.png", boxes: [[275, 224, 365, 46], [838, 429, 426, 355]] }) +
+    win({ x: 656, y: 342, w: 568, h: 389, round: 1, url: "allrecipes.com", img: "recipe-moat.png" }),
+  // 2. video
+  () => head("NO INTERRUPTIONS", "Press play, and it plays", "No ads on YouTube or Twitch") +
+    win({ x: 104, y: 290, w: 1072, h: 560, url: "youtube.com", img: "youtube-moat.png", blurs: [[852, 55, 353, 745]], extra: chip("No ads", 24, 24) }),
+  // 3. scams
+  () => head("NO SCAMS", "Stopped at the door", "Moat warns you before a dangerous site opens") +
+    win({ x: 104, y: 290, w: 1072, h: 560, url: "secure-account-verify-login.com", img: "blocked.png", top: 110 }),
+  // 4. control: the real popup over the page
+  () => head("ONE SWITCH", "If a site breaks, turn me off there", "Every other site stays protected") +
+    win({ x: 104, y: 290, w: 1072, h: 560, url: "allrecipes.com", img: "recipe-moat.png", extra: `<div class="dim"></div>` }) +
+    `<div class="popup" style="left:772px;top:336px;width:374px"><img src="img/popup.png" alt=""></div>`,
+  // 5. privacy: Kai alone, like a product shot
+  () => head("NOBODY WATCHING", "Yours alone", "No account. Nothing you do leaves your browser") +
+    `<img class="kai" src="img/kai-neutral.png" style="top:300px;height:380px" alt="">` +
+    `<div class="trio" style="top:716px"><span>TRACKERS BLOCKED</span><span>NOTHING COLLECTED</span><span>OPEN SOURCE</span></div>`,
 ];
-document.getElementById("frames").innerHTML = frames.map((f, i) => `<div class="row-title">${i + 1} of 5</div><div class="frame" id="f${i + 1}">${f}</div>`).join("");
+for (const theme of ["grey", "black"]) {
+  document.getElementById(theme).innerHTML = frames.map((f, i) =>
+    `<div class="row-title">${i + 1} of 5, ${theme}</div><div class="frame ${theme}" id="f${i + 1}-${theme}">${f()}</div>`).join("");
+}
 </script>
 </body>
 </html>
