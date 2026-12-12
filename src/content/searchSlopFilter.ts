@@ -142,8 +142,15 @@ export function findSpamResults(
     // result's real destination -- fall back to the citation text instead
     // of trusting it, on engines where one is configured.
     if ((!host || host === engineHost) && config.citeSelector) {
-      const cite = result.querySelector(config.citeSelector);
-      if (cite?.textContent) host = hostFromCiteText(cite.textContent);
+      // Bing's .tptt label is sometimes the site's brand ("WikiHow"), not an
+      // address, and comes before <cite>: take the first label that parses as a host.
+      for (const cite of result.querySelectorAll(config.citeSelector)) {
+        const parsed = hostFromCiteText(cite.textContent ?? "");
+        if (parsed.includes(".")) {
+          host = parsed;
+          break;
+        }
+      }
     }
 
     if (host && host !== engineHost && matchesDomainOrSubdomain(host, domains)) out.push(result);

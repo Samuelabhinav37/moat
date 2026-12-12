@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.383
+
+### Fixed
+- **Video calls work with "Keep your IP address private" on.** It used to switch off every direct WebRTC connection, so calls couldn't connect. It now uses only your normal connection, the way uBlock Origin does, so a VPN still hides your real address.
+- **Hide low-quality search results works on Bing again.** Bing sometimes shows a site's name ("wikiHow") where Moat looked for its address, so those results were never hidden.
+
 ## 0.11.382
 
 ### Changed

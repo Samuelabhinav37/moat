@@ -65,10 +65,13 @@ export async function applyPrivacySettings(settings: Settings): Promise<void> {
   const privacy = browser.privacy;
   if (!privacy) return;
 
+  // Only the default route, like uBlock Origin: a VPN user's real address can't
+  // leak through another adapter, and calls still connect. disable_non_proxied_udp
+  // gave no routes at all and broke every call (live test 2026-12-12).
   await applyOrClear(
     privacy.network?.webRTCIPHandlingPolicy,
     settings.webrtcLeakProtection,
-    "disable_non_proxied_udp"
+    "default_public_interface_only"
   );
 
   // The browser-wide cookie block only while Moat is on: with Moat switched

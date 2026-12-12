@@ -104,12 +104,12 @@ describe("applyPrivacySettings", () => {
     expect(cookieConfig.set).not.toHaveBeenCalled();
   });
 
-  it("maps webrtcLeakProtection to disable_non_proxied_udp when on, clears the setting when off", async () => {
+  it("maps webrtcLeakProtection to default_public_interface_only when on, clears the setting when off", async () => {
     const webRTCIPHandlingPolicy = { set: vi.fn(() => Promise.resolve()), clear: vi.fn(() => Promise.resolve()) };
     setPrivacy({ network: { webRTCIPHandlingPolicy } });
 
     await applyPrivacySettings({ ...baseSettings, webrtcLeakProtection: true });
-    expect(webRTCIPHandlingPolicy.set).toHaveBeenCalledWith({ value: "disable_non_proxied_udp" });
+    expect(webRTCIPHandlingPolicy.set).toHaveBeenCalledWith({ value: "default_public_interface_only" });
 
     webRTCIPHandlingPolicy.set.mockClear();
     await applyPrivacySettings({ ...baseSettings, webrtcLeakProtection: false });
