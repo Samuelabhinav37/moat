@@ -44,8 +44,9 @@
   /* Kai beside the browser, as on the current step */
   .kai { position: absolute; left: 1108px; top: 540px; width: 112px; height: 150px; }
   .kai img { width: 100%; position: absolute; left: 0; bottom: 0; transition: opacity .25s; }
-  .say { position: absolute; left: 1090px; top: 432px; width: 170px; background: #fff; border-radius: 18px; padding: 13px 16px; font: 15px/1.35 "Segoe UI"; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
-  .say::after { content: ""; position: absolute; left: 40px; bottom: -8px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+  /* centred over Kai (centre x 1164), tail on the antenna */
+  .say { position: absolute; left: 1164px; bottom: 286px; transform: translateX(-50%); width: max-content; white-space: nowrap; text-align: center; background: #fff; border-radius: 18px; padding: 12px 18px; font: 15px/1.35 "Segoe UI"; box-shadow: 0 6px 20px rgba(0,0,0,.06); transition: opacity .2s; }
+  .say::after { content: ""; position: absolute; left: calc(50% - 8px); bottom: -7px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
 
   /* the four made-up sites: designed at 1000px wide, shown at 0.64 */
   .site { position: absolute; left: 0; top: 0; width: 1000px; height: 722px; transform: scale(.64); transform-origin: 0 0; background: #fff; overflow: hidden; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #1b1b1b; }
@@ -116,7 +117,7 @@
 </head>
 <body>
 <div class="note">
-  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Two made-up sites sit in tabs: a news page (banners, a sticky bar and a pop-up) and a video page (an ad before the video). Each one opens with its ads, then a blue line sweeps down and each ad folds away as the line passes it, so the same page closes up clean. A small count shows how many went. The tabs play one after another; click one to watch it again. Kai stands where it does now and says one line. The page is true size (1280×800).
+  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Two made-up sites sit in tabs: a news page (banners, a sticky bar and a pop-up) and a video page (an ad before the video). Each one opens with its ads, then a blue line sweeps down and each ad folds away as the line passes it, so the same page closes up clean. A small count shows how many went. The tabs play one after another; click one to watch it again. Kai stands where it does now and talks through each one: curious at the ads, focused while it clears them, happy after. The page is true size (1280×800).
 </div>
 <div class="page">
   <div class="brand"><img src="img/icon48.png" alt="">Moat</div>
@@ -137,8 +138,8 @@
     </div>
   </div>
 
-  <div class="say" id="say">Pick a site and watch the ads go</div>
-  <div class="kai"><img id="kai-a" src="img/kai-p-curious.png" alt=""><img id="kai-b" src="img/kai-p-happy.png" style="opacity:0" alt=""></div>
+  <div class="say" id="say"></div>
+  <div class="kai"><img data-m="curious" src="img/kai-p-curious.png" alt=""><img data-m="focused" src="img/kai-p-focused.png" style="opacity:0" alt=""><img data-m="happy" src="img/kai-p-happy.png" style="opacity:0" alt=""></div>
 </div>
 <script>
 // Allrecipes 32 is from Moat's popup on that page; the other three counts are placeholders until measured.
@@ -172,8 +173,8 @@ const SITE_HTML = {
     <div class="ad ad-modal over"><div class="card"><span class="adl">Ad</span><strong>Get Skyline on your phone</strong><p>Rain alerts before you step outside</p><div class="cta">Download the app</div></div></div>`,
 };
 const SITES = [
-  { k: "news", name: "The Lantern", url: "thelantern.example/space/home-photo", ico: "#c2410c" },
-  { k: "video", name: "Watchroom", url: "watchroom.example/launch-day", ico: "#e03131" },
+  { k: "news", name: "The Lantern", url: "thelantern.example/space/home-photo", ico: "#c2410c", say: ["So many ads!", "Watch this", "All gone!<br>Just the story now"] },
+  { k: "video", name: "Watchroom", url: "watchroom.example/launch-day", ico: "#e03131", say: ["An ad before<br>your video?", "Watch this", "Skipped!<br>Straight to the video"] },
 ];
 const $ = (id) => document.getElementById(id);
 $("tabs").innerHTML = SITES.map((s, i) => `<button class="tab" role="tab" data-i="${i}"><i style="width:16px;height:16px;border-radius:4px;background:${s.ico};flex:0 0 16px"></i>${s.name}</button>`).join("");
@@ -183,16 +184,16 @@ function play(i) {
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.i == i));
   $("addr").textContent = s.url; $("site").innerHTML = SITE_HTML[s.k];
   const ads = [...$("site").querySelectorAll(".ad")]; $("count").textContent = `${ads.length} blocked`;
-  v.classList.remove("clear", "done"); void v.offsetWidth; mood(false);
+  v.classList.remove("clear", "done"); void v.offsetWidth; talk("curious", s.say[0]);
   timers.push(setTimeout(() => {
-    v.classList.add("clear");
+    talk("focused", s.say[1]); v.classList.add("clear");
     // each ad goes as the line passes it (the line takes 1.2 s top to bottom)
     for (const ad of ads) { const y = (ad.getBoundingClientRect().top - v.getBoundingClientRect().top) / v.clientHeight; timers.push(setTimeout(() => ad.classList.add("gone"), Math.max(0, Math.min(1, y)) * 1100)); }
   }, 1600));
-  timers.push(setTimeout(() => { v.classList.add("done"); mood(true); }, 3200));
+  timers.push(setTimeout(() => { v.classList.add("done"); talk("happy", s.say[2]); }, 3200));
   timers.push(setTimeout(() => play((i + 1) % SITES.length), 6400));
 }
-function mood(happy) { $("kai-a").style.opacity = happy ? 0 : 1; $("kai-b").style.opacity = happy ? 1 : 0; $("say").textContent = happy ? "All gone! Try another tab" : "Pick a site and watch the ads go"; }
+function talk(m, line) { document.querySelectorAll(".kai img").forEach((k) => (k.style.opacity = k.dataset.m === m ? 1 : 0)); $("say").innerHTML = line; }
 $("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) play(+t.dataset.i); });
 // Mockup only: Next and Back step through the four sites. In the real set-up, Next goes on to "If a site breaks".
 $("next").addEventListener("click", () => play((cur + 1) % SITES.length));
