@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moat store images, v4 sample frames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue: #4c8dff; --red: #e5322d; --grey: #e8ece9; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #c9cdca; font-family: Inter, system-ui, sans-serif; padding: 48px 0 96px; color: #111; }
+  .page { width: 1280px; margin: 0 auto; }
+  .note { font-size: 16px; line-height: 1.55; margin: 0 0 40px; max-width: 760px; }
+  .note h1 { font-size: 28px; margin-bottom: 10px; }
+  .label { font: 600 15px Inter; margin: 56px 0 12px; color: #333; }
+
+  /* One store frame: exactly 1280 x 800 */
+  .frame { position: relative; width: 1280px; height: 800px; overflow: hidden; }
+  .frame.dark { background: #08090b; color: #fff; }
+  .frame.dark::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px) 0 0 / 22px 22px; mask: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 75%); }
+  .frame.light { background: var(--grey); color: #0b0c0e; }
+  .frame.light::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(0,0,0,.06) 1px, transparent 1.4px) 0 0 / 22px 22px; mask: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 75%); }
+  .brand { position: absolute; left: 64px; top: 48px; display: flex; align-items: center; gap: 10px; font: 700 22px Inter; }
+  .brand img { width: 34px; height: 34px; }
+  .dark .brand img { outline: 1px solid rgba(255,255,255,.25); border-radius: 8px; }
+  h2 { position: absolute; left: 64px; top: 112px; font: 800 64px/1.05 Inter; letter-spacing: -.02em; }
+  h2 em { font-style: normal; color: var(--blue); }
+  .sub { position: absolute; left: 66px; top: 196px; font: 500 22px Inter; opacity: .7; }
+
+  /* Browser frame */
+  .win { position: absolute; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08); }
+  .dark .win { box-shadow: 0 30px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.12); }
+  .bar { height: 30px; background: #f1f2f4; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+  .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d4d6da; }
+  .bar span { margin-left: 10px; flex: 1; height: 18px; border-radius: 9px; background: #fff; font: 500 11px/18px Inter; color: #555; padding-left: 10px; }
+  .shot { position: relative; }
+  .shot img { display: block; width: 100%; }
+  .cap { position: absolute; font: 700 16px Inter; letter-spacing: .01em; }
+  .tag { position: absolute; background: var(--red); color: #fff; font: 800 12px/1 Inter; padding: 5px 7px; border-radius: 5px; letter-spacing: .06em; box-shadow: 0 0 0 2px #fff; }
+  .box { position: absolute; border: 3px solid var(--red); border-radius: 6px; }
+  .chip { position: absolute; display: flex; align-items: center; gap: 8px; background: #fff; color: #0b0c0e; font: 700 17px Inter; padding: 10px 16px 10px 12px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .chip img { width: 22px; height: 22px; }
+  .kai { position: absolute; width: 104px; }
+  .light .kai, .dark .kai { filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
+
+  .desc { background: #fff; border-radius: 12px; padding: 32px 40px; margin-top: 56px; font-size: 17px; line-height: 1.6; max-width: 820px; }
+  .desc p + p { margin-top: 14px; }
+  .desc .first { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="note">
+    <h1>Store images: 2 sample frames, black and grey</h1>
+    The plan's frames 1 and 2, each on both backdrops, at the real store size (1280 by 800). The pictures are real captures from today: the same pages without Moat and with it. Red boxes mark the ads Moat removed. Pick a backdrop (or mix them, like Privacy Badger), and tell me anything to change. Then I'll do frames 3 to 5 the same way. The store description draft is at the bottom.
+  </div>
+
+  <!-- ===================== Frame 1, black ===================== -->
+  <div class="label">1 · Before and after · black</div>
+  <div class="frame dark" id="f1-dark">
+    <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
+    <h2>Ads gone <em>before</em> the page loads</h2>
+    <div class="cap" style="left:64px;top:262px;opacity:.6">Without Moat</div>
+    <div class="cap" style="left:656px;top:262px">With Moat</div>
+    <div class="win" style="left:64px;top:292px;width:560px">
+      <div class="bar"><i></i><i></i><i></i><span>speedtest.net</span></div>
+      <div class="shot"><img src="img/speedtest-none.png" alt="">
+        <div class="box" style="left:3px;top:21px;width:75px;height:279px"></div><div class="tag" style="left:9px;top:27px">AD</div>
+        <div class="box" style="left:88px;top:35px;width:136px;height:28px"></div><div class="tag" style="left:230px;top:41px">AD</div>
+        <div class="box" style="left:421px;top:32px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:38px">AD</div>
+        <div class="box" style="left:421px;top:163px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:169px">AD</div>
+      </div>
+    </div>
+    <div class="win" style="left:656px;top:292px;width:560px">
+      <div class="bar"><i></i><i></i><i></i><span>speedtest.net</span></div>
+      <div class="shot"><img src="img/speedtest-moat.png" alt=""></div>
+    </div>
+    <div class="chip" style="left:960px;top:640px"><img src="img/logo.svg" alt="">Ads blocked</div>
+    <img class="kai" src="img/kai.png" alt="" style="left:1150px;top:620px">
+  </div>
+
+  <!-- ===================== Frame 1, grey ===================== -->
+  <div class="label">1 · Before and after · grey</div>
+  <div class="frame light" id="f1-light">
+    <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
+    <h2>Ads gone <em>before</em> the page loads</h2>
+    <div class="cap" style="left:64px;top:262px;opacity:.55">Without Moat</div>
+    <div class="cap" style="left:656px;top:262px">With Moat</div>
+    <div class="win" style="left:64px;top:292px;width:560px">
+      <div class="bar"><i></i><i></i><i></i><span>speedtest.net</span></div>
+      <div class="shot"><img src="img/speedtest-none.png" alt="">
+        <div class="box" style="left:3px;top:21px;width:75px;height:279px"></div><div class="tag" style="left:9px;top:27px">AD</div>
+        <div class="box" style="left:88px;top:35px;width:136px;height:28px"></div><div class="tag" style="left:230px;top:41px">AD</div>
+        <div class="box" style="left:421px;top:32px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:38px">AD</div>
+        <div class="box" style="left:421px;top:163px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:169px">AD</div>
+      </div>
+    </div>
+    <div class="win" style="left:656px;top:292px;width:560px">
+      <div class="bar"><i></i><i></i><i></i><span>speedtest.net</span></div>
+      <div class="shot"><img src="img/speedtest-moat.png" alt=""></div>
+    </div>
+    <div class="chip" style="left:960px;top:640px"><img src="img/logo.svg" alt="">Ads blocked</div>
+    <img class="kai" src="img/kai.png" alt="" style="left:1150px;top:620px">
+  </div>
+
+  <!-- ===================== Frame 2, black ===================== -->
+  <div class="label">2 · YouTube · black</div>
+  <div class="frame dark" id="f2-dark">
+    <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
+    <h2>YouTube, <em>no ads</em></h2>
+    <div class="sub">The video starts straight away</div>
+    <div class="win" style="left:496px;top:262px;width:720px">
+      <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
+      <div class="shot"><img src="img/youtube-moat.png" alt=""></div>
+    </div>
+    <div class="chip" style="left:524px;top:350px"><img src="img/logo.svg" alt="">No ads</div>
+    <div class="cap" style="left:64px;top:392px;opacity:.6">Without Moat</div>
+    <div class="win" style="left:64px;top:422px;width:400px">
+      <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
+      <div class="shot"><img src="img/youtube-none.png" alt="">
+        <div class="box" style="left:5px;top:20px;width:272px;height:155px"></div><div class="tag" style="left:12px;top:27px">AD</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Frame 2, grey ===================== -->
+  <div class="label">2 · YouTube · grey</div>
+  <div class="frame light" id="f2-light">
+    <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
+    <h2>YouTube, <em>no ads</em></h2>
+    <div class="sub">The video starts straight away</div>
+    <div class="win" style="left:496px;top:262px;width:720px">
+      <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
+      <div class="shot"><img src="img/youtube-moat.png" alt=""></div>
+    </div>
+    <div class="chip" style="left:524px;top:350px"><img src="img/logo.svg" alt="">No ads</div>
+    <div class="cap" style="left:64px;top:392px;opacity:.55">Without Moat</div>
+    <div class="win" style="left:64px;top:422px;width:400px">
+      <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
+      <div class="shot"><img src="img/youtube-none.png" alt="">
+        <div class="box" style="left:5px;top:20px;width:272px;height:155px"></div><div class="tag" style="left:12px;top:27px">AD</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="desc">
+    <h1 style="font-size:22px;margin-bottom:16px">Store description draft</h1>
+    <p class="first">Blocks ads, trackers and pop-ups. No account, and nothing you do online leaves your browser.</p>
+    <p>Moat removes ads before a page loads, including YouTube and Twitch ads and sponsored posts. It stops companies following you from site to site, closes pop-up tabs you didn't ask for, and answers cookie banners for you.</p>
+    <p>If you're about to open a scam or dangerous site, Moat warns you first.</p>
+    <p>If a site looks broken, open Moat and press Turn off. Every other site stays protected.</p>
+    <p>Moat is free and open source: https://github.com/Samuelabhinav37/moat<br>Help and bug reports: https://samuelabhinav.com/moat/support/</p>
+  </div>
+</div>
+</body>
+</html>
