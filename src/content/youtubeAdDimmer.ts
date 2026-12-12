@@ -57,10 +57,13 @@ function isAdShowing(player: Element): boolean {
 
 const SKIP_SELECTOR = ".ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern";
 let mutedByUs = false;
+let rateBefore = 0; // the viewer's own speed while we run an ad fast, 0 when we haven't
 
-/** An ad that got past youtube-ads.js: silence it, run it to its end and
- * press Skip if YouTube offers one. The grey-out stays for the moment it
- * takes. Sound comes back only if we were the ones who took it away. */
+/** An ad that got past youtube-ads.js: silence it, run it at 16x and press
+ * Skip if YouTube offers one. Jumping straight to the ad's end no longer
+ * works: YouTube then holds the video back for the ad's full length. The
+ * grey-out stays for the moment it takes. Sound and speed come back only if
+ * we were the ones who changed them. */
 export function skipAd(player: Element): void {
   const video = player.querySelector("video");
   if (video) {
@@ -68,8 +71,9 @@ export function skipAd(player: Element): void {
       video.muted = true;
       mutedByUs = true;
     }
-    if (Number.isFinite(video.duration) && video.duration > 0 && video.currentTime < video.duration - 0.1) {
-      video.currentTime = video.duration;
+    if (video.playbackRate !== 16) {
+      if (!rateBefore) rateBefore = video.playbackRate;
+      video.playbackRate = 16;
     }
   }
   player.querySelector<HTMLElement>(SKIP_SELECTOR)?.click();
@@ -78,7 +82,9 @@ export function skipAd(player: Element): void {
 function adEnded(player: Element): void {
   const video = player.querySelector("video");
   if (video && mutedByUs) video.muted = false;
+  if (video && rateBefore) video.playbackRate = rateBefore;
   mutedByUs = false;
+  rateBefore = 0;
 }
 
 function syncDimState(player: Element): void {

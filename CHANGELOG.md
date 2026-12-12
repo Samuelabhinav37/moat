@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.389
+
+### Fixed
+- **YouTube black screen.** Videos could stay black for 5 to 25 seconds or more, mostly ones opened from inside YouTube. YouTube now holds a video back when Moat takes out the ad slot it planned, so Moat leaves that slot in and runs any ad in it muted at 16x speed instead of jumping to its end. Videos start in about a second again.
+
 ## 0.11.388
 
 ### Added
