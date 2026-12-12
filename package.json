@@ -50,12 +50,12 @@
     "@types/webextension-polyfill": "^0.12.1",
     "@vitest/coverage-v8": "^4.1.12",
     "esbuild": "^0.28.2",
-    "eslint": "^10.12.0",
+    "eslint": "^10.17.0",
     "globals": "^16.5.0",
     "jsdom": "^30.0.1",
     "puppeteer-core": "^25.12.0",
     "typescript": "^5.6.3",
-    "typescript-eslint": "^8.71.1",
+    "typescript-eslint": "^8.75.0",
     "vite": "^8.3.4",
     "vitest": "^4.1.12",
     "web-ext": "^10.7.0"
@@ -68,6 +68,11 @@
     "@adguard/dnr-rulesets": {
       "axios": "^1.20.0"
     },
-    "shell-quote": "^1.12.0"
+    "shell-quote": "^1.12.0",
+    "css-what": "^8.1.0",
+    "zod": "^4.6.7",
+    "cross-spawn": "^7.1.2",
+    "ws": "^8.23.2",
+    "node-forge": "^1.4.4"
   }
 }
