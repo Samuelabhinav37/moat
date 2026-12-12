@@ -4,19 +4,26 @@ What gets uploaded to the Chrome Web Store (and reused for Firefox Add-ons).
 
 | File | Size | Store slot |
 |---|---|---|
-| `1-ads.png` | 1280×800 | Screenshot 1: ads disappear before they load (weather.com without / with Moat) |
-| `2-privacy.png` | 1280×800 | Screenshot 2: nothing leaves your browser (weather.com's real requests) |
-| `3-popup.png` | 1280×800 | Screenshot 3: the popup, hanging from the toolbar icon |
-| `4-cookies.png` | 1280×800 | Screenshot 4: cookie banners rejected (gov.uk without / with Moat) |
-| `5-pause.png` | 1280×800 | Screenshot 5: pausing Moat on one site |
+| `1-read.png` | 1280×800 | Screenshot 1: Read the page, not the ads (a recipe without / with Moat) |
+| `2-youtube.png` | 1280×800 | Screenshot 2: YouTube without the ads |
+| `3-popups.png` | 1280×800 | Screenshot 3: No more pop-ups (Moat's pop-up notice on AccuWeather) |
+| `4-tracking.png` | 1280×800 | Screenshot 4: Stop ads following you (the popup over a real site) |
+| `5-scams.png` | 1280×800 | Screenshot 5: Warned before scam sites |
 | `promo-tile-440x280.png` | 440×280 | Small promo tile (required) |
 | `marquee-1400x560.png` | 1400×560 | Marquee (optional, for featured placement) |
 
-Every screenshot is built from real captures of Moat in Chrome for Testing, kept in
-`captures/`. The store shows screenshots at 584×365 and promo tiles at 208×133, so the
-layouts use one-line headlines and one visual per frame.
+The five screenshots are one 6400×800 strip cut into five, with Kai on its stands in a costume,
+holding a prop and speaking each slide's line. The strip lives in `source/`:
 
-## Rebuilding
+- `source/index.html`: the whole strip. Open it in a browser to see it; edit the headlines, Kai's
+  lines, costumes, stands and props in the `slides` list at the bottom.
+- `source/img/`: the captures (light mode) and Kai renders it uses.
+- `node store-assets/source/render.mjs`: writes the five PNGs above.
+
+The store shows screenshots at 584×365, so each image keeps one headline and one window.
+The description to paste is in `docs/store-listing.md`.
+
+## Rebuilding the promo tile and marquee
 
 - Wording or layout change: edit `scripts/store-images/build.mjs`, then `npm run store:build`.
 - Fresh captures (after a UI change): `npm run build`, then
