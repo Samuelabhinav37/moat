@@ -17,11 +17,22 @@
   .frame { --bg: #f1f2f4; --ink: #111; --mute: rgba(17,17,17,.55); --win: #fff; --bar: #e7e8ea;
     position: relative; width: 1280px; height: 800px; overflow: hidden; background: var(--bg); color: var(--ink); margin-bottom: 24px; }
   .frame.black { --bg: #0b0b0c; --ink: #f4f4f2; --mute: rgba(244,244,242,.55); --win: #1c1c1e; --bar: #2a2a2d; }
-  .mark { position: absolute; top: 40px; left: 0; right: 0; text-align: center; font: 400 22px "Instrument Serif"; letter-spacing: .14em; }
-  .head { position: absolute; top: 96px; left: 0; right: 0; text-align: center; }
-  .label { font: 500 13px Inter; color: var(--mute); }
-  .head h2 { font: 400 66px/1 "Instrument Serif"; margin: 14px 0 14px; letter-spacing: -.005em; }
-  .head p { font: 400 20px Inter; color: var(--mute); }
+  .logo { position: absolute; left: 56px; top: 48px; display: flex; align-items: center; gap: 11px; font: 600 23px Inter; letter-spacing: -.01em; z-index: 4; }
+  .logo img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(128,128,128,.25); }
+  .head { position: absolute; top: 150px; left: 0; right: 0; text-align: center; z-index: 4; }
+  .head h2 { font: 400 70px/1 "Instrument Serif"; letter-spacing: -.005em; }
+  /* frosted glass: soft colour blobs, a frosted pane behind the picture, fine grain */
+  .frame { isolation: isolate; }
+  .blobs { position: absolute; inset: -80px; z-index: -3; filter: blur(70px); background:
+      radial-gradient(circle at 18% 30%, rgba(91,140,255,.55), transparent 32%), radial-gradient(circle at 82% 22%, rgba(168,120,255,.45), transparent 30%),
+      radial-gradient(circle at 70% 85%, rgba(80,200,220,.4), transparent 34%), radial-gradient(circle at 25% 88%, rgba(255,170,120,.3), transparent 30%); }
+  .frame.black .blobs { opacity: .55; }
+  .glass { position: absolute; left: 40px; right: 40px; top: 260px; bottom: -40px; border-radius: 32px; z-index: -1;
+    background: rgba(255,255,255,.38); backdrop-filter: blur(30px) saturate(1.4); border: 1px solid rgba(255,255,255,.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 20px 60px rgba(0,0,0,.08); }
+  .frame.black .glass { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+  .grain { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .07;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   /* a quiet browser window; the screenshot fills it */
   .win { position: absolute; background: var(--win); border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.18); }
@@ -55,7 +66,7 @@
 <div class="wrap">
   <div class="note">
     <h1>Store images and description, redesigned</h1>
-    The picture does the talking, like a Gentle Monster campaign: one idea per image, a small caps label, a short serif line and one plain sentence under it, in the plain Privacy Badger voice. Every picture is the real Moat on a real page. Grey on top, black below. The description is at the bottom, as plain paragraphs.
+    The picture does the talking, like a Gentle Monster campaign: one idea per image, the Moat logo top left and one serif headline in the middle, over a frosted glass background. Every picture is the real Moat on a real page. Grey on top, black below. The description is at the bottom, as plain paragraphs.
   </div>
   <div id="grey"></div>
   <div id="black"></div>
@@ -84,27 +95,27 @@ const win = ({ x, y, w, h, round, url, img, top = 0, boxes = [], blurs = [], ext
       ${boxes.map((r) => `<div class="blur" style="${px(r)}"></div><div class="box" style="${px(r)}"></div>`).join("")}
       ${extra}</div></div>`;
 };
-const head = (label, title, sub) => `<div class="mark">MOAT</div><div class="head"><div class="label">${label}</div><h2>${title}</h2><p>${sub}</p></div>`;
+const head = (label, title) => `<div class="blobs"></div><div class="glass"></div><div class="grain"></div><div class="logo"><img src="img/logo.svg" alt="">Moat</div><div class="head"><h2>${title}</h2></div>`;
 const chip = (text, x, y) => `<div class="chip" style="left:${x}px;top:${y}px"><img src="img/logo.png" alt="">${text}</div>`;
 
 const frames = [
   // 1. the pain first: the same recipe with and without Moat
-  () => head("NO ADS", "The recipe, not the ads", "Moat removes ads before the page appears") +
+  () => head("NO ADS", "The recipe, not the ads") +
     `<div class="cap" style="left:56px;top:316px">WITHOUT MOAT</div><div class="cap" style="left:656px;top:316px">WITH MOAT</div>` +
     win({ x: 56, y: 342, w: 568, h: 389, round: 1, url: "allrecipes.com", img: "recipe-none.png", boxes: [[275, 224, 365, 46], [838, 429, 426, 355]] }) +
     win({ x: 656, y: 342, w: 568, h: 389, round: 1, url: "allrecipes.com", img: "recipe-moat.png" }),
   // 2. video
-  () => head("NO INTERRUPTIONS", "Press play, and it plays", "No ads on YouTube or Twitch") +
+  () => head("NO INTERRUPTIONS", "Press play, and it plays") +
     win({ x: 104, y: 290, w: 1072, h: 560, url: "youtube.com", img: "youtube-moat.png", blurs: [[852, 55, 353, 745]], extra: chip("No ads", 24, 24) }),
   // 3. scams
-  () => head("NO SCAMS", "Stopped at the door", "Moat warns you before a dangerous site opens") +
+  () => head("NO SCAMS", "Stopped at the door") +
     win({ x: 104, y: 290, w: 1072, h: 560, url: "secure-account-verify-login.com", img: "blocked.png", top: 110 }),
   // 4. control: the real popup over the page
-  () => head("ONE SWITCH", "If a site breaks, turn me off there", "Every other site stays protected") +
+  () => head("ONE SWITCH", "If a site breaks, turn me off there") +
     win({ x: 104, y: 290, w: 1072, h: 560, url: "allrecipes.com", img: "recipe-moat.png", extra: `<div class="dim"></div>` }) +
     `<div class="popup" style="left:772px;top:336px;width:374px"><img src="img/popup.png" alt=""></div>`,
   // 5. privacy: Kai alone, like a product shot
-  () => head("NOBODY WATCHING", "Yours alone", "No account. Nothing you do leaves your browser") +
+  () => head("NOBODY WATCHING", "Yours alone") +
     `<img class="kai" src="img/kai-neutral.png" style="top:300px;height:380px" alt="">` +
     `<div class="trio" style="top:716px"><span>TRACKERS BLOCKED</span><span>NOTHING COLLECTED</span><span>OPEN SOURCE</span></div>`,
 ];
