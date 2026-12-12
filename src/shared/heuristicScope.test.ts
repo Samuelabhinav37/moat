@@ -30,8 +30,8 @@ describe("heuristicAppliesTo", () => {
     expect(heuristicAppliesTo("searchSlop", "example.com")).toBe(false);
   });
 
-  it("treats cookieBannerReject, leakedPasswordCheck, fingerprint and cnameUncloak as applying everywhere", () => {
-    const everywhereSignals: UsageSignal[] = ["cookieBannerReject", "leakedPasswordCheck", "fingerprint", "cnameUncloak"];
+  it("treats cookieBannerReject, fingerprint and cnameUncloak as applying everywhere", () => {
+    const everywhereSignals: UsageSignal[] = ["cookieBannerReject", "fingerprint", "cnameUncloak"];
     for (const signal of everywhereSignals) {
       expect(heuristicAppliesTo(signal, "example.com")).toBe(true);
       expect(heuristicAppliesTo(signal, "www.youtube.com")).toBe(true);
@@ -50,7 +50,6 @@ describe("HEURISTIC_DEFS", () => {
       "feedAdRemoval",
       "grayscaleAds",
       "cnameUncloak",
-      "leakedPasswordCheck",
       "searchSlop",
     ];
     expect([...ids].sort()).toEqual([...expected].sort());

@@ -238,7 +238,9 @@ export function buildManifest(target: "chrome" | "firefox") {
       // the way Firefox's blocking listener can, only add a dynamic
       // declarativeNetRequest rule for next time -- see that file's own
       // comment for the full trade-off.
-      // contentSettings powers background/permissionGuard.ts (camera/mic/
+      // contentSettings: kept for one release so the 0.11.386 migration can clear the
+      // camera/mic/location blocks the removed permission guard set. Remove after.
+      // It powered background/permissionGuard.ts (camera/mic/
       // location ambush blocking). Chrome-only in this manifest: Firefox's
       // contentSettings API doesn't cover camera/microphone/location at all
       // (only the original small Chrome-parity surface -- cookies/images/

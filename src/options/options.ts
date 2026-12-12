@@ -61,11 +61,6 @@ import { applyStaticI18n, getMessageOrFallback } from "../shared/i18n";
 const NEEDS_PERMISSION: Partial<Record<keyof Settings, "privacy" | "contentSettings">> = {
   blockThirdPartyCookies: "privacy",
   webrtcLeakProtection: "privacy",
-  firefoxResistFingerprinting: "privacy",
-  firefoxFirstPartyIsolate: "privacy",
-  permissionGuardCamera: "contentSettings",
-  permissionGuardMicrophone: "contentSettings",
-  permissionGuardLocation: "contentSettings",
 };
 
 async function setSettings(patch: Partial<Settings>): Promise<void> {

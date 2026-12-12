@@ -12,15 +12,11 @@ const ROW_IDS = [
   "consentReject",
   "grayscale",
   "feedScan",
-  "leakedPassword",
   "cookies",
   "webrtc",
   "fingerprint",
   "cname",
   "searchSlop",
-  "permissionGuard",
-  "firefoxResistFingerprinting",
-  "firefoxFirstPartyIsolate",
 ];
 
 function page(): void {
@@ -175,7 +171,6 @@ describe("drawer", () => {
   it("skips rows whose description already says enough", () => {
     for (const quiet of ["consentReject", "feedScan", "searchSlop"]) expect(helpSceneFor(quiet), quiet).toBeNull();
     expect(helpSceneFor("grayscale")).toBe("grayscale");
-    expect(helpSceneFor("firefoxFirstPartyIsolate")).toBe("cookies");
   });
 });
 

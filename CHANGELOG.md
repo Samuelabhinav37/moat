@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.386
+
+### Removed
+- **Camera, microphone and location blocking, the leaked-password check, sync and the two Firefox-only privacy switches.** Their switches left with All settings, so the code behind them is gone too. On update Moat hands back anything they set in your browser and forgets their saved values.
+
 ## 0.11.385
 
 ### Removed

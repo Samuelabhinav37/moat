@@ -88,13 +88,6 @@ export async function applyPrivacySettings(settings: Settings): Promise<void> {
     });
   }
 
-  // Firefox-only: both undefined on Chrome, so applyOrClear's own `if
-  // (!setting) return` already makes this a no-op there -- see these two
-  // settings' own doc comment in types.ts for why an extension can't
-  // replicate either one itself.
-  await applyOrClear(websites?.resistFingerprinting, settings.firefoxResistFingerprinting, true);
-  await applyOrClear(websites?.firstPartyIsolate, settings.firefoxFirstPartyIsolate, true);
-
   // Browser-wide, so only switches that can't break a site (a pause can't
   // exempt one): <a ping> beacons, and Chrome's ad interest, auction and
   // ad-measurement APIs (Topics, Protected Audience, Attribution

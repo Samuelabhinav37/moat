@@ -91,15 +91,6 @@ const SCENES: Record<string, SceneBuilder> = {
     h("g", { class: "ex-sponsored" }, rect(34, 76, 212, 30, "ex-card ex-card-ad", 6), h("circle", { cx: 47, cy: 91, r: 6, class: "ex-avatar" }), lines(60, 86, [90, 60]), rect(200, 84, 38, 12, "ex-ad-chip", 3)),
     h("g", { class: "ex-feed-rise" }, rect(34, 112, 212, 30, "ex-card", 6), h("circle", { cx: 47, cy: 127, r: 6, class: "ex-avatar" }), lines(60, 122, [120, 70]))
   ],
-  // Password typed, checked, flagged as seen in a breach.
-  leakedPassword: () => [
-    frame(20, 14, 240, 142, "login.example"),
-    lines(60, 46, [80]),
-    rect(60, 60, 160, 22, "ex-field", 6),
-    h("g", { class: "ex-typing" }, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => h("circle", { cx: 74 + i * 11, cy: 71, r: 3, class: `ex-bullet ex-bullet${i}` }))),
-    rect(60, 90, 160, 16, "ex-btn", 8),
-    h("g", { class: "ex-breach" }, rect(60, 116, 160, 24, "ex-warn", 6), h("path", { d: "M72 133l6-11 6 11z", class: "ex-warn-icon" }), lines(92, 126, [100])),
-  ],
   // A tracker's cookie tries to follow you to the next site; it's cut.
   cookies: () => [
     frame(14, 30, 112, 100, "a.example"),
@@ -144,13 +135,6 @@ const SCENES: Record<string, SceneBuilder> = {
     h("g", { class: "ex-slop" }, rect(30, 84, 220, 30, "ex-card ex-card-ad", 5), lines(38, 92, [60, 140])),
     h("g", { class: "ex-slop-fold" }, rect(34, 90, 80, 8, "ex-fold", 4)),
     h("g", { class: "ex-feed-rise" }, lines(34, 122, [80, 140])),
-  ],
-  // A page asks for the camera on load; the prompt never appears.
-  permissionGuard: () => [
-    frame(20, 14, 240, 142, "site.example"),
-    lines(34, 44, [150, 170, 120, 160]),
-    h("g", { class: "ex-prompt" }, rect(28, 34, 132, 58, "ex-banner", 7), h("path", { d: "M40 52h14a3 3 0 013 3v8a3 3 0 01-3 3H40a3 3 0 01-3-3v-8a3 3 0 013-3zM57 57l6-3v10l-6-3", class: "ex-glyph" }), lines(70, 52, [70, 50]), rect(96, 74, 26, 10, "ex-btn", 5), rect(126, 74, 26, 10, "ex-btn-ghost", 5)),
-    shield(236, 40, "ex-pop-late"),
   ],
   // Filter lists: several lists feed one shield.
   lists: () => [

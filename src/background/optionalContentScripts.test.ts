@@ -28,6 +28,7 @@ import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 const settings = (patch: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, grayscaleUnblockableAds: false, ...patch });
 const CONSENT = "moat-consent-rejector";
 const LEAKED = "moat-leaked-password-check";
+const YOUTUBE = "moat-youtube-ads";
 const ADMIRAL = "moat-admiral-guard";
 const EARLY = "moat-early-cosmetics";
 // With no pop-up site list (no fetch in tests) only the frame copy registers.
@@ -38,6 +39,7 @@ const withLoopback = (patterns: string[]): string[] => [...patterns, ...LOOPBACK
 // on, with no sites paused.
 const ADMIRAL_NONE_PAUSED = { id: ADMIRAL, excludeMatches: withLoopback([]) };
 const EARLY_NONE_PAUSED = { id: EARLY, excludeMatches: withLoopback([]) };
+const YOUTUBE_NONE_PAUSED = { id: YOUTUBE, excludeMatches: withLoopback([]) };
 // The cookie-banner rejector leaves paused sites out too (0.11.283).
 const CONSENT_NONE_PAUSED = { id: CONSENT, excludeMatches: withLoopback([]) };
 // The pop-up guard also stays out of bot-check frames (0.11.303).
@@ -59,6 +61,11 @@ describe("planReconcile", () => {
     expect(unregisterIds).toEqual([]);
   });
 
+  it("unregisters a script a past version registered whose file is gone", () => {
+    const { unregisterIds } = planReconcile(settings({}), [LEAKED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    expect(unregisterIds).toEqual([LEAKED]);
+  });
+
   it("unregisters a script whose setting went off", () => {
     const { register, unregisterIds } = planReconcile(settings({ cookieBannerAutoReject: false }), [CONSENT, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     expect(register).toEqual([]);
@@ -66,19 +73,19 @@ describe("planReconcile", () => {
   });
 
   it("is a no-op when registration already matches the settings", () => {
-    const on = settings({ cookieBannerAutoReject: true, leakedPasswordCheck: true });
-    const { register, unregisterIds } = planReconcile(on, [CONSENT_NONE_PAUSED, LEAKED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    const on = settings({ cookieBannerAutoReject: true, grayscaleUnblockableAds: true });
+    const { register, unregisterIds } = planReconcile(on, [CONSENT_NONE_PAUSED, YOUTUBE_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     expect(register).toEqual([]);
     expect(unregisterIds).toEqual([]);
   });
 
   it("handles the two scripts independently", () => {
     const { register, unregisterIds } = planReconcile(
-      settings({ cookieBannerAutoReject: true, leakedPasswordCheck: false }),
-      [LEAKED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]
+      settings({ cookieBannerAutoReject: true, grayscaleUnblockableAds: false }),
+      [YOUTUBE_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]
     );
     expect(register.map((s) => s.id)).toEqual([CONSENT]);
-    expect(unregisterIds).toEqual([LEAKED]);
+    expect(unregisterIds).toEqual([YOUTUBE]);
   });
 
   it("defaults register the cookie-banner rejector, the early stylesheet, the pop-up guard, the Admiral guard and YouTube ads", () => {
@@ -140,13 +147,14 @@ describe("pausedSitePatterns", () => {
 describe("reconcileOptionalContentScripts", () => {
   const registered = () => scripting.registerContentScripts.mock.calls.flatMap((c) => c[0] as unknown[]);
   it("registers the enabled script with the expected shape", async () => {
-    await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: false, leakedPasswordCheck: true }));
+    await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: false, grayscaleUnblockableAds: true }));
     expect(registered()).toEqual(expect.arrayContaining([
       expect.objectContaining({
-        id: LEAKED,
-        js: ["leaked-password-check.js"],
-        matches: ["<all_urls>"],
-        runAt: "document_idle",
+        id: YOUTUBE,
+        matches: ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"],
+        runAt: "document_start",
+        world: "MAIN",
+        allFrames: true,
         persistAcrossSessions: true,
       }),
     ]));
@@ -180,9 +188,9 @@ describe("reconcileOptionalContentScripts", () => {
 
   it("unregisters a stale script and registers a newly-wanted one in the same pass", async () => {
     scripting.getRegisteredContentScripts.mockResolvedValue([{ id: CONSENT }]);
-    await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: false, leakedPasswordCheck: true }));
+    await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: false, grayscaleUnblockableAds: true }));
     expect(scripting.unregisterContentScripts).toHaveBeenCalledWith({ ids: [CONSENT] });
-    expect(registered()).toEqual(expect.arrayContaining([expect.objectContaining({ id: LEAKED })]));
+    expect(registered()).toEqual(expect.arrayContaining([expect.objectContaining({ id: YOUTUBE })]));
   });
 
   it("does nothing when the registration already matches", async () => {
@@ -224,14 +232,14 @@ describe("reconcileOptionalContentScripts", () => {
 
   it("swallows a scripting-API failure without throwing", async () => {
     scripting.getRegisteredContentScripts.mockRejectedValue(new Error("no scripting API"));
-    await expect(reconcileOptionalContentScripts(settings({ leakedPasswordCheck: true }))).resolves.toBeUndefined();
+    await expect(reconcileOptionalContentScripts(settings({ grayscaleUnblockableAds: true }))).resolves.toBeUndefined();
     expect(scripting.registerContentScripts).not.toHaveBeenCalled();
   });
 
   it("only queries for its own script ids", async () => {
     await reconcileOptionalContentScripts(DEFAULT_SETTINGS);
     expect(scripting.getRegisteredContentScripts).toHaveBeenCalledWith({
-      ids: OPTIONAL_SCRIPTS.map((s) => s.id),
+      ids: [...OPTIONAL_SCRIPTS.map((s) => s.id), LEAKED],
     });
   });
 });
@@ -313,28 +321,28 @@ describe("reconcileOptionalContentScripts when the browser rejects the batch", (
     scripting.registerContentScripts.mockImplementation(async (items: unknown[]) => {
       if (items.length > 1) throw new Error("one bad pattern");
     });
-    await reconcileOptionalContentScripts(settings({ leakedPasswordCheck: true }));
+    await reconcileOptionalContentScripts(settings({ grayscaleUnblockableAds: true }));
     const calls = scripting.registerContentScripts.mock.calls;
     expect(calls[0]?.[0].length).toBeGreaterThan(1);
     expect(calls.slice(1).every((c) => c[0].length === 1)).toBe(true);
-    expect(calls.slice(1).map((c) => c[0][0].id)).toContain(LEAKED);
+    expect(calls.slice(1).map((c) => c[0][0].id)).toContain(YOUTUBE);
   });
 });
 
 describe("reconcileOptionalContentScripts on a worker wake", () => {
   it("skips the work when settings and version match the last clean pass", async () => {
-    const s = settings({ leakedPasswordCheck: true });
+    const s = settings({ grayscaleUnblockableAds: true });
     await reconcileOptionalContentScripts(s);
     expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(1);
     await reconcileOptionalContentScripts(s);
     expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(1);
-    await reconcileOptionalContentScripts(settings({ leakedPasswordCheck: false }));
+    await reconcileOptionalContentScripts(settings({ grayscaleUnblockableAds: false }));
     expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(2);
   });
 
   it("tries again next time when a registration failed", async () => {
     scripting.registerContentScripts.mockRejectedValue(new Error("no"));
-    const s = settings({ leakedPasswordCheck: true });
+    const s = settings({ grayscaleUnblockableAds: true });
     await reconcileOptionalContentScripts(s);
     await reconcileOptionalContentScripts(s);
     expect(scripting.getRegisteredContentScripts).toHaveBeenCalledTimes(2);

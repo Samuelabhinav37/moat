@@ -47,7 +47,6 @@ const ENTRIES = [
   ["feed-ad-scanner", "src/content/feedAdScanner.ts"],
   ["search-slop-filter", "src/content/searchSlopFilterEntry.ts"],
   ["consent-rejector", "src/content/consentRejector.ts"],
-  ["leaked-password-check", "src/content/leakedPasswordCheck.ts"],
   ["cookie-clobber", "src/content/cookieClobber.ts"],
   ["google-link-cleaner", "src/content/googleLinkCleaner.ts"],
   ["popup", "src/popup/popup.ts"],

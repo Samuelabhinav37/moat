@@ -25,8 +25,6 @@ type Translate = (key: string, fallback: string) => string;
 
 /** A row id that shares another row's picture. */
 const SCENE_ALIASES: Record<string, string> = {
-  firefoxResistFingerprinting: "fingerprint",
-  firefoxFirstPartyIsolate: "cookies",
 };
 
 /** One or two plain sentences under each picture. */
@@ -35,18 +33,15 @@ export const CAPTIONS: Record<string, [string, string]> = {
   consentReject: ["explainConsentReject", "When a site shows a cookie banner, Moat picks the choice that shares the least, so you never have to click it."],
   grayscale: ["explainGrayscale", "Some video ads come from the same server as the video, so blocking them would stop the video too. Moat dims them while they play."],
   feedScan: ["explainFeedScan", "As you scroll, Moat looks for the Sponsored label on posts and takes those posts out of your feed."],
-  leakedPassword: ["explainLeakedPassword", "When you type a password, Moat checks a short scrambled piece of it against passwords leaked in past data breaches. The password itself never leaves your computer."],
   cookies: ["explainCookies", "A tracker on one site leaves a cookie so it can spot you on the next one. Moat stops sites from sharing those cookies."],
   webrtc: ["explainWebrtc", "Video-call features can tell a page your real IP address, which shows roughly where you are, even behind a VPN. Moat keeps it hidden."],
   fingerprint: ["explainFingerprint", "Sites can recognize you from details like your screen, fonts and graphics card. Moat changes those details slightly, and differently on each site."],
   cname: ["explainCname", "Some trackers use the site's own address as a disguise. Moat checks where that address really leads and blocks it if it's a tracker."],
   searchSlop: ["explainSearchSlop", "Results from low-quality sites built to rank in search fold away behind a Show link, so they're still one click away."],
-  permissionGuard: ["explainPermissionGuard", "Pages that ask for your camera, microphone or location as soon as they load are stopped. Allow a site from Moat's popup when you trust it."],
   lists: ["explainLists", "Filter lists are shared blocklists that their authors keep up to date. Moat combines the lists for your level into one set of rules."],
   paused: ["explainPaused", "On a paused site, ads and trackers load as usual. Known dangerous sites stay blocked."],
   hidden: ["explainHidden", "Point at anything on a page and click it. Moat hides it there every time you visit."],
   rules: ["explainRules", "Your own rules beat the filter lists. Always block a site, or never block one a list gets wrong."],
-  backup: ["explainBackup", "A backup is a plain text file you can open and read. Sync keeps the same settings on your other computers."],
 };
 
 export interface SceneStep {
@@ -93,13 +88,6 @@ export const STEPS: Record<string, { ms: number; steps: SceneStep[] }> = {
       { at: 0.32, key: "explainStepFeed2", text: "Moat takes it out" },
     ],
   },
-  leakedPassword: {
-    ms: 4500,
-    steps: [
-      { at: 0, key: "explainStepPassword1", text: "You type a password" },
-      { at: 0.44, key: "explainStepPassword2", text: "It was in a known breach, so Moat warns you" },
-    ],
-  },
   cookies: {
     ms: 4000,
     steps: [
@@ -127,13 +115,6 @@ export const STEPS: Record<string, { ms: number; steps: SceneStep[] }> = {
     steps: [
       { at: 0, key: "explainStepSlop1", text: "A content-farm result shows up" },
       { at: 0.34, key: "explainStepSlop2", text: "Moat folds it behind a Show link" },
-    ],
-  },
-  permissionGuard: {
-    ms: 4500,
-    steps: [
-      { at: 0, key: "explainStepPermission1", text: "A page asks for your camera as it loads" },
-      { at: 0.42, key: "explainStepPermission2", text: "Moat stops the request" },
     ],
   },
   paused: {

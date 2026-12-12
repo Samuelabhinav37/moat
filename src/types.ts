@@ -20,25 +20,6 @@ export interface Settings {
   webrtcLeakProtection: boolean;
   blockThirdPartyCookies: boolean;
   /**
-   * Firefox-only engine-level settings, not something Moat implements
-   * itself -- see background/privacySettings.ts. `resistFingerprinting`
-   * (letterboxing, font-list restriction, timer-precision clamping) and
-   * `firstPartyIsolate` (Total-Cookie-Protection-style storage
-   * partitioning) are both real `browser.privacy.websites` BrowserSettings
-   * Mozilla ships, and both do things a content-script/DNR-based extension
-   * fundamentally cannot replicate on its own (see the Tor Browser research
-   * behind the fingerprint-seed fix elsewhere in this file). `undefined` on
-   * Chrome, which doesn't expose this API surface to extensions at all --
-   * applyPrivacySettings() already no-ops safely there, same as every other
-   * feature-detected `privacy.*` setting. Off by default, same reasoning as
-   * webrtcLeakProtection/blockThirdPartyCookies above: a real behavior
-   * change outside what's on-screen, and resistFingerprinting specifically
-   * carries the same real "can occasionally change what a page observes"
-   * cost Moat's own fingerprintResistance has.
-   */
-  firefoxResistFingerprinting: boolean;
-  firefoxFirstPartyIsolate: boolean;
-  /**
    * Canvas/AudioContext/WebGL noise + navigator property bucketing. Off by
    * default: unlike blocking, this can occasionally change what a page
    * observes (e.g. a canvas-based CAPTCHA), so it needs an explicit opt-in.
@@ -115,42 +96,10 @@ export interface Settings {
    * cost/trust profile than everything else here.
    */
   cnameUncloaking: boolean;
-  /**
-   * Mirrors settings (excluding fingerprintSeed) to browser.storage.sync so
-   * a fresh install can seed itself from an existing synced copy -- see
-   * settings.ts's seedFromSyncIfEmpty(). Off by default: this sends your
-   * custom rules/filter choices through your browser's own sync account,
-   * a real behavior change outside what's on-screen. Last-write-wins, no
-   * live cross-device merge -- not a real-time sync engine.
-   */
-  syncEnabled: boolean;
   /** Light or dark pages. "system" follows the device. Each page also keeps
    * a copy in localStorage so it can paint in the right theme before
    * storage answers (see ui/theme.ts). */
   theme: "system" | "light" | "dark";
-  /**
-   * Checks password field values against HIBP's Pwned Passwords k-anonymity
-   * API (only a 5-character SHA-1 prefix ever leaves the device -- see
-   * content/leakedPasswordCheck.ts) on blur/submit, and shows a non-blocking
-   * inline warning if a match is found. Off by default: this is a network
-   * request containing a hash derived from what the user typed, a materially
-   * different trust boundary than anything else in this extension, even
-   * though HIBP's own k-anonymity design means the full password/hash is
-   * never transmitted.
-   */
-  leakedPasswordCheck: boolean;
-  /**
-   * Sets the browser's own camera/microphone/location content-setting
-   * default to "block" for every origin (see background/permissionGuard.ts)
-   * so a site can't ambush you with the native permission prompt the
-   * instant it loads. Off by default, independently toggleable per kind:
-   * this is a real behavior change (camera/mic/location genuinely stop
-   * working on a site until explicitly allowed), not just a cosmetic
-   * blocking rule.
-   */
-  permissionGuardCamera: boolean;
-  permissionGuardMicrophone: boolean;
-  permissionGuardLocation: boolean;
   /**
    * Hides Google/Bing/DuckDuckGo organic search results whose link domain
    * matches a curated low-quality/content-farm list (see
@@ -204,8 +153,6 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   webrtcLeakProtection: false,
   blockThirdPartyCookies: false,
-  firefoxResistFingerprinting: false,
-  firefoxFirstPartyIsolate: false,
   fingerprintResistance: false,
   fingerprintSeed: "",
   fingerprintRotatePerSession: true,
@@ -218,12 +165,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aggressiveFeedAdRemoval: true,
   cookieBannerAutoReject: true,
   cnameUncloaking: false,
-  syncEnabled: false,
   theme: "system",
-  leakedPasswordCheck: false,
-  permissionGuardCamera: false,
-  permissionGuardMicrophone: false,
-  permissionGuardLocation: false,
   hideSeoSpamResults: false,
   perSiteOverrides: {},
 };
@@ -299,10 +241,6 @@ export interface StatusResponse {
    * one-line notice when non-empty; the full detail + per-list badges are
    * on the options page. */
   droppedFilterGroups: string[];
-  /** Which permission-guard kinds are currently blocking by default -- the
-   * popup uses this to only show its "Allow camera/mic/location here"
-   * actions for a kind that's actually on (see background/permissionGuard.ts). */
-  permissionGuard: { camera: boolean; microphone: boolean; location: boolean };
 }
 
 export interface ToggleSiteMessage {
@@ -349,14 +287,6 @@ export interface SetPerSiteOverrideMessage {
   hostname: string;
   key: OverridableSettingKey;
   value: boolean | null;
-}
-
-/** Sent by the popup's "Allow camera/mic/location on this site" action --
- * see background/permissionGuard.ts's allowPermissionGuardOrigin(). */
-export interface AllowPermissionGuardOriginMessage {
-  type: "allow-permission-guard-origin";
-  hostname: string;
-  kind: "camera" | "microphone" | "location";
 }
 
 /** Sent by the Settings page's "Trackers" tab -- which has no page of its
@@ -416,18 +346,6 @@ export interface GetReportContextMessage {
   tabId?: number;
 }
 
-export interface ExportSettingsMessage {
-  type: "export-settings";
-}
-
-export interface ImportSettingsMessage {
-  type: "import-settings";
-  payload: unknown;
-}
-
-export interface ImportSettingsResponse {
-  ok: boolean;
-}
 
 export interface GetUiNoticesMessage {
   type: "get-ui-notices";
@@ -619,20 +537,13 @@ export const SETTINGS_PATCH_ALLOWED_FIELDS = [
   "enabled",
   "blockThirdPartyCookies",
   "webrtcLeakProtection",
-  "firefoxResistFingerprinting",
-  "firefoxFirstPartyIsolate",
   "fingerprintResistance",
   "fingerprintRotatePerSession",
   "grayscaleUnblockableAds",
   "aggressiveFeedAdRemoval",
   "cookieBannerAutoReject",
   "cnameUncloaking",
-  "leakedPasswordCheck",
-  "permissionGuardCamera",
-  "permissionGuardMicrophone",
-  "permissionGuardLocation",
   "hideSeoSpamResults",
-  "syncEnabled",
   "theme",
   "filterGroups",
   "customBlockedDomains",
@@ -684,24 +595,6 @@ export interface RemoveCustomDomainMessage {
   hostname: string;
 }
 
-/** From the Custom Rules tab's migration-import feature (shared/
- * filterListImport.ts parses a pasted/uploaded uBlock Origin or AdGuard
- * filter-list export into this shape client-side; the background handler
- * re-validates it independently before merging -- see background/index.ts's
- * "import-custom-rules" case and background/settings.ts's
- * importCustomRules). */
-export interface ImportCustomRulesMessage {
-  type: "import-custom-rules";
-  blockedDomains: string[];
-  allowedDomains: string[];
-  cosmeticRules: Record<string, string[]>;
-}
-
-export interface ImportCustomRulesResponse {
-  addedBlockedDomains: number;
-  addedAllowedDomains: number;
-  addedCosmeticRules: number;
-}
 
 /**
  * Protections with a real, verified per-hostname signal at their actual
@@ -719,13 +612,12 @@ export type UsageSignal =
   | "feedAdRemoval"
   | "grayscaleAds"
   | "cnameUncloak"
-  | "leakedPasswordCheck"
   | "searchSlop";
 
 /** Sent by a content script the moment one of the UsageSignal protections
  * above actually did something on the current page -- see the call sites in
  * bridge.ts/consentRejector.ts/feedAdScanner.ts/youtubeAdDimmer.ts/
- * leakedPasswordCheck.ts/searchSlopFilterEntry.ts. cnameUncloak.ts/
+ * searchSlopFilterEntry.ts. cnameUncloak.ts/
  * cnameUncloakChrome.ts record directly (background-side already). */
 export interface RecordUsageSignalMessage {
   type: "record-usage-signal";
@@ -880,14 +772,11 @@ export type RuntimeMessage =
   | GetTroubleSuspectMessage
   | AllowOnSiteMessage
   | SetPerSiteOverrideMessage
-  | AllowPermissionGuardOriginMessage
   | GetCompanyBreakdownMessage
   | SaveCosmeticRuleMessage
   | SaveGrayscaleRuleMessage
   | GetLogEntriesMessage
   | GetReportContextMessage
-  | ExportSettingsMessage
-  | ImportSettingsMessage
   | GetUiNoticesMessage
   | DismissUpdateNoticeMessage
   | DismissOnboardingMessage
@@ -902,7 +791,6 @@ export type RuntimeMessage =
   | RemoveGrayscaleRuleMessage
   | AddCustomDomainMessage
   | RemoveCustomDomainMessage
-  | ImportCustomRulesMessage
   | RecordUsageSignalMessage
   | GetFilterListMatchesMessage
   | RecordCustomRuleMatchMessage

@@ -13,42 +13,18 @@ import { applyPrivacySettings } from "./privacySettings";
 import { applyFilterGroupState } from "./filterGroups";
 import { applyCustomRules } from "./applyCustomRules";
 import { reconcileOptionalContentScripts } from "./optionalContentScripts";
-import { applyPermissionGuard } from "./permissionGuard";
 import { applyCnameUncloak } from "./cnameUncloak";
 import { applyCnameUncloakChrome } from "./cnameUncloakChrome";
 import { schedulePauseExpiry } from "./pauseExpiry";
 import { getManagedPolicy, applyManagedOverrides } from "./managedPolicy";
 import { SITE_EXCEPTIONS_FORMAT, SITE_EXCEPTIONS_KEY, applySiteExceptions, parseSiteExceptions } from "../shared/siteExceptions";
-import { exportSettings, validateImportedSettings } from "./settingsPortability";
+import { validateImportedSettings } from "./settingsPortability";
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { isLoopbackHost } from "../shared/loopback";
 import { MAX_SITE_FIX_LEVEL, siteFixLevel } from "../shared/siteFixes";
 import { recordRuleCreated, recordRuleRemoved } from "./customRuleStats";
 
-// Deliberately a separate storage.local key, not part of Settings/STORAGE_KEY
-// -- it must never get swept into the blob that gets mirrored *to* sync
-// itself (that would be recording sync status inside the synced data).
-const SYNC_STATUS_KEY = "syncStatus";
-
-export interface SyncStatus {
-  ok: boolean;
-  when: number;
-}
-
-async function recordSyncStatus(ok: boolean): Promise<void> {
-  await browser.storage.local.set({ [SYNC_STATUS_KEY]: { ok, when: Date.now() } satisfies SyncStatus });
-}
-
-/** Whether the last opt-in sync mirror attempt succeeded -- null if sync has
- * never been attempted on this install (never turned on, or turned on but
- * no setting has changed since). See options.ts: only surfaced to the user
- * when it's actually failed, same "stay quiet unless something's wrong"
- * posture as the filter-budget warning. */
-export async function getSyncStatus(): Promise<SyncStatus | null> {
-  const stored = await browser.storage.local.get(SYNC_STATUS_KEY);
-  return (stored[SYNC_STATUS_KEY] as SyncStatus | undefined) ?? null;
-}
 
 export async function getSettings(): Promise<Settings> {
   const stored = await browser.storage.local.get(STORAGE_KEY);
@@ -92,7 +68,6 @@ async function applyEffectiveSettings(options: { forceFilterGroups?: boolean } =
     applyFilterGroupState(effective, { force: options.forceFilterGroups }),
     applyCustomRules(effective, policy.managedCustomBlockedDomains ?? []),
     reconcileOptionalContentScripts(effective),
-    applyPermissionGuard(effective),
   ]);
   // Each gates itself via its own isSupported() (Firefox's dns.resolve()
   // path vs. Chrome's DoH-observational path) -- calling both here is safe
@@ -135,52 +110,16 @@ function mutateSettings(mutator: (current: Settings) => Partial<Settings> | null
     if (patch === null) return current;
     const next = { ...current, ...patch };
     await browser.storage.local.set({ [STORAGE_KEY]: next });
-    if (next.syncEnabled) {
-      // Best-effort, opt-in mirror -- a quota failure (storage.sync caps at
-      // ~100KB total / ~8KB per item) just means sync silently doesn't
-      // happen for this install. Not silent to the user though: the result
-      // (ok or failed) is recorded via recordSyncStatus so options.ts can
-      // surface a failure -- see getSyncStatus's own comment for why this
-      // still doesn't block the mutation itself.
-      void browser.storage.sync
-        .set({ [STORAGE_KEY]: exportSettings(next) })
-        .then(() => recordSyncStatus(true))
-        .catch(() => recordSyncStatus(false));
-    }
     await applyEffectiveSettings();
     return next;
   });
 }
 
-/** Seeds a fresh install's local settings from an existing synced copy, if
- * one exists -- only when storage.local genuinely has nothing yet (never
- * overwrites real local settings). Opt-in: only meaningful once
- * settings.syncEnabled has been turned on somewhere and mirrored a copy to
- * sync; on a brand new install with sync never enabled anywhere, this is a
- * no-op. Not a live bidirectional sync -- seeds once, then normal writes
- * take over. */
-export function seedFromSyncIfEmpty(): Promise<void> {
-  return queued(async () => {
-    const local = await browser.storage.local.get(STORAGE_KEY);
-    if (STORAGE_KEY in local) return;
-    try {
-      const synced = await browser.storage.sync.get(STORAGE_KEY);
-      const value = synced[STORAGE_KEY] as Partial<Settings> | undefined;
-      if (value) await browser.storage.local.set({ [STORAGE_KEY]: { ...DEFAULT_SETTINGS, ...value } });
-    } catch {
-      // storage.sync unavailable (sync disabled, no signed-in account, etc.) --
-      // fine, stay on local defaults.
-    }
-  });
-}
 
 /**
  * Applied only on a genuine fresh install (browser.runtime.onInstalled's
- * details.reason === "install" -- see background/index.ts), and only after
- * seedFromSyncIfEmpty() has already had its chance to run first: if that
- * seeded real settings from another synced device, storage.local is no
- * longer empty by the time this runs, so this is a no-op and the synced
- * settings win, exactly like every other "only if truly empty" check here.
+ * details.reason === "install" -- see background/index.ts), and only while
+ * storage.local is still empty.
  *
  * Otherwise, a brand new install starts from the "standard" preset instead
  * of DEFAULT_SETTINGS' implicit filterGroups: {} (which
@@ -247,7 +186,46 @@ export async function runMigrations(): Promise<void> {
     await mutateSettings((current) => ({ filterGroups: { ...current.filterGroups, ...STRICT_LISTS } }));
     done.strictLists = true;
   }
+  // 0.11.386: the camera/mic/location guard, the Firefox-only privacy
+  // switches and sync were removed. Hand back what they set in the browser,
+  // then drop their saved values.
+  if (!done.removedFeatures) {
+    await queued(dropRemovedFeatures);
+    done.removedFeatures = true;
+  }
   await browser.storage.local.set({ [MIGRATIONS_KEY]: done });
+}
+
+const REMOVED_SETTING_KEYS = [
+  "permissionGuardCamera",
+  "permissionGuardMicrophone",
+  "permissionGuardLocation",
+  "firefoxResistFingerprinting",
+  "firefoxFirstPartyIsolate",
+  "syncEnabled",
+  "leakedPasswordCheck",
+];
+
+interface Clearable {
+  clear(details: object): Promise<void>;
+}
+
+async function dropRemovedFeatures(): Promise<void> {
+  const stored = (await browser.storage.local.get(STORAGE_KEY))[STORAGE_KEY] as Record<string, unknown> | undefined;
+  if (!stored) return;
+  const clear = (setting: Clearable | undefined) => setting?.clear({}).catch(() => {});
+  const content = (browser as unknown as { contentSettings?: Record<string, Clearable | undefined> }).contentSettings;
+  if (stored.permissionGuardCamera) await clear(content?.camera);
+  if (stored.permissionGuardMicrophone) await clear(content?.microphone);
+  if (stored.permissionGuardLocation) await clear(content?.location);
+  const websites = (browser as unknown as { privacy?: { websites?: Record<string, Clearable | undefined> } }).privacy?.websites;
+  if (stored.firefoxResistFingerprinting) await clear(websites?.resistFingerprinting);
+  if (stored.firefoxFirstPartyIsolate) await clear(websites?.firstPartyIsolate);
+  if (stored.syncEnabled) await browser.storage.sync.remove(STORAGE_KEY).catch(() => {});
+  await browser.storage.local.remove("syncStatus");
+  const next = { ...stored };
+  for (const key of REMOVED_SETTING_KEYS) delete next[key];
+  await browser.storage.local.set({ [STORAGE_KEY]: next });
 }
 
 export function setSettings(patch: Partial<Settings>): Promise<Settings> {
@@ -507,84 +485,6 @@ export const removeGrayscaleRule = async (hostname: string, selector: string): P
   void recordRuleRemoved("gray", hostname, selector);
   return result;
 };
-
-export interface ImportedCustomRules {
-  blockedDomains: string[];
-  allowedDomains: string[];
-  cosmeticRules: Record<string, string[]>;
-}
-
-export interface ImportCustomRulesResult {
-  addedBlockedDomains: number;
-  addedAllowedDomains: number;
-  addedCosmeticRules: number;
-}
-
-/** Bulk version of addCustomBlockedDomain/addCustomAllowedDomain/
- * addCustomCosmeticRule above, for the migration-import feature (bringing
- * in a uBlock Origin/AdGuard filter-list export -- see
- * shared/filterListImport.ts, which produces this shape). One
- * mutateSettings call merging everything, not N sequential single-item
- * calls -- a real import can add dozens of rules, and each single-item add
- * is its own storage.local read+write. Re-validates every selector via
- * isSafeCosmeticSelector regardless of what filterListImport.ts already
- * checked -- a message payload is untrusted at this boundary no matter
- * which code on the other side produced it, same posture
- * settingsPortability.ts's validateImportedSettings already has. */
-export async function importCustomRules(imported: ImportedCustomRules): Promise<ImportCustomRulesResult> {
-  let addedBlockedDomains = 0;
-  let addedAllowedDomains = 0;
-  let addedCosmeticRules = 0;
-  const newCosmeticRules: Array<{ hostname: string; selector: string }> = [];
-
-  await mutateSettings((current) => {
-    const blockedSet = new Set(current.customBlockedDomains);
-    for (const domain of imported.blockedDomains) {
-      if (!blockedSet.has(domain)) {
-        blockedSet.add(domain);
-        addedBlockedDomains++;
-      }
-    }
-
-    const allowedSet = new Set(current.customAllowedDomains);
-    for (const domain of imported.allowedDomains) {
-      if (!allowedSet.has(domain)) {
-        allowedSet.add(domain);
-        addedAllowedDomains++;
-      }
-    }
-
-    const cosmeticRules = { ...current.customCosmeticRules };
-    for (const [hostname, selectors] of Object.entries(imported.cosmeticRules)) {
-      // Object.hasOwn -- same prototype-collision reasoning as
-      // addSelectorRule above: a hostname of "constructor" would otherwise
-      // resolve `cosmeticRules[hostname]` to the inherited Object
-      // constructor function (truthy, so `??` never falls back to []), and
-      // `new Set(...)` on a non-iterable function throws.
-      const existing = new Set(Object.hasOwn(cosmeticRules, hostname) ? cosmeticRules[hostname] : []);
-      let changedThisHost = false;
-      for (const selector of selectors) {
-        if (!isSafeCosmeticSelector(selector) || existing.has(selector)) continue;
-        existing.add(selector);
-        newCosmeticRules.push({ hostname, selector });
-        addedCosmeticRules++;
-        changedThisHost = true;
-      }
-      if (changedThisHost) cosmeticRules[hostname] = [...existing];
-    }
-
-    if (addedBlockedDomains === 0 && addedAllowedDomains === 0 && addedCosmeticRules === 0) return null;
-    return {
-      customBlockedDomains: [...blockedSet],
-      customAllowedDomains: [...allowedSet],
-      customCosmeticRules: cosmeticRules,
-    };
-  });
-
-  for (const { hostname, selector } of newCosmeticRules) void recordRuleCreated("hide", hostname, selector);
-
-  return { addedBlockedDomains, addedAllowedDomains, addedCosmeticRules };
-}
 
 /** Generates a random per-install seed the first time fingerprint resistance is turned on, then reuses it. */
 export async function getOrCreateFingerprintSeed(): Promise<string> {

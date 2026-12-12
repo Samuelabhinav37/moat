@@ -199,15 +199,6 @@ describe("Where things live (docs/research/settings-ia-2026-09.md)", () => {
 });
 
 
-describe("About Moat (DR-13)", () => {
-
-  it("has no intro line over the rows", async () => {
-    await renderOptions({ cnameUncloaking: false, leakedPasswordCheck: false, syncEnabled: false });
-
-    expect(document.getElementById("about-flows-summary")).toBeNull();
-  });
-
-});
 
 describe("First open (the tour replaced the old Welcome panel)", () => {
   it("shows the real settings straight away on a fresh install", async () => {
