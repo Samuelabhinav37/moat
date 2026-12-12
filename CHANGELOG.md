@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.385
+
+### Removed
+- **The "All settings" page.** Settings is one short page now. Gone from it: levels, lists, Check for filter fixes, What Moat connects to, the keyboard shortcut row, the documents list, backup, restore, sync and import from another blocker. The shortcut still works from your browser's shortcuts page.
+
+### Changed
+- **About Moat** at the end of Help opens Version, Privacy policy, Source code and Licenses.
+- If your browser's rule limit switched some lists off, Settings says so above Protection.
+
 ## 0.11.384
 
 ### Changed

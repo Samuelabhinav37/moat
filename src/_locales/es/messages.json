@@ -4644,6 +4644,21 @@
   "idYoutubeAds": {
     "message": "Anuncios de YouTube"
   },
+  "idAboutMoat": {
+    "message": "Acerca de Moat"
+  },
+  "idAbout": {
+    "message": "Acerca de"
+  },
+  "idPrivacyPolicy": {
+    "message": "Política de privacidad"
+  },
+  "idLicenses": {
+    "message": "Licencias"
+  },
+  "idBudgetWarning": {
+    "message": "Algunas listas de Moat no se pudieron activar. Puede que otro bloqueador use el límite de reglas de tu navegador."
+  },
   "idBlockAds": {
     "message": "Bloquear anuncios"
   },

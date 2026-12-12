@@ -4954,6 +4954,26 @@
     "message": "YouTube ads",
     "description": "Settings > Protection row: blocks YouTube video ads (logo before it)."
   },
+  "idAboutMoat": {
+    "message": "About Moat",
+    "description": "Settings > Help/About."
+  },
+  "idAbout": {
+    "message": "About",
+    "description": "Settings > Help/About."
+  },
+  "idPrivacyPolicy": {
+    "message": "Privacy policy",
+    "description": "Settings > Help/About."
+  },
+  "idLicenses": {
+    "message": "Licenses",
+    "description": "Settings > Help/About."
+  },
+  "idBudgetWarning": {
+    "message": "Some of Moat's lists couldn't turn on. Another ad blocker may be using your browser's rule limit.",
+    "description": "Settings > Help/About."
+  },
   "idBlockAds": {
     "message": "Block ads"
   },

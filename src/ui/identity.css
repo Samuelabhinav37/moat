@@ -846,3 +846,7 @@ html { background: var(--id-page); }
 .id-lab { display: inline-flex; align-items: center; gap: 10px; }
 .id-logos { display: inline-flex; gap: 4px; }
 .id-logos svg { display: block; width: 20px; height: 20px; }
+.id-quiet { color: var(--id-quiet); }
+.id-rowlink[aria-expanded="true"]::after { transform: rotate(90deg); }
+.id-warn { margin: 0 0 12px; padding: 14px 22px; border-radius: 14px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; }
+.id-warn[hidden] { display: none; }
