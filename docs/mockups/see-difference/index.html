@@ -33,15 +33,12 @@
   .url span { flex: 1; height: 26px; border-radius: 999px; background: #f1f3f4; font: 12.5px/26px "Segoe UI"; color: #555; padding: 0 14px; }
   .url img { width: 18px; height: 18px; margin-left: 10px; border-radius: 4px; }
   .view { position: relative; height: calc(100% - 78px); overflow: hidden; }
-  .view img.shot { position: absolute; left: 0; top: 0; width: 100%; }
-  .view img.after { clip-path: inset(0 0 100% 0); }
-  .view.clear img.after { animation: sweep 1.1s cubic-bezier(.5,0,.2,1) forwards; }
-  .scan { position: absolute; left: 0; right: 0; height: 3px; top: 0; background: #3d6fe0; box-shadow: 0 0 16px 4px rgba(61,111,224,.45); opacity: 0; }
-  .view.clear .scan { animation: scan 1.1s cubic-bezier(.5,0,.2,1) forwards; }
-  @keyframes sweep { to { clip-path: inset(0 0 0 0); } }
+  .view .scan { z-index: 20; }
+  .view.clear .scan { animation: scan 1.2s cubic-bezier(.45,0,.25,1) forwards; }
   @keyframes scan { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
   .badge { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 12px); opacity: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 10px; border-radius: 999px; background: #111; color: #fff; font: 500 14px "Segoe UI"; transition: .35s; }
   .badge img { width: 20px; height: 20px; border-radius: 5px; }
+  .badge { z-index: 21; }
   .view.done .badge { opacity: 1; transform: translate(-50%, 0); }
 
   /* Kai beside the browser, as on the current step */
@@ -49,11 +46,77 @@
   .kai img { width: 100%; position: absolute; left: 0; bottom: 0; transition: opacity .25s; }
   .say { position: absolute; left: 1090px; top: 432px; width: 170px; background: #fff; border-radius: 18px; padding: 13px 16px; font: 15px/1.35 "Segoe UI"; box-shadow: 0 6px 20px rgba(0,0,0,.06); }
   .say::after { content: ""; position: absolute; left: 40px; bottom: -8px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+
+  /* the four made-up sites: designed at 1000px wide, shown at 0.64 */
+  .site { position: absolute; left: 0; top: 0; width: 1000px; height: 722px; transform: scale(.64); transform-origin: 0 0; background: #fff; overflow: hidden; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #1b1b1b; }
+  .site * { box-sizing: border-box; }
+  .ad { overflow: hidden; max-height: 600px; transition: opacity .3s ease, max-height .45s ease .15s, margin .45s ease .15s, padding .45s ease .15s, border-width .45s ease .15s; }
+  .ad.gone { opacity: 0; max-height: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-width: 0 !important; }
+  .ad.over { max-height: none; }
+  .ad.over.gone { max-height: none !important; pointer-events: none; }
+  .adl { font: 600 10px Inter, sans-serif; letter-spacing: .04em; color: rgba(0,0,0,.45); text-transform: uppercase; }
+  .line { height: 11px; border-radius: 6px; background: #e9e9ec; margin: 0 0 10px; }
+  .nav { display: flex; align-items: center; gap: 26px; height: 64px; padding: 0 44px; border-bottom: 1px solid #eee; font-size: 14px; color: #555; }
+  .nav b { font: 700 24px Georgia, serif; color: #111; margin-right: auto; }
+
+  /* news */
+  .n-lead { display: grid; grid-template-columns: 1fr 260px; gap: 40px; padding: 26px 44px; }
+  .n-kick { font: 700 12px Inter, "Segoe UI", sans-serif; letter-spacing: .08em; color: #c2410c; }
+  .n-h { font: 700 40px/1.08 Georgia, serif; margin: 10px 0 12px; letter-spacing: -.01em; }
+  .n-by { font-size: 13px; color: #777; margin-bottom: 18px; }
+  .n-photo { height: 250px; border-radius: 6px; background: #000 url(img/earth.jpg) center/cover; margin-bottom: 18px; }
+  .n-side h5 { font: 700 13px Inter, "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; }
+  .n-side p { font: 600 15px/1.35 Georgia, serif; padding: 12px 0; border-top: 1px solid #eee; }
+  .ad-lb { margin: 14px 44px 0; height: 96px; border-radius: 6px; display: flex; align-items: center; gap: 22px; padding: 0 26px; background: linear-gradient(90deg, #ffe4d6, #ffd0b5); }
+  .ad-lb strong { font: 800 26px Inter, "Segoe UI", sans-serif; color: #7a2410; letter-spacing: -.02em; }
+  .ad-lb .cta { margin-left: auto; background: #e8590c; color: #fff; font: 700 15px Inter, "Segoe UI", sans-serif; padding: 12px 22px; border-radius: 999px; }
+  .ad-box { height: 250px; border-radius: 8px; margin-top: 18px; padding: 22px; background: #0f5132; color: #fff; display: flex; flex-direction: column; }
+  .ad-box strong { font: 800 26px/1.1 Inter, "Segoe UI", sans-serif; margin: 12px 0 auto; } .ad-box .cta { background: #ffd43b; color: #111; font: 700 14px Inter, "Segoe UI", sans-serif; padding: 11px 16px; border-radius: 8px; text-align: center; }
+  .ad-sticky { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #1c1c2e; color: #fff; display: flex; align-items: center; gap: 16px; padding: 0 30px; font: 600 17px Inter, "Segoe UI", sans-serif; }
+  .ad-sticky .cta { margin-left: auto; background: #7c5cff; padding: 11px 20px; border-radius: 999px; font-size: 14px; }
+  .ad-sticky .x { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 13px; text-align: center; line-height: 22px; }
+
+  /* recipe */
+  .r-wrap { padding: 28px 44px; display: grid; grid-template-columns: 1fr 300px; gap: 40px; }
+  .r-h { font: 700 42px/1.05 Georgia, serif; letter-spacing: -.01em; }
+  .r-meta { margin: 12px 0 20px; font-size: 14px; color: #666; } .r-meta i { font-style: normal; color: #e8a400; letter-spacing: 2px; }
+  .r-card { border: 1px solid #ececec; border-radius: 10px; padding: 20px 22px; }
+  .r-card h5 { font: 700 16px Inter, "Segoe UI", sans-serif; margin-bottom: 12px; }
+  .r-card li { list-style: none; display: flex; gap: 12px; align-items: center; font-size: 16px; padding: 8px 0; border-top: 1px solid #f2f2f2; }
+  .r-card li::before { content: ""; width: 16px; height: 16px; border: 2px solid #c9c9c9; border-radius: 4px; }
+  .r-steps p { font-size: 16px; line-height: 1.55; color: #333; margin-bottom: 12px; } .r-steps b { color: #c2410c; margin-right: 8px; }
+  .ad-strip { margin: 18px 0; height: 84px; border-radius: 8px; background: #e7f5ff; display: flex; align-items: center; gap: 18px; padding: 0 22px; }
+  .ad-strip strong { font: 800 22px Inter, "Segoe UI", sans-serif; color: #0b4a8b; } .ad-strip .cta { margin-left: auto; background: #1c7ed6; color: #fff; font: 700 14px Inter, "Segoe UI", sans-serif; padding: 10px 18px; border-radius: 8px; }
+  .ad-vid { position: absolute; right: 24px; bottom: 24px; width: 300px; border-radius: 10px; overflow: hidden; background: #111; color: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+  .ad-vid .pic { height: 150px; background: linear-gradient(135deg, #ff6b6b, #f59f00); display: flex; align-items: center; justify-content: center; font: 800 30px Inter, "Segoe UI", sans-serif; }
+  .ad-vid .bar2 { padding: 10px 12px; font: 600 13px Inter, "Segoe UI", sans-serif; display: flex; justify-content: space-between; }
+  .ad-modal { position: absolute; inset: 0; background: rgba(15,15,20,.45); display: flex; align-items: center; justify-content: center; }
+  .ad-modal .card { width: 420px; background: #fff; border-radius: 14px; padding: 30px; text-align: center; }
+  .ad-modal strong { display: block; font: 800 28px/1.1 Inter, "Segoe UI", sans-serif; margin: 8px 0 10px; } .ad-modal p { color: #666; font-size: 15px; margin-bottom: 18px; }
+  .ad-modal .cta { background: #111; color: #fff; font: 700 15px Inter, "Segoe UI", sans-serif; padding: 13px; border-radius: 999px; }
+
+  /* video */
+  .v-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 28px; padding: 20px 32px; }
+  .v-player { position: relative; height: 360px; border-radius: 12px; overflow: hidden; background: #000 url(img/launch.jpg) center/cover; }
+  .v-t { font: 700 20px Inter, "Segoe UI", sans-serif; margin: 14px 0 6px; } .v-ch { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #555; } .v-ch i { width: 34px; height: 34px; border-radius: 50%; background: #1d3f8f; }
+  .v-up { display: flex; gap: 12px; padding: 8px 0; } .v-up i { flex: 0 0 120px; height: 68px; border-radius: 8px; } .v-up p { font: 600 13px/1.3 Inter, "Segoe UI", sans-serif; } .v-up small { display: block; color: #777; font-weight: 400; margin-top: 4px; }
+  .ad-pre { position: absolute; inset: 0; background: linear-gradient(135deg, #2b2d42, #8d99ae); color: #fff; }
+  .ad-pre strong { position: absolute; left: 30px; top: 110px; font: 800 44px/1 Inter, "Segoe UI", sans-serif; letter-spacing: -.02em; } .ad-pre em { position: absolute; left: 30px; top: 170px; font: 400 18px Inter, "Segoe UI", sans-serif; font-style: normal; opacity: .85; }
+  .ad-pre .tag { position: absolute; left: 16px; bottom: 16px; background: #ffd43b; color: #111; font: 700 12px Inter, "Segoe UI", sans-serif; padding: 4px 8px; border-radius: 4px; }
+  .ad-pre .skip { position: absolute; right: 0; bottom: 20px; background: rgba(0,0,0,.7); font: 600 14px Inter, "Segoe UI", sans-serif; padding: 10px 18px; }
+  .ad-spon { border-radius: 8px; background: #fff8db; padding: 10px; margin-bottom: 10px; }
+
+  /* weather */
+  .w-hero { margin: 24px 44px 0; border-radius: 16px; padding: 30px 34px; color: #fff; background: linear-gradient(160deg, #4dabf7, #1c7ed6 55%, #1864ab); display: flex; align-items: flex-end; gap: 30px; }
+  .w-hero .temp { font: 200 110px/0.9 Inter, "Segoe UI", sans-serif; } .w-hero h3 { font: 600 24px Inter, "Segoe UI", sans-serif; } .w-hero p { opacity: .85; font-size: 16px; margin-top: 4px; }
+  .w-hours { display: flex; gap: 10px; margin: 18px 44px 0; } .w-hours div { flex: 1; border: 1px solid #ececec; border-radius: 12px; padding: 12px 0; text-align: center; font-size: 13px; color: #666; } .w-hours b { display: block; font: 600 20px Inter, "Segoe UI", sans-serif; color: #111; margin-top: 6px; }
+  .w-row { display: grid; grid-template-columns: 1fr 300px; gap: 30px; margin: 18px 44px; }
+  .ad-side { height: 160px; border-radius: 10px; background: #f3f0ff; padding: 18px; } .ad-side strong { display: block; font: 800 22px/1.1 Inter, "Segoe UI", sans-serif; color: #5f3dc4; margin-top: 10px; }
 </style>
 </head>
 <body>
 <div class="note">
-  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Four real sites sit in tabs. Each one opens full of ads, then Moat sweeps down the page and the clean version is left, with a small count of what went. The tabs play one after another; click one to watch it again. Kai stands where it does now and says one line. The page is true size (1280×800).
+  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Four made-up sites sit in tabs: news, a recipe, a video and the weather. Each one opens with its ads, then a blue line sweeps down and each ad folds away as the line passes it, so the same page closes up clean. A small count shows how many went. The tabs play one after another; click one to watch it again. Kai stands where it does now and says one line. The page is true size (1280×800).
 </div>
 <div class="page">
   <div class="brand"><img src="img/icon48.png" alt="">Moat</div>
@@ -61,7 +124,7 @@
   <section class="copy">
     <div class="progress"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="off"></i></div>
     <h1>See the difference</h1>
-    <p class="lead">Real sites, before and after me.</p>
+    <p class="lead">Same page, before and after me.</p>
     <div class="actions"><button class="next" id="next">Next</button><button class="back" id="back">Back</button></div>
   </section>
 
@@ -69,7 +132,7 @@
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="url"><span id="addr"></span><img src="img/icon48.png" alt=""></div>
     <div class="view" id="view">
-      <img class="shot before" id="before" alt=""><img class="shot after" id="after" alt=""><div class="scan"></div>
+      <div class="site" id="site"></div><div class="scan"></div>
       <div class="badge"><img src="img/icon48.png" alt=""><span id="count"></span></div>
     </div>
   </div>
@@ -79,23 +142,56 @@
 </div>
 <script>
 // Allrecipes 32 is from Moat's popup on that page; the other three counts are placeholders until measured.
+
+const L = (w) => `<div class="line" style="width:${w}%"></div>`;
+const SITE_HTML = {
+  news: `<div class="nav"><b>The Lantern</b><span>World</span><span>Science</span><span>Culture</span><span>Opinion</span></div>
+    <div class="ad ad-lb"><span class="adl">Ad</span><strong>Mattress sale ends tonight</strong><span style="color:#7a2410">Up to 60% off</span><span class="cta">Shop now</span></div>
+    <div class="n-lead"><div><div class="n-kick">SPACE</div><div class="n-h">The photo that showed us home, fifty years on</div><div class="n-by">By Ada Brooks · 6 min read</div><div class="n-photo"></div>${L(96)}${L(90)}${L(93)}${L(88)}${L(95)}${L(91)}${L(86)}${L(94)}${L(62)}</div>
+      <div class="n-side"><h5>Most read</h5><p>Why the night sky is getting brighter</p><p>A quiet town keeps the old trains running</p><p>What whales sing about in winter</p><p>The bakery that never closes</p><div class="ad ad-box"><span class="adl" style="color:rgba(255,255,255,.6)">Sponsored</span><strong>Loans approved in 60 seconds</strong><span class="cta">Check your rate</span></div></div></div>
+    <div class="ad ad-sticky over"><span class="adl" style="color:rgba(255,255,255,.5)">Ad</span>Play the game everyone is talking about<span class="cta">Play free</span><span class="x">×</span></div>`,
+  recipe: `<div class="nav"><b>Slow Kitchen</b><span>Recipes</span><span>Baking</span><span>Weeknight</span><span>Search</span></div>
+    <div class="r-wrap"><div><div class="r-h">Brown butter chocolate chip cookies</div><div class="r-meta"><i>★★★★★</i> 2,413 ratings · 35 min</div>
+      <div class="r-steps"><p><b>1</b>Melt the butter until it smells nutty and turns golden. Let it cool for ten minutes.</p>
+      <div class="ad ad-strip"><span class="adl">Ad</span><strong>The blender chefs swear by</strong><span class="cta">See deal</span></div>
+      <p><b>2</b>Whisk in both sugars, then the egg and vanilla, until glossy.</p><p><b>3</b>Fold in the flour and chocolate. Chill the dough for an hour.</p><p><b>4</b>Scoop onto a lined tray, leaving room to spread. Bake at 350°F for 11 minutes.</p><p><b>5</b>Let them rest on the tray for five minutes, then sprinkle with flaky salt.</p></div></div>
+      <div class="r-card"><h5>Ingredients</h5><ul><li>1 cup butter</li><li>1 cup brown sugar</li><li>2 eggs</li><li>2¼ cups flour</li><li>2 cups chocolate chips</li></ul></div></div>
+    <div class="ad ad-vid over"><div class="pic">BLENDR</div><div class="bar2"><span>Ad · 0:24</span><span>Mute</span></div></div>
+    <div class="ad ad-modal over"><div class="card"><span class="adl">Sponsored</span><strong>Wait! Get 50% off your first box</strong><p>Fresh ingredients delivered to your door</p><div class="cta">Claim my discount</div></div></div>`,
+  video: `<div class="nav"><b style="font-family:Inter,'Segoe UI',sans-serif;font-weight:800">Watchroom</b><span style="flex:0 0 340px;height:36px;border:1px solid #ddd;border-radius:999px"></span></div>
+    <div class="v-wrap"><div><div class="v-player"><div class="ad ad-pre over"><strong>Run lighter.</strong><em>The new Nova Air, out now</em><span class="tag">Ad · 0:15</span><span class="skip">Skip in 5</span></div></div>
+      <div class="v-t">Launch day: the rocket clears the tower</div><div class="v-ch"><i></i>Space Archive · 1.2M views</div><div style="margin-top:16px;background:#f4f4f5;border-radius:10px;padding:14px">${L(94)}${L(88)}${L(60)}</div></div>
+      <div><div class="ad ad-spon"><div class="v-up" style="padding:0"><i style="background:linear-gradient(135deg,#ffd43b,#fd7e14)"></i><p>Earn cash back on every coffee<small>Sponsored · CoinCup</small></p></div></div>
+        <div class="v-up"><i style="background:#cfe0f5"></i><p>How rockets come back to land<small>Space Archive</small></p></div><div class="v-up"><i style="background:#d8ead3"></i><p>A year on the space station<small>Orbit Notes</small></p></div><div class="v-up"><i style="background:#f1dfd0"></i><p>The quietest place on Earth<small>Field Sound</small></p></div><div class="v-up"><i style="background:#e5dbf3"></i><p>Building a telescope at home<small>Night Bench</small></p></div><div class="v-up"><i style="background:#d3ecec"></i><p>Inside mission control<small>Space Archive</small></p></div></div></div>`,
+  weather: `<div class="nav"><b style="font-family:Inter,'Segoe UI',sans-serif;font-weight:700">Skyline</b><span>Today</span><span>Hourly</span><span>10 day</span><span>Radar</span></div>
+    <div class="w-hero"><div class="temp">47°</div><div><h3>New York</h3><p>Sunny, light wind from the west</p></div></div>
+    <div class="ad ad-strip" style="margin:18px 44px 0"><span class="adl">Ad</span><strong>Cheap flights to somewhere warm</strong><span class="cta">Find flights</span></div>
+    <div class="w-hours"><div>Now<b>47°</b></div><div>1 PM<b>49°</b></div><div>2 PM<b>50°</b></div><div>3 PM<b>50°</b></div><div>4 PM<b>48°</b></div><div>5 PM<b>45°</b></div></div>
+    <div class="w-row"><div><div style="font:700 17px Inter, sans-serif;margin-bottom:12px">This week</div>${L(92)}${L(84)}${L(88)}${L(90)}${L(80)}${L(60)}</div><div class="ad ad-side"><span class="adl">Sponsored</span><strong>Stay warm for less this winter</strong></div></div>
+    <div class="ad ad-modal over"><div class="card"><span class="adl">Ad</span><strong>Get Skyline on your phone</strong><p>Rain alerts before you step outside</p><div class="cta">Download the app</div></div></div>`,
+};
 const SITES = [
-  { k: "recipe", name: "Allrecipes", host: "allrecipes.com", url: "allrecipes.com/recipe/10813/best-chocolate-chip-cookies", n: 32 },
-  { k: "weather", name: "AccuWeather", host: "accuweather.com", url: "accuweather.com/en/us/new-york/10021/weather-forecast", n: 41 },
-  { k: "youtube", name: "YouTube", host: "youtube.com", url: "youtube.com/watch?v=dQw4w9WgXcQ", n: 9 },
-  { k: "wikihow", name: "wikiHow", host: "wikihow.com", url: "wikihow.com/Bake-Cookies", n: 27 },
+  { k: "news", name: "The Lantern", url: "thelantern.example/space/home-photo", ico: "#c2410c" },
+  { k: "recipe", name: "Slow Kitchen", url: "slowkitchen.example/brown-butter-cookies", ico: "#e8a400" },
+  { k: "video", name: "Watchroom", url: "watchroom.example/launch-day", ico: "#e03131" },
+  { k: "weather", name: "Skyline", url: "skyline.example/new-york", ico: "#1c7ed6" },
 ];
 const $ = (id) => document.getElementById(id);
-$("tabs").innerHTML = SITES.map((s, i) => `<button class="tab" role="tab" data-i="${i}"><img src="https://www.google.com/s2/favicons?domain=${s.host}&sz=32" alt="">${s.name}</button>`).join("");
+$("tabs").innerHTML = SITES.map((s, i) => `<button class="tab" role="tab" data-i="${i}"><i style="width:16px;height:16px;border-radius:4px;background:${s.ico};flex:0 0 16px"></i>${s.name}</button>`).join("");
 let cur = 0, timers = [];
 function play(i) {
   timers.forEach(clearTimeout); timers = []; cur = i; const s = SITES[i], v = $("view");
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.i == i));
-  $("addr").textContent = s.url; $("before").src = `img/${s.k}-none.png`; $("after").src = `img/${s.k}-moat.png`; $("count").textContent = `${s.n} blocked`;
+  $("addr").textContent = s.url; $("site").innerHTML = SITE_HTML[s.k];
+  const ads = [...$("site").querySelectorAll(".ad")]; $("count").textContent = `${ads.length} blocked`;
   v.classList.remove("clear", "done"); void v.offsetWidth; mood(false);
-  timers.push(setTimeout(() => v.classList.add("clear"), 1500));
-  timers.push(setTimeout(() => { v.classList.add("done"); mood(true); }, 2700));
-  timers.push(setTimeout(() => play((i + 1) % SITES.length), 5600));
+  timers.push(setTimeout(() => {
+    v.classList.add("clear");
+    // each ad goes as the line passes it (the line takes 1.2 s top to bottom)
+    for (const ad of ads) { const y = (ad.getBoundingClientRect().top - v.getBoundingClientRect().top) / v.clientHeight; timers.push(setTimeout(() => ad.classList.add("gone"), Math.max(0, Math.min(1, y)) * 1100)); }
+  }, 1600));
+  timers.push(setTimeout(() => { v.classList.add("done"); mood(true); }, 3200));
+  timers.push(setTimeout(() => play((i + 1) % SITES.length), 6400));
 }
 function mood(happy) { $("kai-a").style.opacity = happy ? 0 : 1; $("kai-b").style.opacity = happy ? 1 : 0; $("say").textContent = happy ? "All gone! Try another tab" : "Pick a site and watch the ads go"; }
 $("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) play(+t.dataset.i); });
