@@ -38,6 +38,7 @@
   .cap { position: absolute; font: 700 16px Inter; letter-spacing: .01em; }
   .tag { position: absolute; background: var(--red); color: #fff; font: 800 12px/1 Inter; padding: 5px 7px; border-radius: 5px; letter-spacing: .06em; box-shadow: 0 0 0 2px #fff; }
   .box { position: absolute; border: 3px solid var(--red); border-radius: 6px; }
+  .blur { position: absolute; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(120,120,120,.18); border-radius: 4px; }
   .chip { position: absolute; display: flex; align-items: center; gap: 8px; background: #fff; color: #0b0c0e; font: 700 17px Inter; padding: 10px 16px 10px 12px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
   .chip img { width: 22px; height: 22px; }
   .kai { position: absolute; width: 104px; }
@@ -51,24 +52,25 @@
 <body>
 <div class="page">
   <div class="note">
-    <h1>Store images: 2 sample frames, black and grey</h1>
-    The plan's frames 1 and 2, each on both backdrops, at the real store size (1280 by 800). The pictures are real captures from today: the same pages without Moat and with it. Red boxes mark the ads Moat removed. Pick a backdrop (or mix them, like Privacy Badger), and tell me anything to change. Then I'll do frames 3 to 5 the same way. The store description draft is at the bottom.
+    <h1>Store images: 2 sample frames, black and grey, v2</h1>
+    New headings, Kai awake, and safer pictures: the YouTube frame now plays a NASA video (public domain), and other people\'s thumbnails and the ads\' artwork are blurred so no other brand or face is shown. Red boxes still mark the ads. Pick a backdrop and tell me what to change. The rewritten store description is at the bottom.
   </div>
 
   <!-- ===================== Frame 1, black ===================== -->
   <div class="label">1 · Before and after · black</div>
   <div class="frame dark" id="f1-dark">
     <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
-    <h2>Ads gone <em>before</em> the page loads</h2>
+    <h2>Every ad <em>gone</em></h2>
+    <div class="sub">Removed before the page even shows</div>
     <div class="cap" style="left:64px;top:262px;opacity:.6">Without Moat</div>
     <div class="cap" style="left:656px;top:262px">With Moat</div>
     <div class="win" style="left:64px;top:292px;width:560px">
       <div class="bar"><i></i><i></i><i></i><span>speedtest.net</span></div>
       <div class="shot"><img src="img/speedtest-none.png" alt="">
-        <div class="box" style="left:3px;top:21px;width:75px;height:279px"></div><div class="tag" style="left:9px;top:27px">AD</div>
-        <div class="box" style="left:88px;top:35px;width:136px;height:28px"></div><div class="tag" style="left:230px;top:41px">AD</div>
-        <div class="box" style="left:421px;top:32px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:38px">AD</div>
-        <div class="box" style="left:421px;top:163px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:169px">AD</div>
+        <div class="blur" style="left:3px;top:21px;width:75px;height:279px"></div><div class="box" style="left:3px;top:21px;width:75px;height:279px"></div><div class="tag" style="left:9px;top:27px">AD</div>
+        <div class="blur" style="left:88px;top:35px;width:136px;height:28px"></div><div class="box" style="left:88px;top:35px;width:136px;height:28px"></div><div class="tag" style="left:230px;top:41px">AD</div>
+        <div class="blur" style="left:421px;top:32px;width:71px;height:61px"></div><div class="box" style="left:421px;top:32px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:38px">AD</div>
+        <div class="blur" style="left:421px;top:163px;width:71px;height:61px"></div><div class="box" style="left:421px;top:163px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:169px">AD</div>
       </div>
     </div>
     <div class="win" style="left:656px;top:292px;width:560px">
@@ -76,23 +78,24 @@
       <div class="shot"><img src="img/speedtest-moat.png" alt=""></div>
     </div>
     <div class="chip" style="left:960px;top:640px"><img src="img/logo.svg" alt="">Ads blocked</div>
-    <img class="kai" src="img/kai.png" alt="" style="left:1150px;top:620px">
+    <img class="kai" src="img/kai-happy.png" alt="" style="left:1150px;top:620px">
   </div>
 
   <!-- ===================== Frame 1, grey ===================== -->
   <div class="label">1 · Before and after · grey</div>
   <div class="frame light" id="f1-light">
     <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
-    <h2>Ads gone <em>before</em> the page loads</h2>
+    <h2>Every ad <em>gone</em></h2>
+    <div class="sub">Removed before the page even shows</div>
     <div class="cap" style="left:64px;top:262px;opacity:.55">Without Moat</div>
     <div class="cap" style="left:656px;top:262px">With Moat</div>
     <div class="win" style="left:64px;top:292px;width:560px">
       <div class="bar"><i></i><i></i><i></i><span>speedtest.net</span></div>
       <div class="shot"><img src="img/speedtest-none.png" alt="">
-        <div class="box" style="left:3px;top:21px;width:75px;height:279px"></div><div class="tag" style="left:9px;top:27px">AD</div>
-        <div class="box" style="left:88px;top:35px;width:136px;height:28px"></div><div class="tag" style="left:230px;top:41px">AD</div>
-        <div class="box" style="left:421px;top:32px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:38px">AD</div>
-        <div class="box" style="left:421px;top:163px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:169px">AD</div>
+        <div class="blur" style="left:3px;top:21px;width:75px;height:279px"></div><div class="box" style="left:3px;top:21px;width:75px;height:279px"></div><div class="tag" style="left:9px;top:27px">AD</div>
+        <div class="blur" style="left:88px;top:35px;width:136px;height:28px"></div><div class="box" style="left:88px;top:35px;width:136px;height:28px"></div><div class="tag" style="left:230px;top:41px">AD</div>
+        <div class="blur" style="left:421px;top:32px;width:71px;height:61px"></div><div class="box" style="left:421px;top:32px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:38px">AD</div>
+        <div class="blur" style="left:421px;top:163px;width:71px;height:61px"></div><div class="box" style="left:421px;top:163px;width:71px;height:61px"></div><div class="tag" style="left:385px;top:169px">AD</div>
       </div>
     </div>
     <div class="win" style="left:656px;top:292px;width:560px">
@@ -100,25 +103,25 @@
       <div class="shot"><img src="img/speedtest-moat.png" alt=""></div>
     </div>
     <div class="chip" style="left:960px;top:640px"><img src="img/logo.svg" alt="">Ads blocked</div>
-    <img class="kai" src="img/kai.png" alt="" style="left:1150px;top:620px">
+    <img class="kai" src="img/kai-happy.png" alt="" style="left:1150px;top:620px">
   </div>
 
   <!-- ===================== Frame 2, black ===================== -->
   <div class="label">2 · YouTube · black</div>
   <div class="frame dark" id="f2-dark">
     <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
-    <h2>YouTube, <em>no ads</em></h2>
-    <div class="sub">The video starts straight away</div>
+    <h2>Videos start <em>right away</em></h2>
+    <div class="sub">No ads before, during or after</div>
     <div class="win" style="left:496px;top:262px;width:720px">
       <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
-      <div class="shot"><img src="img/youtube-moat.png" alt=""></div>
+      <div class="shot"><img src="img/youtube-moat.png" alt=""><div class="blur" style="left:480px;top:30px;width:204px;height:420px"></div></div>
     </div>
     <div class="chip" style="left:524px;top:350px"><img src="img/logo.svg" alt="">No ads</div>
     <div class="cap" style="left:64px;top:392px;opacity:.6">Without Moat</div>
     <div class="win" style="left:64px;top:422px;width:400px">
       <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
       <div class="shot"><img src="img/youtube-none.png" alt="">
-        <div class="box" style="left:5px;top:20px;width:272px;height:155px"></div><div class="tag" style="left:12px;top:27px">AD</div>
+        <div class="blur" style="left:5px;top:20px;width:272px;height:140px"></div><div class="blur" style="left:282px;top:14px;width:114px;height:236px"></div><div class="box" style="left:5px;top:20px;width:272px;height:155px"></div><div class="tag" style="left:12px;top:27px">AD</div>
       </div>
     </div>
   </div>
@@ -127,30 +130,34 @@
   <div class="label">2 · YouTube · grey</div>
   <div class="frame light" id="f2-light">
     <div class="brand"><img src="img/logo.svg" alt="">Moat</div>
-    <h2>YouTube, <em>no ads</em></h2>
-    <div class="sub">The video starts straight away</div>
+    <h2>Videos start <em>right away</em></h2>
+    <div class="sub">No ads before, during or after</div>
     <div class="win" style="left:496px;top:262px;width:720px">
       <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
-      <div class="shot"><img src="img/youtube-moat.png" alt=""></div>
+      <div class="shot"><img src="img/youtube-moat.png" alt=""><div class="blur" style="left:480px;top:30px;width:204px;height:420px"></div></div>
     </div>
     <div class="chip" style="left:524px;top:350px"><img src="img/logo.svg" alt="">No ads</div>
     <div class="cap" style="left:64px;top:392px;opacity:.55">Without Moat</div>
     <div class="win" style="left:64px;top:422px;width:400px">
       <div class="bar"><i></i><i></i><i></i><span>youtube.com</span></div>
       <div class="shot"><img src="img/youtube-none.png" alt="">
-        <div class="box" style="left:5px;top:20px;width:272px;height:155px"></div><div class="tag" style="left:12px;top:27px">AD</div>
+        <div class="blur" style="left:5px;top:20px;width:272px;height:140px"></div><div class="blur" style="left:282px;top:14px;width:114px;height:236px"></div><div class="box" style="left:5px;top:20px;width:272px;height:155px"></div><div class="tag" style="left:12px;top:27px">AD</div>
       </div>
     </div>
   </div>
 
   <div class="desc">
-    <h1 style="font-size:22px;margin-bottom:16px">Store description draft</h1>
-    <p class="first">Blocks ads, trackers and pop-ups. No account, and nothing you do online leaves your browser.</p>
-    <p>Moat removes ads before a page loads, including YouTube and Twitch ads and sponsored posts. It stops companies following you from site to site, closes pop-up tabs you didn't ask for, and answers cookie banners for you.</p>
-    <p>If you're about to open a scam or dangerous site, Moat warns you first.</p>
-    <p>If a site looks broken, open Moat and press Turn off. Every other site stays protected.</p>
-    <p>Moat is free and open source: https://github.com/Samuelabhinav37/moat<br>Help and bug reports: https://samuelabhinav.com/moat/support/</p>
-  </div>
+    <h1 style="font-size:22px;margin-bottom:6px">Store description draft</h1>
+    <p style="opacity:.6;margin-bottom:18px">Short description (store limit 132 characters)</p>
+    <p class="first">Blocks ads, trackers and pop-ups on every site. No account, and nothing you do leaves your browser</p>
+    <p style="opacity:.6;margin:28px 0 18px">Full description</p>
+    <p><b>Every ad, gone</b><br>Moat removes ads before a page shows, on YouTube and Twitch too. Sponsored posts disappear from your feeds.</p>
+    <p><b>Nobody follows you</b><br>Trackers that watch you from site to site are blocked, and cookie banners are answered for you.</p>
+    <p><b>No surprise tabs</b><br>Pop-up tabs and redirects you didn't ask for stay shut.</p>
+    <p><b>A warning before scams</b><br>If a site is a known scam or dangerous, Moat stops you first.</p>
+    <p><b>One switch if a site breaks</b><br>Open Moat and press Turn off. Every other site stays protected.</p>
+    <p><b>Private by design</b><br>No account and no tracking of you. Moat is free and open source.<br>Source: https://github.com/Samuelabhinav37/moat<br>Help: https://samuelabhinav.com/moat/support/</p>
+</div>
 </div>
 </body>
 </html>
