@@ -1357,6 +1357,10 @@
     "message": "Hide this?",
     "description": "Heading of the card shown after clicking an element to hide."
   },
+  "pickerHide": {
+    "message": "Hide",
+    "description": "Picker toolbar button: hide the picked thing on this site (Undo follows)."
+  },
   "pickerBigger": {
     "message": "Bigger",
     "description": "Button that widens the picked area to the element around it."
@@ -1364,19 +1368,6 @@
   "pickerSmaller": {
     "message": "Smaller",
     "description": "Button that narrows the picked area back to the element inside."
-  },
-  "pickerHideOnSite": {
-    "message": "Hide on $HOST$",
-    "description": "Primary button: hides the picked element on this site every visit. $HOST$ is the site name.",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "pickerJustOnce": {
-    "message": "Just this time",
-    "description": "Button: hides the picked element until the page reloads, without saving."
   },
   "pickerHidden": {
     "message": "Hidden on $HOST$",
@@ -1386,10 +1377,6 @@
       }
     },
     "description": "Pill after hiding something for good on this site, next to Undo."
-  },
-  "pickerHiddenOnce": {
-    "message": "Hidden until you reload",
-    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Image",

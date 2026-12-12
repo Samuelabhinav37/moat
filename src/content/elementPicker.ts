@@ -128,26 +128,23 @@ button:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 2px; }
 .quiet { height: 24px; padding: 0 10px; color: #5f6368; }
 .quiet:hover { color: #1f1f1f; }
 .quiet:disabled { opacity: .35; cursor: default; }
-.card { position: fixed; z-index: 2; width: 264px; padding: 18px 16px 16px; border-radius: 18px; pointer-events: auto; text-align: center; }
-.title { display: block; font-weight: 500; font-size: 15px; letter-spacing: -.01em; }
-.close { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; display: grid; place-items: center; color: #5f6368; }
-.close:hover { color: #1f1f1f; }
-.close svg { width: 12px; height: 12px; }
-/* Smaller | Bigger as one quiet segmented control. */
-.size { display: inline-flex; margin-top: 12px; padding: 2px; border-radius: 999px; background: rgba(0,0,0,.05); }
-.size .quiet { height: 26px; line-height: 26px; padding: 0 14px; }
-.size .quiet:not(:disabled):hover { background: rgba(255,255,255,.9); }
-.acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 14px; }
-.acts .ink { height: 34px; line-height: 34px; padding: 0 16px; font-size: 13px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acts .quiet { height: 30px; line-height: 30px; text-align: center; }
+/* The card is a small toolbar on the picked thing, like design tools' selection bars. */
+.card { position: fixed; z-index: 2; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 4px; border-radius: 999px; pointer-events: auto; }
+.icon { width: 32px; height: 32px; display: grid; place-items: center; color: #5f6368; }
+.icon:not(:disabled):hover { color: #1f1f1f; background: rgba(0,0,0,.06); }
+.icon:disabled { opacity: .3; cursor: default; }
+.icon svg { width: 16px; height: 16px; }
+.sep { width: 1px; height: 18px; margin: 0 4px; background: rgba(0,0,0,.12); }
+.card .ink { height: 30px; line-height: 30px; padding: 0 16px; font-size: 13px; margin: 0 2px; }
 @media (prefers-color-scheme: dark) {
   .outline { box-shadow: 0 0 0 2px rgba(236,236,238,.9), 0 0 0 100vmax rgba(0,0,0,.22); }
   .pill, .card { background: rgba(48,49,52,.96); color: #ececee; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 20px -6px rgba(0,0,0,.5); }
   .ink { background: #ececee; color: #1f1f1f; }
-  .quiet, .close { color: #a8abb0; }
-  .quiet:hover, .close:hover { color: #ececee; }
-  .size { background: rgba(255,255,255,.08); }
-  .size .quiet:not(:disabled):hover { background: rgba(255,255,255,.12); }
+  .quiet { color: #a8abb0; }
+  .quiet:hover { color: #ececee; }
+  .icon { color: #a8abb0; }
+  .icon:not(:disabled):hover { color: #ececee; background: rgba(255,255,255,.1); }
+  .sep { background: rgba(255,255,255,.16); }
   button:focus-visible { outline-color: #ececee; }
 }
 @media (prefers-reduced-motion: reduce) { .outline, .pill { transition: none; } }
@@ -156,9 +153,9 @@ button:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 2px; }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Icons built node by node: no innerHTML, which Trusted Types pages refuse. */
-function svgIcon(paths: string[], width = "1.5"): SVGSVGElement {
+function svgIcon(paths: string[], width = "1.5", viewBox = "0 0 16 16"): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
-  const attrs: Record<string, string> = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
+  const attrs: Record<string, string> = { viewBox, fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
   for (const [name, value] of Object.entries(attrs)) svg.setAttribute(name, value);
   for (const d of paths) {
     const path = document.createElementNS(SVG_NS, "path");
@@ -169,7 +166,10 @@ function svgIcon(paths: string[], width = "1.5"): SVGSVGElement {
 }
 // An eye with a line through it.
 const hideIcon = (): SVGSVGElement => svgIcon(["M2 2l12 12", "M6.6 6.6a2 2 0 0 0 2.8 2.8", "M4.3 4.4C3 5.2 2 6.5 1.5 8c1 2.5 3.6 4.5 6.5 4.5 1.2 0 2.3-.3 3.3-.9", "M7 3.6c.3 0 .7-.1 1-.1 2.9 0 5.5 2 6.5 4.5-.3.8-.8 1.6-1.4 2.3"]);
-const closeIcon = (): SVGSVGElement => svgIcon(["M3.5 3.5l9 9m0-9l-9 9"], "1.8");
+const closeIcon = (): SVGSVGElement => svgIcon(["M3.5 3.5l9 9m0-9l-9 9"], "1.6");
+// Arrows in (smaller) and out (bigger).
+const smallerIcon = (): SVGSVGElement => svgIcon(["M4 14h6v6", "M20 10h-6V4", "M14 10l7-7", "M3 21l7-7"], "2", "0 0 24 24");
+const biggerIcon = (): SVGSVGElement => svgIcon(["M15 3h6v6", "M9 21H3v-6", "M21 3l-7 7", "M3 21l7-7"], "2", "0 0 24 24");
 
 const SHOW_DONE_MS = 6000;
 
@@ -285,15 +285,14 @@ function onKeyDown(event: KeyboardEvent): void {
     resize(-1);
   } else if (event.key === "Enter" && !(root?.activeElement instanceof HTMLButtonElement && !root.activeElement.classList.contains("ink"))) {
     event.preventDefault();
-    finish("save");
+    finish();
   }
 }
 
-type PickMode = "save" | "temporary";
 
 const siteName = (): string => location.hostname.replace(/^www\./, "") || location.host;
 
-function finish(mode: PickMode): void {
+function finish(): void {
   const element = path[step];
   if (!element || !root) return teardown();
   const selector = generateSelector(element);
@@ -301,11 +300,9 @@ function finish(mode: PickMode): void {
   const sheet = ensureStyleElement();
   const added = document.createTextNode(rule);
   sheet.append(added);
-  if (mode === "save") {
-    const message: SaveCosmeticRuleMessage = { type: "save-cosmetic-rule", hostname: location.hostname, selector };
-    // Hidden here either way; a missed save just means it isn't remembered next visit.
-    browser.runtime.sendMessage(message).catch(() => {});
-  }
+  const save: SaveCosmeticRuleMessage = { type: "save-cosmetic-rule", hostname: location.hostname, selector };
+  // Hidden here either way; a missed save just means it isn't remembered next visit.
+  browser.runtime.sendMessage(save).catch(() => {});
   // The card goes; a pill says it's hidden, with one Undo.
   stopListening();
   setPreview(null);
@@ -313,13 +310,11 @@ function finish(mode: PickMode): void {
   card = null;
   outline?.remove();
   outline = null;
-  const label = mode === "save" ? t("pickerHidden", `Hidden on ${siteName()}`, siteName()) : t("pickerHiddenOnce", "Hidden until you reload");
+  const label = t("pickerHidden", `Hidden on ${siteName()}`, siteName());
   const undo = button("ink", t("toastUndo", "Undo"), () => {
     added.remove();
-    if (mode === "save") {
-      const message: RemoveCosmeticRuleMessage = { type: "remove-cosmetic-rule", hostname: location.hostname, selector };
-      browser.runtime.sendMessage(message).catch(() => {});
-    }
+    const message: RemoveCosmeticRuleMessage = { type: "remove-cosmetic-rule", hostname: location.hostname, selector };
+    browser.runtime.sendMessage(message).catch(() => {});
     teardown();
   });
   showPill([hideIcon(), el("span", undefined, label), undo], "status");
@@ -353,29 +348,21 @@ function renderCard(): void {
   setPreview(element);
   placeOutline(element);
 
-  const close = button("close", "", teardown);
-  close.setAttribute("aria-label", t("commonCancel", "Cancel"));
-  close.title = t("commonCancel", "Cancel");
-  close.append(closeIcon());
-  const title = el("span", "title", t("pickerTitle", "Hide this?"));
-
-  const smaller = button("quiet", t("pickerSmaller", "Smaller"), () => resize(-1));
+  const iconButton = (label: string, icon: SVGSVGElement, onClick: () => void, key?: string): HTMLButtonElement => {
+    const b = button("icon", "", onClick);
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    if (key) b.setAttribute("aria-keyshortcuts", key);
+    b.append(icon);
+    return b;
+  };
+  const smaller = iconButton(t("pickerSmaller", "Smaller"), smallerIcon(), () => resize(-1), "ArrowDown");
   smaller.disabled = step === 0;
-  smaller.setAttribute("aria-keyshortcuts", "ArrowDown");
-  const bigger = button("quiet", t("pickerBigger", "Bigger"), () => resize(1));
+  const bigger = iconButton(t("pickerBigger", "Bigger"), biggerIcon(), () => resize(1), "ArrowUp");
   bigger.disabled = step >= path.length - 1;
-  bigger.setAttribute("aria-keyshortcuts", "ArrowUp");
-  const size = el("div", "size");
-  size.append(smaller, bigger);
-
-  const site = siteName();
-  const hide = button("ink", t("pickerHideOnSite", `Hide on ${site}`, site), () => finish("save"));
-  hide.title = hide.textContent ?? "";
-  const once = button("quiet", t("pickerJustOnce", "Just this time"), () => finish("temporary"));
-  const acts = el("div", "acts");
-  acts.append(hide, once);
-
-  card.replaceChildren(close, title, size, acts);
+  const hide = button("ink", t("pickerHide", "Hide"), () => finish());
+  const close = iconButton(t("commonCancel", "Cancel"), closeIcon(), teardown);
+  card.replaceChildren(smaller, bigger, el("span", "sep"), hide, close);
   card.setAttribute("aria-description", describeElement(element));
   reposition();
   // Enter still hides (onKeyDown); no focus ring on a button nobody tabbed to.
@@ -390,7 +377,7 @@ function reposition(): void {
   const rect = element.getBoundingClientRect();
   // clientWidth/clientHeight, not innerWidth/innerHeight: those include the scrollbar.
   const viewport = { width: document.documentElement.clientWidth || innerWidth, height: document.documentElement.clientHeight || innerHeight };
-  const { top, left } = cardPosition(rect, { width: card.offsetWidth || 264, height: card.offsetHeight || 170 }, viewport);
+  const { top, left } = cardPosition(rect, { width: card.offsetWidth || 200, height: card.offsetHeight || 40 }, viewport);
   Object.assign(card.style, { top: `${top}px`, left: `${left}px` });
 }
 

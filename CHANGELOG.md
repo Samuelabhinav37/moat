@@ -6,7 +6,7 @@ All notable changes to this project are documented here. Format loosely follows
 ## 0.11.381
 
 ### Changed
-- **Hide something, redesigned.** It looks like the pop-up notice now: a small pill at the top says "Click what you want gone", a small card next to what you picked asks "Hide this?" with Smaller, Bigger, "Hide on site" and "Just this time", then a pill says it's hidden with one Undo. The box size, the code and Gray out are gone from the card.
+- **Hide something, redesigned.** It looks like the pop-up notice now: a small pill at the top says "Click what you want gone", a small toolbar on what you picked has shrink and grow icons and one Hide button, then a pill says "Hidden on site" with one Undo. The box size, the code, Gray out and "Just this time" are gone.
 - **Hide something moved up in the popup**, as a quiet link under Turn off.
 
 ### Fixed

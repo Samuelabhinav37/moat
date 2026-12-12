@@ -24,7 +24,7 @@ function page(): { ad: HTMLElement; slot: HTMLElement } {
 
 function buttons(root: ShadowRoot): Record<string, HTMLButtonElement> {
   const byText: Record<string, HTMLButtonElement> = {};
-  for (const b of root.querySelectorAll("button")) byText[b.textContent!] = b;
+  for (const b of root.querySelectorAll("button")) byText[b.getAttribute("aria-label") || b.textContent!] = b;
   return byText;
 }
 
@@ -90,14 +90,12 @@ describe("starting one level up", () => {
     expect(picker.startingStep(picker.selectionPath(ad2))).toBe(0);
   });
 
-  it("keeps the card to one question: no sizes, no code, no gray out", () => {
+  it("is one small toolbar: Smaller, Bigger, Hide, Cancel, and nothing technical", () => {
     const { ad } = page();
     picker.startPicking();
     const root = picker.pickForTest(ad)!;
-    expect(root.querySelector("details")).toBeNull();
-    expect(root.querySelector("code")).toBeNull();
-    expect(root.querySelector(".card")!.textContent).not.toMatch(/Gray out|×\s*\d/);
-    expect(Object.keys(buttons(root))).toEqual(expect.arrayContaining(["Smaller", "Bigger", `Hide on ${location.hostname}`, "Just this time"]));
+    expect(Object.keys(buttons(root))).toEqual(["Smaller", "Bigger", "Hide", "Cancel"]);
+    expect(root.querySelector(".card")!.textContent).toBe("Hide");
   });
 });
 
@@ -129,13 +127,11 @@ describe("picking", () => {
     picker.startPicking();
     const root = picker.pickForTest(ad)!;
     expect(ad.style.getPropertyValue("opacity")).toBe("0.2");
-    expect(root.textContent).toContain("Hide this?");
+    expect(root.querySelector(".card")!.getAttribute("aria-label")).toBe("Hide this?");
     // What it is, in words, for screen readers; nothing technical on screen.
     expect(root.querySelector(".card")!.getAttribute("aria-description")).toMatch(/^Image/);
 
-    const close = root.querySelector<HTMLButtonElement>(".close")!;
-    expect(close.getAttribute("aria-label")).toBe("Cancel");
-    close.click();
+    buttons(root)["Cancel"]!.click();
     expect(ad.style.getPropertyValue("opacity")).toBe("");
     expect(document.querySelector("[data-moat-picker]")).toBeNull();
     expect(sendMessage).not.toHaveBeenCalled();
@@ -158,18 +154,9 @@ describe("picking", () => {
     picker.startPicking();
     const root = picker.pickForTest(ad)!;
     const selector = generateSelector(ad);
-    buttons(root)[`Hide on ${location.hostname}`]!.click();
+    buttons(root)["Hide"]!.click();
     expect(sendMessage).toHaveBeenCalledWith({ type: "save-cosmetic-rule", hostname: location.hostname, selector });
     expect(document.getElementById("moat-picker-style")!.textContent).toContain(`${selector}{display:none!important}`);
-  });
-
-  it("hides just this time without saving", () => {
-    const { ad } = page();
-    picker.startPicking();
-    const root = picker.pickForTest(ad)!;
-    buttons(root)["Just this time"]!.click();
-    expect(sendMessage).not.toHaveBeenCalled();
-    expect(root.querySelector(".pill")!.textContent).toContain("Hidden until you reload");
   });
 
   it("says it's hidden with one Undo, which puts it back and forgets it", () => {
@@ -177,7 +164,7 @@ describe("picking", () => {
     picker.startPicking();
     const root = picker.pickForTest(ad)!;
     const selector = generateSelector(ad);
-    buttons(root)[`Hide on ${location.hostname}`]!.click();
+    buttons(root)["Hide"]!.click();
     expect(root.querySelector(".card")).toBeNull();
     expect(root.querySelector(".pill")!.textContent).toContain(`Hidden on ${location.hostname}`);
     buttons(root)["Undo"]!.click();

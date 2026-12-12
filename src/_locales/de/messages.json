@@ -1333,22 +1333,15 @@
   "pickerTitle": {
     "message": "Das ausblenden?"
   },
+  "pickerHide": {
+    "message": "Ausblenden",
+    "description": "Picker toolbar button: hide the picked thing on this site (Undo follows)."
+  },
   "pickerBigger": {
     "message": "Größer"
   },
   "pickerSmaller": {
     "message": "Kleiner"
-  },
-  "pickerHideOnSite": {
-    "message": "Auf $HOST$ ausblenden",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "pickerJustOnce": {
-    "message": "Nur dieses Mal"
   },
   "pickerHidden": {
     "message": "Ausgeblendet auf $HOST$",
@@ -1358,10 +1351,6 @@
       }
     },
     "description": "Pill after hiding something for good on this site, next to Undo."
-  },
-  "pickerHiddenOnce": {
-    "message": "Ausgeblendet bis zum Neuladen",
-    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Bild"

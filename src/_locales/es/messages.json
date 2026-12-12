@@ -1333,22 +1333,15 @@
   "pickerTitle": {
     "message": "¿Ocultar esto?"
   },
+  "pickerHide": {
+    "message": "Ocultar",
+    "description": "Picker toolbar button: hide the picked thing on this site (Undo follows)."
+  },
   "pickerBigger": {
     "message": "Más grande"
   },
   "pickerSmaller": {
     "message": "Más pequeño"
-  },
-  "pickerHideOnSite": {
-    "message": "Ocultar en $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "pickerJustOnce": {
-    "message": "Solo esta vez"
   },
   "pickerHidden": {
     "message": "Oculto en $HOST$",
@@ -1358,10 +1351,6 @@
       }
     },
     "description": "Pill after hiding something for good on this site, next to Undo."
-  },
-  "pickerHiddenOnce": {
-    "message": "Oculto hasta que recargues",
-    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Imagen"
