@@ -138,8 +138,9 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "get-fingerprint-seed",
   "record-custom-rule-match",
   "record-usage-signal",
+  // The picker's Undo; scoped to the tab's own site like the save.
+  "remove-cosmetic-rule",
   "save-cosmetic-rule",
-  "save-grayscale-rule",
 ]);
 
 /** An http(s) address, resolved against base, or null: what the pop-up
@@ -339,8 +340,10 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "remove-cosmetic-rule": {
-      if (!isValidMessageString(message.hostname) || !isValidMessageString(message.selector)) return undefined;
-      return removeCustomCosmeticRule(message.hostname, message.selector).then(() => undefined);
+      // From a page (the picker's Undo): only that page's own site.
+      const hostname = fromExtensionPage ? message.hostname : hostnameOf(sender.tab?.url);
+      if (!isValidMessageString(hostname) || !isValidMessageString(message.selector)) return undefined;
+      return removeCustomCosmeticRule(hostname, message.selector).then(() => undefined);
     }
 
     case "remove-grayscale-rule": {

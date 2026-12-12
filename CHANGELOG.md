@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.381
+
+### Changed
+- **Hide something, redesigned.** It looks like the pop-up notice now: a small pill at the top says "Click what you want gone", a small card next to what you picked asks "Hide this?" with Smaller, Bigger, "Hide on site" and "Just this time", then a pill says it's hidden with one Undo. The box size, the code and Gray out are gone from the card.
+- **Hide something moved up in the popup**, as a quiet link under Turn off.
+
+### Fixed
+- **Undo really forgets.** Undo after hiding removes the saved rule too, not only the hiding on the page.
+- **The picker acts only on real clicks**, so a page can't press its buttons. A page can no longer ask Moat to gray something out.
+
 ## 0.11.380
 
 ### Fixed

@@ -1,20 +1,16 @@
 // Isolated-world content script, top frame only, inactive until it gets a
-// {type: "start-picker"} message from popup.ts. Lets you point at something
-// on the page, click it, and then hide it on this site for good (reapplied on
-// future visits, via customCosmeticRules in Settings), hide it just for this
-// page load (uBO's "Zapper" behavior, nothing saved), or gray it out
-// (filter: grayscale) for things like video-ad wrappers where hiding would
-// break the layout.
+// {type: "start-picker"} message from popup.ts. Point at something, click it,
+// and hide it on this site for good (reapplied on later visits through
+// customCosmeticRules) or just until the page reloads.
 //
-// The picker's own UI lives in a closed shadow root so the page's CSS can't
-// restyle it, uses Moat's own colours, and says what was picked in words
-// ("Image, 300 × 250") rather than as a CSS selector (still one click away
-// under Details). After a click the element is shown faded as a preview, and
-// Bigger / Smaller step out to its parent or back in before anything is
-// saved. Enter confirms, Esc cancels, the arrow keys step.
+// Same quiet look as the pop-up notice (docs/mockups/picker, 0.11.381): a
+// small pill at the top while pointing, a small card beside what was picked,
+// then "Hidden on site" with one Undo. A closed shadow root, so the page
+// can't read or restyle it, and only real (isTrusted) clicks act. Enter hides,
+// Esc cancels, the arrow keys make the selection bigger or smaller.
 import browser from "webextension-polyfill";
 import { generateSelector, isUnpickable } from "./generateSelector";
-import type { SaveCosmeticRuleMessage, SaveGrayscaleRuleMessage } from "../types";
+import type { RemoveCosmeticRuleMessage, SaveCosmeticRuleMessage } from "../types";
 
 const Z_INDEX = "2147483647";
 const STYLE_ELEMENT_ID = "moat-picker-style";
@@ -110,84 +106,66 @@ export function cardPosition(
 
 // ---------- UI ----------
 
+const FONT = `-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif`;
 const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; }
-.outline {
-  position: fixed; pointer-events: none; z-index: 1;
-  border: 2px solid #6f9be0; background: rgba(111, 155, 224, 0.15); border-radius: 4px;
-  transition: top .06s ease, left .06s ease, width .06s ease, height .06s ease;
+.outline { position: fixed; pointer-events: none; z-index: 1; border-radius: 6px;
+  box-shadow: 0 0 0 2px rgba(31,31,31,.85), 0 0 0 100vmax rgba(0,0,0,.10);
+  transition: top .08s ease, left .08s ease, width .08s ease, height .08s ease; }
+.pill, .card { font: 400 13px/1.3 ${FONT}; color: #1f1f1f; background: rgba(255,255,255,.96);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 20px -6px rgba(0,0,0,.22); backdrop-filter: blur(12px); }
+.pill { position: fixed; top: 12px; left: 50%; z-index: 3; display: flex; align-items: center; gap: 10px;
+  height: 34px; padding: 0 5px 0 12px; border-radius: 999px; white-space: nowrap; pointer-events: auto;
+  opacity: 0; transform: translate(-50%, -6px); transition: opacity .22s cubic-bezier(.66,0,.2,1), transform .22s cubic-bezier(.66,0,.2,1); }
+.pill.show { opacity: 1; transform: translate(-50%, 0); }
+.pill svg { width: 16px; height: 16px; flex: none; opacity: .7; }
+button { all: unset; cursor: pointer; font: 500 12px/24px ${FONT}; border-radius: 999px; }
+button:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 2px; }
+.ink { height: 24px; padding: 0 12px; background: #1f1f1f; color: #fff; }
+.ink:hover { opacity: .85; }
+.quiet { height: 24px; padding: 0 10px; color: #5f6368; }
+.quiet:hover { color: #1f1f1f; }
+.quiet:disabled { opacity: .35; cursor: default; }
+.card { position: fixed; z-index: 2; width: 260px; padding: 12px 12px 10px; border-radius: 16px; pointer-events: auto; }
+.top { display: flex; align-items: center; justify-content: space-between; }
+.title { font-weight: 500; font-size: 14px; }
+.close { width: 24px; height: 24px; display: grid; place-items: center; color: #5f6368; margin-right: -4px; }
+.close:hover { color: #1f1f1f; }
+.close svg { width: 12px; height: 12px; }
+.size { display: flex; gap: 2px; margin: 4px 0 0 -10px; }
+.acts { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.acts .ink { height: 30px; line-height: 30px; padding: 0 14px; font-size: 13px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  .outline { box-shadow: 0 0 0 2px rgba(236,236,238,.9), 0 0 0 100vmax rgba(0,0,0,.22); }
+  .pill, .card { background: rgba(48,49,52,.96); color: #ececee; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 20px -6px rgba(0,0,0,.5); }
+  .ink { background: #ececee; color: #1f1f1f; }
+  .quiet, .close { color: #a8abb0; }
+  .quiet:hover, .close:hover { color: #ececee; }
+  button:focus-visible { outline-color: #ececee; }
 }
-.outline.picked { border-style: dashed; background: rgba(111, 155, 224, 0.08); }
-.pill {
-  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 2;
-  pointer-events: none; padding: 9px 14px; border-radius: 999px;
-  background: #1b191d; color: #eceef0; border: 1px solid #37343b;
-  font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); white-space: nowrap;
-}
-.pill kbd { font: inherit; color: #a7a1ac; }
-.pill { display: flex; align-items: center; gap: 12px; }
-.pill-cancel { pointer-events: auto; padding: 4px 10px; font-size: 12.5px; }
-.card {
-  position: fixed; z-index: 3; width: 320px; pointer-events: auto;
-  padding: 14px; border-radius: 14px; background: #1b191d; color: #eceef0;
-  border: 1px solid #37343b; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  font: 13.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-.head { display: flex; align-items: flex-start; gap: 8px; }
-.head > div { flex: 1; min-width: 0; }
-.title { font-weight: 650; font-size: 14.5px; }
-.what { color: #a7a1ac; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.close {
-  flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -4px 0 0;
-  padding: 0; border: 0; border-radius: 8px; background: none; color: #a7a1ac;
-}
-.close:hover { background: #2b2830; color: #eceef0; }
-.close svg { width: 14px; height: 14px; }
-/* Two equal halves, like one control. */
-.size { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
-button {
-  font: inherit; font-weight: 600; cursor: pointer; border-radius: 9px;
-  padding: 8px 12px; border: 1px solid #37343b; background: #242229; color: #eceef0;
-}
-button:hover { background: #2b2830; }
-button:focus-visible { outline: 2px solid #6f9be0; outline-offset: 2px; }
-button:disabled { opacity: .45; cursor: default; }
-.size button { padding: 6px 10px; font-size: 12.5px; }
-.size button:disabled { opacity: 1; color: #6e6873; background: #1f1d22; }
-/* Full-width actions, stacked: the main one blue, the other plain. */
-.actions { display: grid; gap: 8px; margin-top: 12px; }
-.actions button { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.primary { background: #3f6fd1; border-color: #3f6fd1; color: #fff; }
-.primary:hover { background: #2f57ad; border-color: #2f57ad; }
-.link { border: 0; background: none; padding: 4px 0; color: #6f9be0; font-weight: 600; }
-.link:hover { background: none; text-decoration: underline; }
-.muted { color: #a7a1ac; }
-details { margin-top: 10px; color: #a7a1ac; font-size: 12.5px; }
-summary { cursor: pointer; }
-details .link { display: block; margin-top: 6px; }
-code {
-  display: block; margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #111015;
-  color: #eceef0; font: 12px/1.4 ui-monospace, Consolas, monospace; word-break: break-all;
-}
-@media (max-width: 360px) { .card { width: calc(100vw - 24px); } }
-@media (prefers-reduced-motion: reduce) { .outline { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .outline, .pill { transition: none; } }
+@media (max-width: 320px) { .card { width: calc(100vw - 24px); } }
 `;
 
-function closeIcon(): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", "M3.5 3.5l9 9m0-9l-9 9");
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "1.8");
-  path.setAttribute("stroke-linecap", "round");
-  svg.append(path);
+const SVG_NS = "http://www.w3.org/2000/svg";
+/** Icons built node by node: no innerHTML, which Trusted Types pages refuse. */
+function svgIcon(paths: string[], width = "1.5"): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  const attrs: Record<string, string> = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
+  for (const [name, value] of Object.entries(attrs)) svg.setAttribute(name, value);
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
   return svg;
 }
+// An eye with a line through it.
+const hideIcon = (): SVGSVGElement => svgIcon(["M2 2l12 12", "M6.6 6.6a2 2 0 0 0 2.8 2.8", "M4.3 4.4C3 5.2 2 6.5 1.5 8c1 2.5 3.6 4.5 6.5 4.5 1.2 0 2.3-.3 3.3-.9", "M7 3.6c.3 0 .7-.1 1-.1 2.9 0 5.5 2 6.5 4.5-.3.8-.8 1.6-1.4 2.3"]);
+const closeIcon = (): SVGSVGElement => svgIcon(["M3.5 3.5l9 9m0-9l-9 9"], "1.8");
+
+const SHOW_DONE_MS = 6000;
 
 let host: HTMLElement | null = null;
 let root: ShadowRoot | null = null;
@@ -215,6 +193,21 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+function button(className: string, text: string, onClick: () => void): HTMLButtonElement {
+  const b = el("button", className, text);
+  b.type = "button";
+  b.addEventListener("click", (event) => {
+    // Only a real click: the page can't press Moat's buttons.
+    if (event.isTrusted || TESTING) onClick();
+  });
+  return b;
+}
+/** Vitest's jsdom clicks aren't trusted; the test hook switches the check off. */
+let TESTING = false;
+export function allowUntrustedClicksForTest(): void {
+  TESTING = true;
+}
+
 function placeOutline(element: Element): void {
   if (!outline) return;
   const rect = element.getBoundingClientRect();
@@ -236,11 +229,15 @@ function setPreview(element: Element | null): void {
   }
 }
 
-export function teardown(): void {
+function stopListening(): void {
   document.removeEventListener("mouseover", onMouseOver, true);
   document.removeEventListener("click", onClick, true);
   document.removeEventListener("keydown", onKeyDown, true);
   window.removeEventListener("scroll", reposition, true);
+}
+
+export function teardown(): void {
+  stopListening();
   setPreview(null);
   host?.remove();
   host = root = null;
@@ -261,7 +258,7 @@ function onClick(event: MouseEvent): void {
   if (isOurs(event.target)) return;
   event.preventDefault();
   event.stopPropagation();
-  if (!hovered) return;
+  if (!hovered || !(event.isTrusted || TESTING)) return;
   document.removeEventListener("mouseover", onMouseOver, true);
   document.removeEventListener("click", onClick, true);
   pick(hovered);
@@ -280,32 +277,61 @@ function onKeyDown(event: KeyboardEvent): void {
   } else if (event.key === "ArrowDown") {
     event.preventDefault();
     resize(-1);
-  } else if (event.key === "Enter" && !(root?.activeElement instanceof HTMLButtonElement && root.activeElement !== card.querySelector(".primary"))) {
+  } else if (event.key === "Enter" && !(root?.activeElement instanceof HTMLButtonElement && !root.activeElement.classList.contains("ink"))) {
     event.preventDefault();
     finish("save");
   }
 }
 
-type PickMode = "save" | "temporary" | "gray";
+type PickMode = "save" | "temporary";
+
+const siteName = (): string => location.hostname.replace(/^www\./, "") || location.host;
 
 function finish(mode: PickMode): void {
   const element = path[step];
-  if (!element) return teardown();
+  if (!element || !root) return teardown();
   const selector = generateSelector(element);
-  if (mode === "gray") {
-    ensureStyleElement().append(`${selector}{filter:grayscale(1)!important}\n`);
-    const message: SaveGrayscaleRuleMessage = { type: "save-grayscale-rule", hostname: location.hostname, selector };
-    // Already grayed out locally either way; a missed save just means it
-    // won't be remembered next visit.
+  const rule = `${selector}{display:none!important}\n`;
+  const sheet = ensureStyleElement();
+  const added = document.createTextNode(rule);
+  sheet.append(added);
+  if (mode === "save") {
+    const message: SaveCosmeticRuleMessage = { type: "save-cosmetic-rule", hostname: location.hostname, selector };
+    // Hidden here either way; a missed save just means it isn't remembered next visit.
     browser.runtime.sendMessage(message).catch(() => {});
-  } else {
-    ensureStyleElement().append(`${selector}{display:none!important}\n`);
+  }
+  // The card goes; a pill says it's hidden, with one Undo.
+  stopListening();
+  setPreview(null);
+  card?.remove();
+  card = null;
+  outline?.remove();
+  outline = null;
+  const label = mode === "save" ? t("pickerHidden", `Hidden on ${siteName()}`, siteName()) : t("pickerHiddenOnce", "Hidden until you reload");
+  const undo = button("ink", t("toastUndo", "Undo"), () => {
+    added.remove();
     if (mode === "save") {
-      const message: SaveCosmeticRuleMessage = { type: "save-cosmetic-rule", hostname: location.hostname, selector };
+      const message: RemoveCosmeticRuleMessage = { type: "remove-cosmetic-rule", hostname: location.hostname, selector };
       browser.runtime.sendMessage(message).catch(() => {});
     }
-  }
-  teardown();
+    teardown();
+  });
+  showPill([hideIcon(), el("span", undefined, label), undo], "status");
+  let timer = window.setTimeout(teardown, SHOW_DONE_MS);
+  // Kept while the pointer is on it, so a slow reader isn't cut off.
+  pill?.addEventListener("pointerenter", () => clearTimeout(timer));
+  pill?.addEventListener("pointerleave", () => (timer = window.setTimeout(teardown, SHOW_DONE_MS)));
+}
+
+function showPill(children: Node[], role: string): void {
+  if (!root) return;
+  pill?.remove();
+  pill = el("div", "pill");
+  pill.setAttribute("role", role);
+  pill.append(...children);
+  root.append(pill);
+  const shown = pill;
+  requestAnimationFrame(() => requestAnimationFrame(() => shown.classList.add("show")));
 }
 
 function resize(delta: number): void {
@@ -320,57 +346,35 @@ function renderCard(): void {
   const element = path[step]!;
   setPreview(element);
   placeOutline(element);
-  outline?.classList.add("picked");
 
-  const site = location.hostname.replace(/^www\./, "") || location.host;
-  const bigger = el("button", undefined, t("pickerBigger", "Select more"));
-  bigger.type = "button";
-  bigger.disabled = step >= path.length - 1;
-  bigger.setAttribute("aria-keyshortcuts", "ArrowUp");
-  bigger.addEventListener("click", () => resize(1));
-  const smaller = el("button", undefined, t("pickerSmaller", "Select less"));
-  smaller.type = "button";
+  const close = button("close", "", teardown);
+  close.setAttribute("aria-label", t("commonCancel", "Cancel"));
+  close.title = t("commonCancel", "Cancel");
+  close.append(closeIcon());
+  const top = el("div", "top");
+  top.append(el("span", "title", t("pickerTitle", "Hide this?")), close);
+
+  const smaller = button("quiet", t("pickerSmaller", "Smaller"), () => resize(-1));
   smaller.disabled = step === 0;
   smaller.setAttribute("aria-keyshortcuts", "ArrowDown");
-  smaller.addEventListener("click", () => resize(-1));
-
-  const primary = el("button", "primary", t("pickerHideOnSite", `Hide on ${site}`, site));
-  primary.type = "button";
-  primary.addEventListener("click", () => finish("save"));
-  const once = el("button", undefined, t("pickerJustOnce", "Hide until reload"));
-  once.type = "button";
-  once.addEventListener("click", () => finish("temporary"));
-  once.title = once.textContent ?? "";
-
-  const gray = el("button", "link", t("pickerGrayOut", "Gray out instead"));
-  gray.type = "button";
-  gray.addEventListener("click", () => finish("gray"));
-  const cancel = el("button", "close");
-  cancel.type = "button";
-  cancel.setAttribute("aria-label", t("commonCancel", "Cancel"));
-  cancel.title = t("commonCancel", "Cancel");
-  cancel.append(closeIcon());
-  cancel.addEventListener("click", teardown);
-
-  // The less common choice and the technical detail stay folded away.
-  const details = el("details");
-  details.append(el("summary", undefined, t("pickerDetails", "Details")), gray, el("code", undefined, generateSelector(element)));
-
-  primary.title = primary.textContent ?? "";
+  const bigger = button("quiet", t("pickerBigger", "Bigger"), () => resize(1));
+  bigger.disabled = step >= path.length - 1;
+  bigger.setAttribute("aria-keyshortcuts", "ArrowUp");
   const size = el("div", "size");
   size.append(smaller, bigger);
-  const heading = el("div");
-  heading.append(el("div", "title", t("pickerTitle", "Hide this?")), el("div", "what", describeElement(element)));
-  const head = el("div", "head");
-  head.append(heading, cancel);
-  const actions = el("div", "actions");
-  actions.append(primary, once);
-  card.replaceChildren(head, size, actions, details);
 
+  const site = siteName();
+  const hide = button("ink", t("pickerHideOnSite", `Hide on ${site}`, site), () => finish("save"));
+  hide.title = hide.textContent ?? "";
+  const once = button("quiet", t("pickerJustOnce", "Just this time"), () => finish("temporary"));
+  const acts = el("div", "acts");
+  acts.append(hide, once);
+
+  card.replaceChildren(top, size, acts);
+  card.setAttribute("aria-description", describeElement(element));
   reposition();
-  // Enter still hides (onKeyDown). focusVisible: false keeps the browser from
-  // drawing a keyboard focus ring around a button the person didn't tab to.
-  primary.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+  // Enter still hides (onKeyDown); no focus ring on a button nobody tabbed to.
+  hide.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
 }
 
 /** Keeps the outline and card on the picked element as the page scrolls. */
@@ -379,10 +383,9 @@ function reposition(): void {
   if (!element || !card) return;
   placeOutline(element);
   const rect = element.getBoundingClientRect();
-  // clientWidth/clientHeight, not innerWidth/innerHeight: those include the
-  // scrollbar, and the card slid under it, cut off on the right.
+  // clientWidth/clientHeight, not innerWidth/innerHeight: those include the scrollbar.
   const viewport = { width: document.documentElement.clientWidth || innerWidth, height: document.documentElement.clientHeight || innerHeight };
-  const { top, left } = cardPosition(rect, { width: card.offsetWidth || 320, height: card.offsetHeight || 200 }, viewport);
+  const { top, left } = cardPosition(rect, { width: card.offsetWidth || 260, height: card.offsetHeight || 110 }, viewport);
   Object.assign(card.style, { top: `${top}px`, left: `${left}px` });
 }
 
@@ -410,22 +413,14 @@ export function startPicking(): ShadowRoot | null {
   const style = document.createElement("style");
   style.textContent = CSS;
   outline = el("div", "outline");
-  // Nothing to outline until the pointer is over something (it drew a dot
-  // in the top-left corner before).
+  // Nothing to outline until the pointer is over something.
   outline.style.display = "none";
-  // Touch screens have no Esc key and no hover, so the hint says "tap" and
-  // carries its own Cancel button (useful with a mouse too).
-  const touch = window.matchMedia?.("(hover: none)").matches ?? false;
-  pill = el("div", "pill");
-  const stop = el("button", "pill-cancel", t("commonCancel", "Cancel"));
-  stop.type = "button";
-  stop.addEventListener("click", teardown);
-  pill.append(
-    el("span", undefined, touch ? t("pickerHintTouch", "Tap anything to hide it.") : t("pickerHint", "Click anything to hide it. Press Esc to cancel.")),
-    stop
-  );
-  root.append(style, outline, pill);
+  root.append(style, outline);
   document.documentElement.append(host);
+  // Touch screens have no hover and no Esc key: the pill says "tap" and has Cancel.
+  const touch = window.matchMedia?.("(hover: none)").matches ?? false;
+  const hint = touch ? t("pickerHintTouch", "Tap what you want gone") : t("pickerHint", "Click what you want gone");
+  showPill([hideIcon(), el("span", undefined, hint), button("quiet", t("commonCancel", "Cancel"), teardown)], "status");
   document.addEventListener("mouseover", onMouseOver, true);
   document.addEventListener("click", onClick, true);
   document.addEventListener("keydown", onKeyDown, true);

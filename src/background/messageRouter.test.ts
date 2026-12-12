@@ -332,7 +332,7 @@ describe("who may send what", () => {
     { type: "allow-permission-guard-origin", hostname: "a.example", kind: "camera" },
     { type: "add-custom-domain", hostname: "a.example", field: "customAllowedDomains" },
     { type: "import-custom-rules", text: "a.example" },
-    { type: "remove-cosmetic-rule", hostname: "a.example", selector: ".x" },
+    { type: "remove-grayscale-rule", hostname: "a.example", selector: ".x" },
     { type: "set-per-site-override", hostname: "a.example", key: "cookieBannerAutoReject", value: false },
     { type: "export-settings" },
     { type: "start-element-picker" },
@@ -371,8 +371,14 @@ describe("who may send what", () => {
   it("files a picker rule under the tab's site, not the hostname the page sent", async () => {
     await send({ type: "save-cosmetic-rule", hostname: "victim.example", selector: ".ad" }, contentSender());
     expect(settingsModule.addCustomCosmeticRule).toHaveBeenCalledWith("news.example", ".ad");
+    // Gray out is set in Settings only now; a page can't ask for it.
     await send({ type: "save-grayscale-rule", hostname: "victim.example", selector: ".feed" }, contentSender());
-    expect(settingsModule.addGrayscaleRule).toHaveBeenCalledWith("news.example", ".feed");
+    expect(settingsModule.addGrayscaleRule).not.toHaveBeenCalled();
+  });
+
+  it("lets the picker's Undo remove a rule only from the tab's own site", async () => {
+    await send({ type: "remove-cosmetic-rule", hostname: "victim.example", selector: ".ad" }, contentSender());
+    expect(settingsModule.removeCustomCosmeticRule).toHaveBeenCalledWith("news.example", ".ad");
   });
 });
 

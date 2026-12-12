@@ -1328,16 +1328,16 @@
     "message": "Eine Sicherung ist eine einfache Textdatei, die du öffnen und lesen kannst. Die Synchronisierung hält dieselben Einstellungen auf deinen anderen Computern."
   },
   "pickerHint": {
-    "message": "Klicke auf etwas, um es auszublenden. Drücke Esc zum Abbrechen."
+    "message": "Klicke auf das, was weg soll"
   },
   "pickerTitle": {
     "message": "Das ausblenden?"
   },
   "pickerBigger": {
-    "message": "Mehr auswählen"
+    "message": "Größer"
   },
   "pickerSmaller": {
-    "message": "Weniger auswählen"
+    "message": "Kleiner"
   },
   "pickerHideOnSite": {
     "message": "Auf $HOST$ ausblenden",
@@ -1348,13 +1348,20 @@
     }
   },
   "pickerJustOnce": {
-    "message": "Bis zum Neuladen ausblenden"
+    "message": "Nur dieses Mal"
   },
-  "pickerGrayOut": {
-    "message": "Stattdessen grau"
+  "pickerHidden": {
+    "message": "Ausgeblendet auf $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill after hiding something for good on this site, next to Undo."
   },
-  "pickerDetails": {
-    "message": "Details"
+  "pickerHiddenOnce": {
+    "message": "Ausgeblendet bis zum Neuladen",
+    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Bild"
@@ -1898,7 +1905,7 @@
     "message": "Chrome"
   },
   "pickerHintTouch": {
-    "message": "Tippe auf etwas, um es auszublenden."
+    "message": "Tippe auf das, was weg soll"
   },
   "advBudgetLineFirefox": {
     "message": "Firefox erlaubt jeder Erweiterung $LIMIT$ Blockierregeln. Moat packt $ENTRIES$ Filtereinträge in $USED$ davon und schaltet die wichtigsten Listen ein, die hineinpassen.",

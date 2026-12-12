@@ -1350,7 +1350,7 @@
     "description": "Caption under the animated \"How it works\" picture for one setting in Settings. One or two plain sentences."
   },
   "pickerHint": {
-    "message": "Click anything to hide it. Press Esc to cancel.",
+    "message": "Click what you want gone",
     "description": "Instruction shown at the top of a page while picking an element to hide."
   },
   "pickerTitle": {
@@ -1358,11 +1358,11 @@
     "description": "Heading of the card shown after clicking an element to hide."
   },
   "pickerBigger": {
-    "message": "Select more",
+    "message": "Bigger",
     "description": "Button that widens the picked area to the element around it."
   },
   "pickerSmaller": {
-    "message": "Select less",
+    "message": "Smaller",
     "description": "Button that narrows the picked area back to the element inside."
   },
   "pickerHideOnSite": {
@@ -1375,16 +1375,21 @@
     }
   },
   "pickerJustOnce": {
-    "message": "Hide until reload",
+    "message": "Just this time",
     "description": "Button: hides the picked element until the page reloads, without saving."
   },
-  "pickerGrayOut": {
-    "message": "Gray out instead",
-    "description": "Link: grays the picked element out instead of hiding it."
+  "pickerHidden": {
+    "message": "Hidden on $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill after hiding something for good on this site, next to Undo."
   },
-  "pickerDetails": {
-    "message": "Details",
-    "description": "Expander showing the technical selector for the picked element."
+  "pickerHiddenOnce": {
+    "message": "Hidden until you reload",
+    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Image",
@@ -2058,7 +2063,7 @@
     "description": "Browser name. Don't translate."
   },
   "pickerHintTouch": {
-    "message": "Tap anything to hide it.",
+    "message": "Tap what you want gone",
     "description": "Picker hint on touch screens (phones), shown instead of the Esc hint. Followed by a Cancel button."
   },
   "advBudgetLineFirefox": {

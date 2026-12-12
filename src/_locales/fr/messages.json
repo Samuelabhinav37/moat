@@ -1328,16 +1328,16 @@
     "message": "Une sauvegarde est un simple fichier texte que vous pouvez ouvrir et lire. La synchronisation garde les mêmes réglages sur vos autres ordinateurs."
   },
   "pickerHint": {
-    "message": "Clique sur n’importe quoi pour le masquer. Appuie sur Échap pour annuler."
+    "message": "Cliquez sur ce que vous voulez enlever"
   },
   "pickerTitle": {
     "message": "Masquer ceci ?"
   },
   "pickerBigger": {
-    "message": "Sélectionner plus"
+    "message": "Plus grand"
   },
   "pickerSmaller": {
-    "message": "Sélectionner moins"
+    "message": "Plus petit"
   },
   "pickerHideOnSite": {
     "message": "Masquer sur $HOST$",
@@ -1348,13 +1348,20 @@
     }
   },
   "pickerJustOnce": {
-    "message": "Masquer jusqu’au rechargement"
+    "message": "Juste cette fois"
   },
-  "pickerGrayOut": {
-    "message": "Griser plutôt"
+  "pickerHidden": {
+    "message": "Masqué sur $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill after hiding something for good on this site, next to Undo."
   },
-  "pickerDetails": {
-    "message": "Détails"
+  "pickerHiddenOnce": {
+    "message": "Masqué jusqu'au rechargement",
+    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Image"
@@ -1898,7 +1905,7 @@
     "message": "Chrome"
   },
   "pickerHintTouch": {
-    "message": "Touche n’importe quoi pour le masquer."
+    "message": "Touchez ce que vous voulez enlever"
   },
   "advBudgetLineFirefox": {
     "message": "Firefox autorise chaque extension à utiliser $LIMIT$ règles de blocage. Moat regroupe $ENTRIES$ entrées de filtre dans $USED$ d’entre elles et active les listes les plus importantes qui tiennent.",

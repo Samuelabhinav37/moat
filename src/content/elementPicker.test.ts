@@ -10,6 +10,7 @@ vi.mock("webextension-polyfill", () => ({
 }));
 
 const picker = await import("./elementPicker");
+picker.allowUntrustedClicksForTest();
 const { generateSelector } = await import("./generateSelector");
 
 function page(): { ad: HTMLElement; slot: HTMLElement } {
@@ -88,12 +89,14 @@ describe("starting one level up", () => {
     expect(picker.startingStep(picker.selectionPath(ad2))).toBe(0);
   });
 
-  it("keeps Gray out folded under Details", () => {
+  it("keeps the card to one question: no sizes, no code, no gray out", () => {
     const { ad } = page();
     picker.startPicking();
     const root = picker.pickForTest(ad)!;
-    expect(root.querySelector("details button")!.textContent).toBe("Gray out instead");
-    expect(root.querySelector(".actions")!.textContent).not.toContain("Gray out");
+    expect(root.querySelector("details")).toBeNull();
+    expect(root.querySelector("code")).toBeNull();
+    expect(root.querySelector(".card")!.textContent).not.toMatch(/Gray out|×\s*\d/);
+    expect(Object.keys(buttons(root))).toEqual(expect.arrayContaining(["Smaller", "Bigger", `Hide on ${location.hostname}`, "Just this time"]));
   });
 });
 
@@ -101,8 +104,8 @@ describe("the hint", () => {
   it("has a Cancel button, so phones without an Esc key can stop picking", () => {
     page();
     const root = picker.startPicking()!;
-    expect(root.querySelector(".pill")!.textContent).toContain("Press Esc to cancel");
-    root.querySelector<HTMLButtonElement>(".pill-cancel")!.click();
+    expect(root.querySelector(".pill")!.textContent).toContain("Click what you want gone");
+    buttons(root)["Cancel"]!.click();
     expect(document.querySelector("[data-moat-picker]")).toBeNull();
   });
 
@@ -112,7 +115,7 @@ describe("the hint", () => {
     window.matchMedia = ((query: string) => ({ matches: query === "(hover: none)", media: query })) as unknown as typeof window.matchMedia;
     try {
       const root = picker.startPicking()!;
-      expect(root.querySelector(".pill span")!.textContent).toBe("Tap anything to hide it.");
+      expect(root.querySelector(".pill span")!.textContent).toBe("Tap what you want gone");
     } finally {
       window.matchMedia = original;
     }
@@ -126,9 +129,8 @@ describe("picking", () => {
     const root = picker.pickForTest(ad)!;
     expect(ad.style.getPropertyValue("opacity")).toBe("0.2");
     expect(root.textContent).toContain("Hide this?");
-    // Plain words by default; the selector only inside Details.
-    expect(root.querySelector(".what")!.textContent).toMatch(/^Image/);
-    expect(root.querySelector("details")!.open).toBe(false);
+    // What it is, in words, for screen readers; nothing technical on screen.
+    expect(root.querySelector(".card")!.getAttribute("aria-description")).toMatch(/^Image/);
 
     const close = root.querySelector<HTMLButtonElement>(".close")!;
     expect(close.getAttribute("aria-label")).toBe("Cancel");
@@ -142,11 +144,11 @@ describe("picking", () => {
     const { ad, slot } = page();
     picker.startPicking();
     const root = picker.pickForTest(ad)!;
-    expect(buttons(root)["Select less"]!.disabled).toBe(true);
-    buttons(root)["Select more"]!.click();
+    expect(buttons(root)["Smaller"]!.disabled).toBe(true);
+    buttons(root)["Bigger"]!.click();
     expect(slot.style.getPropertyValue("opacity")).toBe("0.2");
     expect(ad.style.getPropertyValue("opacity")).toBe("");
-    buttons(root)["Select less"]!.click();
+    buttons(root)["Smaller"]!.click();
     expect(ad.style.getPropertyValue("opacity")).toBe("0.2");
   });
 
@@ -160,16 +162,27 @@ describe("picking", () => {
     expect(document.getElementById("moat-picker-style")!.textContent).toContain(`${selector}{display:none!important}`);
   });
 
-  it("hides just this time without saving, or grays out and saves that", () => {
-    let { ad } = page();
+  it("hides just this time without saving", () => {
+    const { ad } = page();
     picker.startPicking();
-    buttons(picker.pickForTest(ad)!)["Hide until reload"]!.click();
+    const root = picker.pickForTest(ad)!;
+    buttons(root)["Just this time"]!.click();
     expect(sendMessage).not.toHaveBeenCalled();
+    expect(root.querySelector(".pill")!.textContent).toContain("Hidden until you reload");
+  });
 
-    ({ ad } = page());
+  it("says it's hidden with one Undo, which puts it back and forgets it", () => {
+    const { ad } = page();
     picker.startPicking();
-    buttons(picker.pickForTest(ad)!)["Gray out instead"]!.click();
-    expect(sendMessage).toHaveBeenCalledWith({ type: "save-grayscale-rule", hostname: location.hostname, selector: generateSelector(ad) });
+    const root = picker.pickForTest(ad)!;
+    const selector = generateSelector(ad);
+    buttons(root)[`Hide on ${location.hostname}`]!.click();
+    expect(root.querySelector(".card")).toBeNull();
+    expect(root.querySelector(".pill")!.textContent).toContain(`Hidden on ${location.hostname}`);
+    buttons(root)["Undo"]!.click();
+    expect(sendMessage).toHaveBeenLastCalledWith({ type: "remove-cosmetic-rule", hostname: location.hostname, selector });
+    expect(document.getElementById("moat-picker-style")!.textContent).not.toContain(selector);
+    expect(document.querySelector("[data-moat-picker]")).toBeNull();
   });
 
   it("Escape cancels", () => {

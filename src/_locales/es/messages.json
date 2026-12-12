@@ -1328,16 +1328,16 @@
     "message": "Una copia de seguridad es un archivo de texto que puedes abrir y leer. La sincronización mantiene los mismos ajustes en tus otros ordenadores."
   },
   "pickerHint": {
-    "message": "Haz clic en cualquier cosa para ocultarla. Pulsa Esc para cancelar."
+    "message": "Haz clic en lo que quieres quitar"
   },
   "pickerTitle": {
     "message": "¿Ocultar esto?"
   },
   "pickerBigger": {
-    "message": "Seleccionar más"
+    "message": "Más grande"
   },
   "pickerSmaller": {
-    "message": "Seleccionar menos"
+    "message": "Más pequeño"
   },
   "pickerHideOnSite": {
     "message": "Ocultar en $HOST$",
@@ -1348,13 +1348,20 @@
     }
   },
   "pickerJustOnce": {
-    "message": "Ocultar hasta recargar"
+    "message": "Solo esta vez"
   },
-  "pickerGrayOut": {
-    "message": "Poner en gris"
+  "pickerHidden": {
+    "message": "Oculto en $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill after hiding something for good on this site, next to Undo."
   },
-  "pickerDetails": {
-    "message": "Detalles"
+  "pickerHiddenOnce": {
+    "message": "Oculto hasta que recargues",
+    "description": "Pill after hiding something just for this page load, next to Undo."
   },
   "pickerKindImage": {
     "message": "Imagen"
@@ -1898,7 +1905,7 @@
     "message": "Chrome"
   },
   "pickerHintTouch": {
-    "message": "Toca cualquier cosa para ocultarla."
+    "message": "Toca lo que quieres quitar"
   },
   "advBudgetLineFirefox": {
     "message": "Firefox permite a cada extensión usar $LIMIT$ reglas de bloqueo. Moat reúne $ENTRIES$ entradas de filtro en $USED$ de ellas y activa las listas más importantes que caben.",
