@@ -126,7 +126,7 @@ async function render(): Promise<void> {
   if (!status.hostname) {
     // A browser page (new tab, settings, an extension store): nothing to
     // count, pause, hide or report here.
-    // Kai rests and says where Moat works; nothing to press.
+    // Kai looks around, eyes open, and says where Moat works; nothing to press.
     siteCard.classList.add("is-internal");
     countToggle.hidden = false;
     document.getElementById("headline")!.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "idPopupOpenSite", "Open a website");
@@ -134,7 +134,7 @@ async function render(): Promise<void> {
     document.getElementById("site-action")!.hidden = true;
     // Nothing is protected on a browser page, so don't say "Protected".
     siteState.hidden = true;
-    kai?.setMood("asleep");
+    kai?.setMood("curious");
     document.getElementById("start-picker")!.hidden = true;
     document.getElementById("more-open")!.hidden = true;
     return;

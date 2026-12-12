@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.390
+
+### Changed
+- **Kai stays awake on browser pages.** On a new tab or a settings page, the popup's Kai used to fall asleep with its eyes shut. It now looks around with its eyes open while it says Moat works on websites.
+
 ## 0.11.389
 
 ### Fixed
