@@ -6,5 +6,5 @@ const here = dirname(fileURLToPath(import.meta.url)); const out = join(here, "ou
 const b = await puppeteer.launch({ executablePath: await chromePath(resolve(here, "../../..")), headless: true, pipe: true });
 const p = await b.newPage(); await p.setViewport({ width: 1400, height: 1000 });
 await p.goto(pathToFileURL(join(here, "index.html")).href, { waitUntil: "networkidle0" }); await p.evaluate(() => document.fonts.ready);
-for (const id of [1, 2, 3, 4, 5].flatMap((n) => [`f${n}-grey`, `f${n}-black`])) { await (await p.$(`#${id}`)).screenshot({ path: join(out, `${id}.png`) }); console.log(id); }
+for (const id of ["f1", "f2", "f3", "f4", "f5"]) { await (await p.$(`#${id}`)).screenshot({ path: join(out, `${id}.png`) }); console.log(id); }
 await b.close();
