@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Moat store images v4, round 4</title>
+<title>Moat store images v4, round 5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #d9dbdd; font-family: Inter, system-ui, sans-serif; padding: 48px 0 96px; color: #111; }
@@ -13,78 +13,43 @@
   .note h1 { font-size: 28px; margin-bottom: 10px; }
   .row-title { font: 600 13px Inter; margin: 48px 0 12px; color: #444; }
 
-  /* one store image, 1280x800 */
-  .frame { --blue: #3d7bff; position: relative; width: 1280px; height: 800px; overflow: hidden; background: #f1f2f4; color: #111; }
-  .logo { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 12px; font: 600 26px Inter; letter-spacing: -.01em; }
-  .logo img { width: 40px; height: 40px; }
-  .big { position: absolute; left: 64px; top: 50%; transform: translateY(-50%); width: 470px; font: 400 84px/.98 "Instrument Serif"; letter-spacing: -.01em; }
+  /* one store image, 1280x800: black stage, blue horizon, grain, a soft blur behind the picture */
+  .frame { --blue: #5b8cff; position: relative; width: 1280px; height: 800px; overflow: hidden; background: #050608; color: #f4f4f2; isolation: isolate; }
+  .frame::before { content: ""; position: absolute; left: 50%; top: 66%; width: 2400px; height: 2400px; border-radius: 50%; transform: translateX(-50%); z-index: -2;
+    background: radial-gradient(closest-side, #050608 93%, rgba(59,130,246,.85) 96.5%, rgba(147,197,253,.9) 97.6%, rgba(59,130,246,.3) 98.6%, transparent 100%);
+    box-shadow: 0 -40px 160px rgba(37,99,235,.5), 0 -6px 40px rgba(147,197,253,.3); }
+  .frame::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .09; mix-blend-mode: screen;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .haze { position: absolute; left: 50%; top: 470px; width: 900px; height: 420px; transform: translate(-50%,-50%); border-radius: 50%; z-index: -1;
+    background: radial-gradient(closest-side, rgba(91,140,255,.32), rgba(91,140,255,.08) 60%, transparent); filter: blur(30px); }
+
+  .logo { position: absolute; left: 56px; top: 48px; display: flex; align-items: center; gap: 11px; font: 600 23px Inter; letter-spacing: -.01em; z-index: 4; }
+  .logo img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(255,255,255,.14); }
+  .big { position: absolute; top: 74px; left: 0; right: 0; text-align: center; font: 400 66px/1 "Instrument Serif"; letter-spacing: -.005em; z-index: 4; }
   .big em { font-style: normal; color: var(--blue); }
 
-  /* textured panel: fine wavy lines on near-black */
-  .panel { position: absolute; left: 590px; top: 0; right: 0; bottom: 0; background-color: #0e0f12;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24'%3E%3Cpath d='M0 12 Q15 2 30 12 T60 12 T90 12 T120 12' fill='none' stroke='%23262a33' stroke-width='2'/%3E%3C/svg%3E"),
-      radial-gradient(circle at 70% 30%, rgba(61,123,255,.25), transparent 60%); }
-  .panel::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 40%, rgba(61,123,255,.22), transparent 65%); }
+  /* the app window in the middle, Cluster-style glow */
+  .win { position: absolute; left: 50%; top: 190px; width: 780px; transform: translateX(-50%); border-radius: 14px; overflow: hidden; background: #fff; z-index: 1;
+    box-shadow: 0 40px 120px rgba(37,99,235,.35), 0 0 0 1px rgba(255,255,255,.1); }
+  .win .bar { height: 32px; background: #f2f1ef; display: flex; align-items: center; gap: 6px; padding: 0 13px; position: relative; }
+  .win .bar i { width: 10px; height: 10px; border-radius: 50%; background: #d9d6d1; }
+  .win .bar span { position: absolute; left: 50%; transform: translateX(-50%); font: 400 12px Inter; color: #6b6b6b; background: #fff; padding: 3px 22px; border-radius: 6px; }
+  .win .bar span.bad { color: #c4383c; }
+  .win .bar b { position: absolute; right: 12px; top: 7px; width: 18px; height: 18px; background: url(img/logo.svg) center/cover; }
+  .win .shot { position: relative; height: 510px; overflow: hidden; }
+  .win .shot img { display: block; width: 100%; }
+  .blur { position: absolute; backdrop-filter: blur(8px); background: rgba(128,128,128,.12); }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
 
-  /* drawn browser window */
-  .win { position: absolute; left: 650px; top: 150px; width: 700px; height: 720px; background: #fff; border-radius: 14px; overflow: hidden;
-    box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); }
-  .bar { height: 46px; background: #ececee; display: flex; align-items: center; gap: 8px; padding: 0 18px; position: relative; }
-  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #cfd0d4; }
-  .bar .url { position: absolute; left: 92px; right: 64px; height: 28px; background: #fff; border-radius: 8px; font: 400 14px Inter; color: #555; display: flex; align-items: center; padding: 0 14px; }
-  .bar .ext { position: absolute; right: 18px; width: 24px; height: 24px; }
-  .page { position: absolute; top: 46px; left: 0; right: 0; bottom: 0; overflow: hidden; }
-
-  /* recipe page, drawn */
-  .rp { position: absolute; inset: 0; background: #fff; padding: 22px 34px; }
-  .rp .top { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; }
-  .rp .brand { font: 800 24px Inter; color: #e2571e; letter-spacing: -.02em; }
-  .rp .nav { height: 9px; width: 46px; background: #e3e3e6; border-radius: 5px; }
-  .rp h3 { font: 700 34px/1.1 Inter; letter-spacing: -.02em; margin: 16px 0 10px; }
-  .rp .stars { color: #e2571e; font-size: 18px; letter-spacing: 2px; margin-bottom: 14px; }
-  .rp .ln { height: 10px; background: #e6e6e9; border-radius: 5px; margin-bottom: 9px; }
-  .rp .photo { height: 250px; border-radius: 12px; margin-top: 18px; background:
-      radial-gradient(circle at 22% 40%, #8a5a2b 0 34px, transparent 35px), radial-gradient(circle at 48% 62%, #9b6633 0 42px, transparent 43px),
-      radial-gradient(circle at 75% 38%, #85532a 0 38px, transparent 39px), radial-gradient(circle at 30% 80%, #94602f 0 30px, transparent 31px),
-      linear-gradient(135deg, #f5e3c8, #e9c99c); }
-  .ad { position: relative; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 800 26px Inter; color: #fff; letter-spacing: -.01em; }
-  .ad::after { content: "AD"; position: absolute; left: 8px; top: 8px; font: 700 11px Inter; background: rgba(0,0,0,.55); padding: 3px 6px; border-radius: 4px; }
-  .ad.a1 { height: 88px; background: linear-gradient(90deg, #ff3d6e, #ff9a3d); margin-bottom: 8px; }
-  .ad.a2 { height: 150px; background: linear-gradient(135deg, #21c46b, #138a9c); margin: 16px 0 0; }
-  .ad.a3 { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; border-radius: 0; background: linear-gradient(90deg, #6a3dff, #c13dff); }
-  .split { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
-  .handle { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
-  .handle::after { content: "‹ ›"; position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.25); font: 600 18px/46px Inter; text-align: center; color: #333; }
-  .pill { position: absolute; top: 16px; font: 600 14px Inter; padding: 7px 14px; border-radius: 999px; background: rgba(17,17,17,.85); color: #fff; }
-
-  /* video page */
-  .vp { position: absolute; inset: 0; background: #0f0f0f; color: #f1f1f1; }
-  .vp .video { position: relative; width: 100%; aspect-ratio: 1647/928; background: url(img/nasa-video.jpg) center/cover; }
-  .vp .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255,255,255,.3); }
-  .vp .prog::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: #ff2b2b; }
-  .vp .t { font: 600 22px/1.25 Inter; padding: 20px 24px 12px; }
-  .vp .ch { display: flex; align-items: center; gap: 12px; padding: 0 24px; font: 500 15px Inter; color: #aaa; }
-  .vp .ch i { width: 40px; height: 40px; border-radius: 50%; background: #2a3a8f; }
-  .chip { position: absolute; display: flex; align-items: center; gap: 9px; background: #fff; color: #111; font: 600 17px Inter; padding: 10px 18px 10px 12px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-  .chip img { width: 24px; height: 24px; }
-
-  /* warning page */
-  .wp { position: absolute; inset: 0; background: #1b2420; color: #e9eee9; display: flex; flex-direction: column; align-items: center; padding-top: 130px; text-align: center; }
-  .wp .sign { width: 64px; height: 64px; border-radius: 50%; background: rgba(229,72,77,.18); color: #ff6b6f; font: 700 34px/64px Inter; margin-bottom: 26px; }
-  .wp h4 { font: 300 42px Inter; letter-spacing: -.01em; margin-bottom: 14px; }
-  .wp p { font: 400 17px/1.5 Inter; color: #a9b3ad; max-width: 470px; }
-  .wp p b { color: #e9eee9; font-weight: 600; }
-  .wp .btns { display: flex; gap: 22px; align-items: center; margin-top: 30px; }
-  .wp .close { background: #e5484d; color: #fff; font: 600 17px Inter; padding: 13px 28px; border-radius: 999px; }
-  .wp .det { color: #a9b3ad; font: 500 16px Inter; }
-  .url.bad { color: #c4383c; }
-
-  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
-  .popup { position: absolute; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.55); }
-  .popup img { display: block; width: 100%; }
-
-  .kai { position: absolute; }
-  .trio { position: absolute; left: 590px; right: 0; display: flex; justify-content: center; gap: 56px; font: 500 16px Inter; color: #9aa0ab; }
+  /* cut-out cards fanned around the window */
+  .card { position: absolute; z-index: 3; filter: drop-shadow(0 28px 36px rgba(0,0,0,.55)); }
+  .card img { display: block; width: 100%; border-radius: 12px; }
+  .card.ad { outline: 2px solid #e5484d; border-radius: 12px; }
+  .card.ad::after { content: "AD"; position: absolute; left: 10px; top: 10px; font: 700 12px Inter; color: #fff; background: #e5484d; padding: 3px 7px; border-radius: 4px; }
+  .pill { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; background: #fff; color: #111; font: 600 18px Inter; padding: 12px 20px 12px 13px; border-radius: 999px; box-shadow: 0 24px 50px rgba(0,0,0,.5); white-space: nowrap; }
+  .pill img { width: 26px; height: 26px; border-radius: 7px; }
+  .pill.dark { background: #16181d; color: #f4f4f2; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 24px 50px rgba(0,0,0,.6); }
+  .pill .dot { width: 22px; height: 22px; border-radius: 50%; background: rgba(229,72,77,.18); color: #ff6b6f; font: 700 14px/22px Inter; text-align: center; }
 
   .desc { background: #fff; padding: 48px 56px; margin-top: 56px; max-width: 760px; font-size: 16px; line-height: 1.65; }
   .desc h1 { font-size: 22px; margin-bottom: 4px; }
@@ -95,8 +60,8 @@
 <body>
 <div class="wrap">
   <div class="note">
-    <h1>Store images and description, round 4</h1>
-    Moat logo top left, one big headline with its key words in blue, and a drawn mockup on a textured panel, so every picture is sharp at any size. The popup and Kai are the real ones. The description is at the bottom, as plain paragraphs.
+    <h1>Store images and description, round 5</h1>
+    Logo top left, the headline and picture in the middle, in the layout of round 3. The pictures are built like the Cluster page on your portfolio: the real app window in the middle with a blue glow, and cut-out pieces of the real screens floating around it. Behind everything: black, the glowing blue horizon, a soft blur and fine grain. New sharp captures throughout.
   </div>
   <div id="frames"></div>
 
@@ -114,29 +79,32 @@
 </div>
 
 <script>
-const shell = (title, inner) => `<div class="logo"><img src="img/logo.svg" alt="">Moat</div><h2 class="big">${title}</h2><div class="panel"></div>${inner}`;
-const win = (url, page, cls = "", style = "") => `<div class="win" style="${style}"><div class="bar"><i></i><i></i><i></i><div class="url ${cls}">${url}</div><img class="ext" src="img/logo.svg" alt=""></div><div class="page">${page}</div></div>`;
-const recipe = (ads) => `<div class="rp">
-  <div class="top"><span class="brand">recipebox</span><span class="nav"></span><span class="nav"></span><span class="nav"></span><span class="nav"></span></div>
-  ${ads ? `<div class="ad a1">70% OFF TODAY</div>` : ""}
-  <h3>Best Chocolate Chip Cookies</h3><div class="stars">★★★★★</div>
-  <div class="ln" style="width:92%"></div><div class="ln" style="width:84%"></div><div class="ln" style="width:60%"></div>
-  ${ads ? `<div class="ad a2">YOU WON A PRIZE</div>` : ""}
-  <div class="photo"></div>
-  ${ads ? `<div class="ad a3">DOWNLOAD NOW</div>` : ""}</div>`;
+const V = "img/v5/";
+const shell = (title, inner) => `<div class="haze"></div><div class="logo"><img src="img/logo.svg" alt="">Moat</div><h2 class="big">${title}</h2>${inner}`;
+// screenshots are 1100x720 CSS px; overlay rects are in those px, scaled to the 780px window
+const s = 780 / 1100, r = (a) => `left:${a[0] * s}px;top:${a[1] * s}px;width:${a[2] * s}px;height:${a[3] * s}px`;
+const win = (url, img, extra = "", cls = "") => `<div class="win"><div class="bar"><i></i><i></i><i></i><span class="${cls}">${url}</span><b></b></div><div class="shot"><img src="${V}${img}" alt="">${extra}</div></div>`;
+const card = (img, x, y, w, rot, cls = "") => `<div class="card ${cls}" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)"><img src="${img}" alt=""></div>`;
+const pill = (html, x, y, rot, cls = "") => `<div class="pill ${cls}" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${html}</div>`;
+const moat = `<img src="img/logo.svg" alt="">`;
 
 const frames = [
-  shell("The recipe, <em>not the ads</em>", win("recipebox.com", `${recipe(true)}<div class="split">${recipe(false)}</div><div class="handle"></div>
-    <div class="pill" style="left:16px">Without Moat</div><div class="pill" style="right:16px">With Moat</div>`, "", "left:640px;width:590px;top:140px;height:560px")),
-  shell("Press play, <em>and it plays</em>", win("youtube.com", `<div class="vp"><div class="video"><div class="prog"></div></div>
-    <div class="t">Artemis II Launches Astronauts to the Moon</div><div class="ch"><i></i>NASA</div></div>`) +
-    `<div class="chip" style="left:680px;top:222px"><img src="img/logo.svg" alt="">No ads</div>`),
-  shell("<em>Stopped</em> at the door", win("secure-account-verify-login.com", `<div class="wp"><div class="sign">!</div><h4>This site may be dangerous</h4>
-    <p><b>secure-account-verify-login.com</b>. It's on one of Moat's lists of dangerous sites.</p><div class="btns"><span class="close">Close tab</span><span class="det">Details</span></div></div>`, "bad")),
-  shell("If a site breaks, <em>turn me off</em> there", win("recipebox.com", `${recipe(false)}<div class="dim"></div>`) +
-    `<div class="popup" style="left:872px;top:182px;width:360px"><img src="img/popup.png" alt=""></div>`),
-  shell("<em>Yours</em> alone", `<img class="kai" src="img/kai-neutral.png" style="left:${590 + (690 - 274) / 2}px;top:150px;height:400px" alt="">
-    <div class="trio" style="top:620px"><span>Trackers blocked</span><span>Nothing collected</span><span>Open source</span></div>`),
+  // 1. the ads Moat took off this page float away from it
+  shell("The recipe, <em>not the ads</em>", win("allrecipes.com", "recipe-moat.png") +
+    card(V + "cut-ad2.png", 40, 360, 300, -8, "ad") + card(V + "cut-ad1.png", 960, 300, 270, 7, "ad") +
+    pill(moat + "Ads removed", 905, 610, 4)),
+  // 2. video starts straight away
+  shell("Press play, <em>and it plays</em>", win("youtube.com", "youtube.png", `<div class="blur" style="${r([760, 600, 340, 120])}"></div>`) +
+    pill(moat + "No ads", 120, 300, -6) + card("img/kai-neutral.png", 1010, 470, 170, 7)),
+  // 3. the scam page never opens
+  shell("<em>Stopped</em> at the door", win("secure-account-verify-login.com", "blocked.png", "", "bad") +
+    pill(`<span class="dot">!</span>secure-account-verify-login.com`, 60, 330, -6, "dark") + pill(moat + "Moat stopped this site", 870, 600, 5)),
+  // 4. the real popup, one switch
+  shell("If a site breaks, <em>turn me off</em> there", win("allrecipes.com", "recipe-moat.png", `<div class="dim"></div>`) +
+    card(V + "popup.png", 860, 250, 320, 5)),
+  // 5. Kai alone over the horizon
+  shell("<em>Yours</em> alone", `<img src="img/kai-neutral.png" style="position:absolute;left:50%;top:210px;height:430px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))" alt="">` +
+    pill("No account", 250, 330, -7, "dark") + pill("Nothing collected", 860, 300, 6, "dark") + pill("Open source", 880, 560, -4, "dark") + pill("Trackers blocked", 230, 580, 5, "dark")),
 ];
 document.getElementById("frames").innerHTML = frames.map((f, i) => `<div class="row-title">${i + 1} of 5</div><div class="frame" id="f${i + 1}">${f}</div>`).join("");
 </script>
