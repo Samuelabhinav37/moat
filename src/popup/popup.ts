@@ -180,6 +180,7 @@ async function render(): Promise<void> {
     siteState.hidden = true;
     kai?.setMood("asleep");
     document.getElementById("start-picker")!.hidden = true;
+    document.getElementById("more-open")!.hidden = true;
     return;
   }
 
@@ -390,6 +391,23 @@ document.getElementById("start-picker")?.addEventListener("click", async () => {
   window.close();
 });
 
+// "Something not right?" opens its own screen with Hide something and Report a problem.
+{
+  const main = document.querySelector("main")!;
+  const panel = document.getElementById("more-panel")!;
+  const opener = document.getElementById("more-open") as HTMLButtonElement;
+  opener.addEventListener("click", () => {
+    document.getElementById("mp-host")!.textContent = document.getElementById("hostname")!.textContent;
+    main.hidden = true;
+    panel.hidden = false;
+    document.getElementById("mp-title")!.focus();
+  });
+  document.getElementById("mp-back")!.addEventListener("click", () => {
+    panel.hidden = true;
+    main.hidden = false;
+    opener.focus();
+  });
+}
 initReportPanel(document);
 
 // The real Kai (kaiLife.js), fully alive: floats, breathes, follows the pointer.

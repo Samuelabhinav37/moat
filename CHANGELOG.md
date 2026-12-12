@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.382
+
+### Changed
+- **One link under Turn off.** The popup shows "Something not right?" and nothing else under Turn off. It opens a small screen with two rows: Hide something on this page, and Report a problem. Back returns to the popup.
+
 ## 0.11.381
 
 ### Changed

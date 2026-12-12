@@ -4579,8 +4579,16 @@
     "description": "Popup: after the count (\"6 blocked on this page\"). Opens the split."
   },
   "popupHideSomething": {
-    "message": "Hide something",
+    "message": "Hide something on this page",
     "description": "Popup row: starts the element picker."
+  },
+  "popupHideHint": {
+    "message": "Pick an ad or box and it's gone",
+    "description": "Popup row: under Hide something on this page."
+  },
+  "popupReportHint": {
+    "message": "Tell us what's wrong here",
+    "description": "Popup row: under Report a problem."
   },
   "popupReportShort": {
     "message": "Report a problem",

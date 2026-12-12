@@ -66,10 +66,25 @@ describe("popup.html render", () => {
     expect(document.getElementById("site-action")!.hidden).toBe(true);
     // Nothing is protected on a browser page.
     expect(document.getElementById("site-state")!.hidden).toBe(true);
-    for (const id of ["start-picker", "report-problem"]) {
+    for (const id of ["more-open", "start-picker", "report-problem"]) {
       expect((document.getElementById(id) as HTMLElement).hidden, id).toBe(true);
     }
     expect(caughtErrors).toEqual([]);
+  });
+
+  it("puts Hide something and Report behind one Something not right? screen, with Back", async () => {
+    await renderPopup("www.nytimes.com");
+    const main = document.querySelector("main")!;
+    const panel = document.getElementById("more-panel")!;
+    expect(main.querySelector("#start-picker, #report-problem")).toBeNull();
+    (document.getElementById("more-open") as HTMLButtonElement).click();
+    expect(main.hidden).toBe(true);
+    expect(panel.hidden).toBe(false);
+    expect(document.getElementById("mp-host")!.textContent).toBe("The New York Times");
+    expect((document.getElementById("report-problem") as HTMLElement).hidden).toBe(false);
+    (document.getElementById("mp-back") as HTMLButtonElement).click();
+    expect(main.hidden).toBe(false);
+    expect(panel.hidden).toBe(true);
   });
 
   it("on an already-paused site, says so without asking for a reload", async () => {

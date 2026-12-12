@@ -4319,7 +4319,13 @@
     "message": "auf dieser Seite blockiert"
   },
   "popupHideSomething": {
-    "message": "Etwas ausblenden"
+    "message": "Etwas auf dieser Seite ausblenden"
+  },
+  "popupHideHint": {
+    "message": "Wähle eine Anzeige oder Box, und sie ist weg"
+  },
+  "popupReportHint": {
+    "message": "Sag uns, was hier nicht stimmt"
   },
   "popupReportShort": {
     "message": "Problem melden"

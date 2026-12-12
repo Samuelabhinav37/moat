@@ -490,7 +490,7 @@
 
       <button id="reload-page" class="reload id-pill" hidden data-i18n="popupReloadPage">Reload page</button>
       <button type="button" class="id-pill site-action" id="site-action" data-i18n="idPopupTurnOff">Turn off</button>
-      <button type="button" class="hide-link" id="start-picker" data-i18n="popupHideSomething">Hide something</button>
+      <button type="button" class="hide-link more-open" id="more-open" data-i18n="popupSomethingWrong">Something not right?</button>
       <div class="pause-length" id="pause-length" hidden>
           <span id="pause-length-text"></span>
           <span class="pause-length-buttons">
@@ -511,12 +511,6 @@
 
 
 
-    <!-- Fixing, hiding, reporting and per-site settings wait behind one line. -->
-    <details class="actions" id="more-actions">
-      <summary class="more-sum" data-i18n="popupSomethingWrong">Something not right?</summary>
-      <button id="fix-site" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.6-.6-2.3z" /></svg></span><span data-i18n="popupFixSite">Fix this site</span></button>
-      <button id="report-problem" class="act" hidden><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5c4-2 7 2 11 0 1-.5 2-.5 3 0v9c-1-.5-2-.5-3 0-4 2-7-2-11 0" /></svg></span><span data-i18n="popupReportShort">Report a problem</span></button>
-    </details>
 
     <div class="notice" id="budget-notice" hidden>
       <span
@@ -533,6 +527,19 @@
 
     <!-- Own screens with a back arrow (Gentle Monster's side panel), so the
          popup never grows past its first screen. -->
+
+    <!-- "Something not right?": hiding and reporting on their own screen. -->
+    <section class="sub-panel more-panel" id="more-panel" hidden aria-labelledby="mp-title">
+      <div class="rp-head">
+        <button type="button" class="rp-back" id="mp-back" aria-label="Back" data-i18n-aria-label="popupReportBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <h2 id="mp-title" tabindex="-1"><span data-i18n="popupSomethingWrong">Something not right?</span> <span class="rp-host" id="mp-host"></span></h2>
+      </div>
+      <div class="actions" id="more-actions">
+        <button id="fix-site" class="act" hidden><span data-i18n="popupFixSite">Fix this site</span></button>
+        <button type="button" id="start-picker" class="act"><span><span data-i18n="popupHideSomething">Hide something on this page</span><small data-i18n="popupHideHint">Pick an ad or box and it's gone</small></span></button>
+        <button type="button" id="report-problem" class="act" hidden><span><span data-i18n="popupReportShort">Report a problem</span><small data-i18n="popupReportHint">Tell us what's wrong here</small></span></button>
+      </div>
+    </section>
 
     <section class="report-panel" id="report-panel" hidden aria-labelledby="rp-title">
       <div class="rp-head">

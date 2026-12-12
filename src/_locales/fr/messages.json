@@ -4319,7 +4319,13 @@
     "message": "bloqués sur cette page"
   },
   "popupHideSomething": {
-    "message": "Masquer un élément"
+    "message": "Masquer quelque chose sur cette page"
+  },
+  "popupHideHint": {
+    "message": "Choisissez une pub ou un encadré, il disparaît"
+  },
+  "popupReportHint": {
+    "message": "Dites-nous ce qui ne va pas ici"
   },
   "popupReportShort": {
     "message": "Signaler un problème"
