@@ -23,15 +23,12 @@
   .head h2 { font: 400 70px/1 "Instrument Serif"; letter-spacing: -.005em; }
   /* frosted glass: soft colour blobs, a frosted pane behind the picture, fine grain */
   .frame { isolation: isolate; }
-  .blobs { position: absolute; inset: -80px; z-index: -3; filter: blur(70px); background:
-      radial-gradient(circle at 18% 30%, rgba(91,140,255,.55), transparent 32%), radial-gradient(circle at 82% 22%, rgba(168,120,255,.45), transparent 30%),
-      radial-gradient(circle at 70% 85%, rgba(80,200,220,.4), transparent 34%), radial-gradient(circle at 25% 88%, rgba(255,170,120,.3), transparent 30%); }
-  .frame.black .blobs { opacity: .55; }
-  .glass { position: absolute; left: 40px; right: 40px; top: 260px; bottom: -40px; border-radius: 32px; z-index: -1;
-    background: rgba(255,255,255,.38); backdrop-filter: blur(30px) saturate(1.4); border: 1px solid rgba(255,255,255,.7);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 20px 60px rgba(0,0,0,.08); }
-  .frame.black .glass { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
-  .grain { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .07;
+  .frame.grey { background: linear-gradient(180deg, #f7f8f9, #e9ebee); }
+  .blobs { position: absolute; inset: -100px; z-index: -3; filter: blur(60px); background:
+      radial-gradient(ellipse at 20% 20%, rgba(255,255,255,.95), transparent 38%), radial-gradient(ellipse at 85% 35%, rgba(214,220,230,.9), transparent 40%),
+      radial-gradient(ellipse at 50% 95%, rgba(255,255,255,.9), transparent 45%), radial-gradient(ellipse at 10% 80%, rgba(206,212,222,.7), transparent 35%); }
+  .blobs::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 45%, transparent 60%); }
+  .grain { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .045;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
   /* a quiet browser window; the screenshot fills it */
@@ -95,7 +92,7 @@ const win = ({ x, y, w, h, round, url, img, top = 0, boxes = [], blurs = [], ext
       ${boxes.map((r) => `<div class="blur" style="${px(r)}"></div><div class="box" style="${px(r)}"></div>`).join("")}
       ${extra}</div></div>`;
 };
-const head = (label, title) => `<div class="blobs"></div><div class="glass"></div><div class="grain"></div><div class="logo"><img src="img/logo.svg" alt="">Moat</div><div class="head"><h2>${title}</h2></div>`;
+const head = (label, title) => `<div class="blobs"></div><div class="grain"></div><div class="logo"><img src="img/logo.svg" alt="">Moat</div><div class="head"><h2>${title}</h2></div>`;
 const chip = (text, x, y) => `<div class="chip" style="left:${x}px;top:${y}px"><img src="img/logo.png" alt="">${text}</div>`;
 
 const frames = [
@@ -115,11 +112,10 @@ const frames = [
     win({ x: 104, y: 290, w: 1072, h: 560, url: "allrecipes.com", img: "recipe-moat.png", extra: `<div class="dim"></div>` }) +
     `<div class="popup" style="left:772px;top:336px;width:374px"><img src="img/popup.png" alt=""></div>`,
   // 5. privacy: Kai alone, like a product shot
-  () => head("NOBODY WATCHING", "Yours alone") +
-    `<img class="kai" src="img/kai-neutral.png" style="top:300px;height:380px" alt="">` +
-    `<div class="trio" style="top:716px"><span>TRACKERS BLOCKED</span><span>NOTHING COLLECTED</span><span>OPEN SOURCE</span></div>`,
+  () => head("NO ACCOUNT", "No account, just start") +
+    win({ x: 104, y: 290, w: 1072, h: 560, url: "Moat", img: "v5/page-welcome.png", top: 150 }),
 ];
-for (const theme of ["grey", "black"]) {
+for (const theme of ["grey"]) {
   document.getElementById(theme).innerHTML = frames.map((f, i) =>
     `<div class="row-title">${i + 1} of 5, ${theme}</div><div class="frame ${theme}" id="f${i + 1}-${theme}">${f()}</div>`).join("");
 }
