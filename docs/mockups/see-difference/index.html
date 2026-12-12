@@ -25,7 +25,7 @@
   /* the browser with four real sites */
   .browser { position: absolute; left: 430px; top: 112px; width: 640px; height: 540px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 24px 60px rgba(30,40,35,.18); }
   .tabs { height: 40px; background: #dfe3e8; display: flex; align-items: flex-end; padding: 0 8px; gap: 2px; }
-  .tab { height: 32px; width: 148px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 9px 9px 0 0; font: 12.5px "Segoe UI"; color: #444; cursor: pointer; border: 0; background: transparent; white-space: nowrap; }
+  .tab { height: 32px; width: 168px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 9px 9px 0 0; font: 12.5px "Segoe UI"; color: #444; cursor: pointer; border: 0; background: transparent; white-space: nowrap; }
   .tab img { width: 16px; height: 16px; border-radius: 3px; }
   .tab[aria-selected="true"] { background: #fff; color: #111; }
   .tab:not([aria-selected="true"]):hover { background: rgba(255,255,255,.5); }
@@ -116,7 +116,7 @@
 </head>
 <body>
 <div class="note">
-  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Four made-up sites sit in tabs: news, a recipe, a video and the weather. Each one opens with its ads, then a blue line sweeps down and each ad folds away as the line passes it, so the same page closes up clean. A small count shows how many went. The tabs play one after another; click one to watch it again. Kai stands where it does now and says one line. The page is true size (1280×800).
+  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Two made-up sites sit in tabs: a news page (banners, a sticky bar and a pop-up) and a video page (an ad before the video). Each one opens with its ads, then a blue line sweeps down and each ad folds away as the line passes it, so the same page closes up clean. A small count shows how many went. The tabs play one after another; click one to watch it again. Kai stands where it does now and says one line. The page is true size (1280×800).
 </div>
 <div class="page">
   <div class="brand"><img src="img/icon48.png" alt="">Moat</div>
@@ -149,7 +149,8 @@ const SITE_HTML = {
     <div class="ad ad-lb"><span class="adl">Ad</span><strong>Mattress sale ends tonight</strong><span style="color:#7a2410">Up to 60% off</span><span class="cta">Shop now</span></div>
     <div class="n-lead"><div><div class="n-kick">SPACE</div><div class="n-h">The photo that showed us home, fifty years on</div><div class="n-by">By Ada Brooks · 6 min read</div><div class="n-photo"></div>${L(96)}${L(90)}${L(93)}${L(88)}${L(95)}${L(91)}${L(86)}${L(94)}${L(62)}</div>
       <div class="n-side"><h5>Most read</h5><p>Why the night sky is getting brighter</p><p>A quiet town keeps the old trains running</p><p>What whales sing about in winter</p><p>The bakery that never closes</p><div class="ad ad-box"><span class="adl" style="color:rgba(255,255,255,.6)">Sponsored</span><strong>Loans approved in 60 seconds</strong><span class="cta">Check your rate</span></div></div></div>
-    <div class="ad ad-sticky over"><span class="adl" style="color:rgba(255,255,255,.5)">Ad</span>Play the game everyone is talking about<span class="cta">Play free</span><span class="x">×</span></div>`,
+    <div class="ad ad-sticky over"><span class="adl" style="color:rgba(255,255,255,.5)">Ad</span>Play the game everyone is talking about<span class="cta">Play free</span><span class="x">×</span></div>
+    <div class="ad ad-modal over"><div class="card"><span class="adl">Sponsored</span><strong>Wait! Get 50% off your first box</strong><p>Fresh ingredients delivered to your door</p><div class="cta">Claim my discount</div></div></div>`,
   recipe: `<div class="nav"><b>Slow Kitchen</b><span>Recipes</span><span>Baking</span><span>Weeknight</span><span>Search</span></div>
     <div class="r-wrap"><div><div class="r-h">Brown butter chocolate chip cookies</div><div class="r-meta"><i>★★★★★</i> 2,413 ratings · 35 min</div>
       <div class="r-steps"><p><b>1</b>Melt the butter until it smells nutty and turns golden. Let it cool for ten minutes.</p>
@@ -172,9 +173,7 @@ const SITE_HTML = {
 };
 const SITES = [
   { k: "news", name: "The Lantern", url: "thelantern.example/space/home-photo", ico: "#c2410c" },
-  { k: "recipe", name: "Slow Kitchen", url: "slowkitchen.example/brown-butter-cookies", ico: "#e8a400" },
   { k: "video", name: "Watchroom", url: "watchroom.example/launch-day", ico: "#e03131" },
-  { k: "weather", name: "Skyline", url: "skyline.example/new-york", ico: "#1c7ed6" },
 ];
 const $ = (id) => document.getElementById(id);
 $("tabs").innerHTML = SITES.map((s, i) => `<button class="tab" role="tab" data-i="${i}"><i style="width:16px;height:16px;border-radius:4px;background:${s.ico};flex:0 0 16px"></i>${s.name}</button>`).join("");
