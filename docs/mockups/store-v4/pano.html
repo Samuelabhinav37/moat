@@ -79,8 +79,8 @@ const head = (title) => `<div class="logo"><img src="img/logo.svg" alt="">Moat</
 const slides = [
   head("Read the page, <em>not the ads</em>") +
     `<div class="tag" style="left:60px">Without Moat</div><div class="tag" style="left:520px">With Moat</div>` +
-    win(60, "allrecipes.com", "recipe-none.png", 0, `<div class="box" style="left:282px;top:178px;width:166px;height:108px"></div>`, 440, 330).replace('top:230px', 'top:330px') +
-    win(520, "allrecipes.com", "recipe-moat.png", 0, "", 440, 330).replace('top:230px', 'top:330px') +
+    win(60, "allrecipes.com", "recipe-none.png", 0, `<div class="box" style="left:282px;top:178px;width:166px;height:108px"></div>`, 440, 330).replace('style="left:', 'style="top:330px;left:') +
+    win(520, "allrecipes.com", "recipe-moat.png", 0, "", 440, 330).replace('style="left:', 'style="top:330px;left:') +
     kai("happy", "All gone! Just the recipe now"),
   head("YouTube <em>without the ads</em>") +
     win(X, "youtube.com", "youtube-light.png", 0, `<div class="chip" style="left:22px;top:300px"><img src="img/logo.svg" alt="">No ads</div>`) +
