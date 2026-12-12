@@ -26,6 +26,10 @@
 //   and "YouTube ads" (grayscaleUnblockableAds) are on. Removes the ad
 //   fields from the player data so no in-stream ad plays.
 //
+// - twitch-ads.js            MAIN world, Twitch and its embedded player,
+//   whenever Moat and "Twitch ads" (blockTwitchAds) are on. Takes the ads
+//   out of the stream's playlists inside the player's worker.
+//
 // - cookie-clobber.js         MAIN world, every frame, only the trackers whose
 //   cookies Moat strips, while Moat and the "tracker-cookies" list are on.
 //   Stops their script setting cookies (background/cookieClobber.ts).
@@ -241,6 +245,17 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     runAt: "document_start",
     world: "MAIN",
     wants: (s) => s.enabled && s.grayscaleUnblockableAds,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
+    id: "moat-twitch-ads",
+    js: "twitch-ads.js",
+    matches: ["*://*.twitch.tv/*"],
+    // player.twitch.tv embeds on other sites are Twitch frames too.
+    allFrames: true,
+    runAt: "document_start",
+    world: "MAIN",
+    wants: (s) => s.enabled && s.blockTwitchAds,
     excludeMatches: pausedSitePatterns,
   },
   {

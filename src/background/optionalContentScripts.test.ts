@@ -24,8 +24,8 @@ import { OPTIONAL_SCRIPTS, SCRIPTLET_BUCKETS, pausedSitePatterns, planReconcile,
 import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 
-// YouTube's script is left off here so each test names only the scripts it is about.
-const settings = (patch: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, grayscaleUnblockableAds: false, ...patch });
+// The YouTube and Twitch scripts are left off here so each test names only the scripts it is about.
+const settings = (patch: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, grayscaleUnblockableAds: false, blockTwitchAds: false, ...patch });
 const CONSENT = "moat-consent-rejector";
 const LEAKED = "moat-leaked-password-check";
 const YOUTUBE = "moat-youtube-ads";
@@ -88,9 +88,9 @@ describe("planReconcile", () => {
     expect(unregisterIds).toEqual([YOUTUBE]);
   });
 
-  it("defaults register the cookie-banner rejector, the early stylesheet, the pop-up guard, the Admiral guard and YouTube ads", () => {
+  it("defaults register the cookie-banner rejector, the early stylesheet, the pop-up guard, the Admiral guard, YouTube ads and Twitch ads", () => {
     const { register, unregisterIds } = planReconcile(DEFAULT_SETTINGS, []);
-    expect(register.map((s) => s.id)).toEqual([CONSENT, EARLY, GUARD, ADMIRAL, "moat-youtube-ads"]);
+    expect(register.map((s) => s.id)).toEqual([CONSENT, EARLY, GUARD, ADMIRAL, "moat-youtube-ads", "moat-twitch-ads"]);
     expect(unregisterIds).toEqual([]);
   });
 

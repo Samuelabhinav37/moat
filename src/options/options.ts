@@ -522,7 +522,7 @@ for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) {
 }
 // The plain on/off rows (YouTube ads, sponsored posts, the privacy ones): one setting each.
 // setSettings asks for Chrome's permission where a row needs one; declined, render() puts it back.
-type IdKey = "grayscaleUnblockableAds" | "aggressiveFeedAdRemoval" | "hideSeoSpamResults" | "blockThirdPartyCookies" | "cnameUncloaking" | "fingerprintResistance" | "webrtcLeakProtection";
+type IdKey = "grayscaleUnblockableAds" | "blockTwitchAds" | "aggressiveFeedAdRemoval" | "hideSeoSpamResults" | "blockThirdPartyCookies" | "cnameUncloaking" | "fingerprintResistance" | "webrtcLeakProtection";
 for (const sw of document.querySelectorAll<HTMLElement>("[data-id-key]")) {
   sw.addEventListener("click", () => {
     if (!idSettings) return;

@@ -4954,6 +4954,10 @@
     "message": "YouTube ads",
     "description": "Settings > Protection row: blocks YouTube video ads (logo before it)."
   },
+  "idTwitchAds": {
+    "message": "Twitch ads",
+    "description": "Settings > Protection row: blocks Twitch video ads (logo before it)."
+  },
   "idAboutMoat": {
     "message": "About Moat",
     "description": "Settings > Help/About."

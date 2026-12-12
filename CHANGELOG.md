@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.388
+
+### Added
+- **Twitch ads.** A new switch in Settings, on by default. Moat takes the ads out of Twitch streams, so no video ad plays. During a break with nothing but ads, the stream waits until it's back instead.
+
 ## 0.11.387
 
 ### Changed

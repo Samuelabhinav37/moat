@@ -69,6 +69,8 @@ export interface Settings {
    * so it stays a real toggle rather than being unconditional.
    */
   grayscaleUnblockableAds: boolean;
+  /** Takes the ads out of Twitch's live-stream playlists (content/twitchAds.ts). */
+  blockTwitchAds: boolean;
   /**
    * Continuously scans Instagram and YouTube feeds for the literal
    * "Sponsored"/"Ad"/"Paid partnership" label as new posts render (infinite
@@ -162,6 +164,7 @@ export const DEFAULT_SETTINGS: Settings = {
   customCosmeticRules: {},
   customGrayscaleRules: {},
   grayscaleUnblockableAds: true,
+  blockTwitchAds: true,
   aggressiveFeedAdRemoval: true,
   cookieBannerAutoReject: true,
   cnameUncloaking: false,
@@ -540,6 +543,7 @@ export const SETTINGS_PATCH_ALLOWED_FIELDS = [
   "fingerprintResistance",
   "fingerprintRotatePerSession",
   "grayscaleUnblockableAds",
+  "blockTwitchAds",
   "aggressiveFeedAdRemoval",
   "cookieBannerAutoReject",
   "cnameUncloaking",

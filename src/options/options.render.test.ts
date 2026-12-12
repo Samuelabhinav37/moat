@@ -76,7 +76,7 @@ describe("options.html render", () => {
   it("actually finishes populating the page (catches a crash partway through render())", async () => {
     await renderOptions();
     expect(document.getElementById("id-version")?.textContent).toBe("0.0.0-test");
-    expect(document.querySelectorAll("[data-id-key]")).toHaveLength(7);
+    expect(document.querySelectorAll("[data-id-key]")).toHaveLength(8);
     expect(document.querySelector('[data-id-key="grayscaleUnblockableAds"]')!.getAttribute("aria-checked")).toBe("true");
     expect(document.querySelectorAll("#id-l-yt svg.brand-youtube")).toHaveLength(1);
     expect(caughtErrors).toEqual([]);

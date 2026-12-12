@@ -20,6 +20,7 @@ const baseSettings: Settings = {
   customCosmeticRules: {},
   customGrayscaleRules: {},
   grayscaleUnblockableAds: false,
+  blockTwitchAds: true,
   aggressiveFeedAdRemoval: false,
   cookieBannerAutoReject: false,
   cnameUncloaking: false,

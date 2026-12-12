@@ -4644,6 +4644,10 @@
   "idYoutubeAds": {
     "message": "Pubs YouTube"
   },
+  "idTwitchAds": {
+    "message": "Publicités Twitch",
+    "description": "Settings > Protection row: blocks Twitch video ads (logo before it)."
+  },
   "idAboutMoat": {
     "message": "À propos de Moat"
   },

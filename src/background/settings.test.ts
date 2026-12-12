@@ -129,6 +129,7 @@ describe("getSettings", () => {
       customCosmeticRules: {},
       customGrayscaleRules: {},
       grayscaleUnblockableAds: true,
+      blockTwitchAds: true,
       aggressiveFeedAdRemoval: true,
       cookieBannerAutoReject: true,
       cnameUncloaking: false,
