@@ -504,7 +504,7 @@
 </nav>
 
 <main id="main">
-<div style="max-width:1040px;margin:18px auto 0;padding:14px 18px;border-radius:12px;background:#1d1d1f;color:#a1a1a6;font:14px/1.45 Inter,sans-serif"><b style="color:#f5f5f7">Mockup: website hero, step 5.</b> The film under the title gives way to the product working: the same two demo pages as the set-up, playing on their own, with Kai and chips that say what Moat did. The film moves down under the first paragraph. The dashed line is the reviews slot: it stays hidden until the store has reviews, and the numbers in it are made up for the mockup. True size at 1440 wide.</div>
+<div style="max-width:1040px;margin:18px auto 0;padding:14px 18px;border-radius:12px;background:#1d1d1f;color:#a1a1a6;font:14px/1.45 Inter,sans-serif"><b style="color:#f5f5f7">Mockup: website hero, step 5, round 2.</b> No reviews line and no demo picture: the main text, then the film straight under it. This is the same as the live site today.</div>
 
   <!-- ============ HERO (mockup) ============ -->
   <header class="hero wrap">
@@ -515,36 +515,12 @@
       <a class="btn btn-blue" href="#">Add to Chrome</a>
       <a class="more" href="#film">Watch the film</a>
     </div>
-    <p class="proof" data-reveal style="--i:4"><span class="stars">★★★★★</span>4.9 from 120 reviews on the Chrome Web Store</p>
   </header>
-
-  <div class="wrap">
-    <div class="hstage" data-reveal style="--i:5">
-      <div class="hb" id="hb">
-        <div class="htabs" role="tablist">
-          <button class="htab" role="tab" data-i="0"><i style="background:#c2410c"></i>The Lantern</button>
-          <button class="htab" role="tab" data-i="1"><i style="background:#e03131"></i>Watchroom</button>
-        </div>
-        <div class="hurl"><span id="haddr"></span><img src="icons/logo.svg" alt=""></div>
-        <div class="hview" id="hview"><div class="site" id="hsite"></div><div class="hscan"></div></div>
-      </div>
-      <div class="chips" id="chips"></div>
-      <div class="hkai" aria-hidden="true">
-        <p class="hsay" id="hsay"></p>
-        <div class="hkai-fig"><img data-m="curious" src="../docs/mockups/site-hero/img/kai-p-curious.png" alt=""><img data-m="focused" src="../docs/mockups/site-hero/img/kai-p-focused.png" alt=""><img data-m="happy" src="../docs/mockups/site-hero/img/kai-p-happy.png" alt=""></div>
-      </div>
-    </div>
-    <p class="cap">The Lantern and Watchroom are demo pages.</p>
-  </div>
-
-  <section class="statement wrap">
-    <p data-reveal>Moat stops ads and trackers <b>before they load</b>, so pages arrive clean and quick. It answers cookie banners for you, closes pop-up tabs that hijack your clicks, and does it all <b>inside your browser</b>. No account. No telemetry.</p>
-  </section>
 
   <!-- The promo film. It loads nothing but the poster until it's played;
        phones get the 720p file. media/moat-film.mp4 is the user's film
        re-encoded with faststart (.cache/opt/video). -->
-  <div class="wrap" data-reveal style="margin-top:96px">
+  <div class="wrap" data-reveal>
     <figure class="film" id="film">
       <img class="poster" src="media/moat-film-poster.webp" width="1920" height="1080" alt="Kai, Moat's robot, racing through a hedge maze with the cookies close behind.">
       <button class="play" type="button" id="play" aria-label="Play the Moat film, 30 seconds">
@@ -553,6 +529,11 @@
       </button>
     </figure>
   </div>
+
+  <section class="statement wrap">
+    <p data-reveal>Moat stops ads and trackers <b>before they load</b>, so pages arrive clean and quick. It answers cookie banners for you, closes pop-up tabs that hijack your clicks, and does it all <b>inside your browser</b>. No account. No telemetry.</p>
+  </section>
+
 
 
   <!-- ============ THE DIFFERENCE ============ -->
@@ -814,45 +795,5 @@
 <script src="js/life.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/page.js"></script>
-<script>
-/* hero mockup: the two demo sites; ads fold away as the line passes, then chips */
-const L = (w) => `<div class="line" style="width:${w}%"></div>`;
-const SITE_HTML = {
-  news: `<div class="snav"><b>The Lantern</b><span>World</span><span>Science</span><span>Culture</span><span>Opinion</span></div>
-    <div class="ad ad-lb"><span class="adl">Ad</span><strong>Mattress sale ends tonight</strong><span style="color:#7a2410">Up to 60% off</span><span class="cta">Shop now</span></div>
-    <div class="n-lead"><div><div class="n-kick">SPACE</div><div class="n-h">The photo that showed us home, fifty years on</div><div class="n-by">By Ada Brooks · 6 min read</div><div class="n-photo"></div>${L(96)}${L(90)}${L(93)}${L(88)}${L(95)}${L(91)}${L(86)}${L(94)}${L(62)}</div>
-      <div class="n-side"><h5>Most read</h5><p>Why the night sky is getting brighter</p><p>A quiet town keeps the old trains running</p><p>What whales sing about in winter</p><p>The bakery that never closes</p><div class="ad ad-box"><span class="adl" style="color:rgba(255,255,255,.6)">Sponsored</span><strong>Loans approved in 60 seconds</strong><span class="cta">Check your rate</span></div></div></div>
-    <div class="ad ad-sticky over"><span class="adl" style="color:rgba(255,255,255,.5)">Ad</span>Play the game everyone is talking about<span class="cta">Play free</span><span class="x">×</span></div>
-    <div class="ad ad-modal over"><div class="card"><span class="adl">Sponsored</span><strong>Wait! Get 50% off your first box</strong><p>Fresh ingredients delivered to your door</p><div class="cta">Claim my discount</div></div></div>`,
-  video: `<div class="snav"><b style="font-family:Inter,'Segoe UI',sans-serif;font-weight:800">Watchroom</b><span style="flex:0 0 340px;height:36px;border:1px solid #ddd;border-radius:999px"></span></div>
-    <div class="v-wrap"><div><div class="v-player"><div class="ad ad-pre over"><strong>Run lighter.</strong><em>The new Nova Air, out now</em><span class="tag">Ad · 0:15</span><span class="skip">Skip in 5</span></div></div>
-      <div class="v-t">Launch day: the rocket clears the tower</div><div class="v-ch"><i></i>Space Archive · 1.2M views</div><div style="margin-top:16px;background:#f4f4f5;border-radius:10px;padding:14px">${L(94)}${L(88)}${L(60)}</div></div>
-      <div><div class="ad ad-spon"><div class="v-up" style="padding:0"><i style="background:linear-gradient(135deg,#ffd43b,#fd7e14)"></i><p>Earn cash back on every coffee<small>Sponsored · CoinCup</small></p></div></div>
-        <div class="v-up"><i style="background:#cfe0f5"></i><p>How rockets come back to land<small>Space Archive</small></p></div><div class="v-up"><i style="background:#d8ead3"></i><p>A year on the space station<small>Orbit Notes</small></p></div><div class="v-up"><i style="background:#f1dfd0"></i><p>The quietest place on Earth<small>Field Sound</small></p></div><div class="v-up"><i style="background:#e5dbf3"></i><p>Building a telescope at home<small>Night Bench</small></p></div><div class="v-up"><i style="background:#d3ecec"></i><p>Inside mission control<small>Space Archive</small></p></div></div></div>`,
-};
-const HSITES = [
-  { k: "news", url: "thelantern.example/space/home-photo", say: ["So many ads!", "Watch this", "All gone!<br>Just the story now"], chips: ["3 ads blocked", "1 pop-up closed"] },
-  { k: "video", url: "watchroom.example/launch-day", say: ["An ad before<br>your video?", "Watch this", "Skipped!<br>Straight to the video"], chips: ["Video ad skipped", "1 sponsored post hidden"] },
-];
-const $h = (id) => document.getElementById(id);
-let ht = [], hcur = 0;
-function htalk(m, line) { document.querySelectorAll(".hkai-fig img").forEach((k) => (k.style.opacity = k.dataset.m === m ? 1 : 0)); $h("hsay").innerHTML = line; }
-function hplay(i) {
-  ht.forEach(clearTimeout); ht = []; hcur = i; const s = HSITES[i], v = $h("hview");
-  document.querySelectorAll(".htab").forEach((t) => t.setAttribute("aria-selected", t.dataset.i == i));
-  $h("haddr").textContent = s.url; $h("hsite").innerHTML = SITE_HTML[s.k];
-  $h("chips").innerHTML = s.chips.map((c) => `<span class="chip"><img src="icons/logo.svg" alt="">${c}</span>`).join("");
-  const ads = [...$h("hsite").querySelectorAll(".ad")];
-  v.classList.remove("clear"); void v.offsetWidth; htalk("curious", s.say[0]);
-  ht.push(setTimeout(() => {
-    htalk("focused", s.say[1]); v.classList.add("clear");
-    for (const ad of ads) { const y = (ad.getBoundingClientRect().top - v.getBoundingClientRect().top) / v.clientHeight; ht.push(setTimeout(() => ad.classList.add("gone"), Math.max(0, Math.min(1, y)) * 1300)); }
-  }, 1800));
-  ht.push(setTimeout(() => { htalk("happy", s.say[2]); document.querySelectorAll(".chip").forEach((c, k) => ht.push(setTimeout(() => c.classList.add("in"), k * 220))); }, 3500));
-  ht.push(setTimeout(() => hplay((i + 1) % HSITES.length), 7600));
-}
-document.querySelectorAll(".htab").forEach((t) => t.addEventListener("click", () => hplay(+t.dataset.i)));
-hplay(0);
-</script>
 </body>
 </html>
