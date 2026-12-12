@@ -5325,16 +5325,10 @@
     "message": "There I am, up top!"
   },
   "tourWatchTitle": {
-    "message": "Watch this"
+    "message": "See the difference"
   },
   "tourWatchLead": {
-    "message": "Same page, with and without me."
-  },
-  "tourWithAds": {
-    "message": "With ads"
-  },
-  "tourWithMoat": {
-    "message": "With Moat"
+    "message": "Same page, before and after me."
   },
   "tourAdsBlocked": {
     "message": "$COUNT$ ads blocked",
@@ -5343,12 +5337,6 @@
         "content": "$1"
       }
     }
-  },
-  "tourFlipIt": {
-    "message": "Click With Moat, under the page."
-  },
-  "tourAdsBack": {
-    "message": "And they're back. See the difference?"
   },
   "tourBreakTitle": {
     "message": "If a site breaks"
@@ -5372,90 +5360,6 @@
         "content": "$1"
       }
     }
-  },
-  "dbMast": {
-    "message": "The Daily Byte"
-  },
-  "dbDay": {
-    "message": "Tuesday"
-  },
-  "dbEdition": {
-    "message": "Late edition"
-  },
-  "dbFree": {
-    "message": "Free*"
-  },
-  "dbPrize": {
-    "message": "★ Congratulations! You are visitor 1,000,000!"
-  },
-  "dbClaim": {
-    "message": "Claim prize"
-  },
-  "dbHeadline": {
-    "message": "Local robot blocks its millionth ad, says it was \"just doing its job\""
-  },
-  "dbBy": {
-    "message": "By our robot correspondent"
-  },
-  "dbBody": {
-    "message": "The small black robot, who asked to be called Kai, declined a medal. \"I'd rather have a quiet page,\" it said, before blinking twice."
-  },
-  "dbCaption": {
-    "message": "Kai, crowned on Tuesday."
-  },
-  "dbDoctors": {
-    "message": "Doctors HATE him!"
-  },
-  "dbDoctorsSub": {
-    "message": "One weird antenna trick to lose 10 MB fast"
-  },
-  "dbDownload": {
-    "message": "Download now ▼"
-  },
-  "dbSingles": {
-    "message": "Single robots in your area!"
-  },
-  "dbSinglesSub": {
-    "message": "They want to chat now"
-  },
-  "dbMeet": {
-    "message": "Meet them"
-  },
-  "dbS1": {
-    "message": "Wizard spotted in browser, ads vanish"
-  },
-  "dbS1b": {
-    "message": "Witnesses report a pointy hat."
-  },
-  "dbS2": {
-    "message": "Is your pop-up blocker a detective?"
-  },
-  "dbS2b": {
-    "message": "Experts say: probably."
-  },
-  "dbS3": {
-    "message": "Chef serves soup with no ads in it"
-  },
-  "dbS3b": {
-    "message": "Diners call it \"weirdly calm\"."
-  },
-  "dbS4": {
-    "message": "Pirate returns ads to the sea"
-  },
-  "dbS4b": {
-    "message": "\"They were never ours,\" he said."
-  },
-  "dbS5": {
-    "message": "Weather: clear, no pop-ups"
-  },
-  "dbS5b": {
-    "message": "Light trackers in the north."
-  },
-  "dbS6": {
-    "message": "Letters: \"Who is this Kai?\""
-  },
-  "dbS6b": {
-    "message": "Readers want to know more."
   },
   "kaiLookPlain": {
     "message": "Plain|The original|Just me. Simple works.|Hey, that's my screen.|Pin me up there. Then I'm one click away.|Watch. Ads, gone.|If a page acts up, turn me off here.|That's it. Let's go."
@@ -5675,5 +5579,116 @@
   },
   "popupNoticeAllowed": {
     "message": "Pop-ups allowed here"
+  },
+  "tourSayNewsAds": {
+    "message": "So many ads!"
+  },
+  "tourSayWatchThis": {
+    "message": "Watch this"
+  },
+  "tourSayNewsClean": {
+    "message": "All gone! Just the story now"
+  },
+  "tourSayVideoAds": {
+    "message": "An ad before your video?"
+  },
+  "tourSayVideoClean": {
+    "message": "Skipped! Straight to the video"
+  },
+  "sdNav1": {
+    "message": "World"
+  },
+  "sdNav2": {
+    "message": "Science"
+  },
+  "sdNav3": {
+    "message": "Culture"
+  },
+  "sdNav4": {
+    "message": "Opinion"
+  },
+  "sdAd": {
+    "message": "Ad"
+  },
+  "sdSponsored": {
+    "message": "Sponsored"
+  },
+  "sdMattress": {
+    "message": "Mattress sale ends tonight"
+  },
+  "sdMattressSub": {
+    "message": "Up to 60% off"
+  },
+  "sdShopNow": {
+    "message": "Shop now"
+  },
+  "sdKicker": {
+    "message": "Space"
+  },
+  "sdHeadline": {
+    "message": "The photo that showed us home, fifty years on"
+  },
+  "sdReadTime": {
+    "message": "6 min read"
+  },
+  "sdMostRead": {
+    "message": "Most read"
+  },
+  "sdRead1": {
+    "message": "Why the night sky is getting brighter"
+  },
+  "sdRead2": {
+    "message": "A quiet town keeps the old trains running"
+  },
+  "sdRead3": {
+    "message": "What whales sing about in winter"
+  },
+  "sdLoan": {
+    "message": "Loans approved in 60 seconds"
+  },
+  "sdLoanCta": {
+    "message": "Check your rate"
+  },
+  "sdGame": {
+    "message": "Play the game everyone is talking about"
+  },
+  "sdPlayFree": {
+    "message": "Play free"
+  },
+  "sdBox": {
+    "message": "Wait! Get 50% off your first box"
+  },
+  "sdBoxSub": {
+    "message": "Fresh ingredients delivered to your door"
+  },
+  "sdBoxCta": {
+    "message": "Claim my discount"
+  },
+  "sdRun": {
+    "message": "Run lighter."
+  },
+  "sdRunSub": {
+    "message": "The new Nova Air, out now"
+  },
+  "sdSkipIn": {
+    "message": "Skip in 5"
+  },
+  "sdVideoTitle": {
+    "message": "Launch day: the rocket clears the tower"
+  },
+  "sdViews": {
+    "message": "1.2M views"
+  },
+  "sdCoffee": {
+    "message": "Earn cash back on every coffee"
+  },
+  "sdUp1": {
+    "message": "How rockets come back to land"
+  },
+  "sdUp2": {
+    "message": "A year on the space station"
+  },
+  "sdUp3": {
+    "message": "The quietest place on Earth"
   }
 }

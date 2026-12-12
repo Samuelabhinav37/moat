@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.391
+
+### Changed
+- **Set-up: See the difference.** The "Watch this" stop and its made-up news page are replaced by a small browser with two clean made-up sites in tabs, a news page and a video page. Each opens with its ads, then a blue line sweeps down and each ad folds away as it passes, leaving the same page clean. Kai talks through it: curious at the ads, focused while it clears them, happy after. Click a tab to watch it again.
+
 ## 0.11.390
 
 ### Changed

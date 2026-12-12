@@ -5010,16 +5010,10 @@
     "message": "Da bin ich, ganz oben!"
   },
   "tourWatchTitle": {
-    "message": "Schau mal"
+    "message": "Sieh den Unterschied"
   },
   "tourWatchLead": {
-    "message": "Dieselbe Seite, mit und ohne mich."
-  },
-  "tourWithAds": {
-    "message": "Mit Werbung"
-  },
-  "tourWithMoat": {
-    "message": "Mit Moat"
+    "message": "Dieselbe Seite, vor und nach mir."
   },
   "tourAdsBlocked": {
     "message": "$COUNT$ Anzeigen blockiert",
@@ -5028,12 +5022,6 @@
         "content": "$1"
       }
     }
-  },
-  "tourFlipIt": {
-    "message": "Klick unter der Seite auf Mit Moat."
-  },
-  "tourAdsBack": {
-    "message": "Und schon sind sie zurück. Siehst du den Unterschied?"
   },
   "tourBreakTitle": {
     "message": "Wenn eine Seite hakt"
@@ -5057,90 +5045,6 @@
         "content": "$1"
       }
     }
-  },
-  "dbMast": {
-    "message": "Das Tägliche Byte"
-  },
-  "dbDay": {
-    "message": "Dienstag"
-  },
-  "dbEdition": {
-    "message": "Spätausgabe"
-  },
-  "dbFree": {
-    "message": "Gratis*"
-  },
-  "dbPrize": {
-    "message": "★ Glückwunsch! Du bist Besucher 1.000.000!"
-  },
-  "dbClaim": {
-    "message": "Preis holen"
-  },
-  "dbHeadline": {
-    "message": "Roboter aus der Nachbarschaft blockiert millionste Anzeige: „Nur meine Arbeit“"
-  },
-  "dbBy": {
-    "message": "Von unserem Roboter-Korrespondenten"
-  },
-  "dbBody": {
-    "message": "Der kleine schwarze Roboter, der Kai genannt werden möchte, lehnte eine Medaille ab. „Mir ist eine ruhige Seite lieber“, sagte er und blinzelte zweimal."
-  },
-  "dbCaption": {
-    "message": "Kai, gekrönt am Dienstag."
-  },
-  "dbDoctors": {
-    "message": "Ärzte HASSEN ihn!"
-  },
-  "dbDoctorsSub": {
-    "message": "Ein seltsamer Antennen-Trick: 10 MB weg in Rekordzeit"
-  },
-  "dbDownload": {
-    "message": "Jetzt herunterladen ▼"
-  },
-  "dbSingles": {
-    "message": "Single-Roboter in deiner Nähe!"
-  },
-  "dbSinglesSub": {
-    "message": "Sie wollen jetzt chatten"
-  },
-  "dbMeet": {
-    "message": "Kennenlernen"
-  },
-  "dbS1": {
-    "message": "Zauberer im Browser gesichtet, Werbung verschwindet"
-  },
-  "dbS1b": {
-    "message": "Zeugen berichten von einem spitzen Hut."
-  },
-  "dbS2": {
-    "message": "Ist dein Pop-up-Blocker ein Detektiv?"
-  },
-  "dbS2b": {
-    "message": "Experten sagen: wahrscheinlich."
-  },
-  "dbS3": {
-    "message": "Koch serviert Suppe ganz ohne Werbung"
-  },
-  "dbS3b": {
-    "message": "Gäste nennen sie „seltsam ruhig“."
-  },
-  "dbS4": {
-    "message": "Pirat gibt Werbung dem Meer zurück"
-  },
-  "dbS4b": {
-    "message": "„Sie gehörten nie uns“, sagte er."
-  },
-  "dbS5": {
-    "message": "Wetter: klar, keine Pop-ups"
-  },
-  "dbS5b": {
-    "message": "Leichte Tracker im Norden."
-  },
-  "dbS6": {
-    "message": "Leserbriefe: „Wer ist dieser Kai?“"
-  },
-  "dbS6b": {
-    "message": "Leser wollen mehr wissen."
   },
   "kaiLookPlain": {
     "message": "Klassisch|Das Original|Einfach ich. Schlicht passt.|Hey, das ist mein Bildschirm.|Heft mich oben an. Dann bin ich nur einen Klick entfernt.|Schau. Werbung weg.|Wenn eine Seite spinnt, schalte mich hier aus.|Das war's. Los geht's."
@@ -5360,5 +5264,116 @@
   },
   "popupNoticeAllowed": {
     "message": "Pop-ups hier erlaubt"
+  },
+  "tourSayNewsAds": {
+    "message": "So viel Werbung!"
+  },
+  "tourSayWatchThis": {
+    "message": "Pass auf"
+  },
+  "tourSayNewsClean": {
+    "message": "Alles weg! Nur noch der Artikel"
+  },
+  "tourSayVideoAds": {
+    "message": "Werbung vor deinem Video?"
+  },
+  "tourSayVideoClean": {
+    "message": "Übersprungen! Direkt zum Video"
+  },
+  "sdNav1": {
+    "message": "Welt"
+  },
+  "sdNav2": {
+    "message": "Wissenschaft"
+  },
+  "sdNav3": {
+    "message": "Kultur"
+  },
+  "sdNav4": {
+    "message": "Meinung"
+  },
+  "sdAd": {
+    "message": "Anzeige"
+  },
+  "sdSponsored": {
+    "message": "Gesponsert"
+  },
+  "sdMattress": {
+    "message": "Matratzen-Sale endet heute Nacht"
+  },
+  "sdMattressSub": {
+    "message": "Bis zu 60 % Rabatt"
+  },
+  "sdShopNow": {
+    "message": "Jetzt kaufen"
+  },
+  "sdKicker": {
+    "message": "Weltraum"
+  },
+  "sdHeadline": {
+    "message": "Das Foto, das uns die Erde zeigte, fünfzig Jahre später"
+  },
+  "sdReadTime": {
+    "message": "6 Min. Lesezeit"
+  },
+  "sdMostRead": {
+    "message": "Meistgelesen"
+  },
+  "sdRead1": {
+    "message": "Warum der Nachthimmel heller wird"
+  },
+  "sdRead2": {
+    "message": "Eine kleine Stadt hält ihre alten Züge am Laufen"
+  },
+  "sdRead3": {
+    "message": "Worüber Wale im Winter singen"
+  },
+  "sdLoan": {
+    "message": "Kredit in 60 Sekunden genehmigt"
+  },
+  "sdLoanCta": {
+    "message": "Zinssatz prüfen"
+  },
+  "sdGame": {
+    "message": "Das Spiel, über das alle reden"
+  },
+  "sdPlayFree": {
+    "message": "Gratis spielen"
+  },
+  "sdBox": {
+    "message": "Warte! 50 % Rabatt auf deine erste Box"
+  },
+  "sdBoxSub": {
+    "message": "Frische Zutaten bis an deine Tür"
+  },
+  "sdBoxCta": {
+    "message": "Rabatt sichern"
+  },
+  "sdRun": {
+    "message": "Leichter laufen."
+  },
+  "sdRunSub": {
+    "message": "Der neue Nova Air, jetzt erhältlich"
+  },
+  "sdSkipIn": {
+    "message": "Überspringen in 5"
+  },
+  "sdVideoTitle": {
+    "message": "Starttag: Die Rakete verlässt den Turm"
+  },
+  "sdViews": {
+    "message": "1,2 Mio. Aufrufe"
+  },
+  "sdCoffee": {
+    "message": "Cashback auf jeden Kaffee"
+  },
+  "sdUp1": {
+    "message": "Wie Raketen wieder landen"
+  },
+  "sdUp2": {
+    "message": "Ein Jahr auf der Raumstation"
+  },
+  "sdUp3": {
+    "message": "Der leiseste Ort der Erde"
   }
 }

@@ -13,7 +13,7 @@
       /* First-run welcome (docs/mockups/kai-designer, approved 2026-12-09).
          Opened once, in its own tab, on a fresh install (background/firstRunTour.ts).
          Moat already blocks before this loads. Make Kai yours (look, mood, name),
-         then three tour stops: pin, watch it work, if a site breaks.
+         then three tour stops: pin, see the difference, if a site breaks.
          Words left, Kai right; one Kai the whole way, large while you dress it,
          small beside the tour pictures. */
       * { box-sizing: border-box; }
@@ -144,48 +144,83 @@
       .menu .row.dim { color: var(--id-quiet); }
       .menu .row.dim i { width: 18px; height: 18px; border-radius: 4px; background: var(--id-fill); }
 
-      /* stop 2: a made-up news site full of silly scam ads, Kai in the photos.
-         Loud on purpose (its own colours, not Moat's); Moat folds the ads away. */
-      .site { position: relative; width: 430px; height: 430px; border-radius: 10px; overflow: hidden; background: #fff; color: #111; box-shadow: 0 20px 50px rgba(0,0,0,.1); font-family: Georgia, "Times New Roman", serif; }
-      .site .bar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; background: #eceef1; font: 400 11px/1 var(--id-sans); color: #64666c; }
-      .site .bar i { width: 8px; height: 8px; border-radius: 50%; background: #d3d5da; }
-      .site .bar span { margin-left: 8px; padding: 4px 10px; border-radius: 99px; background: #fff; }
-      .site .page { height: 400px; padding: 12px 18px; overflow: hidden; }
-      .site .mast { margin: 0; text-align: center; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
-      .site .date { display: flex; justify-content: space-between; margin: 4px 0 0; padding: 4px 0; border-top: 1px solid #111; border-bottom: 3px double #111; font: 400 9px/1 var(--id-sans); letter-spacing: .06em; text-transform: uppercase; }
-      .site .story { display: grid; grid-template-columns: 1fr 120px; gap: 12px; margin-top: 10px; }
-      .site h4 { margin: 0; font-size: 17px; line-height: 1.15; font-weight: 700; }
-      .site p { margin: 0; }
-      .site .by { margin-top: 6px; font: italic 10px/1.3 Georgia, serif; color: #555; }
-      .site .col { margin-top: 6px; font-size: 10px; line-height: 1.45; color: #333; }
-      .photo { position: relative; height: 104px; display: grid; place-items: end center; background: linear-gradient(#d9d9d9, #f2f2f2); filter: grayscale(1) contrast(1.1); overflow: hidden; }
-      .photo .mini { --kai-w: 74px; margin-bottom: -6px; }
-      .photo-cap { margin-top: 3px; font: italic 8.5px/1.2 Georgia, serif; color: #666; }
-      .site .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid #ddd; }
-      .site .row2 b { display: block; font-size: 12px; line-height: 1.2; }
-      .scam { overflow: hidden; max-height: 120px; font-family: var(--id-sans); transition: max-height .6s var(--id-ease), opacity .4s, margin .6s var(--id-ease), padding .6s var(--id-ease); }
-      .scam.top { margin-top: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffe600; color: #d10000; font: 800 11px/1.2 var(--id-sans); animation: flash 1s steps(1) infinite; }
-      .scam.top em { font-style: normal; padding: 4px 8px; background: #d10000; color: #fff; border-radius: 3px; white-space: nowrap; }
-      @keyframes flash { 50% { background: #fff36b; } }
-      .scam.box { margin-top: 8px; padding: 7px; display: flex; gap: 8px; align-items: center; background: #f4fbf3; box-shadow: inset 0 0 0 1px #9ad48f; font-size: 10px; line-height: 1.25; color: #222; }
-      .scam.box .mini { --kai-w: 34px; flex: none; transform: rotate(180deg); }
-      .scam.box b { color: #0a7d00; }
-      .scam.dl { margin-top: 8px; padding: 6px; text-align: center; background: #18a316; color: #fff; font: 800 12px/1 var(--id-sans); border-radius: 4px; }
-      .scam.pop { max-height: 220px; position: absolute; right: 16px; bottom: 16px; width: 170px; padding: 12px; margin: 0; background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 2px #ff3d8b; font-size: 11px; line-height: 1.3; text-align: center; color: #222; }
-      .scam.pop .x { position: absolute; right: 6px; top: 3px; color: #aaa; }
-      .scam.pop b { display: block; color: #ff3d8b; font-size: 13px; }
-      .scam.pop .mini { --kai-w: 40px; margin: 6px auto; }
-      .scam.pop u { display: inline-block; margin-top: 4px; padding: 4px 10px; border-radius: 99px; background: #ff3d8b; color: #fff; text-decoration: none; font-weight: 700; }
-      .clean .scam { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; animation: none; }
-      .blocked-pill { position: absolute; right: 8px; top: 4px; display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 10px 0 4px; border-radius: 99px; background: #000; color: #fff; font: 400 11px/1 var(--id-sans); opacity: 0; transform: translateY(-6px); transition: opacity .4s var(--id-ease) .3s, transform .4s var(--id-ease) .3s; }
-      .blocked-pill img { width: 15px; height: 15px; border-radius: 4px; }
-      .clean .blocked-pill { opacity: 1; transform: none; }
-      .flip { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 99px; background: var(--id-fill); }
-      .flip button { position: relative; height: 36px; padding: 0 18px; border-radius: 99px; color: var(--id-quiet); font-size: 14px; }
-      .flip button[aria-pressed="true"] { background: var(--id-ink); color: var(--id-on-ink); }
-      .flip button[data-ads="off"][aria-pressed="false"] { color: var(--id-ink); }
-      .flip button[data-ads="off"][aria-pressed="false"]::after { content: ""; position: absolute; inset: -3px; border-radius: 99px; box-shadow: 0 0 0 2px var(--id-ink); animation: ring 1.8s var(--id-ease) infinite; }
-      .panel[data-panel="watch"] { text-align: center; }
+      /* stop 2: a browser with two made-up sites (news, video), each with its ads;
+         a blue line sweeps down and each ad folds away as it passes */
+      .panel[data-panel="watch"] { zoom: 1; }
+      /* this step needs the room: a narrower text column (the title takes two lines), Kai close beside
+         the browser with its bubble centred above it */
+      .at-watch .stage { grid-template-columns: 340px minmax(0, 1fr); gap: 40px; }
+      .at-watch .show.touring { gap: 30px; }
+      .at-watch .touring .buddy { width: 112px; align-items: center; }
+      .at-watch .touring .bubble { width: max-content; max-width: 230px; text-align: center; }
+      .at-watch .touring .bubble::after { left: 50%; }
+      @media (max-width: 1180px) and (min-width: 981px) { .at-watch .stage { grid-template-columns: 300px minmax(0, 1fr); gap: 32px; } .at-watch .panel[data-panel="watch"] { zoom: .85; } }
+      .sd { width: 640px; height: 520px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 24px 60px rgba(30,40,35,.18); font-family: var(--id-sans); color: #1b1b1b; text-align: left; }
+      .sd .tabs { height: 40px; background: #dfe3e8; display: flex; align-items: flex-end; padding: 0 8px; gap: 2px; }
+      .sd .tab { height: 32px; width: 168px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 9px 9px 0 0; font-size: 12.5px; color: #444; white-space: nowrap; }
+      .sd .tab i { width: 16px; height: 16px; border-radius: 4px; flex: none; }
+      .sd .tab[aria-selected="true"] { background: #fff; color: #111; }
+      .sd .tab:not([aria-selected="true"]):hover { background: rgba(255,255,255,.5); }
+      .sd .url { height: 38px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid #ececef; }
+      .sd .url span { flex: 1; height: 26px; border-radius: 99px; background: #f1f3f4; font-size: 12.5px; line-height: 26px; color: #555; padding: 0 14px; }
+      .sd .url img, .sd .badge img { width: 18px; height: 18px; margin-left: 10px; border-radius: 4px; }
+      .sd .view { position: relative; height: calc(100% - 78px); overflow: hidden; }
+      .sd .scan { position: absolute; left: 0; right: 0; top: 0; z-index: 20; height: 2px; background: #3b82f6; box-shadow: 0 0 14px 3px rgba(59,130,246,.45); opacity: 0; }
+      .sd .view.clear .scan { animation: scan 1.2s cubic-bezier(.45,0,.25,1) forwards; }
+      @keyframes scan { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+      .sd .badge { position: absolute; z-index: 21; left: 50%; bottom: 18px; transform: translate(-50%, 12px); opacity: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 0; border-radius: 99px; background: #111; color: #fff; font-size: 14px; transition: .35s; }
+      .sd .view.done .badge { opacity: 1; transform: translate(-50%, 0); }
+      /* the sites: drawn 1000px wide, shown at .64 */
+      .sd .site { position: absolute; left: 0; top: 0; width: 1000px; height: 690px; transform: scale(.64); transform-origin: 0 0; background: #fff; overflow: hidden; }
+      .sd .site[hidden] { display: none; }
+      .sd .site p { margin: 0; }
+      .sd .ad { overflow: hidden; max-height: 600px; transition: opacity .3s ease, max-height .45s ease .15s, margin .45s ease .15s, padding .45s ease .15s; }
+      .sd .ad.gone { opacity: 0; max-height: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+      .sd .ad.over, .sd .ad.over.gone { max-height: none !important; }
+      .sd .ad.over.gone { pointer-events: none; }
+      .sd .adl { font-size: 10px; font-weight: 600; letter-spacing: .04em; color: rgba(0,0,0,.45); text-transform: uppercase; }
+      .sd .line { height: 11px; border-radius: 6px; background: #e9e9ec; margin: 0 0 10px; }
+      .sd .nav { display: flex; align-items: center; gap: 26px; height: 64px; padding: 0 44px; border-bottom: 1px solid #eee; font-size: 14px; color: #555; }
+      .sd .nav b { font: 700 24px Georgia, serif; color: #111; margin-right: auto; }
+      .sd .cta { font-weight: 700; font-size: 14px; padding: 11px 18px; border-radius: 99px; white-space: nowrap; }
+      .sd .n-lead { display: grid; grid-template-columns: 1fr 260px; gap: 40px; padding: 26px 44px; }
+      .sd .n-kick { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #c2410c; text-transform: uppercase; }
+      .sd .n-h { font: 700 40px/1.08 Georgia, serif; margin: 10px 0 12px; letter-spacing: -.01em; }
+      .sd .n-by { font-size: 13px; color: #777; margin-bottom: 18px; }
+      .sd .n-photo { height: 250px; border-radius: 6px; background: #000 url(img/earth.jpg) center/cover; margin-bottom: 18px; }
+      .sd .n-side h5 { margin: 0 0 12px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+      .sd .n-side p { font: 600 15px/1.35 Georgia, serif; padding: 12px 0; border-top: 1px solid #eee; }
+      .sd .ad-lb { margin: 14px 44px 0; height: 96px; border-radius: 6px; display: flex; align-items: center; gap: 22px; padding: 0 26px; background: linear-gradient(90deg, #ffe4d6, #ffd0b5); color: #7a2410; }
+      .sd .ad-lb strong { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+      .sd .ad-lb .cta { margin-left: auto; background: #e8590c; color: #fff; }
+      .sd .ad-box { height: 230px; border-radius: 8px; margin-top: 18px; padding: 22px; background: #0f5132; color: #fff; display: flex; flex-direction: column; }
+      .sd .ad-box .adl { color: rgba(255,255,255,.6); }
+      .sd .ad-box strong { font-size: 26px; line-height: 1.1; font-weight: 800; margin: 12px 0 auto; }
+      .sd .ad-box .cta { background: #ffd43b; color: #111; border-radius: 8px; text-align: center; }
+      .sd .ad-sticky { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #1c1c2e; color: #fff; display: flex; align-items: center; gap: 16px; padding: 0 30px; font-size: 17px; font-weight: 600; }
+      .sd .ad-sticky .adl { color: rgba(255,255,255,.5); }
+      .sd .ad-sticky .cta { margin-left: auto; background: #7c5cff; }
+      .sd .ad-modal { position: absolute; inset: 0; background: rgba(15,15,20,.45); display: flex; align-items: center; justify-content: center; }
+      .sd .ad-modal .card { width: 420px; background: #fff; border-radius: 14px; padding: 30px; text-align: center; }
+      .sd .ad-modal strong { display: block; font-size: 28px; line-height: 1.1; font-weight: 800; margin: 8px 0 10px; }
+      .sd .ad-modal p { color: #666; font-size: 15px; margin-bottom: 18px; }
+      .sd .ad-modal .cta { display: block; background: #111; color: #fff; padding: 13px; }
+      .sd .v-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 28px; padding: 20px 32px; }
+      .sd .v-player { position: relative; height: 360px; border-radius: 12px; overflow: hidden; background: #000 url(img/launch.jpg) center/cover; }
+      .sd .v-t { font-size: 20px; font-weight: 700; margin: 14px 0 6px; }
+      .sd .v-ch { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #555; }
+      .sd .v-ch i { width: 34px; height: 34px; border-radius: 50%; background: #1d3f8f; }
+      .sd .v-more { margin-top: 16px; background: #f4f4f5; border-radius: 10px; padding: 14px; }
+      .sd .v-up { display: flex; gap: 12px; padding: 8px 0; }
+      .sd .v-up i { flex: 0 0 120px; height: 68px; border-radius: 8px; }
+      .sd .v-up p { font-size: 13px; line-height: 1.3; font-weight: 600; }
+      .sd .v-up small { display: block; color: #777; font-weight: 400; margin-top: 4px; }
+      .sd .ad-pre { position: absolute; inset: 0; background: linear-gradient(135deg, #2b2d42, #8d99ae); color: #fff; }
+      .sd .ad-pre strong { position: absolute; left: 30px; top: 110px; font-size: 44px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+      .sd .ad-pre em { position: absolute; left: 30px; top: 170px; font-size: 18px; font-style: normal; opacity: .85; }
+      .sd .ad-pre .tag { position: absolute; left: 16px; bottom: 16px; background: #ffd43b; color: #111; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 4px; }
+      .sd .ad-pre .skip { position: absolute; right: 0; bottom: 20px; background: rgba(0,0,0,.7); font-size: 14px; font-weight: 600; padding: 10px 18px; }
+      .sd .ad-spon { border-radius: 8px; background: #fff8db; padding: 10px; margin-bottom: 10px; }
 
       /* stop 3: the real popup (popup.html): Kai, one line, the site, Turn off */
       .popup { width: 320px; padding: 16px 18px 26px; border-radius: 14px; background: var(--id-paper); box-shadow: 0 20px 50px rgba(0,0,0,.1); text-align: center; }
@@ -215,16 +250,12 @@
         .tour .step h1 { font-size: 40px; }
         .tour .show { min-height: 0; }
         .panel { max-width: 100%; }
-        .site { height: auto; }
-        .site .page { height: auto; max-height: 420px; }
-        .site .story { grid-template-columns: 1fr; }
-        .site .photo { height: 90px; }
         .copy { min-height: 0; }
         .show { height: auto; min-height: 340px; }
         .show.touring { flex-direction: column; align-items: center; }
         .touring .buddy { width: auto; align-items: center; }
         .panel { zoom: 1; }
-        .site { width: min(430px, calc(100vw - 40px)); }
+        .sd { width: min(640px, calc(100vw - 40px)); }
         .chrome, .popup { width: min(340px, calc(100vw - 40px)); }
         .menu { width: auto; margin-left: 8px; }
       }
@@ -320,28 +351,39 @@
         </div>
 
         <div class="panel" data-panel="watch" hidden>
-          <div class="site" id="news" aria-hidden="true">
-            <div class="bar"><i></i><i></i><i></i><span>dailybyte.news</span></div>
-            <div class="page">
-              <p class="mast" data-i18n="dbMast">The Daily Byte</p>
-              <p class="date"><span data-i18n="dbDay">Tuesday</span><span data-i18n="dbEdition">Late edition</span><span data-i18n="dbFree">Free*</span></p>
-              <div class="scam top"><span data-i18n="dbPrize">★ Congratulations! You are visitor 1,000,000!</span><em data-i18n="dbClaim">Claim prize</em></div>
-              <div class="story">
-                <div><h4 data-i18n="dbHeadline">Local robot blocks its millionth ad</h4><p class="by" data-i18n="dbBy">By our robot correspondent</p><p class="col" data-i18n="dbBody"></p></div>
-                <div><div class="photo"><span class="mini" data-mini="king"></span></div><p class="photo-cap" data-i18n="dbCaption">Kai, crowned on Tuesday.</p></div>
-              </div>
-              <div class="scam box"><span class="mini" data-mini="plain"></span><span><b data-i18n="dbDoctors">Doctors HATE him!</b> <span data-i18n="dbDoctorsSub"></span></span></div>
-              <div class="row2"><div><b data-i18n="dbS1"></b><p class="col" data-i18n="dbS1b"></p></div><div><b data-i18n="dbS2"></b><p class="col" data-i18n="dbS2b"></p></div></div>
-              <div class="scam dl" data-i18n="dbDownload">Download now ▼</div>
-              <div class="row2"><div><b data-i18n="dbS3"></b><p class="col" data-i18n="dbS3b"></p></div><div><b data-i18n="dbS4"></b><p class="col" data-i18n="dbS4b"></p></div></div>
-              <div class="row2"><div><b data-i18n="dbS5"></b><p class="col" data-i18n="dbS5b"></p></div><div><b data-i18n="dbS6"></b><p class="col" data-i18n="dbS6b"></p></div></div>
+          <div class="sd" id="sd">
+            <div class="tabs" role="tablist">
+              <button type="button" class="tab" role="tab" data-site="news"><i style="background:#c2410c"></i>The Lantern</button>
+              <button type="button" class="tab" role="tab" data-site="video"><i style="background:#e03131"></i>Watchroom</button>
             </div>
-            <div class="scam pop"><span class="x">×</span><b data-i18n="dbSingles">Single robots in your area!</b><span class="mini" data-mini="hero"></span><span data-i18n="dbSinglesSub">They want to chat now</span><br /><u data-i18n="dbMeet">Meet them</u></div>
-            <span class="blocked-pill"><img src="icons/icon48.png" alt="" /><span id="tally"></span></span>
-          </div>
-          <div class="flip">
-            <button type="button" aria-pressed="true" data-ads="on" data-i18n="tourWithAds">With ads</button>
-            <button type="button" aria-pressed="false" data-ads="off" data-i18n="tourWithMoat">With Moat</button>
+            <div class="url" aria-hidden="true"><span id="sd-url"></span><img src="icons/icon48.png" alt="" /></div>
+            <div class="view" id="sd-view" aria-hidden="true">
+              <div class="site" data-site="news" data-url="thelantern.example/space/home-photo">
+                <div class="nav"><b>The Lantern</b><span data-i18n="sdNav1">World</span><span data-i18n="sdNav2">Science</span><span data-i18n="sdNav3">Culture</span><span data-i18n="sdNav4">Opinion</span></div>
+                <div class="ad ad-lb"><span class="adl" data-i18n="sdAd">Ad</span><strong data-i18n="sdMattress">Mattress sale ends tonight</strong><span data-i18n="sdMattressSub">Up to 60% off</span><span class="cta" data-i18n="sdShopNow">Shop now</span></div>
+                <div class="n-lead">
+                  <div><p class="n-kick" data-i18n="sdKicker">Space</p><p class="n-h" data-i18n="sdHeadline">The photo that showed us home, fifty years on</p><p class="n-by" data-i18n="sdReadTime">6 min read</p><div class="n-photo"></div><div class="line" style="width:96%"></div><div class="line" style="width:90%"></div><div class="line" style="width:93%"></div><div class="line" style="width:88%"></div><div class="line" style="width:95%"></div><div class="line" style="width:91%"></div><div class="line" style="width:86%"></div><div class="line" style="width:94%"></div><div class="line" style="width:62%"></div></div>
+                  <div class="n-side"><h5 data-i18n="sdMostRead">Most read</h5><p data-i18n="sdRead1">Why the night sky is getting brighter</p><p data-i18n="sdRead2">A quiet town keeps the old trains running</p><p data-i18n="sdRead3">What whales sing about in winter</p>
+                    <div class="ad ad-box"><span class="adl" data-i18n="sdSponsored">Sponsored</span><strong data-i18n="sdLoan">Loans approved in 60 seconds</strong><span class="cta" data-i18n="sdLoanCta">Check your rate</span></div></div>
+                </div>
+                <div class="ad ad-sticky over"><span class="adl" data-i18n="sdAd">Ad</span><span data-i18n="sdGame">Play the game everyone is talking about</span><span class="cta" data-i18n="sdPlayFree">Play free</span></div>
+                <div class="ad ad-modal over"><div class="card"><span class="adl" data-i18n="sdSponsored">Sponsored</span><strong data-i18n="sdBox">Wait! Get 50% off your first box</strong><p data-i18n="sdBoxSub">Fresh ingredients delivered to your door</p><span class="cta" data-i18n="sdBoxCta">Claim my discount</span></div></div>
+              </div>
+              <div class="site" data-site="video" data-url="watchroom.example/launch-day" hidden>
+                <div class="nav"><b style="font-family:var(--id-sans);font-weight:800">Watchroom</b><span style="flex:0 0 340px;height:36px;border:1px solid #ddd;border-radius:99px"></span></div>
+                <div class="v-wrap">
+                  <div><div class="v-player"><div class="ad ad-pre over"><strong data-i18n="sdRun">Run lighter.</strong><em data-i18n="sdRunSub">The new Nova Air, out now</em><span class="tag"><span data-i18n="sdAd">Ad</span> 0:15</span><span class="skip" data-i18n="sdSkipIn">Skip in 5</span></div></div>
+                    <p class="v-t" data-i18n="sdVideoTitle">Launch day: the rocket clears the tower</p><div class="v-ch"><i></i><span>Space Archive</span><span data-i18n="sdViews">1.2M views</span></div>
+                    <div class="v-more"><div class="line" style="width:94%"></div><div class="line" style="width:88%"></div><div class="line" style="width:60%"></div></div></div>
+                  <div><div class="ad ad-spon"><div class="v-up" style="padding:0"><i style="background:linear-gradient(135deg,#ffd43b,#fd7e14)"></i><p><span data-i18n="sdCoffee">Earn cash back on every coffee</span><small><span data-i18n="sdSponsored">Sponsored</span> CoinCup</small></p></div></div>
+                    <div class="v-up"><i style="background:#cfe0f5"></i><p><span data-i18n="sdUp1">How rockets come back to land</span><small>Space Archive</small></p></div>
+                    <div class="v-up"><i style="background:#d8ead3"></i><p><span data-i18n="sdUp2">A year on the space station</span><small>Orbit Notes</small></p></div>
+                    <div class="v-up"><i style="background:#f1dfd0"></i><p><span data-i18n="sdUp3">The quietest place on Earth</span><small>Field Sound</small></p></div></div>
+                </div>
+              </div>
+              <div class="scan"></div>
+              <div class="badge"><img src="icons/icon48.png" alt="" /><span id="tally"></span></div>
+            </div>
           </div>
         </div>
 
@@ -350,7 +392,7 @@
             <div class="ph"><span><img src="icons/icon48.png" alt="" />Moat</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" /></svg></div>
             <div id="pop-kai" aria-hidden="true"></div>
             <p class="state" id="state"></p>
-            <p class="host" data-i18n="dbMast">The Daily Byte</p>
+            <p class="host">The Lantern</p>
             <button type="button" id="toggle" data-i18n="idPopupTurnOff">Turn off</button>
             <p class="more" aria-hidden="true" data-i18n="popupSomethingWrong">Something not right?</p>
           </div>
