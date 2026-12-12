@@ -75,7 +75,7 @@
       .buddy { display: flex; flex-direction: column; align-items: center; gap: 12px; }
       #kai { --kai-w: 210px; position: relative; cursor: pointer; margin-top: 56px; }
       /* Kai on its stand (kaiStand.ts), except beside the tour's demos. */
-      #kai-fig.kai-fig { --fig-w: 460px; margin-top: 24px; }
+      #kai-fig.kai-fig { --fig-w: min(460px, calc(100vw - 48px)); margin-top: 24px; }
       #kai-fig.kai-fig #kai { --kai-w: calc(var(--fig-w) * .34); margin-top: 0; }
       .touring #kai-fig.kai-fig { width: auto; height: auto; margin-top: 30px; }
       .touring #kai-fig > :not(.kai-fig-hover) { display: none; }

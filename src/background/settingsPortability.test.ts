@@ -60,8 +60,15 @@ describe("validateImportedSettings", () => {
   });
 
   it("ignores fingerprintSeed even if present in the payload", () => {
-    const patch = validateImportedSettings({ fingerprintSeed: "attacker-supplied" });
-    expect(patch).toEqual({});
+    expect(validateImportedSettings({ fingerprintSeed: "attacker-supplied", enabled: true })).toEqual({ enabled: true });
+    // Nothing but the seed: not a Moat backup at all.
+    expect(validateImportedSettings({ fingerprintSeed: "attacker-supplied" })).toBeNull();
+  });
+
+  it("refuses any other JSON file and drops malformed site names", () => {
+    expect(validateImportedSettings({ hello: 1 })).toBeNull();
+    expect(validateImportedSettings([1, 2])).toBeNull();
+    expect(validateImportedSettings({ disabledSites: ["a.com", "settings", "ex ample.com"] })).toEqual({ disabledSites: ["a.com"] });
   });
 
   it("rejects a non-object payload", () => {

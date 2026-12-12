@@ -1,3 +1,4 @@
+import { isSiteHostname } from "../shared/siteHostname";
 import browser from "webextension-polyfill";
 import {
   DEFAULT_SETTINGS,
@@ -51,8 +52,28 @@ export async function getSyncStatus(): Promise<SyncStatus | null> {
 
 export async function getSettings(): Promise<Settings> {
   const stored = await browser.storage.local.get(STORAGE_KEY);
-  const value = stored[STORAGE_KEY] as Partial<Settings> | undefined;
-  return { ...DEFAULT_SETTINGS, ...value };
+  return sanitizeStoredSettings(stored[STORAGE_KEY]);
+}
+
+/** Stored settings with every field of the wrong kind (a string where a
+ * list belongs, damaged storage, an old or hand-edited copy) put back to its
+ * default, and malformed site names dropped, so nothing downstream crashes
+ * on .map/.includes or shows a site that never takes effect. */
+export function sanitizeStoredSettings(value: unknown): Settings {
+  const out: Settings = { ...DEFAULT_SETTINGS };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out;
+  const kind = (v: unknown) => (Array.isArray(v) ? "array" : v === null ? "null" : typeof v);
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (!(key in DEFAULT_SETTINGS)) {
+      (out as unknown as Record<string, unknown>)[key] = v;
+      continue;
+    }
+    if (kind(v) === kind((DEFAULT_SETTINGS as unknown as Record<string, unknown>)[key])) (out as unknown as Record<string, unknown>)[key] = v;
+  }
+  out.disabledSites = out.disabledSites.filter(isSiteHostname);
+  out.customBlockedDomains = out.customBlockedDomains.filter((d) => typeof d === "string");
+  out.customAllowedDomains = out.customAllowedDomains.filter((d) => typeof d === "string");
+  return out;
 }
 
 /** getSettings() merged with any enterprise-managed policy -- what should actually be enforced. */

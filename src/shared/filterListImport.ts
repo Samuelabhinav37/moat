@@ -20,6 +20,8 @@ export interface ParsedFilterImport {
   allowedDomains: string[];
   cosmeticRules: Record<string, string[]>;
   skippedLines: number;
+  /** Rule lines past the MAX_ARRAY_LENGTH cap, left out unread. */
+  overLimit: number;
 }
 
 const BLOCK_PATTERN = /^\|\|([a-z0-9.-]+)\^$/i;
@@ -51,8 +53,9 @@ export function parseFilterListImport(text: string): ParsedFilterImport {
     // Comments ("!...") and list headers ("[Adblock Plus 2.0]") are normal,
     // expected content in a real export -- not a failed match, so they're
     // dropped before the line-count cap and never counted as skipped.
-    .filter((line) => !line.startsWith("!") && !line.startsWith("["))
-    .slice(0, MAX_ARRAY_LENGTH);
+    .filter((line) => !line.startsWith("!") && !line.startsWith("["));
+  const overLimit = Math.max(0, lines.length - MAX_ARRAY_LENGTH);
+  lines.length = Math.min(lines.length, MAX_ARRAY_LENGTH);
 
   for (const line of lines) {
     const allowMatch = ALLOW_PATTERN.exec(line);
@@ -126,5 +129,6 @@ export function parseFilterListImport(text: string): ParsedFilterImport {
     allowedDomains: [...allowedDomains],
     cosmeticRules: Object.fromEntries([...cosmeticRules].map(([hostname, selectors]) => [hostname, [...selectors]])),
     skippedLines,
+    overLimit,
   };
 }

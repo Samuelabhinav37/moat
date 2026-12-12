@@ -29,6 +29,9 @@ const SKIP = /^(trusted(?!ReplaceArgument$)|log|debug|preventWindowOpen|noWindow
 
 const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 
+// uBO names the converter leaves unmapped but AdGuard has the same scriptlet for.
+const UBO_ALIASES = { "ubo-nobab": "prevent-bab", "ubo-nobab.js": "prevent-bab" };
+
 // Sites with Moat's own handling for the same data (src/content/youtubeAds.ts):
 // two scripts redefining one player property can break playback.
 const OWN = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtube\.\*)$/;
@@ -106,7 +109,7 @@ export function parseScriptletRules(texts) {
         for (const h of include) off.add(h);
         continue;
       }
-      const fn = scriptletFunction(name);
+      const fn = scriptletFunction(UBO_ALIASES[name] ?? name);
       if (!fn || SKIP.test(fn.name)) continue;
       const key = `${fn.name}\u0000${JSON.stringify(args)}`;
       if (isException) {
@@ -117,7 +120,7 @@ export function parseScriptletRules(texts) {
       if (!index.has(fn.name)) {
         index.set(fn.name, names.length);
         // a name the library resolves, for scriptletSource
-        names.push(name);
+        names.push(UBO_ALIASES[name] ?? name);
       }
       for (const host of include) {
         const rules = byHost.get(host) ?? new Map();

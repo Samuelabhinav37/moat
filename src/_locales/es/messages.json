@@ -1055,6 +1055,14 @@
   "aboutFixesChecking": {
     "message": "Comprobando…"
   },
+  "aboutFixesDone": {
+    "message": "Al día",
+    "description": "Shown on the button for a few seconds after a filter-fix check worked."
+  },
+  "aboutFixesFailed": {
+    "message": "No se pudo comprobar, inténtalo más tarde",
+    "description": "Shown on the button for a few seconds after a filter-fix check failed (offline, server down)."
+  },
   "aboutFlowsTitle": {
     "message": "Con qué se conecta Moat"
   },
@@ -1843,24 +1851,33 @@
       }
     }
   },
-  "optionsMigrationImportAdded": {
-    "message": "Importado. $PARTS$.",
-    "placeholders": {
-      "parts": {
-        "content": "$1"
-      }
-    }
-  },
   "optionsMigrationImportNothingNew": {
     "message": "Nada nuevo que añadir. Todas las reglas que Moat reconoció ya estaban guardadas."
   },
   "optionsMigrationImportSkipped": {
-    "message": "Líneas que Moat no pudo usar: $COUNT$.",
+    "message": "Líneas que Moat no pudo usar: $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1"
       }
     }
+  },
+  "optionsMigrationImportOverLimit": {
+    "message": "Omitidas, por encima del límite de 5.000 reglas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    },
+    "description": "Import result: rule lines not read because Moat keeps at most 5,000."
+  },
+  "optionsMigrationImportFailed": {
+    "message": "No se pudieron guardar esas reglas. Inténtalo de nuevo.",
+    "description": "Import failed in the background."
+  },
+  "optionsMigrationImporting": {
+    "message": "Importando…",
+    "description": "Shown while an import is saving."
   },
   "optionsMigrationImportNothingFound": {
     "message": "Moat no reconoció ninguna regla en ese texto. Pega reglas exportadas de uBlock Origin o AdGuard."

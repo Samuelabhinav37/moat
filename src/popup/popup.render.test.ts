@@ -64,6 +64,8 @@ describe("popup.html render", () => {
     await renderPopup("");
     expect(document.getElementById("headline")!.textContent).toBe("Open a website");
     expect(document.getElementById("site-action")!.hidden).toBe(true);
+    // Nothing is protected on a browser page.
+    expect(document.getElementById("site-state")!.hidden).toBe(true);
     for (const id of ["start-picker", "report-problem"]) {
       expect((document.getElementById(id) as HTMLElement).hidden, id).toBe(true);
     }

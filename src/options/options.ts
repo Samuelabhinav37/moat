@@ -1,3 +1,4 @@
+import { siteFromInput } from "../shared/siteHostname";
 import browser, { type Manifest } from "webextension-polyfill";
 // The Kai engine, before the costumes and extras that add to it.
 import "../ui/kai/kaiLife.js";
@@ -66,7 +67,6 @@ import { STORAGE_KEY } from "../types";
 import { siteOverrideEntries, type SiteOverrideEntry } from "./siteOverrides";
 import { applyStaticI18n, getMessageOrFallback } from "../shared/i18n";
 import { parseFilterListImport } from "../shared/filterListImport";
-import { MAX_STRING_LENGTH } from "../shared/importBounds";
 
 // options.html is its own extension page -- a separate realm from the
 // background worker, same as bridge.ts was before it started routing
@@ -546,19 +546,7 @@ function renderSyncStatus(syncEnabled: boolean, status: Awaited<ReturnType<typeo
 }
 
 function normalizeHostname(input: string): string | null {
-  const trimmed = input.trim();
-  if (!trimmed || trimmed.length > MAX_STRING_LENGTH) return null;
-  try {
-    // The URL parser itself enforces no length limit at all -- verified
-    // directly: new URL("https://" + "a".repeat(50000)).hostname succeeds
-    // and returns a 50,000-character "hostname". The trimmed.length check
-    // above is the real bound; this one is redundant defense in depth on
-    // whatever the parser hands back.
-    const hostname = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`).hostname;
-    return hostname.length > 0 && hostname.length <= MAX_STRING_LENGTH ? hostname : null;
-  } catch {
-    return null;
-  }
+  return siteFromInput(input);
 }
 
 // Chrome only: the manifest asks for "favicon" there (see siteIcon.ts).
@@ -1136,15 +1124,19 @@ async function checkForFixes(trigger: HTMLElement): Promise<void> {
   aboutCheckFixesButton.disabled = true;
   trigger.textContent = tFallback("aboutFixesChecking", "Checking…");
   versionUpdatedEl.textContent = tFallback("aboutFixesChecking", "Checking…");
-  try {
-    const message: CheckForLiveUpdatesMessage = { type: "check-for-live-updates" };
-    await browser.runtime.sendMessage(message);
-  } finally {
+  const message: CheckForLiveUpdatesMessage = { type: "check-for-live-updates" };
+  const ok = await browser.runtime
+    .sendMessage(message)
+    .then((reply) => (reply as { ok?: boolean } | undefined)?.ok === true)
+    .catch(() => false);
+  await render();
+  // Say how it went for a moment, then put the button back.
+  trigger.textContent = ok ? tFallback("aboutFixesDone", "Up to date") : tFallback("aboutFixesFailed", "Couldn't check, try again later");
+  setTimeout(() => {
     trigger.textContent = label;
     trigger.removeAttribute("aria-disabled");
     aboutCheckFixesButton.disabled = false;
-    await render();
-  }
+  }, 3000);
 }
 
 filterCheckUpdates.addEventListener("click", (event) => {
@@ -1367,35 +1359,26 @@ migrationImportFileInput.addEventListener("change", async () => {
 
 /** Only the clauses with a non-zero count appear -- "0 blocked domains"
  * would read as noise, not information. */
-function summarizeImportResult(response: ImportCustomRulesResponse, skippedLines: number): string {
-  const parts: string[] = [];
+function summarizeImportResult(response: ImportCustomRulesResponse, skippedLines: number, overLimit: number): string {
+  // One plain thing per line (shown with white-space: pre-line).
+  const lines: string[] = [];
   if (response.addedBlockedDomains > 0) {
-    parts.push(
-      tFallback("optionsMigrationImportBlocked", `Always block: ${response.addedBlockedDomains}`, String(response.addedBlockedDomains))
-    );
+    lines.push(tFallback("optionsMigrationImportBlocked", `Always block: ${response.addedBlockedDomains}`, String(response.addedBlockedDomains)));
   }
   if (response.addedAllowedDomains > 0) {
-    parts.push(
-      tFallback("optionsMigrationImportAllowed", `Never block: ${response.addedAllowedDomains}`, String(response.addedAllowedDomains))
-    );
+    lines.push(tFallback("optionsMigrationImportAllowed", `Never block: ${response.addedAllowedDomains}`, String(response.addedAllowedDomains)));
   }
   if (response.addedCosmeticRules > 0) {
-    parts.push(
-      tFallback("optionsMigrationImportCosmetic", `Hidden items: ${response.addedCosmeticRules}`, String(response.addedCosmeticRules))
-    );
+    lines.push(tFallback("optionsMigrationImportCosmetic", `Hidden items: ${response.addedCosmeticRules}`, String(response.addedCosmeticRules)));
   }
-  const added =
-    parts.length > 0
-      ? tFallback("optionsMigrationImportAdded", `Imported. ${parts.join(" · ")}.`, parts.join(" · "))
-      : tFallback("optionsMigrationImportNothingNew", "Nothing new to add. Every rule Moat recognized was already saved.");
-  const skipped =
-    skippedLines > 0
-      ? " " + tFallback("optionsMigrationImportSkipped", `Lines Moat couldn't use: ${skippedLines}.`, String(skippedLines))
-      : "";
-  return added + skipped;
+  if (lines.length === 0) lines.push(tFallback("optionsMigrationImportNothingNew", "Nothing new to add. Every rule Moat recognized was already saved."));
+  if (skippedLines > 0) lines.push(tFallback("optionsMigrationImportSkipped", `Lines Moat couldn't use: ${skippedLines}`, String(skippedLines)));
+  if (overLimit > 0) lines.push(tFallback("optionsMigrationImportOverLimit", `Left out, past the 5,000-rule limit: ${overLimit}`, String(overLimit)));
+  return lines.join("\n");
 }
 
 migrationImportButton.addEventListener("click", async () => {
+  if (migrationImportButton.disabled) return;
   const parsed = parseFilterListImport(migrationImportTextarea.value);
   migrationImportStatus.hidden = false;
   if (parsed.blockedDomains.length === 0 && parsed.allowedDomains.length === 0 && Object.keys(parsed.cosmeticRules).length === 0) {
@@ -1408,10 +1391,19 @@ migrationImportButton.addEventListener("click", async () => {
     allowedDomains: parsed.allowedDomains,
     cosmeticRules: parsed.cosmeticRules,
   };
-  const response = (await browser.runtime.sendMessage(message)) as ImportCustomRulesResponse;
-  migrationImportStatus.textContent = summarizeImportResult(response, parsed.skippedLines);
-  migrationImportTextarea.value = "";
-  await render();
+  migrationImportButton.disabled = true;
+  migrationImportStatus.textContent = tFallback("optionsMigrationImporting", "Importing…");
+  try {
+    const response = (await browser.runtime.sendMessage(message)) as ImportCustomRulesResponse | undefined;
+    if (!response) throw new Error("rejected");
+    migrationImportStatus.textContent = summarizeImportResult(response, parsed.skippedLines, parsed.overLimit);
+    migrationImportTextarea.value = "";
+    await render();
+  } catch {
+    migrationImportStatus.textContent = tFallback("optionsMigrationImportFailed", "Couldn't save those rules. Try again.");
+  } finally {
+    migrationImportButton.disabled = false;
+  }
 });
 
 // ---------- About tab (DR-13) ----------

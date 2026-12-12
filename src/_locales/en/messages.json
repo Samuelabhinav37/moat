@@ -1058,6 +1058,14 @@
   "aboutFixesChecking": {
     "message": "Checking…"
   },
+  "aboutFixesDone": {
+    "message": "Up to date",
+    "description": "Shown on the button for a few seconds after a filter-fix check worked."
+  },
+  "aboutFixesFailed": {
+    "message": "Couldn't check, try again later",
+    "description": "Shown on the button for a few seconds after a filter-fix check failed (offline, server down)."
+  },
   "aboutFlowsTitle": {
     "message": "What Moat connects to"
   },
@@ -1995,27 +2003,35 @@
     },
     "description": "Import result: how many hidden-item rules were added."
   },
-  "optionsMigrationImportAdded": {
-    "message": "Imported. $PARTS$.",
-    "placeholders": {
-      "parts": {
-        "content": "$1"
-      }
-    },
-    "description": "Import result. $PARTS$ is the counts above joined with ' · '."
-  },
   "optionsMigrationImportNothingNew": {
     "message": "Nothing new to add. Every rule Moat recognized was already saved.",
     "description": "Import result when everything was already there."
   },
   "optionsMigrationImportSkipped": {
-    "message": "Lines Moat couldn't use: $COUNT$.",
+    "message": "Lines Moat couldn't use: $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1"
       }
     },
     "description": "Import result: lines in a format Moat doesn't support."
+  },
+  "optionsMigrationImportOverLimit": {
+    "message": "Left out, past the 5,000-rule limit: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    },
+    "description": "Import result: rule lines not read because Moat keeps at most 5,000."
+  },
+  "optionsMigrationImportFailed": {
+    "message": "Couldn't save those rules. Try again.",
+    "description": "Import failed in the background."
+  },
+  "optionsMigrationImporting": {
+    "message": "Importing…",
+    "description": "Shown while an import is saving."
   },
   "optionsMigrationImportNothingFound": {
     "message": "Moat didn't recognize any rules in that text. Paste rules exported from uBlock Origin or AdGuard.",

@@ -3709,3 +3709,6 @@ details.more.bk-import[open] > summary::after { transform: rotate(45deg); }
 /* ---------- 0.11.326: Dashboard lower cards (gauge, top lists) ---------- */
 
 /* ---------- 0.11.330: no blue on the Dashboard parts; greys from the text colour ---------- */
+
+/* Import result: one count per line. */
+#migration-import-status { white-space: pre-line; }

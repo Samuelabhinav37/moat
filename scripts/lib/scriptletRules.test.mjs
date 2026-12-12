@@ -82,3 +82,11 @@ it("a page bundle runs its rule on the listed site and its subdomains only", asy
   expect(run("m.shop.com")).toBe(true);
   expect(run("other.com")).toBe(true);
 });
+
+describe("uBO aliases", () => {
+  it("runs uBO's nobab as AdGuard's prevent-bab", () => {
+    const { names, rules } = parseScriptletRules(["a.com##+js(nobab)"]);
+    expect(names).toEqual(["prevent-bab"]);
+    expect(Object.keys(rules)).toEqual(["a.com"]);
+  });
+});

@@ -681,3 +681,17 @@ describe("fixSite", () => {
     expect(await fixSite("www.example.com")).toBe(2);
   });
 });
+
+describe("sanitizeStoredSettings", () => {
+  it("puts fields of the wrong kind back to defaults and drops malformed sites", async () => {
+    const { sanitizeStoredSettings } = await import("./settings");
+    const out = sanitizeStoredSettings({ disabledSites: ["en.wikipedia.org", "settings", ".com", "%2A.google.com", 7], enabled: "yes", filterGroups: [1], theme: "dark", futureField: 1 });
+    expect(out.disabledSites).toEqual(["en.wikipedia.org"]);
+    expect(out.enabled).toBe(true);
+    expect(out.filterGroups).toEqual({});
+    expect(out.theme).toBe("dark");
+    expect((out as unknown as { futureField: number }).futureField).toBe(1);
+    expect(sanitizeStoredSettings("garbage").disabledSites).toEqual([]);
+    expect(sanitizeStoredSettings(null).enabled).toBe(true);
+  });
+});

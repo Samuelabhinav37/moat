@@ -3,6 +3,21 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.380
+
+### Fixed
+- **Adding a site only takes real sites.** The Exceptions box, and the background behind it, refuse things like `chrome://settings`, `.com`, `*.google.com` or a name with a space. Old entries like these are dropped when Moat loads.
+- **Backup import refuses other files.** A JSON file that isn't a Moat backup now says so, instead of offering an import that changes nothing.
+- **Importing rules from another blocker says what happened.** Each count is on its own line, and lines past the 5,000-rule limit are counted instead of dropped without a word. The button waits while it saves and says if saving failed.
+- **Quick on/off clicks settle at once.** The popup sends only your last choice, so a burst of clicks no longer takes seconds to catch up.
+- **Check for filter fixes says how it went.** "Up to date" or "Couldn't check". Diagnostics' Check again shows that it ran.
+- **No sideways scrolling in narrow windows** on Home, Settings and the welcome page.
+- **The popup on a browser page no longer says "Protected".**
+- **Damaged settings can't break Moat.** A setting saved with the wrong kind of value goes back to its default.
+
+### Changed
+- uBlock Origin's anti-BlockAdBlock fix now runs on the sites that list it, through AdGuard's matching fix.
+
 ## 0.11.379
 
 ### Fixed

@@ -2,6 +2,7 @@
 // the popup, Settings, the logger and the content scripts lands here.
 // Split out of index.ts so it can be tested on its own
 // (messageRouter.test.ts); index.ts registers it.
+import { isSiteHostname } from "../shared/siteHostname";
 import { getBlockedHosts } from "./liveBlocks";
 import { noteTrouble } from "./checkin";
 import { activeTabFor, logTrouble, troubleSuspectFor } from "./troubleLog";
@@ -45,7 +46,7 @@ import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
 import { blobWorkersAllowed } from "./frameCsp";
 import { exportSettings, isBoundedStringArray, isSelectorMap, validateImportedSettings } from "./settingsPortability";
 import { dismissOnboarding, dismissUpdateNotice, getPopupUiNotices } from "./updateNotice";
-import { fetchAndApply } from "./liveUpdates";
+import { fetchAndApply, getLiveUpdateStatus } from "./liveUpdates";
 import { getManagedPolicy } from "./managedPolicy";
 import { queueSecurityEvent } from "./athenaIntegration";
 import { getBlockedHostname } from "./athenaBlockReason";
@@ -258,7 +259,8 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "toggle-site": {
-      if (!isValidMessageString(message.hostname)) return undefined;
+      // Turning a site back on stays loose, so an old malformed entry can still be cleared.
+      if (!isValidMessageString(message.hostname) || (message.disabled === true && !isSiteHostname(message.hostname))) return undefined;
       // A timed pause must end in the future, and within a year.
       const until = message.until;
       if (until !== undefined && (typeof until !== "number" || !Number.isFinite(until) || until <= Date.now() || until > Date.now() + 366 * 864e5)) return undefined;
@@ -283,7 +285,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "fix-site": {
-      if (!isValidMessageString(message.hostname)) return undefined;
+      if (!isSiteHostname(message.hostname)) return undefined;
       void noteTrouble();
       return Promise.all([fixSite(message.hostname), activeTabFor(message.hostname)]).then(([level, tabId]) => {
         void logTrouble("fix", { tabId, hostname: message.hostname }, { step: level });
@@ -297,7 +299,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "allow-on-site": {
-      if (!isValidMessageString(message.hostname) || !isValidMessageString(message.host) || !fromExtensionPage) return undefined;
+      if (!isSiteHostname(message.hostname) || !isValidMessageString(message.host) || !isSiteHostname(message.host.toLowerCase()) || !fromExtensionPage) return undefined;
       return allowOnSite(message.hostname, message.host.toLowerCase()).then(() => undefined);
     }
 
@@ -307,7 +309,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "set-per-site-override": {
-      if (!isValidMessageString(message.hostname)) return undefined;
+      if (!isValidMessageString(message.hostname) || (message.value !== null && !isSiteHostname(message.hostname))) return undefined;
       if (!OVERRIDABLE_KEYS.includes(message.key)) return undefined;
       if (message.value !== null && typeof message.value !== "boolean") return undefined;
       return setPerSiteOverride(message.hostname, message.key, message.value).then(() => undefined);
@@ -351,7 +353,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       // silent `undefined` here used to look identical to a successful add
       // from the caller's side, clearing the input as if the domain had
       // been saved when it never was.
-      if (!isValidMessageString(message.hostname)) return Promise.resolve({ ok: false });
+      if (!isSiteHostname(message.hostname)) return Promise.resolve({ ok: false });
       if (message.field !== "customBlockedDomains" && message.field !== "customAllowedDomains") {
         return Promise.resolve({ ok: false });
       }
@@ -564,7 +566,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "check-for-live-updates": {
-      return fetchAndApply({ force: true }).then(() => undefined);
+      // The page says how it went, so a click never ends in silence.
+      return fetchAndApply({ force: true })
+        .then(() => getLiveUpdateStatus())
+        .then((status) => ({ ok: status?.ok === true }))
+        .catch(() => ({ ok: false }));
     }
 
     case "start-element-picker": {

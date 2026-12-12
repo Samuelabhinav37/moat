@@ -827,3 +827,12 @@ html { background: var(--id-page); }
 :root[data-kai-look]:not([data-kai-look="plain"]) :is(.id-pill.solid, .gm-pill) { background: var(--kai-acc-on); color: #fff; }
 :root[data-theme="dark"][data-kai-look]:not([data-kai-look="plain"]) :is(.id-pill.solid, .gm-pill) { color: #121314; }
 :root[data-kai-look]:not([data-kai-look="plain"]) #site-action { color: var(--kai-acc-on); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kai-acc-on) 45%, transparent); }
+
+/* Narrow windows and high zoom: nothing sticks out sideways. */
+@media (max-width: 520px) {
+  .topbar.moat-header { gap: 12px; }
+  .id-search kbd { display: none; }
+  :root:not([data-page="overview"]) .id-search { display: none; }
+  .id-done { padding: 0 14px; }
+  #kai-set-fig.kai-fig { --fig-w: min(260px, calc(100vw - 48px)); }
+}

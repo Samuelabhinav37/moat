@@ -218,9 +218,17 @@ async function render(): Promise<void> {
   );
 }
 
-document.getElementById("diag-refresh")!.addEventListener("click", () => {
+const refreshButton = document.getElementById("diag-refresh") as HTMLButtonElement;
+refreshButton.addEventListener("click", async () => {
+  if (refreshButton.disabled) return;
+  // A visible beat, so a re-check that finds the same thing still reads as done.
+  const label = refreshButton.textContent;
+  refreshButton.disabled = true;
+  refreshButton.textContent = tFallback("aboutFixesChecking", "Checking…");
   shown = PAGE_SIZE;
-  void render();
+  await Promise.all([render(), new Promise((r) => setTimeout(r, 400))]);
+  refreshButton.textContent = label;
+  refreshButton.disabled = false;
 });
 document.getElementById("diag-blocked-only")!.addEventListener("change", () => {
   shown = PAGE_SIZE;

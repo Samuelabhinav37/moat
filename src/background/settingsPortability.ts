@@ -3,6 +3,7 @@
 // testable without a browser extension context. Used by both the export/import
 // message handlers in background/index.ts and the storage.sync mirror in
 // settings.ts.
+import { isSiteHostname } from "../shared/siteHostname";
 import { DEFAULT_SETTINGS, PAUSE_SOURCES, type PauseInfo, type PauseSource, type Settings } from "../types";
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
@@ -134,7 +135,7 @@ function isPauseInfoMap(value: unknown): value is Record<string, PauseInfo> {
  * array/record field is also length-capped -- an import is untrusted file
  * content, not just untrusted shape. */
 export function validateImportedSettings(value: unknown): Partial<Settings> | null {
-  if (typeof value !== "object" || value === null) return null;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const candidate = value as Record<string, unknown>;
   const patch: Record<string, unknown> = {};
 
@@ -164,5 +165,8 @@ export function validateImportedSettings(value: unknown): Partial<Settings> | nu
     }
     patch[key] = actual;
   }
+  // No Moat field at all (any other JSON file, an array): not a backup.
+  if (Object.keys(patch).length === 0) return null;
+  if (Array.isArray(patch.disabledSites)) patch.disabledSites = (patch.disabledSites as string[]).filter(isSiteHostname);
   return patch as Partial<Settings>;
 }

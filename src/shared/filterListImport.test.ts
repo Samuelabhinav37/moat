@@ -174,3 +174,13 @@ describe("parseFilterListImport", () => {
     });
   });
 });
+
+describe("parseFilterListImport over the limit", () => {
+  it("counts the rule lines it left out instead of dropping them silently", () => {
+    const text = "! comment\n" + Array.from({ length: 5003 }, (_, i) => `||junk${i}.com^`).join("\n");
+    const parsed = parseFilterListImport(text);
+    expect(parsed.blockedDomains).toHaveLength(5000);
+    expect(parsed.overLimit).toBe(3);
+    expect(parseFilterListImport("||a.com^").overLimit).toBe(0);
+  });
+});

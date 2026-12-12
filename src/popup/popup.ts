@@ -176,6 +176,8 @@ async function render(): Promise<void> {
     document.getElementById("headline")!.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "idPopupOpenSite", "Open a website");
     hostnameEl.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "idPopupSitesOnly", "Moat works on sites, not browser pages");
     document.getElementById("site-action")!.hidden = true;
+    // Nothing is protected on a browser page, so don't say "Protected".
+    siteState.hidden = true;
     kai?.setMood("asleep");
     document.getElementById("start-picker")!.hidden = true;
     return;
@@ -281,10 +283,27 @@ async function render(): Promise<void> {
     });
   }
 
+  // One save in flight at a time, then only the latest choice: quick
+  // repeated clicks settle at once instead of queueing a write per click.
+  let sentDisabled = status.siteDisabled;
+  let inFlight = false;
+  async function syncSiteState(): Promise<void> {
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      while (!toggle.checked !== sentDisabled) {
+        const disabled = !toggle.checked;
+        const message: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled, from: "popup" };
+        await browser.runtime.sendMessage(message).catch(() => {});
+        sentDisabled = disabled;
+      }
+    } finally {
+      inFlight = false;
+    }
+  }
   toggle.addEventListener("change", () => {
     const disabled = !toggle.checked;
-    const message: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled, from: "popup" };
-    void browser.runtime.sendMessage(message);
+    void syncSiteState();
     setPaused(disabled || !status.enabled, disabled);
     if (!disabled) pauseLength.hidden = true;
   });
