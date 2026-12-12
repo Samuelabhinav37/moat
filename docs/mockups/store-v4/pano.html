@@ -37,11 +37,14 @@
   .box::after { content: "AD"; position: absolute; left: -2px; top: -20px; font: 700 11px Inter; color: #fff; background: #e5484d; padding: 2px 7px; border-radius: 4px 4px 0 0; }
   .tag { position: absolute; top: 302px; font: 500 14px Inter; color: rgba(255,255,255,.6); z-index: 6; }
 
-  /* Kai: always the same corner, bubble above the head like Duolingo's Duo */
-  .kai { position: absolute; left: 1050px; top: 560px; width: 116px; z-index: 7; }
-  .kai img { width: 100%; display: block; }
-  .kai .emote { position: absolute; font: 600 22px/1 Inter; color: #fff; text-shadow: 0 0 10px rgba(200,220,255,.9); }
-  .say { position: absolute; left: 1108px; bottom: 252px; transform: translateX(-50%); width: max-content; white-space: nowrap; z-index: 8; background: #fff; color: #1a1a1a;
+  /* Kai on its stand (src/ui/kai/kaiStand.ts), in a costume and a mood, switching sides */
+  .fig { position: absolute; top: 500px; width: 220px; height: 270px; z-index: 7; }
+  .fig .glow { position: absolute; left: -10px; top: 10px; width: 240px; height: 230px; background: radial-gradient(closest-side, rgba(255,255,255,.12), transparent); }
+  .fig .stand { position: absolute; left: 0; bottom: 0; width: 220px; display: block; }
+  .fig .shadow { position: absolute; left: 66px; bottom: 44px; width: 88px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(3px); }
+  .fig .k { position: absolute; left: 25px; bottom: 50px; width: 170px; transform-origin: 50% 90%; }
+  .fig .emote { position: absolute; font: 600 24px/1 Inter; color: #fff; text-shadow: 0 0 10px rgba(200,220,255,.9); }
+  .say { position: absolute; bottom: 296px; transform: translateX(-50%); width: max-content; white-space: nowrap; z-index: 8; background: #fff; color: #1a1a1a;
     font: 500 16px/1.3 Inter; padding: 10px 14px; border-radius: 14px; border: 1.5px solid #e2e2e6; text-align: center; }
   .say::after { content: ""; position: absolute; bottom: -7px; left: calc(50% - 6px); width: 12px; height: 12px; background: #fff; border: 1.5px solid #e2e2e6; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 
@@ -56,7 +59,7 @@
 <body>
 <div class="note">
   <h1>Store images: black, light pages, Kai talks</h1>
-  Plain black behind everything so the pages stand out, and every page in light mode. Kai is plain, no outfits, and always stands in the same corner with a speech bubble above, the way Duolingo's Duo talks. Each slide shows a different feeling. Dashed lines show the cuts; the five images are below.
+  Plain black behind everything so the pages stand out, and every page in light mode. Kai switches sides from slide to slide, standing on one of its stands in a costume, with a speech bubble above the way Duolingo's Duo talks. Each slide shows a different feeling. Dashed lines show the cuts; the five images are below.
 </div>
 <div class="scroller"><div id="pano">
   <div id="slides"></div>
@@ -72,8 +75,14 @@ const win = (x, url, img, crop = 0, extra = "", w = 800, h = 524) => {
   return `<div class="win" style="left:${x}px;width:${w}px;height:${h}px"><div class="bar"><i style="left:14px"></i><i style="left:30px"></i><i style="left:46px"></i><span class="${url.bad ? "bad" : ""}">${url.t ?? url}</span></div>
     <div class="shot"><img src="${V}${img}" style="top:${-crop * s}px" alt="">${extra}</div></div>`;
 };
-const kai = (mood, line, emote = "", ex = 100, ey = -4) =>
-  `<div class="say">${line}</div><div class="kai"><img src="img/kai-p-${mood}.png" alt="">${emote ? `<span class="emote" style="left:${ex}px;top:${ey}px">${emote}</span>` : ""}</div>`;
+// side "r": Kai right of a window at x 160; side "l": Kai left of a window at x 320
+const kai = (side, look, stand, mood, line, emote = "", rot = 0) => {
+  const x = side === "r" ? 1024 : 36;
+  const lift = { chef: 0, wizard: 0, detective: 24, captain: 34, ninja: 44 }[look] ?? 0;
+  return `<div class="say" style="left:${x + 110}px;bottom:${296 - lift}px">${line}</div><div class="fig" style="left:${x}px"><div class="glow"></div><img class="stand" src="img/stand-${stand}.svg" alt=""><div class="shadow"></div>` +
+    `<img class="k" src="img/kai-c-${look}.png" style="transform:rotate(${rot}deg)" alt="">${emote ? `<span class="emote" style="left:${side === "r" ? 176 : 22}px;top:70px">${emote}</span>` : ""}</div>`;
+};
+const L = 320;
 const head = (title) => `<div class="logo"><img src="img/logo-on-black.svg" alt="">Moat</div><div class="head">${title}</div>`;
 
 const slides = [
@@ -81,20 +90,20 @@ const slides = [
     `<div class="tag" style="left:60px">Without Moat</div><div class="tag" style="left:520px">With Moat</div>` +
     win(60, "allrecipes.com", "recipe-none.png", 0, `<div class="box" style="left:282px;top:178px;width:166px;height:108px"></div>`, 440, 330).replace('style="left:', 'style="top:330px;left:') +
     win(520, "allrecipes.com", "recipe-moat.png", 0, "", 440, 330).replace('style="left:', 'style="top:330px;left:') +
-    kai("happy", "All gone!<br>Just the recipe now"),
+    kai("r", "chef", "meadow", "happy", "All gone!<br>Just the recipe now", "♥", -4),
   head("YouTube <em>without the ads</em>") +
-    win(X, "youtube.com", "youtube-light.png", 0, `<div class="chip" style="left:22px;top:300px"><img src="img/logo.svg" alt="">No ads</div>`) +
-    kai("curious", "Your video<br>starts right away!", "✦"),
+    win(L, "youtube.com", "youtube-light.png", 0, `<div class="chip" style="left:22px;top:300px"><img src="img/logo.svg" alt="">No ads</div>`) +
+    kai("l", "wizard", "snow", "curious", "Your video<br>starts right away!", "✦", 5),
   head("<em>No more</em> pop-ups") +
     win(X, "accuweather.com", "weather-moat.png", 0, `<div class="pnote" style="left:${400 - 105}px;top:16px">Pop-up blocked<b>Allow</b></div>`) +
-    kai("focused", "That pop-up?<br>Not today!", "!"),
+    kai("r", "ninja", "bonsai", "focused", "That pop-up?<br>Not today!", "!", -6),
   head("Stop ads <em>following you</em>") +
-    win(X, "Moat", "home-rows.png", 52) +
-    `<div class="ring" style="left:${X + 498}px;top:455px;width:232px;height:40px"></div>` +
-    kai("thinking", "I stopped 15 trackers<br>from following you", "?", 104, 0),
+    win(L, "Moat", "home-rows.png", 52) +
+    `<div class="ring" style="left:${L + 498}px;top:455px;width:232px;height:40px"></div>` +
+    kai("l", "detective", "night", "thinking", "I stopped 15 trackers<br>from following you", "?", 4),
   head("<em>Warned before</em> scam sites") +
     win(X, { t: "secure-account-verify-login.com", bad: true }, "blocked-light.png", 52) +
-    kai("worried", "Wait!<br>This site isn't safe", "!"),
+    kai("r", "captain", "island", "worried", "Wait!<br>This site isn't safe", "!", -3),
 ];
 document.getElementById("slides").innerHTML = slides.map((s, i) => `<div style="position:absolute;left:${i * 1280}px;top:0;width:1280px;height:800px">${s}</div>`).join("");
 document.getElementById("cuts").innerHTML = [1, 2, 3, 4, 5].map((n) => `<img src="out/pano-${n}.png" style="width:620px" alt="">`).join("");
