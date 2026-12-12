@@ -52,14 +52,15 @@ describe("what was picked", () => {
 describe("card position", () => {
   const viewport = { width: 1200, height: 800 };
   const card = { width: 320, height: 200 };
-  it("goes below the element when it fits", () => {
-    expect(picker.cardPosition({ top: 100, bottom: 300, left: 50 }, card, viewport)).toEqual({ top: 310, left: 50 });
+  it("goes centred below the element when it fits", () => {
+    expect(picker.cardPosition({ top: 100, bottom: 300, left: 100, width: 600 }, card, viewport)).toEqual({ top: 310, left: 240 });
   });
   it("goes above when there's no room below", () => {
-    expect(picker.cardPosition({ top: 500, bottom: 700, left: 50 }, card, viewport)).toEqual({ top: 290, left: 50 });
+    expect(picker.cardPosition({ top: 500, bottom: 700, left: 100, width: 600 }, card, viewport)).toEqual({ top: 290, left: 240 });
   });
   it("stays inside the screen horizontally", () => {
-    expect(picker.cardPosition({ top: 100, bottom: 300, left: 1100 }, card, viewport).left).toBe(1200 - 320 - 12);
+    expect(picker.cardPosition({ top: 100, bottom: 300, left: 1100, width: 100 }, card, viewport).left).toBe(1200 - 320 - 12);
+    expect(picker.cardPosition({ top: 100, bottom: 300, left: 0, width: 40 }, card, viewport).left).toBe(12);
   });
 });
 

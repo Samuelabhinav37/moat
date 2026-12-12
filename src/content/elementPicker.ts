@@ -88,17 +88,18 @@ export function startingStep(path: Element[]): number {
   return step;
 }
 
-/** Places the card beside the picked element: below it if it fits, else
- * above, else pinned to the bottom of the screen; always inside the viewport
- * and never on top of the element when there's room elsewhere. */
+/** Places the card centred under the picked element if it fits, else above,
+ * else pinned to the bottom of the screen; always inside the viewport and
+ * never on top of the element when there's room elsewhere. */
 export function cardPosition(
-  target: { top: number; bottom: number; left: number },
+  target: { top: number; bottom: number; left: number; width: number },
   card: { width: number; height: number },
   viewport: { width: number; height: number },
   gap = 10
 ): { top: number; left: number } {
   const margin = 12;
-  const left = Math.min(Math.max(target.left, margin), Math.max(margin, viewport.width - card.width - margin));
+  const centred = target.left + target.width / 2 - card.width / 2;
+  const left = Math.min(Math.max(centred, margin), Math.max(margin, viewport.width - card.width - margin));
   if (target.bottom + gap + card.height <= viewport.height - margin) return { top: Math.max(margin, target.bottom + gap), left };
   if (target.top - gap - card.height >= margin) return { top: target.top - gap - card.height, left };
   return { top: viewport.height - card.height - margin, left };
@@ -127,21 +128,26 @@ button:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 2px; }
 .quiet { height: 24px; padding: 0 10px; color: #5f6368; }
 .quiet:hover { color: #1f1f1f; }
 .quiet:disabled { opacity: .35; cursor: default; }
-.card { position: fixed; z-index: 2; width: 260px; padding: 12px 12px 10px; border-radius: 16px; pointer-events: auto; }
-.top { display: flex; align-items: center; justify-content: space-between; }
-.title { font-weight: 500; font-size: 14px; }
-.close { width: 24px; height: 24px; display: grid; place-items: center; color: #5f6368; margin-right: -4px; }
+.card { position: fixed; z-index: 2; width: 264px; padding: 18px 16px 16px; border-radius: 18px; pointer-events: auto; text-align: center; }
+.title { display: block; font-weight: 500; font-size: 15px; letter-spacing: -.01em; }
+.close { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; display: grid; place-items: center; color: #5f6368; }
 .close:hover { color: #1f1f1f; }
 .close svg { width: 12px; height: 12px; }
-.size { display: flex; gap: 2px; margin: 4px 0 0 -10px; }
-.acts { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
-.acts .ink { height: 30px; line-height: 30px; padding: 0 14px; font-size: 13px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Smaller | Bigger as one quiet segmented control. */
+.size { display: inline-flex; margin-top: 12px; padding: 2px; border-radius: 999px; background: rgba(0,0,0,.05); }
+.size .quiet { height: 26px; line-height: 26px; padding: 0 14px; }
+.size .quiet:not(:disabled):hover { background: rgba(255,255,255,.9); }
+.acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 14px; }
+.acts .ink { height: 34px; line-height: 34px; padding: 0 16px; font-size: 13px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts .quiet { height: 30px; line-height: 30px; text-align: center; }
 @media (prefers-color-scheme: dark) {
   .outline { box-shadow: 0 0 0 2px rgba(236,236,238,.9), 0 0 0 100vmax rgba(0,0,0,.22); }
   .pill, .card { background: rgba(48,49,52,.96); color: #ececee; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 20px -6px rgba(0,0,0,.5); }
   .ink { background: #ececee; color: #1f1f1f; }
   .quiet, .close { color: #a8abb0; }
   .quiet:hover, .close:hover { color: #ececee; }
+  .size { background: rgba(255,255,255,.08); }
+  .size .quiet:not(:disabled):hover { background: rgba(255,255,255,.12); }
   button:focus-visible { outline-color: #ececee; }
 }
 @media (prefers-reduced-motion: reduce) { .outline, .pill { transition: none; } }
@@ -351,8 +357,7 @@ function renderCard(): void {
   close.setAttribute("aria-label", t("commonCancel", "Cancel"));
   close.title = t("commonCancel", "Cancel");
   close.append(closeIcon());
-  const top = el("div", "top");
-  top.append(el("span", "title", t("pickerTitle", "Hide this?")), close);
+  const title = el("span", "title", t("pickerTitle", "Hide this?"));
 
   const smaller = button("quiet", t("pickerSmaller", "Smaller"), () => resize(-1));
   smaller.disabled = step === 0;
@@ -370,7 +375,7 @@ function renderCard(): void {
   const acts = el("div", "acts");
   acts.append(hide, once);
 
-  card.replaceChildren(top, size, acts);
+  card.replaceChildren(close, title, size, acts);
   card.setAttribute("aria-description", describeElement(element));
   reposition();
   // Enter still hides (onKeyDown); no focus ring on a button nobody tabbed to.
@@ -385,7 +390,7 @@ function reposition(): void {
   const rect = element.getBoundingClientRect();
   // clientWidth/clientHeight, not innerWidth/innerHeight: those include the scrollbar.
   const viewport = { width: document.documentElement.clientWidth || innerWidth, height: document.documentElement.clientHeight || innerHeight };
-  const { top, left } = cardPosition(rect, { width: card.offsetWidth || 260, height: card.offsetHeight || 110 }, viewport);
+  const { top, left } = cardPosition(rect, { width: card.offsetWidth || 264, height: card.offsetHeight || 170 }, viewport);
   Object.assign(card.style, { top: `${top}px`, left: `${left}px` });
 }
 
