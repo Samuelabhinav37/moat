@@ -198,7 +198,7 @@ for (const ruleset of RULESETS) {
     const strict = dropAdServerAllows(cleaned);
     if (strict.dropped.length > 0) console.log(`${ruleset.slug}: dropped ${strict.dropped.length} allows that opened ad servers`);
     cleaned.length = 0;
-    cleaned.push(...strict.kept);
+    for (const rule of strict.kept) cleaned.push(rule); // one by one: a spread of 100k+ rules overflows the stack
     for (const rule of strict.kept) {
       if (!rule.action?.redirect?.extensionPath) continue;
       const resource = resolveRedirectResource(rule.action.redirect.extensionPath, availableRedirectResources);
@@ -207,7 +207,7 @@ for (const ruleset of RULESETS) {
     const pruned = pruneRedundantRules(cleaned);
     redundantDropped = pruned.droppedCount;
     cleaned.length = 0;
-    cleaned.push(...pruned.kept);
+    for (const rule of pruned.kept) cleaned.push(rule); // one by one: a spread of 100k+ rules overflows the stack
 
     // Finding 2 from docs/research/dnr-rule-consolidation-audit.md, applied
     // only to the small, hand-reviewed allowlist in
@@ -218,12 +218,12 @@ for (const ruleset of RULESETS) {
     const consolidated = consolidateSiblingRules(cleaned);
     siblingsConsolidated = consolidated.consolidatedCount;
     cleaned.length = 0;
-    cleaned.push(...consolidated.kept);
+    for (const rule of consolidated.kept) cleaned.push(rule); // one by one: a spread of 100k+ rules overflows the stack
   } else {
     const guarded = dropPopularSiteRules(cleaned, popularSites);
     logPopularDrops(ruleset.slug, guarded.dropped);
     cleaned.length = 0;
-    cleaned.push(...guarded.kept);
+    for (const rule of guarded.kept) cleaned.push(rule); // one by one: a spread of 100k+ rules overflows the stack
   }
 
   // Firefox's linter (the same one AMO's automated review runs) refuses to
