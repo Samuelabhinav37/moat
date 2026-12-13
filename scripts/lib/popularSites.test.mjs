@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropPopularSiteRules, dropPopularSites, isWholePopularSite, parsePopularSites } from "./popularSites.mjs";
+import { dropPopularSiteRules, dropPopularSites, isWholePopularSite, newPopularSites, parsePopularSites } from "./popularSites.mjs";
 
 const FIXTURE_PSL = {
   rules: new Set(["com", "co.uk", "uk", "net", "github.io", "io"]),
@@ -73,5 +73,14 @@ describe("dropPopularSiteRules", () => {
   it("never touches allow rules", () => {
     const allow = { id: 9, priority: 2, action: { type: "allow" }, condition: { urlFilter: "||google.com^" } };
     expect(dropPopularSiteRules([allow], popular)).toEqual({ kept: [allow], dropped: [] });
+  });
+});
+
+describe("newPopularSites", () => {
+  it("counts only popular sites that weren't left out last time", () => {
+    expect(newPopularSites(["rokt.com", "matomo.cloud"], ["rokt.com", "matomo.cloud", "msn.com"])).toEqual(["msn.com"]);
+  });
+  it("takes today as the starting point when there's no record", () => {
+    expect(newPopularSites(undefined, ["rokt.com", "msn.com"])).toEqual([]);
   });
 });

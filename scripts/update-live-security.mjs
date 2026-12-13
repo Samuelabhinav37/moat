@@ -18,7 +18,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchWithRetry } from "./lib/fetchWithRetry.mjs";
-import { loadPopularSites, dropPopularSites } from "./lib/popularSites.mjs";
+import { loadPopularSites, dropPopularSites, newPopularSites } from "./lib/popularSites.mjs";
 import { loadPsl, registrableDomain } from "./lib/publicSuffixList.mjs";
 import {
   LIVE_SECURITY_FORMAT,
@@ -38,6 +38,7 @@ const popular = await loadPopularSites(psl);
 const MAX_POPULAR_DROPS = 5;
 
 const groups = {};
+const popularLeftOut = {};
 const reviews = [];
 for (const group of LIVE_SECURITY_GROUPS) {
   const sources = [LIVE_SECURITY_SOURCES[group]].flat();
@@ -47,7 +48,9 @@ for (const group of LIVE_SECURITY_GROUPS) {
   const dropped = cleaned.length - registrable.length;
   const { kept: domains, dropped: popularDropped } = dropPopularSites(registrable, popular);
   let review = securityChangeNeedsReview(previous.groups?.[group] ?? [], domains);
-  if (!review && popularDropped.length > MAX_POPULAR_DROPS) review = `${popularDropped.length} popular sites listed`;
+  popularLeftOut[group] = popularDropped;
+  const newPopular = newPopularSites(previous.popularLeftOut?.[group], popularDropped);
+  if (!review && newPopular.length > MAX_POPULAR_DROPS) review = `${newPopular.length} new popular sites listed`;
   if (review) reviews.push(`${group}: ${review}`);
   groups[group] = domains;
   console.log(`${group}: ${domains.length} domains${dropped ? ` (${dropped} public suffixes dropped)` : ""}${review ? ` -- NEEDS REVIEW: ${review}` : ""}`);
@@ -61,7 +64,7 @@ if (unchanged) {
   console.log("No change since the published lists.");
   process.exit(0);
 }
-writeFileSync(outPath, JSON.stringify({ format: LIVE_SECURITY_FORMAT, generated: new Date().toISOString(), groups }));
+writeFileSync(outPath, JSON.stringify({ format: LIVE_SECURITY_FORMAT, generated: new Date().toISOString(), groups, popularLeftOut }));
 console.log(`Wrote live/security-domains.json`);
 if (reviews.length > 0) {
   console.log(`Needs review before publishing:\n  ${reviews.join("\n  ")}`);

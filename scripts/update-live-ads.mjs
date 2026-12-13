@@ -17,7 +17,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchWithRetry } from "./lib/fetchWithRetry.mjs";
-import { loadPopularSites, dropPopularSites } from "./lib/popularSites.mjs";
+import { loadPopularSites, dropPopularSites, newPopularSites } from "./lib/popularSites.mjs";
 import { loadPsl, registrableDomain } from "./lib/publicSuffixList.mjs";
 import { OISD_MIN_DOMAINS, OISD_URL, parseOisdList } from "./lib/oisdRules.mjs";
 import { plainBlockedDomains, isBlockedByDomainChain } from "./lib/blockedDomains.mjs";
@@ -62,7 +62,8 @@ const domains = kept.slice(0, MAX_LIVE_AD_DOMAINS);
 
 const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : { domains: [] };
 let review = adChangeNeedsReview(previous.domains ?? [], domains);
-if (!review && popularDropped.length > 5) review = `${popularDropped.length} popular sites listed`;
+const newPopular = newPopularSites(previous.popularLeftOut, popularDropped);
+if (!review && newPopular.length > 5) review = `${newPopular.length} new popular sites listed`;
 console.log(`oisd today: ${today.length}; release ${release} already blocks ${today.length - fresh.length}; new: ${domains.length}`);
 if (popularDropped.length > 0) console.log(`  popular sites left out: ${popularDropped.join(", ")}`);
 
@@ -70,7 +71,7 @@ if (previous.release === release && JSON.stringify(previous.domains) === JSON.st
   console.log("No change since the published list.");
   process.exit(0);
 }
-writeFileSync(outPath, JSON.stringify({ format: LIVE_ADS_FORMAT, generated: new Date().toISOString(), release, domains }));
+writeFileSync(outPath, JSON.stringify({ format: LIVE_ADS_FORMAT, generated: new Date().toISOString(), release, domains, popularLeftOut: popularDropped }));
 console.log("Wrote live/ad-domains.json");
 if (review) {
   console.log(`Needs review before publishing: ${review}`);
