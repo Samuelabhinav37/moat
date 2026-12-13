@@ -26,14 +26,28 @@ vi.setConfig({ testTimeout: 20_000 });
 
 let caughtErrors: unknown[] = [];
 
+// Kai's slow loop (kaiLife.js) runs on a setInterval that outlives each test;
+// once jsdom is torn down it throws "document is not defined" and fails the
+// run. Track the intervals a test starts and clear them after it.
+const realSetInterval = globalThis.setInterval;
+let intervals: ReturnType<typeof setInterval>[] = [];
+
 beforeEach(() => {
   vi.resetModules();
+  intervals = [];
+  globalThis.setInterval = ((...args: Parameters<typeof setInterval>) => {
+    const id = realSetInterval(...args);
+    intervals.push(id);
+    return id;
+  }) as typeof setInterval;
   caughtErrors = [];
   window.addEventListener("error", (e) => caughtErrors.push(e.error ?? e.message));
   window.addEventListener("unhandledrejection", (e) => caughtErrors.push(e.reason));
 });
 
 afterEach(() => {
+  intervals.forEach(clearInterval);
+  globalThis.setInterval = realSetInterval;
   vi.doUnmock("webextension-polyfill");
 });
 
