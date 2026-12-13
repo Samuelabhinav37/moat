@@ -61,6 +61,18 @@ const HOST_FILTER = /^\|\|([a-z0-9.-]+)\^$/i;
  * "||host^" rule for a popular site, and takes popular sites out of a
  * rule's requestDomains (dropping the rule if none are left). Rules with
  * a path or a regex are kept: they block one page, not the site. */
+/**
+ * Popular sites a list names today that it didn't name last time. A daily
+ * list is held for review when many appear at once (a broken upstream);
+ * the same few ad-tech sites showing up every day are not news. With no
+ * record from last time, today's set is the starting point.
+ */
+export function newPopularSites(previous, today) {
+  if (!Array.isArray(previous)) return [];
+  const known = new Set(previous);
+  return today.filter((domain) => !known.has(domain));
+}
+
 export function dropPopularSiteRules(rules, popular) {
   const kept = [];
   const dropped = [];
