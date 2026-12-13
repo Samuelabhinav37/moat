@@ -59,6 +59,21 @@ based on Stamus Labs data), GPL-3.0. Domains registered in the last week.
 brand and publishes them daily as `live/lookalike-domains.json`, which Moat
 warns about before they load.
 
+## BadWebsiteBlocklist -- CC0-1.0
+
+Source: [popcar2/BadWebsiteBlocklist](https://github.com/popcar2/BadWebsiteBlocklist)
+(`uBlacklist.txt`), CC0-1.0. AI-written and ad-farm articles and fake
+download sites. `scripts/update-live-search-slop.mjs` keeps the whole-site
+entries and publishes them daily as `live/search-slop-domains.json` (and
+`rules/seo-spam-domains.json` in each release) for "Hide low-quality search
+results".
+
+## uBlock-Origin-dev-filter -- Unlicense
+
+Source: [quenhus/uBlock-Origin-dev-filter](https://github.com/quenhus/uBlock-Origin-dev-filter)
+(`data/*_copycats.txt`, `data/seo_spam.txt`), Unlicense. Copycats of Stack
+Overflow, GitHub, npm and Wikipedia, in the same list as the entry above.
+
 ## oisd small -- GPL-3.0
 
 Source: [sjhgvr/oisd](https://github.com/sjhgvr/oisd) (`small.oisd.nl`), GPL-3.0.

@@ -17,8 +17,6 @@ const baseSettings: Settings = {
   enabled: true,
   webrtcLeakProtection: false,
   blockThirdPartyCookies: false,
-  firefoxResistFingerprinting: false,
-  firefoxFirstPartyIsolate: false,
   fingerprintResistance: false,
   fingerprintSeed: "",
   fingerprintRotatePerSession: false,
@@ -28,15 +26,11 @@ const baseSettings: Settings = {
   customCosmeticRules: {},
   customGrayscaleRules: {},
   grayscaleUnblockableAds: false,
+  blockTwitchAds: true,
   aggressiveFeedAdRemoval: false,
   cookieBannerAutoReject: false,
   cnameUncloaking: false,
-  syncEnabled: false,
   theme: "system",
-  leakedPasswordCheck: false,
-  permissionGuardCamera: false,
-  permissionGuardMicrophone: false,
-  permissionGuardLocation: false,
   hideSeoSpamResults: false,
   perSiteOverrides: {},
 };
@@ -104,12 +98,12 @@ describe("applyPrivacySettings", () => {
     expect(cookieConfig.set).not.toHaveBeenCalled();
   });
 
-  it("maps webrtcLeakProtection to disable_non_proxied_udp when on, clears the setting when off", async () => {
+  it("maps webrtcLeakProtection to default_public_interface_only when on, clears the setting when off", async () => {
     const webRTCIPHandlingPolicy = { set: vi.fn(() => Promise.resolve()), clear: vi.fn(() => Promise.resolve()) };
     setPrivacy({ network: { webRTCIPHandlingPolicy } });
 
     await applyPrivacySettings({ ...baseSettings, webrtcLeakProtection: true });
-    expect(webRTCIPHandlingPolicy.set).toHaveBeenCalledWith({ value: "disable_non_proxied_udp" });
+    expect(webRTCIPHandlingPolicy.set).toHaveBeenCalledWith({ value: "default_public_interface_only" });
 
     webRTCIPHandlingPolicy.set.mockClear();
     await applyPrivacySettings({ ...baseSettings, webrtcLeakProtection: false });
@@ -131,36 +125,6 @@ describe("applyPrivacySettings", () => {
     setPrivacy({ network: { webRTCIPHandlingPolicy } });
 
     await expect(applyPrivacySettings({ ...baseSettings, webrtcLeakProtection: true })).resolves.toBeUndefined();
-  });
-
-  it("sets Firefox's resistFingerprinting/firstPartyIsolate when their toggles are on, clears them when off", async () => {
-    const resistFingerprinting = { set: vi.fn(() => Promise.resolve()), clear: vi.fn(() => Promise.resolve()) };
-    const firstPartyIsolate = { set: vi.fn(() => Promise.resolve()), clear: vi.fn(() => Promise.resolve()) };
-    setPrivacy({ websites: { resistFingerprinting, firstPartyIsolate } });
-
-    await applyPrivacySettings({ ...baseSettings, firefoxResistFingerprinting: true, firefoxFirstPartyIsolate: true });
-    expect(resistFingerprinting.set).toHaveBeenCalledWith({ value: true });
-    expect(firstPartyIsolate.set).toHaveBeenCalledWith({ value: true });
-
-    resistFingerprinting.set.mockClear();
-    firstPartyIsolate.set.mockClear();
-    await applyPrivacySettings({ ...baseSettings, firefoxResistFingerprinting: false, firefoxFirstPartyIsolate: false });
-    expect(resistFingerprinting.clear).toHaveBeenCalledWith({});
-    expect(firstPartyIsolate.clear).toHaveBeenCalledWith({});
-    expect(resistFingerprinting.set).not.toHaveBeenCalled();
-    expect(firstPartyIsolate.set).not.toHaveBeenCalled();
-  });
-
-  it("does nothing for resistFingerprinting/firstPartyIsolate on Chrome, where they don't exist", async () => {
-    // Chrome's privacy.websites has no resistFingerprinting/firstPartyIsolate
-    // at all -- same shape privacySettings.ts already handles for
-    // thirdPartyCookiesAllowed vs. cookieConfig, just both undefined here.
-    const thirdPartyCookiesAllowed = { set: vi.fn(() => Promise.resolve()) };
-    setPrivacy({ websites: { thirdPartyCookiesAllowed } });
-
-    await expect(
-      applyPrivacySettings({ ...baseSettings, firefoxResistFingerprinting: true, firefoxFirstPartyIsolate: true })
-    ).resolves.toBeUndefined();
   });
 
   it("turns off link pings and Chrome's ad APIs while Moat is on, and hands them back when it's off", async () => {

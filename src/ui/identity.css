@@ -177,11 +177,6 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page #pause-length button { padding: 4px 8px; background: none; color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
 .popup-page #pause-length button:hover { background: none; text-decoration-color: currentColor; }
 
-.popup-page details.actions { display: block; margin-top: 20px; padding: 0; border: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
-.popup-page .more-sum { list-style: none; display: flex; justify-content: center; padding: 14px 0 0; color: var(--id-quiet); font-size: 13px; cursor: pointer; }
-.popup-page .more-sum::-webkit-details-marker { display: none; }
-.popup-page .more-sum:hover { color: var(--id-ink); }
-.popup-page .actions[open] .more-sum { padding-bottom: 6px; }
 .popup-page .actions .tile { background: none !important; color: var(--id-ink); }
 
 /* ---------------------------------------------------------- options page */
@@ -430,7 +425,6 @@ main.wrap > .head { display: none; }
 .popup-page .actions .act:last-child { border-bottom: 0; }
 .popup-page .actions .act:hover { background: none; }
 .popup-page .actions > .act::after { content: "›"; margin-left: auto; color: var(--id-quiet); }
-.popup-page:has(#site-card.is-internal) #more-actions { display: none; }
 .popup-page #budget-notice { display: block; margin-top: 16px; font-size: 12px; }
 .popup-page .act-more > summary .chev { display: none; }
 .popup-page .act-more > summary, .popup-page .act-more > summary span { color: var(--id-ink); }
@@ -841,3 +835,18 @@ html { background: var(--id-page); }
 .popup-page .hide-link { display: block; margin: 6px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--id-quiet); font: 400 13px/1 var(--id-sans); cursor: pointer; }
 .popup-page .hide-link:hover { color: var(--id-ink); }
 .popup-page .hide-link[hidden], .popup-page #site-card.is-paused .hide-link, .popup-page #site-card.is-internal .hide-link { display: none; }
+/* "Something not right?" stays on a paused site (Report still helps); Hide something doesn't. */
+.popup-page #site-card.is-paused .more-open:not([hidden]) { display: block; }
+.popup-page:has(#site-card.is-paused) #start-picker { display: none; }
+.popup-page .more-panel .actions { display: block; margin: 0; border-top: 1px solid var(--id-line); border-radius: 0; background: none; box-shadow: none; }
+.popup-page .more-panel .actions .act { min-height: 56px; border-top: 0; }
+.popup-page .more-panel .act small { display: block; margin-top: 2px; color: var(--id-quiet); font-size: 11.5px; line-height: 1.3; }
+
+/* Protection rows with the logo of the site they act on (Pie-style, words stay ink). */
+.id-lab { display: inline-flex; align-items: center; gap: 10px; }
+.id-logos { display: inline-flex; gap: 4px; }
+.id-logos svg { display: block; width: 20px; height: 20px; }
+.id-quiet { color: var(--id-quiet); }
+.id-rowlink[aria-expanded="true"]::after { transform: rotate(90deg); }
+.id-warn { margin: 0 0 12px; padding: 14px 22px; border-radius: 14px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; }
+.id-warn[hidden] { display: none; }

@@ -44,10 +44,10 @@ const ENTRIES = [
   ["element-picker", "src/content/elementPicker.ts"],
   ["youtube-ad-dimmer", "src/content/youtubeAdDimmer.ts"],
   ["youtube-ads", "src/content/youtubeAds.ts"],
+  ["twitch-ads", "src/content/twitchAds.ts"],
   ["feed-ad-scanner", "src/content/feedAdScanner.ts"],
   ["search-slop-filter", "src/content/searchSlopFilterEntry.ts"],
   ["consent-rejector", "src/content/consentRejector.ts"],
-  ["leaked-password-check", "src/content/leakedPasswordCheck.ts"],
   ["cookie-clobber", "src/content/cookieClobber.ts"],
   ["google-link-cleaner", "src/content/googleLinkCleaner.ts"],
   ["popup", "src/popup/popup.ts"],
@@ -243,6 +243,8 @@ function copyStaticAssets() {
   cpSync(resolve(root, "src/warning/warning.html"), resolve(outDir, "warning.html"));
   cpSync(resolve(root, "src/blocked/blocked.html"), resolve(outDir, "blocked.html"));
   cpSync(resolve(root, "src/welcome/welcome.html"), resolve(outDir, "welcome.html"));
+  // The two NASA photos (public domain) in the set-up's "See the difference" sites.
+  cpSync(resolve(root, "src/welcome/img"), resolve(outDir, "img"), { recursive: true });
   cpSync(resolve(root, "src/report/report.html"), resolve(outDir, "report.html"));
   // Kai and the cookies, for the settings pages (small copies of the site's art).
   cpSync(resolve(root, "src/ui/characters"), resolve(outDir, "characters"), { recursive: true });

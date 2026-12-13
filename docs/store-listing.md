@@ -17,38 +17,24 @@ goes in which slot and how to rebuild them).
 ## Short description (CWS "summary")
 
 The Chrome Web Store takes the summary from the manifest's description (`extDescription` in
-`src/_locales/*/messages.json`), so it can't be edited in the dashboard:
+`src/_locales/*/messages.json`), so it can't be edited in the dashboard. The new summary
+(89 of 132 characters) goes live when the locale strings change in a release:
 
-> Blocks ads, trackers and pop-up tabs, with no nag screens.
+> Blocks ads, trackers and scam sites. No account, and nothing you do leaves your browser
 
 ## Full description
 
-Moat stops ads, trackers and hijacked pop-ups before they load, so pages arrive clean and quick.
-It needs no account, sends no analytics, and does its blocking inside your browser.
+Moat blocks ads, trackers and pop-ups, so the web is quieter and pages load faster. It works as soon as you add it, and there is nothing to set up.
 
-WHAT IT DOES
-• Blocks ads and trackers with about 314,000 built-in filters, matched by Chrome's own blocking engine.
-• Closes pop-up tabs and redirects that hijack your clicks, including ads in embedded video players.
-• Answers cookie banners for you, with optional cookies turned off.
-• Stops phishing, malware and scam pages before they open, using lists that update every day.
-• Hides the empty boxes ads leave behind, and anything else you point at with "Hide something on this page".
-• Shows who tried to track you this week and why, the sites with the most blocks, and a Safety check that says whether everything that keeps you safe is on.
-• Pause it on one site with a single switch. Every other site stays protected.
-• Choose Light, Balanced (the default) or Strict. Extras like cross-site cookie blocking and leaked-password warnings each have their own switch.
+Pages load without ads, including on YouTube and Twitch, and sponsored posts disappear from your feeds. Companies hide trackers in pages to follow you from site to site. Moat blocks them and answers cookie banners for you. Pop-up tabs and sneaky redirects stay shut, and if you are about to open a known scam or dangerous site, Moat stops you first and tells you why.
 
-PRIVATE BY DESIGN
-• No account, no analytics, no crash reports.
-• Blocking happens in your browser. The pages you visit aren't sent anywhere to be checked.
-• Once a day Moat downloads small signed files of filter fixes and danger lists from a public GitHub Pages address. Moat checks their signature before using them, and the download carries nothing about you.
-• Two optional features use outside services: leaked-password warnings send a 5-character hash prefix to Have I Been Pwned (never the password), and "Uncloak disguised trackers" looks up tracker hostnames with a public DNS resolver. Both are off until you turn them on.
-• A problem report reaches the developer only when you choose to send one, and you see what's in it first.
+If a site ever looks wrong, open Moat and press Turn off. That site loads as normal, and every other site stays protected.
 
-WHY IT NEEDS ACCESS TO ALL SITES
-An ad blocker has to see a page's requests to block them. Moat uses that access only to block and hide content, never to read or send page content.
+Moat has no account and doesn't collect what you do online. No advertiser can pay to get through. Its lists update every day, and the code is open for anyone to read.
 
-Free and open source (GPL-3.0): https://github.com/Samuelabhinav37/moat
+To get help or report a problem, visit https://samuelabhinav.com/moat/support/
+Source code: https://github.com/Samuelabhinav37/moat
 Privacy policy: https://samuelabhinav.com/moat/privacy/
-Support: https://samuelabhinav.com/moat/support/
 
 ---
 

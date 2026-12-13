@@ -4,7 +4,6 @@
 // (default) user who has never turned the feature on.
 //
 // - consent-rejector.js       ~18 KB, <all_urls>, cookieBannerAutoReject (on by default since 0.11.136)
-// - leaked-password-check.js  ~13 KB, <all_urls>, leakedPasswordCheck (off by default)
 // - early-cosmetics.css and early-cosmetics-excepted.css, whenever Moat is
 //   on, paused sites left out (and, for the second, the sites that make an
 //   exception for one of its selectors). Generic hiding the browser applies
@@ -26,6 +25,10 @@
 // - youtube-ads.js           MAIN world, YouTube and its embeds, whenever Moat
 //   and "YouTube ads" (grayscaleUnblockableAds) are on. Removes the ad
 //   fields from the player data so no in-stream ad plays.
+//
+// - twitch-ads.js            MAIN world, Twitch and its embedded player,
+//   whenever Moat and "Twitch ads" (blockTwitchAds) are on. Takes the ads
+//   out of the stream's playlists inside the player's worker.
 //
 // - cookie-clobber.js         MAIN world, every frame, only the trackers whose
 //   cookies Moat strips, while Moat and the "tracker-cookies" list are on.
@@ -183,13 +186,6 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     excludeMatches: pausedSitePatterns,
   },
   {
-    id: "moat-leaked-password-check",
-    js: "leaked-password-check.js",
-    matches: ["<all_urls>"],
-    runAt: "document_idle",
-    wants: (s) => s.leakedPasswordCheck,
-  },
-  {
     id: "moat-early-cosmetics",
     css: "early-cosmetics.css",
     matches: ["<all_urls>"],
@@ -252,6 +248,17 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     excludeMatches: pausedSitePatterns,
   },
   {
+    id: "moat-twitch-ads",
+    js: "twitch-ads.js",
+    matches: ["*://*.twitch.tv/*"],
+    // player.twitch.tv embeds on other sites are Twitch frames too.
+    allFrames: true,
+    runAt: "document_start",
+    world: "MAIN",
+    wants: (s) => s.enabled && s.blockTwitchAds,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
     id: "moat-cookie-clobber",
     js: "cookie-clobber.js",
     matches: trackerCookiePatterns,
@@ -292,6 +299,10 @@ function sameList(a: readonly string[], b: readonly string[]): boolean {
   return [...a].sort().every((value, i) => value === sortedB[i]);
 }
 
+// Scripts a past version registered whose file is gone: unregister on sight.
+// 0.11.386 removed the leaked-password check.
+const RETIRED_SCRIPT_IDS = ["moat-leaked-password-check"];
+
 /** Pure: given the desired settings and the ids currently registered, what
  * to add and what to remove. Split out so it's testable without the
  * scripting API. */
@@ -321,6 +332,7 @@ export function planReconcile(
       }
     }
   }
+  for (const id of RETIRED_SCRIPT_IDS) if (registered.has(id)) unregisterIds.push(id);
   return { register, unregisterIds };
 }
 
@@ -341,7 +353,7 @@ export async function reconcileOptionalContentScripts(settings: Settings): Promi
   } catch {
     // no session storage: just reconcile
   }
-  const ids = OPTIONAL_SCRIPTS.map((s) => s.id);
+  const ids = [...OPTIONAL_SCRIPTS.map((s) => s.id), ...RETIRED_SCRIPT_IDS];
   let current: RegisteredScript[];
   try {
     current = await browser.scripting.getRegisteredContentScripts({ ids });

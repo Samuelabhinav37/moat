@@ -43,6 +43,7 @@ import { isManifestTrusted, verifyLiveManifest } from "./liveSignature";
 import { storeLiveSecurityPayload } from "./liveSecurityRules";
 import { storeLiveAdPayload } from "./liveAdRules";
 import { storeLookalikePayload } from "./liveLookalikeRules";
+import { LIVE_SEARCH_SLOP_KEY, parseLiveSearchSlopPayload } from "../shared/liveSearchSlop";
 import { storeSiteExceptions } from "./siteExceptionRules";
 import { reapplySettings } from "./settings";
 import { LIVE_COSMETIC_FIXES_KEY, LIVE_REDIRECT_DOMAINS_KEY, LIVE_YOUTUBE_QUICK_FIXES_KEY } from "../types";
@@ -294,6 +295,16 @@ export async function fetchAndApply(options: { force?: boolean } = {}): Promise<
     if (hashes["lookalike-domains.json"]) {
       try {
         await storeLookalikePayload(await fetchVerified("lookalike-domains.json", hashes["lookalike-domains.json"]));
+      } catch {
+        // Keep the sites from the last good fetch.
+      }
+    }
+
+    // Low-quality sites for search results; the search-page script reads them.
+    if (hashes["search-slop-domains.json"]) {
+      try {
+        const domains = parseLiveSearchSlopPayload(await fetchVerified("search-slop-domains.json", hashes["search-slop-domains.json"]));
+        if (domains) await browser.storage.local.set({ [LIVE_SEARCH_SLOP_KEY]: domains });
       } catch {
         // Keep the sites from the last good fetch.
       }

@@ -10,20 +10,10 @@ import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
 import { isSiteFixLevel } from "../shared/siteFixes";
 import { MAX_ARRAY_LENGTH, MAX_RECORD_KEYS, MAX_STRING_LENGTH } from "../shared/importBounds";
 
-export type ExportableSettings = Omit<Settings, "fingerprintSeed">;
-
-/** fingerprintSeed is generated once per install (see settings.ts's
- * getOrCreateFingerprintSeed) and deliberately excluded from anything that
- * could carry it to another device -- each install should keep generating
- * its own. */
-export function exportSettings(settings: Settings): ExportableSettings {
-  const { fingerprintSeed: _fingerprintSeed, ...rest } = settings;
-  return rest;
-}
 
 // Bounds on every imported list/record field -- an import is untrusted file
 // content (see validateImportedSettings below). Shared with
-// filterListImport.ts's own untrusted-import boundary via shared/importBounds.ts
+// shared/importBounds.ts
 // so the two can't drift apart -- re-exported here since every existing
 // caller in this file already refers to them unqualified.
 export { MAX_ARRAY_LENGTH, MAX_RECORD_KEYS, MAX_STRING_LENGTH };

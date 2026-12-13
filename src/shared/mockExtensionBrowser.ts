@@ -44,8 +44,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
     hideSeoSpamResults: true,
     blockThirdPartyCookies: true,
     grayscaleUnblockableAds: true,
-    leakedPasswordCheck: true,
-    permissionGuardCamera: true,
     disabledSites: ["paused.example"],
     customCosmeticRules: { [hostname]: [".ad-slot"] },
     customGrayscaleRules: { [hostname]: [".video-ad"] },
@@ -79,7 +77,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
   const sendMessageHandlers: Record<string, (msg: Record<string, unknown>) => unknown> = {
     "get-filter-list-matches": () => ({ hostname, matchesByGroup: { ads: 5, trackers: 2 }, supported: true }),
     "get-company-breakdown": () => ({ hostname, companyBreakdown: { "Google LLC": 5 }, supported: true }),
-    "export-settings": () => settings,
     "start-element-picker": () => ({ ok: true }),
     "check-for-live-updates": () => undefined,
     "get-status": () => ({
@@ -91,7 +88,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
       breakdown: { ads: 5, trackers: 2, popups: 1 },
       companyBreakdown: { "Google LLC": 5 },
       droppedFilterGroups: [],
-      permissionGuard: { camera: true, microphone: false, location: false },
     }),
     "get-ui-notices": () => ({ showOnboarding: false, updateAvailable: false, updateVersion: "" }),
     "get-report-context": () => ({ hostname }),
@@ -110,7 +106,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
         { id: "grayscaleAds", on: true, appliesHere: false, fired: null },
         { id: "feedAdRemoval", on: false, appliesHere: true, fired: null },
         { id: "searchSlop", on: false, appliesHere: false, fired: null },
-        { id: "leakedPasswordCheck", on: true, appliesHere: true, fired: null },
         { id: "cnameUncloak", on: true, appliesHere: true, fired: { count: 1, lastFiredAt: Date.now() } },
       ],
     }),
@@ -131,47 +126,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
       if (Object.keys(site).length) settings.perSiteOverrides[host] = site;
       else delete settings.perSiteOverrides[host];
       return undefined;
-    },
-    // Mutates the same `settings` object storageLocalData.settings already
-    // points at, mirroring background/settings.ts's importCustomRules
-    // closely enough for a render test to see the real effect on a later
-    // getEffectiveSettings()/export-settings call -- see
-    // options.render.test.ts's "Migration import" tests.
-    "import-custom-rules": (msg) => {
-      const blockedDomains = (msg.blockedDomains as string[]) ?? [];
-      const allowedDomains = (msg.allowedDomains as string[]) ?? [];
-      const cosmeticRules = (msg.cosmeticRules as Record<string, string[]>) ?? {};
-
-      const blockedSet = new Set(settings.customBlockedDomains);
-      let addedBlockedDomains = 0;
-      for (const domain of blockedDomains) {
-        if (blockedSet.has(domain)) continue;
-        blockedSet.add(domain);
-        addedBlockedDomains++;
-      }
-      settings.customBlockedDomains = [...blockedSet];
-
-      const allowedSet = new Set(settings.customAllowedDomains);
-      let addedAllowedDomains = 0;
-      for (const domain of allowedDomains) {
-        if (allowedSet.has(domain)) continue;
-        allowedSet.add(domain);
-        addedAllowedDomains++;
-      }
-      settings.customAllowedDomains = [...allowedSet];
-
-      let addedCosmeticRules = 0;
-      for (const [host, selectors] of Object.entries(cosmeticRules)) {
-        const existing = new Set(settings.customCosmeticRules[host] ?? []);
-        for (const selector of selectors) {
-          if (existing.has(selector)) continue;
-          existing.add(selector);
-          addedCosmeticRules++;
-        }
-        settings.customCosmeticRules = { ...settings.customCosmeticRules, [host]: [...existing] };
-      }
-
-      return { addedBlockedDomains, addedAllowedDomains, addedCosmeticRules };
     },
   };
 

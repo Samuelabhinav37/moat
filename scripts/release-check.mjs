@@ -209,16 +209,18 @@ async function sendFromOptions(browser, id, message) {
   const settings = watch(await browser.newPage());
   await settings.setViewport({ width: 1440, height: 1000 });
   await settings.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await settings.goto(`chrome-extension://${id}/options.html#overview`);
+  await settings.goto(`chrome-extension://${id}/options.html#home`);
   await sleep(1500);
   await settings.screenshot({ path: join(shots, "4-settings-overview.png") });
-  const blockedTile = await settings.$eval("#ov-tiles .db-num", (el) => el.textContent);
-  const bars = await settings.$$eval("#ov-chart-card .db-bar", (els) => els.length);
-  record("Settings Dashboard renders with this browser's counts", /\d/.test(blockedTile ?? "") && bars >= 7, `Blocked ${blockedTile}, ${bars} bars`);
-  await settings.goto(`chrome-extension://${id}/options.html#about`);
-  await sleep(1200);
+  // Home (0.11.336 on): the headline total and the chart's bars.
+  const blockedTile = await settings.$eval("#id-total", (el) => el.textContent);
+  const bars = await settings.$eval("#id-plot .id-bars", (el) => el.childElementCount);
+  record("Settings Home renders with this browser's counts", /\d/.test(blockedTile ?? "") && bars >= 7, `${blockedTile}, ${bars} bars`);
+  // About Moat (0.11.385 on): a row on Settings that opens Version, Privacy, Source, Licenses.
+  await settings.evaluate(() => document.getElementById("id-more")?.click());
+  await sleep(600);
   await settings.screenshot({ path: join(shots, "5-settings-about.png") });
-  const version = await settings.$eval("#version-number", (el) => el.textContent);
+  const version = await settings.$eval("#id-version", (el) => el.textContent);
   record("About shows this version", version === JSON.parse(readFileSync(join(ext, "manifest.json"), "utf8")).version, `v${version}`);
 
   record("no console errors from the extension", errors.length === 0, errors.slice(0, 5).join(" | "));

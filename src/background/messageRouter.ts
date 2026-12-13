@@ -25,8 +25,6 @@ import {
   getOrCreateFingerprintSeed,
   getOrCreateSessionFingerprintSeed,
   scopeFingerprintSeedToSite,
-  getSettings,
-  importCustomRules,
   isSiteDisabled,
   pickAllowedSettingsPatch,
   removeCustomAllowedDomain,
@@ -44,7 +42,6 @@ import {
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
 import { blobWorkersAllowed } from "./frameCsp";
-import { exportSettings, isBoundedStringArray, isSelectorMap, validateImportedSettings } from "./settingsPortability";
 import { dismissOnboarding, dismissUpdateNotice, getPopupUiNotices } from "./updateNotice";
 import { fetchAndApply, getLiveUpdateStatus } from "./liveUpdates";
 import { getManagedPolicy } from "./managedPolicy";
@@ -60,7 +57,6 @@ import type {
   CompanyBreakdownResponse,
   FilterListMatchesResponse,
   FingerprintSeedResponse,
-  ImportSettingsResponse,
   LogEntriesResponse,
   ReportContextResponse,
   RuntimeMessage,
@@ -79,7 +75,6 @@ import { getFired, recordFired } from "./liveHeuristics";
 import { HEURISTIC_DEFS, heuristicAppliesTo } from "../shared/heuristicScope";
 import { recordRuleMatches } from "./customRuleStats";
 import { cosmeticGenericsFor, proceduralRulesFor } from "./cosmeticIndex";
-import { allowPermissionGuardOrigin } from "./permissionGuard";
 import { injectGenericSelectors } from "./cosmeticInject";
 import { openBlockedPage } from "./proceedRules";
 import { frameHasGuard } from "./popupSites";
@@ -236,11 +231,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
           breakdown: tab?.id !== undefined ? combinedBreakdown(tab.id) : { ads: 0, trackers: 0, popups: 0 },
           companyBreakdown: tab?.id !== undefined ? combinedCompanyBreakdown(tab.id) : {},
           droppedFilterGroups: filterStatus?.droppedGroups ?? [],
-          permissionGuard: {
-            camera: settings.permissionGuardCamera,
-            microphone: settings.permissionGuardMicrophone,
-            location: settings.permissionGuardLocation,
-          },
         };
       })();
     }
@@ -316,13 +306,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       return setPerSiteOverride(message.hostname, message.key, message.value).then(() => undefined);
     }
 
-    case "allow-permission-guard-origin": {
-      if (!isValidMessageString(message.hostname)) return undefined;
-      if (message.kind !== "camera" && message.kind !== "microphone" && message.kind !== "location") {
-        return undefined;
-      }
-      return allowPermissionGuardOrigin(message.kind, message.hostname).then(() => undefined);
-    }
 
     // From the element picker (a content script) the rule is filed under the
     // tab's own site, never a hostname the page could have chosen.
@@ -371,17 +354,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       return remove(message.hostname).then(() => undefined);
     }
 
-    case "import-custom-rules": {
-      // Reject the whole message on any shape mismatch, no partial-trust --
-      // same posture as "record-custom-rule-match"'s isHostnameSelectorHits
-      // check. shared/filterListImport.ts already only ever produces
-      // bounded, safe output, but the message boundary is untrusted
-      // regardless of which code produced the payload on the other side.
-      if (!isBoundedStringArray(message.blockedDomains)) return undefined;
-      if (!isBoundedStringArray(message.allowedDomains)) return undefined;
-      if (!isSelectorMap(message.cosmeticRules)) return undefined;
-      return importCustomRules(message);
-    }
 
     // options.ts's own toggles/presets patch settings through this rather
     // than importing setSettings directly -- see SETTINGS_PATCH_ALLOWED_FIELDS'
@@ -448,21 +420,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       })();
     }
 
-    case "export-settings": {
-      // Deliberately getSettings() (raw), never getEffectiveSettings() -- an
-      // org's managed-policy-forced values must never be exported as if
-      // they were the user's own preference (see settingsPortability.ts).
-      return (async () => exportSettings(await getSettings()))();
-    }
-
-    case "import-settings": {
-      return (async (): Promise<ImportSettingsResponse> => {
-        const patch = validateImportedSettings(message.payload);
-        if (patch === null) return { ok: false };
-        await setSettings(patch);
-        return { ok: true };
-      })();
-    }
 
     case "get-ui-notices": {
       return (async (): Promise<PopupUiNotices> => getPopupUiNotices())();

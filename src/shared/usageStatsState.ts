@@ -16,7 +16,6 @@ export const SIGNAL_KEYS: readonly UsageSignal[] = [
   "feedAdRemoval",
   "grayscaleAds",
   "cnameUncloak",
-  "leakedPasswordCheck",
   "searchSlop",
 ];
 

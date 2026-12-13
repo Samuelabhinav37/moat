@@ -6,7 +6,7 @@
 // no test file of its own; unlike most of background/'s other untested
 // files (thin wiring delegating to an already-tested pure module), this one
 // used to keep its own real validation logic inline and untested. Same
-// convention as settingsPortability.ts/filterListImport.ts's untrusted-
+// convention as settingsPortability.ts's untrusted-
 // boundary helpers: a message payload is untrusted regardless of which of
 // Moat's own code sent it, so every field gets checked here rather than
 // trusted because "only elementPicker.ts sends this today."

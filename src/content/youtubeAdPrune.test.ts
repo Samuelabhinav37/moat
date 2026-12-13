@@ -3,9 +3,15 @@ import { mayHoldAds, pruneYouTubeAds } from "./youtubeAdPrune";
 
 describe("pruneYouTubeAds", () => {
   it("removes ad fields from player data and keeps the video", () => {
-    const data = { videoDetails: { videoId: "x" }, adPlacements: [1], playerAds: [2], adSlots: [3] };
+    const data = { videoDetails: { videoId: "x" }, adPlacements: [1], playerAds: [2] };
     expect(pruneYouTubeAds(data)).toBe(true);
     expect(data).toEqual({ videoDetails: { videoId: "x" } });
+  });
+
+  it("keeps adSlots and the heartbeat, without which YouTube holds the video back", () => {
+    const data = { adPlacements: [1], adSlots: [3], adBreakHeartbeatParams: "x" };
+    expect(pruneYouTubeAds(data)).toBe(true);
+    expect(data).toEqual({ adSlots: [3], adBreakHeartbeatParams: "x" });
   });
 
   it("reaches into a wrapped playerResponse", () => {

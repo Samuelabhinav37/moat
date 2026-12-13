@@ -2,7 +2,7 @@
 // fresh install (docs/mockups/kai-designer, approved 2026-12-09). Moat already
 // blocks before this page loads. First the visitor makes Kai theirs (look,
 // mood, name: saved by ui/kai/kaiStyle.ts and worn in the popup and on Home),
-// then three tour stops: pin, watch it work, if a site breaks.
+// then three tour stops: pin, see the difference, if a site breaks.
 import browser from "webextension-polyfill";
 import { applyStaticI18n } from "../shared/i18n";
 import { dismissOnboarding } from "../background/updateNotice";
@@ -68,7 +68,7 @@ const ENTER: Record<Step, () => void> = {
   mood: () => say([voice(style.look).hi], "nod"),
   name: () => say(pool("kdSayName"), "shy"),
   pin: () => { say([voice(style.look).pin], "tilt"); void watchPin(); },
-  watch: () => say([msg("tourFlipIt")], "nod"),
+  watch: () => playSite(0),
   break: () => say([voice(style.look).brk], "nod"),
   done: () => { kai?.setMood("joyful", 2000); say([voice(style.look).bye], "celebrate"); confetti(); },
 };
@@ -78,6 +78,7 @@ let flips = 0;
 function show(i: number): void {
   at = Math.max(0, Math.min(STEPS.length - 1, i));
   flips = 0;
+  stopSites();
   const step = STEPS[at]!;
   $("stage").classList.add("swap");
   setTimeout(() => {
@@ -89,6 +90,7 @@ function show(i: number): void {
     $("show").classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-done", step === "done");
+    document.body.classList.toggle("at-watch", step === "watch");
     document.body.classList.toggle("tour", at >= STEPS.indexOf("pin"));
     $("next").textContent = msg(BUTTON[step]);
     $("back").hidden = at === 0 || step === "done";
@@ -244,31 +246,60 @@ async function watchPin(): Promise<void> {
   if (s?.isOnToolbar) $("show").classList.add("pinned");
 }
 
-// ---------- Tour stop 2: watch ----------
+// ---------- Tour stop 2: see the difference ----------
 
-// Kai in the fake news photos, small and still, in their own costumes.
-for (const el of document.querySelectorAll<HTMLElement>("[data-mini]")) {
-  const mini = window.Kai?.(el, { src: "characters/", imgWidth: 160, lite: true, calm: true });
-  if (mini && el.dataset.mini !== "plain") window.dressKai?.(mini, el.dataset.mini!);
+// Two made-up sites in tabs. Each opens with its ads; a blue line sweeps down
+// and each ad folds away as the line passes it. Kai talks through it.
+const SITES = [
+  { k: "news", say: ["tourSayNewsAds", "tourSayNewsClean"] },
+  { k: "video", say: ["tourSayVideoAds", "tourSayVideoClean"] },
+] as const;
+let siteTimers: number[] = [];
+function stopSites(): void {
+  siteTimers.forEach(clearTimeout);
+  siteTimers = [];
 }
-let counting = 0;
-for (const b of document.querySelectorAll<HTMLButtonElement>("[data-ads]")) {
-  b.addEventListener("click", () => {
-    const clean = b.dataset.ads === "off";
-    const news = $("news");
-    if (clean === news.classList.contains("clean")) return;
-    news.classList.toggle("clean", clean);
-    document.querySelectorAll("[data-ads]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
-    clearInterval(counting);
-    if (!clean) { $("tally").textContent = ""; say([msg("tourAdsBack")], "shrug"); return; }
-    say([voice(style.look).watch], "celebrate");
-    let n = 0;
-    counting = window.setInterval(() => {
-      $("tally").textContent = msg("tourAdsBlocked", String(++n));
-      if (n >= 4) clearInterval(counting);
-    }, reduced ? 0 : 180);
+function later(ms: number, fn: () => void): void {
+  siteTimers.push(window.setTimeout(fn, reduced ? 0 : ms));
+}
+function playSite(i: number): void {
+  stopSites();
+  const s = SITES[i]!;
+  const view = $("sd-view");
+  let page: HTMLElement | undefined;
+  for (const t of document.querySelectorAll<HTMLElement>("#sd .tab")) t.setAttribute("aria-selected", String(t.dataset.site === s.k));
+  for (const el of view.querySelectorAll<HTMLElement>(".site")) {
+    el.hidden = el.dataset.site !== s.k;
+    if (!el.hidden) page = el;
+  }
+  const ads = [...page!.querySelectorAll<HTMLElement>(".ad")];
+  ads.forEach((ad) => ad.classList.remove("gone"));
+  $("sd-url").textContent = page!.dataset.url ?? "";
+  $("tally").textContent = msg("tourAdsBlocked", String(ads.length));
+  view.classList.remove("clear", "done");
+  kai?.setMood("curious");
+  say([msg(s.say[0])], "tilt");
+  later(1600, () => {
+    kai?.setMood("focused");
+    say([msg("tourSayWatchThis")], "scan");
+    void view.offsetWidth;
+    view.classList.add("clear");
+    const top = view.getBoundingClientRect().top;
+    // the line takes 1.2 s top to bottom; each ad goes as it passes
+    for (const ad of ads) {
+      const y = Math.max(0, Math.min(1, (ad.getBoundingClientRect().top - top) / view.clientHeight));
+      later(y * 1100, () => ad.classList.add("gone"));
+    }
   });
+  later(3200, () => {
+    view.classList.add("done");
+    kai?.setMood("happy");
+    say([msg(s.say[1])], "hop");
+  });
+  // then the other tab, until Next; with reduced motion it stays put
+  if (!reduced) later(6400, () => playSite((i + 1) % SITES.length));
 }
+document.querySelectorAll<HTMLElement>("#sd .tab").forEach((t, i) => t.addEventListener("click", () => playSite(i)));
 
 // ---------- Tour stop 3: if a site breaks ----------
 

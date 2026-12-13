@@ -13,7 +13,6 @@ import {
   getEffectiveSettings,
   reapplySettings,
   runMigrations,
-  seedFromSyncIfEmpty,
   setSettings,
 } from "./settings";
 import { startCookieClobber } from "./cookieClobber";
@@ -48,16 +47,10 @@ initRuleLogger();
 // No-op on every normal install -- see athenaIntegration.ts. Only does
 // anything once an org's own managed policy provisions ManagedPolicy.athena.
 initAthenaIntegration(getManagedPolicy);
-// Shared by both call sites below. seedFromSyncIfEmpty/applyFreshInstallDefaults
-// each independently check "is storage.local genuinely still empty?" right
-// before writing, so calling this twice in a row (once from the
-// unconditional bootstrap below, once from onInstalled when it fires) is
-// safe -- whichever runs first wins, and the other becomes a no-op. What
-// matters is the ORDER *within* one call: seed-from-sync must get its
-// chance before the fresh-install lite defaults do, so a real synced
-// settings copy from another device always wins over the generic default.
+// Shared by both call sites below. applyFreshInstallDefaults checks "is
+// storage.local genuinely still empty?" right before writing, so calling this
+// twice in a row (bootstrap, then onInstalled) is safe.
 async function initializeSettings(reason?: Runtime.OnInstalledReason): Promise<void> {
-  await seedFromSyncIfEmpty();
   if (reason === "install") await applyFreshInstallDefaults();
   if (reason === "update") await runMigrations();
   await reapplySettings();

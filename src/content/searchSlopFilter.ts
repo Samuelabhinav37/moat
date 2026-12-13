@@ -8,9 +8,10 @@
 // This collapses Google/Bing/DuckDuckGo organic results whose link host
 // matches a curated low-quality/content-farm list. Not a verified "AI slop"
 // signal (no reliable free dataset exists for that), so it carries real
-// false-positive risk the way a fixed ad-network list doesn't -- see
-// rules/seo-spam-domains.json for the (deliberately small, conservative)
-// seed list. Better to under-list than falsely flag a legitimate small site.
+// false-positive risk the way a fixed ad-network list doesn't. The list is
+// rules/seo-spam-domains.json plus the daily live/search-slop-domains.json
+// (scripts/update-live-search-slop.mjs: popcar2 and quenhus, minus the
+// Tranco top 10,000).
 //
 // On-device LLM classification of ambiguous results (Chrome's LanguageModel
 // Prompt API, same feature-detect/hardware-gate/graceful-degrade pattern
@@ -142,8 +143,15 @@ export function findSpamResults(
     // result's real destination -- fall back to the citation text instead
     // of trusting it, on engines where one is configured.
     if ((!host || host === engineHost) && config.citeSelector) {
-      const cite = result.querySelector(config.citeSelector);
-      if (cite?.textContent) host = hostFromCiteText(cite.textContent);
+      // Bing's .tptt label is sometimes the site's brand ("WikiHow"), not an
+      // address, and comes before <cite>: take the first label that parses as a host.
+      for (const cite of result.querySelectorAll(config.citeSelector)) {
+        const parsed = hostFromCiteText(cite.textContent ?? "");
+        if (parsed.includes(".")) {
+          host = parsed;
+          break;
+        }
+      }
     }
 
     if (host && host !== engineHost && matchesDomainOrSubdomain(host, domains)) out.push(result);

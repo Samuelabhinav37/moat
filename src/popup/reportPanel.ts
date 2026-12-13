@@ -21,6 +21,8 @@ export function initReportPanel(doc: Document): void {
   const openButton = $<HTMLButtonElement>("report-problem");
   const main = doc.querySelector("main")!;
   const panel = $("report-panel");
+  // Report opens from "Something not right?"; Back returns to whichever screen it came from.
+  let from: HTMLElement = main;
   const form = $<HTMLFormElement>("rp-form");
   const note = $<HTMLTextAreaElement>("rp-note");
   const includeBlocked = $<HTMLInputElement>("rp-blocked");
@@ -68,7 +70,8 @@ export function initReportPanel(doc: Document): void {
     hostname = url.hostname.replace(/^www\./, "");
     pageUrl = url.href;
     $("rp-host").textContent = siteName(hostname);
-    main.hidden = true;
+    from = [main, $("more-panel")].find((el) => el && !el.hidden) ?? main;
+    from.hidden = true;
     panel.hidden = false;
     refresh();
     // the title, not the back arrow: screen readers land on it and a mouse click shows no focus ring
@@ -86,7 +89,7 @@ export function initReportPanel(doc: Document): void {
 
   function close(): void {
     panel.hidden = true;
-    main.hidden = false;
+    from.hidden = false;
     openButton.focus();
   }
 

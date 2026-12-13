@@ -1,6 +1,6 @@
 // Shared by every isolated-world content script that needs to know whether
 // protection is paused here, and/or its own feature flag: cosmeticFilter.ts,
-// consentRejector.ts, leakedPasswordCheck.ts, feedAdScanner.ts, and
+// consentRejector.ts, feedAdScanner.ts, and
 // youtubeAdDimmer.ts (bridge.ts uses background/settings.ts's own
 // getEffectiveSettings instead -- it needs fields, like the fingerprint
 // seed, that this deliberately-narrower module doesn't carry).

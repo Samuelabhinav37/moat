@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, type Settings } from "../types";
-import { exportSettings, validateImportedSettings } from "./settingsPortability";
+import { validateImportedSettings } from "./settingsPortability";
 
 const FULL_SETTINGS: Settings = {
   ...DEFAULT_SETTINGS,
@@ -14,18 +14,10 @@ const FULL_SETTINGS: Settings = {
   perSiteOverrides: { "example.com": { hideSeoSpamResults: false } },
 };
 
-describe("exportSettings", () => {
-  it("excludes fingerprintSeed", () => {
-    const exported = exportSettings(FULL_SETTINGS);
-    expect(exported).not.toHaveProperty("fingerprintSeed");
-    expect(exported.disabledSites).toEqual(["example.com"]);
-  });
-});
 
 describe("validateImportedSettings", () => {
-  it("accepts a full valid export", () => {
-    const exported = exportSettings(FULL_SETTINGS);
-    const patch = validateImportedSettings(exported);
+  it("accepts a full settings object", () => {
+    const patch = validateImportedSettings(FULL_SETTINGS);
     expect(patch).not.toBeNull();
     expect(patch?.disabledSites).toEqual(["example.com"]);
     expect(patch?.filterGroups).toEqual({ ads: false });

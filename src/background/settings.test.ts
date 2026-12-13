@@ -15,6 +15,10 @@ vi.mock("webextension-polyfill", () => {
             Object.assign(store, items);
             return Promise.resolve();
           },
+          remove: (key: string) => {
+            delete store[key];
+            return Promise.resolve();
+          },
           clear: () => {
             for (const key of Object.keys(store)) delete store[key];
             return Promise.resolve();
@@ -24,6 +28,10 @@ vi.mock("webextension-polyfill", () => {
           get: (key: string) => Promise.resolve(key in syncStore ? { [key]: syncStore[key] } : {}),
           set: (items: Record<string, unknown>) => {
             Object.assign(syncStore, items);
+            return Promise.resolve();
+          },
+          remove: (key: string) => {
+            delete syncStore[key];
             return Promise.resolve();
           },
           clear: () => {
@@ -90,9 +98,7 @@ const {
   removeCustomCosmeticRule,
   addGrayscaleRule,
   removeGrayscaleRule,
-  seedFromSyncIfEmpty,
   applyFreshInstallDefaults,
-  importCustomRules,
   runMigrations,
 } = await import("./settings");
 const { PRESETS, STRICT_LISTS } = await import("../shared/filterPresets");
@@ -114,8 +120,6 @@ describe("getSettings", () => {
       enabled: true,
       webrtcLeakProtection: false,
       blockThirdPartyCookies: false,
-      firefoxResistFingerprinting: false,
-      firefoxFirstPartyIsolate: false,
       fingerprintResistance: false,
       fingerprintSeed: "",
       fingerprintRotatePerSession: true,
@@ -125,15 +129,11 @@ describe("getSettings", () => {
       customCosmeticRules: {},
       customGrayscaleRules: {},
       grayscaleUnblockableAds: true,
+      blockTwitchAds: true,
       aggressiveFeedAdRemoval: true,
       cookieBannerAutoReject: true,
       cnameUncloaking: false,
-      syncEnabled: false,
       theme: "system",
-      leakedPasswordCheck: false,
-      permissionGuardCamera: false,
-      permissionGuardMicrophone: false,
-      permissionGuardLocation: false,
       hideSeoSpamResults: false,
       perSiteOverrides: {},
     });
@@ -177,6 +177,26 @@ describe("runMigrations", () => {
     await setSettings({ filterGroups: { ...STRICT_LISTS, annoyances: false } });
     await runMigrations();
     expect((await getSettings()).filterGroups.annoyances).toBe(false);
+  });
+
+  it("hands back what the removed features set, then drops their saved values", async () => {
+    const make = () => ({ clear: vi.fn(() => Promise.resolve()) });
+    const content = { camera: make(), microphone: make(), location: make() };
+    (browser as unknown as Record<string, unknown>).contentSettings = content;
+    await browser.storage.local.set({
+      settings: { enabled: true, permissionGuardCamera: true, permissionGuardLocation: false, syncEnabled: true, leakedPasswordCheck: true },
+      syncStatus: { ok: true, when: 1 },
+    });
+    await (browser.storage.sync as unknown as { set(items: Record<string, unknown>): Promise<void> }).set({ settings: { enabled: true } });
+    await runMigrations();
+    expect(content.camera.clear).toHaveBeenCalledWith({});
+    expect(content.location.clear).not.toHaveBeenCalled();
+    expect(await browser.storage.local.get("syncStatus")).toEqual({});
+    const { settings } = (await browser.storage.local.get("settings")) as { settings: Record<string, unknown> };
+    for (const key of ["permissionGuardCamera", "permissionGuardLocation", "syncEnabled", "leakedPasswordCheck"]) expect(settings).not.toHaveProperty(key);
+    expect(settings.enabled).toBe(true);
+    expect(await (browser.storage.sync as unknown as { get(key: string): Promise<unknown> }).get("settings")).toEqual({});
+    delete (browser as unknown as Record<string, unknown>).contentSettings;
   });
 
   it("leaves everything else alone", async () => {
@@ -464,85 +484,6 @@ describe("addGrayscaleRule / removeGrayscaleRule", () => {
   });
 });
 
-describe("importCustomRules", () => {
-  it("adds new blocked/allowed domains and cosmetic rules in one call, reporting real counts", async () => {
-    const result = await importCustomRules({
-      blockedDomains: ["ads.example.com"],
-      allowedDomains: ["shop.example.com"],
-      cosmeticRules: { "example.com": [".ad-banner", ".promo"] },
-    });
-    expect(result).toEqual({ addedBlockedDomains: 1, addedAllowedDomains: 1, addedCosmeticRules: 2 });
-    const settings = await getSettings();
-    expect(settings.customBlockedDomains).toEqual(["ads.example.com"]);
-    expect(settings.customAllowedDomains).toEqual(["shop.example.com"]);
-    expect(settings.customCosmeticRules).toEqual({ "example.com": [".ad-banner", ".promo"] });
-  });
-
-  it("dedupes against domains/selectors that already exist", async () => {
-    await addCustomBlockedDomain("ads.example.com");
-    await addCustomCosmeticRule("example.com", ".ad-banner");
-
-    const result = await importCustomRules({
-      blockedDomains: ["ads.example.com", "tracker.example.net"],
-      allowedDomains: [],
-      cosmeticRules: { "example.com": [".ad-banner", ".promo"] },
-    });
-
-    expect(result).toEqual({ addedBlockedDomains: 1, addedAllowedDomains: 0, addedCosmeticRules: 1 });
-    const settings = await getSettings();
-    expect(settings.customBlockedDomains.sort()).toEqual(["ads.example.com", "tracker.example.net"]);
-    expect(settings.customCosmeticRules).toEqual({ "example.com": [".ad-banner", ".promo"] });
-  });
-
-  it("is a no-op (no storage write, all-zero result) when nothing is new", async () => {
-    await addCustomBlockedDomain("ads.example.com");
-    const before = await getSettings();
-
-    const result = await importCustomRules({
-      blockedDomains: ["ads.example.com"],
-      allowedDomains: [],
-      cosmeticRules: {},
-    });
-
-    expect(result).toEqual({ addedBlockedDomains: 0, addedAllowedDomains: 0, addedCosmeticRules: 0 });
-    expect(await getSettings()).toEqual(before);
-  });
-
-  it("rejects an unsafe selector even though the caller already should have filtered it (defense in depth)", async () => {
-    const result = await importCustomRules({
-      blockedDomains: [],
-      allowedDomains: [],
-      cosmeticRules: { "example.com": ["div{background:url(x)}"] },
-    });
-    expect(result.addedCosmeticRules).toBe(0);
-    expect((await getSettings()).customCosmeticRules).toEqual({});
-  });
-
-  it("never touches customGrayscaleRules", async () => {
-    await importCustomRules({
-      blockedDomains: [],
-      allowedDomains: [],
-      cosmeticRules: { "example.com": [".ad-banner"] },
-    });
-    expect((await getSettings()).customGrayscaleRules).toEqual({});
-  });
-
-  // Regression: `new Set(cosmeticRules[hostname] ?? [])` had the same
-  // prototype-collision hole as addSelectorRule above -- a "constructor"
-  // hostname resolved to the Object constructor function (truthy), and
-  // `new Set(aFunction)` throws (a function has no [Symbol.iterator]),
-  // crashing the whole migration-import merge with no partial result.
-  it("does not throw importing a cosmetic rule for a bare 'constructor' hostname", async () => {
-    const result = await importCustomRules({
-      blockedDomains: [],
-      allowedDomains: [],
-      cosmeticRules: { constructor: [".ad-banner"] },
-    });
-    expect(result.addedCosmeticRules).toBe(1);
-    expect((await getSettings()).customCosmeticRules).toEqual({ constructor: [".ad-banner"] });
-  });
-});
-
 describe("isSiteDisabled", () => {
   it("is false for a site not in the paused list, with protection enabled", async () => {
     expect(await isSiteDisabled("example.com")).toBe(false);
@@ -569,52 +510,6 @@ describe("isSiteDisabled", () => {
   });
 });
 
-describe("storage.sync mirroring", () => {
-  it("does not mirror to sync when syncEnabled is off (the default)", async () => {
-    await setSettings({ disabledSites: ["example.com"] });
-    const synced = await (browser.storage.sync as unknown as { get(key: string): Promise<Record<string, unknown>> }).get(
-      "settings"
-    );
-    expect(synced).toEqual({});
-  });
-
-  it("mirrors to sync, excluding fingerprintSeed, once syncEnabled is on", async () => {
-    await setSettings({ syncEnabled: true });
-    await getOrCreateFingerprintSeed();
-    await setSettings({ disabledSites: ["example.com"] });
-    const synced = (await (
-      browser.storage.sync as unknown as { get(key: string): Promise<Record<string, unknown>> }
-    ).get("settings")) as { settings?: Record<string, unknown> };
-    expect(synced.settings?.disabledSites).toEqual(["example.com"]);
-    expect(synced.settings?.syncEnabled).toBe(true);
-    expect(synced.settings).not.toHaveProperty("fingerprintSeed");
-  });
-});
-
-describe("seedFromSyncIfEmpty", () => {
-  it("does nothing when local settings already exist, even if sync has a different value", async () => {
-    await setSettings({ disabledSites: ["local.example.com"] });
-    await (browser.storage.sync as unknown as { set(items: Record<string, unknown>): Promise<void> }).set({
-      settings: { disabledSites: ["synced.example.com"] },
-    });
-    await seedFromSyncIfEmpty();
-    expect((await getSettings()).disabledSites).toEqual(["local.example.com"]);
-  });
-
-  it("seeds local settings from sync when local is genuinely empty", async () => {
-    await (browser.storage.sync as unknown as { set(items: Record<string, unknown>): Promise<void> }).set({
-      settings: { disabledSites: ["synced.example.com"] },
-    });
-    await seedFromSyncIfEmpty();
-    expect((await getSettings()).disabledSites).toEqual(["synced.example.com"]);
-  });
-
-  it("is a no-op when both local and sync are empty", async () => {
-    await seedFromSyncIfEmpty();
-    expect((await getSettings()).disabledSites).toEqual([]);
-  });
-});
-
 describe("applyFreshInstallDefaults", () => {
   it("turns every list on when local is genuinely empty", async () => {
     await applyFreshInstallDefaults();
@@ -622,23 +517,12 @@ describe("applyFreshInstallDefaults", () => {
     expect(STRICT_LISTS["ad-pages"]).toBe(true);
   });
 
-  it("does nothing when local settings already exist (e.g. seedFromSyncIfEmpty already ran)", async () => {
+  it("does nothing when local settings already exist ", async () => {
     await setSettings({ disabledSites: ["already-here.example.com"] });
     await applyFreshInstallDefaults();
     const settings = await getSettings();
     expect(settings.filterGroups).toEqual({});
     expect(settings.disabledSites).toEqual(["already-here.example.com"]);
-  });
-
-  it("respects settings seeded from sync, even though sync's own filterGroups is {}", async () => {
-    await (browser.storage.sync as unknown as { set(items: Record<string, unknown>): Promise<void> }).set({
-      settings: { disabledSites: ["synced.example.com"] }, // filterGroups absent -> defaults to {}
-    });
-    await seedFromSyncIfEmpty();
-    await applyFreshInstallDefaults();
-    const settings = await getSettings();
-    expect(settings.disabledSites).toEqual(["synced.example.com"]);
-    expect(settings.filterGroups).toEqual({}); // sync's value wins, not the standard defaults
   });
 
   // Regression: seedFromSyncIfEmpty/applyFreshInstallDefaults each used to

@@ -19,9 +19,6 @@ vi.mock("./frameCsp", () => ({ blobWorkersAllowed: vi.fn(async () => false) }));
 const settings = vi.hoisted(() => ({
   enabled: true,
   filterGroups: {},
-  permissionGuardCamera: true,
-  permissionGuardMicrophone: false,
-  permissionGuardLocation: true,
 }));
 vi.mock("./settings", () => ({
   addCustomAllowedDomain: vi.fn(async () => undefined),
@@ -34,7 +31,6 @@ vi.mock("./settings", () => ({
   getOrCreateSessionFingerprintSeed: vi.fn(async () => "session-seed"),
   scopeFingerprintSeedToSite: vi.fn((seed: string, host: string) => `${seed}@${host}`),
   getSettings: vi.fn(async () => settings),
-  importCustomRules: vi.fn(async () => ({ ok: true })),
   isSiteDisabled: vi.fn(async () => false),
   pickAllowedSettingsPatch: vi.fn((patch: unknown) => ({ picked: patch })),
   removeCustomAllowedDomain: vi.fn(async () => undefined),
@@ -62,7 +58,6 @@ vi.mock("./cosmeticIndex", () => ({
 }));
 vi.mock("./cosmeticInject", () => ({ injectGenericSelectors: vi.fn(async () => undefined) }));
 vi.mock("./genericSelectorCache", () => ({ rememberGenericSelectors: vi.fn(async () => undefined) }));
-vi.mock("./permissionGuard", () => ({ allowPermissionGuardOrigin: vi.fn(async () => undefined) }));
 vi.mock("./customRuleStats", () => ({ recordRuleMatches: vi.fn(async () => undefined) }));
 vi.mock("./usageStats", () => ({ recordSignalEvent: vi.fn(async () => undefined) }));
 vi.mock("./liveHeuristics", () => ({ getFired: vi.fn(() => ({})), recordFired: vi.fn() }));
@@ -140,11 +135,6 @@ describe("handleMessage: boundary checks", () => {
     expect(settingsModule.addCustomBlockedDomain).not.toHaveBeenCalled();
   });
 
-  it("rejects a malformed custom-rule import as a whole", () => {
-    expect(send({ type: "import-custom-rules", blockedDomains: "a.example", allowedDomains: [], cosmeticRules: {} })).toBeUndefined();
-    expect(send({ type: "import-custom-rules", blockedDomains: [], allowedDomains: [], cosmeticRules: [] })).toBeUndefined();
-    expect(settingsModule.importCustomRules).not.toHaveBeenCalled();
-  });
 
   it("drops a usage signal with an unknown signal name", () => {
     expect(send({ type: "record-usage-signal", hostname: "a.example", signal: "made-up", count: 1 }, contentSender())).toBeUndefined();
@@ -158,7 +148,7 @@ describe("handleMessage: boundary checks", () => {
 });
 
 describe("handleMessage: get-status", () => {
-  it("refreshes the tab's matches, then reports its counts and the permission guard", async () => {
+  it("refreshes the tab's matches, then reports its counts", async () => {
     const status = await send({ type: "get-status" });
     expect(browserMock.tabs.query).toHaveBeenCalledWith({ active: true, currentWindow: true });
     expect(blockStats.refreshStaticBreakdown).toHaveBeenCalledWith(7, "news.example");
@@ -171,7 +161,6 @@ describe("handleMessage: get-status", () => {
       breakdown: { ads: 3, trackers: 2, popups: 1 },
       companyBreakdown: { Google: 4 },
       droppedFilterGroups: [],
-      permissionGuard: { camera: true, microphone: false, location: true },
     });
   });
 
@@ -220,10 +209,6 @@ describe("handleMessage: settings writes", () => {
     expect(settingsModule.setSettings).toHaveBeenCalledWith({ picked: { enabled: false } });
   });
 
-  it("refuses an imported settings file that doesn't validate", async () => {
-    await expect(send({ type: "import-settings", payload: "garbage" })).resolves.toEqual({ ok: false });
-    expect(settingsModule.setSettings).not.toHaveBeenCalled();
-  });
 });
 
 describe("handleMessage: content-script requests", () => {
@@ -327,14 +312,10 @@ describe("handleMessage: start-element-picker", () => {
 describe("who may send what", () => {
   const privileged = [
     { type: "set-settings-patch", patch: { enabled: false } },
-    { type: "import-settings", payload: { enabled: false } },
     { type: "toggle-site", hostname: "a.example", disabled: true },
-    { type: "allow-permission-guard-origin", hostname: "a.example", kind: "camera" },
     { type: "add-custom-domain", hostname: "a.example", field: "customAllowedDomains" },
-    { type: "import-custom-rules", text: "a.example" },
     { type: "remove-grayscale-rule", hostname: "a.example", selector: ".x" },
     { type: "set-per-site-override", hostname: "a.example", key: "cookieBannerAutoReject", value: false },
-    { type: "export-settings" },
     { type: "start-element-picker" },
   ];
 

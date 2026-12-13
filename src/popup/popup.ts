@@ -5,7 +5,6 @@ import { mountKaiStand, type StandHandle } from "../ui/kai/kaiStand";
 import "../ui/kai/kaiExtras.js";
 import browser from "webextension-polyfill";
 import type {
-  AllowPermissionGuardOriginMessage,
   UndoSiteFixMessage,
   GetStatusMessage,
   GetUiNoticesMessage,
@@ -74,49 +73,6 @@ async function renderUiNotices(): Promise<void> {
   }
 }
 
-const PERMISSION_GUARD_LINK_IDS = {
-  camera: "permission-guard-allow-camera",
-  microphone: "permission-guard-allow-microphone",
-  location: "permission-guard-allow-location",
-} as const;
-
-// Only shows a kind's "Allow ... here" link when that kind's guard is
-// actually on (StatusResponse.permissionGuard) -- see
-// background/permissionGuard.ts. Each link is scoped to the tab's own
-// hostname; clicking one sends a one-shot message and hides itself rather
-// than tracking live contentSettings state back (getting that right would
-// need another round trip for a link the user is about to make irrelevant
-// anyway by clicking it).
-function renderPermissionGuardNotice(
-  hostname: string,
-  guard: StatusResponse["permissionGuard"]
-): void {
-  const notice = document.getElementById("permission-guard-notice")!;
-  let anyVisible = false;
-  for (const [kind, id] of Object.entries(PERMISSION_GUARD_LINK_IDS) as [
-    keyof typeof PERMISSION_GUARD_LINK_IDS,
-    string,
-  ][]) {
-    const link = document.getElementById(id) as HTMLAnchorElement;
-    if (!guard[kind]) {
-      link.hidden = true;
-      continue;
-    }
-    link.hidden = false;
-    anyVisible = true;
-    link.onclick = (event) => {
-      event.preventDefault();
-      const message: AllowPermissionGuardOriginMessage = {
-        type: "allow-permission-guard-origin",
-        hostname,
-        kind,
-      };
-      void browser.runtime.sendMessage(message);
-      link.hidden = true;
-    };
-  }
-  notice.hidden = !anyVisible;
-}
 
 /** "Moat is paused on example.com." as one message, with the site dropped
  * in where the translation puts $HOST$ and still breakable at its dots.
@@ -170,7 +126,7 @@ async function render(): Promise<void> {
   if (!status.hostname) {
     // A browser page (new tab, settings, an extension store): nothing to
     // count, pause, hide or report here.
-    // Kai rests and says where Moat works; nothing to press.
+    // Kai looks around, eyes open, and says where Moat works; nothing to press.
     siteCard.classList.add("is-internal");
     countToggle.hidden = false;
     document.getElementById("headline")!.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "idPopupOpenSite", "Open a website");
@@ -178,8 +134,9 @@ async function render(): Promise<void> {
     document.getElementById("site-action")!.hidden = true;
     // Nothing is protected on a browser page, so don't say "Protected".
     siteState.hidden = true;
-    kai?.setMood("asleep");
+    kai?.setMood("curious");
     document.getElementById("start-picker")!.hidden = true;
+    document.getElementById("more-open")!.hidden = true;
     return;
   }
 
@@ -195,7 +152,6 @@ async function render(): Promise<void> {
   icon.classList.add("site-favicon");
   icon.id = "site-favicon";
   document.getElementById("site-favicon")?.replaceWith(icon);
-  renderPermissionGuardNotice(status.hostname, status.permissionGuard);
   toggle.checked = !status.siteDisabled;
   toggle.disabled = !status.enabled;
   // Kai and the button under the count both flip this site's switch.
@@ -390,6 +346,23 @@ document.getElementById("start-picker")?.addEventListener("click", async () => {
   window.close();
 });
 
+// "Something not right?" opens its own screen with Hide something and Report a problem.
+{
+  const main = document.querySelector("main")!;
+  const panel = document.getElementById("more-panel")!;
+  const opener = document.getElementById("more-open") as HTMLButtonElement;
+  opener.addEventListener("click", () => {
+    document.getElementById("mp-host")!.textContent = document.getElementById("hostname")!.textContent;
+    main.hidden = true;
+    panel.hidden = false;
+    document.getElementById("mp-title")!.focus();
+  });
+  document.getElementById("mp-back")!.addEventListener("click", () => {
+    panel.hidden = true;
+    main.hidden = false;
+    opener.focus();
+  });
+}
 initReportPanel(document);
 
 // The real Kai (kaiLife.js), fully alive: floats, breathes, follows the pointer.

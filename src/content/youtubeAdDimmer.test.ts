@@ -134,10 +134,10 @@ describe("when the setting is on", () => {
 });
 
 describe("skipping an ad that got through", () => {
-  it("mutes it, runs it to the end, presses Skip, and gives the sound back after", async () => {
+  it("mutes it, runs it at 16x, presses Skip, and gives the sound and speed back after", async () => {
     addPlayer();
     const video = player().querySelector("video")!;
-    Object.defineProperty(video, "duration", { value: 30, configurable: true });
+    video.playbackRate = 1.5;
     const skip = document.createElement("button");
     skip.className = "ytp-skip-ad-button";
     const clicked = vi.fn();
@@ -147,11 +147,13 @@ describe("skipping an ad that got through", () => {
     player().classList.add("ad-showing");
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(video.muted).toBe(true);
-    expect(video.currentTime).toBe(30);
+    expect(video.playbackRate).toBe(16);
+    expect(video.currentTime).toBe(0);
     expect(clicked).toHaveBeenCalled();
     player().classList.remove("ad-showing");
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(video.muted).toBe(false);
+    expect(video.playbackRate).toBe(1.5);
   });
 
   it("leaves the sound off if the person had muted it", async () => {

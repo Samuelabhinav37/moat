@@ -1,11 +1,9 @@
-// Everything that can leave the device, in one list. Settings › About shows
-// a row for each flow (options.html, data-flow), and PRIVACY.md describes
-// each one. networkFlows.test.ts fails when either of those drifts from this
-// list, so a new connection can't ship without both a row and a policy entry.
+// Everything that can leave the device, in one list. PRIVACY.md describes
+// each one; networkFlows.test.ts fails when it drifts from this list.
 
 import type { Settings } from "../types";
 
-export type FlowId = "blocking" | "updates" | "hidden" | "breach" | "sync" | "feedback" | "org";
+export type FlowId = "blocking" | "updates" | "hidden" | "feedback" | "org";
 
 export interface FlowContext {
   /** Firefox resolves hidden trackers with its own DNS; only Chrome asks Cloudflare. */
@@ -41,8 +39,6 @@ export const NETWORK_FLOWS: readonly NetworkFlow[] = [
     applies: (ctx) => !ctx.firefox,
     on: (settings, ctx) => !ctx.firefox && settings.cnameUncloaking,
   },
-  { id: "breach", optional: true, recipient: "api.pwnedpasswords.com", applies: always, on: (settings) => settings.leakedPasswordCheck },
-  { id: "sync", optional: true, recipient: "browser.storage.sync", applies: always, on: (settings) => settings.syncEnabled },
   // Problem reports, and the page the browser opens after Moat is removed (background/index.ts): only what the person sends.
   { id: "feedback", optional: false, recipient: "samuelabhinav.com", applies: always, on: () => false },
   { id: "org", optional: false, recipient: "Athena", applies: (ctx) => ctx.managed, on: (_settings, ctx) => ctx.managed },

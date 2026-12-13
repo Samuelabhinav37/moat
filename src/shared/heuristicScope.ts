@@ -45,11 +45,6 @@ export const HEURISTIC_DEFS: readonly HeuristicScopeDef[] = [
     titleKey: ["optionsSearchSlopToggleLabel", "Hide low-quality search results"],
   },
   {
-    id: "leakedPasswordCheck",
-    settingKey: "leakedPasswordCheck",
-    titleKey: ["optionsLeakedPasswordToggleLabel", "Warn about leaked passwords"],
-  },
-  {
     id: "fingerprint",
     settingKey: "fingerprintResistance",
     titleKey: ["optionsFingerprintToggleLabel", "Stop sites recognizing your device"],
@@ -78,7 +73,7 @@ export function heuristicAppliesTo(kind: UsageSignal, hostname: string): boolean
       return FEED_SCANNER_HOSTNAMES.has(hostname);
     case "searchSlop":
       return SEARCH_RESULTS_HOSTNAMES.has(hostname);
-    // cookieBannerReject and leakedPasswordCheck are registered on every
+    // cookieBannerReject is registered on every
     // page while their setting is on (background/optionalContentScripts.ts
     // has no domain restriction) -- whether a given page actually has a
     // consent banner or a password field is DOM content this background-

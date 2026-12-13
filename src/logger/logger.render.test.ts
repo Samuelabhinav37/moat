@@ -90,12 +90,12 @@ describe("logger.html (Diagnostics) render", () => {
     await renderLogger();
     expect(caughtErrors).toEqual([]);
     // The mock (mockExtensionBrowser.ts get-log-entries): fingerprint and
-    // cnameUncloak fired; cookieBannerReject and leakedPasswordCheck are on but
+    // cnameUncloak fired; cookieBannerReject is on but
     // haven't run; feedAdRemoval is off; grayscaleAds/searchSlop don't apply.
-    // So: the blocked line, two things Moat did, two that haven't run.
+    // So: the blocked line, two things Moat did, one that hasn't run.
     const rows = [...document.querySelectorAll("#diag-heuristic-rows .gm-row")].map((r) => r.querySelector(".t > span")?.textContent);
-    expect(rows).toEqual(["Nothing blocked yet", "Stopped the site recognizing your device", "Caught hidden trackers", expect.any(String), expect.any(String)]);
-    expect(document.querySelectorAll("#diag-heuristic-rows .v").length).toBe(2);
+    expect(rows).toEqual(["Nothing blocked yet", "Stopped the site recognizing your device", "Caught hidden trackers", expect.any(String)]);
+    expect(document.querySelectorAll("#diag-heuristic-rows .v").length).toBe(1);
     expect(document.getElementById("diag-dev")?.hidden).toBe(false);
     expect(document.getElementById("diag-matches-table")?.hidden).toBe(false);
     expect(document.querySelectorAll("#diag-matches-body tr").length).toBe(1);

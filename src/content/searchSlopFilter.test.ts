@@ -160,6 +160,18 @@ describe("findSpamResults (Bing/DuckDuckGo-shaped markup)", () => {
     expect(findSpamResults(document, "https://www.bing.com/search", BING, DOMAINS)).toHaveLength(1);
   });
 
+  it("skips a Bing site label that shows the brand instead of the address (live 2026-12-12)", () => {
+    document.body.innerHTML = `
+      <ol id="b_results">
+        <li class="b_algo">
+          <div class="tptt">eHow</div>
+          <h2><a href="https://www.bing.com/ck/a?u=opaque-tracking-token">Title</a></h2>
+          <cite>https://www.ehow.com › home › clean</cite>
+        </li>
+      </ol>`;
+    expect(findSpamResults(document, "https://www.bing.com/search", BING, DOMAINS)).toHaveLength(1);
+  });
+
   it("does not fall back to citation text when the title link already resolves to a real external host", () => {
     document.body.innerHTML = `
       <ol id="b_results">

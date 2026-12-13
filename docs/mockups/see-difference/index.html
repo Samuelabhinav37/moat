@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set-up step: See the difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #d7dbd9; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; padding: 32px; color: #111; }
+  .note { max-width: 1280px; font-size: 15px; line-height: 1.55; margin-bottom: 18px; }
+  .note b { font-weight: 600; }
+
+  /* the welcome page, true size */
+  .page { position: relative; width: 1280px; height: 800px; background: #e7ebe8; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.12); }
+  .brand { position: absolute; left: 32px; top: 26px; display: flex; align-items: center; gap: 10px; font: 600 20px "Segoe UI", system-ui; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .skip { position: absolute; right: 32px; top: 20px; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid #d3d8d5; background: transparent; font: 15px "Segoe UI"; }
+  .copy { position: absolute; left: 68px; top: 296px; width: 330px; }
+  .progress { display: flex; gap: 4px; margin-bottom: 34px; } .progress i { width: 22px; height: 3px; background: #6c706e; } .progress i.on { background: #111; } .progress i.off { background: #cfd4d1; }
+  h1 { font: 300 56px/1.05 "Segoe UI Variable Display", "Segoe UI", system-ui; letter-spacing: -.01em; }
+  .lead { margin-top: 18px; font-size: 19px; color: #5d625f; line-height: 1.4; }
+  .actions { margin-top: 36px; display: flex; gap: 26px; align-items: center; }
+  .actions .next { height: 52px; padding: 0 32px; border: 0; border-radius: 999px; background: #111; color: #fff; font: 500 17px "Segoe UI"; }
+  .actions .back { font: 17px "Segoe UI"; color: #6a6f6c; background: none; border: 0; cursor: pointer; } .actions .next { cursor: pointer; } .actions .next:hover { background: #333; }
+
+  /* the browser with four real sites */
+  .browser { position: absolute; left: 430px; top: 112px; width: 640px; height: 540px; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 24px 60px rgba(30,40,35,.18); }
+  .tabs { height: 40px; background: #dfe3e8; display: flex; align-items: flex-end; padding: 0 8px; gap: 2px; }
+  .tab { height: 32px; width: 168px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 9px 9px 0 0; font: 12.5px "Segoe UI"; color: #444; cursor: pointer; border: 0; background: transparent; white-space: nowrap; }
+  .tab img { width: 16px; height: 16px; border-radius: 3px; }
+  .tab[aria-selected="true"] { background: #fff; color: #111; }
+  .tab:not([aria-selected="true"]):hover { background: rgba(255,255,255,.5); }
+  .url { height: 38px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid #ececef; }
+  .url span { flex: 1; height: 26px; border-radius: 999px; background: #f1f3f4; font: 12.5px/26px "Segoe UI"; color: #555; padding: 0 14px; }
+  .url img { width: 18px; height: 18px; margin-left: 10px; border-radius: 4px; }
+  .view { position: relative; height: calc(100% - 78px); overflow: hidden; }
+  .view .scan { z-index: 20; }
+  .view.clear .scan { animation: scan 1.2s cubic-bezier(.45,0,.25,1) forwards; }
+  @keyframes scan { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+  .badge { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 12px); opacity: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 10px; border-radius: 999px; background: #111; color: #fff; font: 500 14px "Segoe UI"; transition: .35s; }
+  .badge img { width: 20px; height: 20px; border-radius: 5px; }
+  .badge { z-index: 21; }
+  .view.done .badge { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Kai beside the browser, as on the current step */
+  .kai { position: absolute; left: 1108px; top: 540px; width: 112px; height: 150px; }
+  .kai img { width: 100%; position: absolute; left: 0; bottom: 0; transition: opacity .25s; }
+  /* centred over Kai (centre x 1164), tail on the antenna */
+  .say { position: absolute; left: 1164px; bottom: 286px; transform: translateX(-50%); width: max-content; white-space: nowrap; text-align: center; background: #fff; border-radius: 18px; padding: 12px 18px; font: 15px/1.35 "Segoe UI"; box-shadow: 0 6px 20px rgba(0,0,0,.06); transition: opacity .2s; }
+  .say::after { content: ""; position: absolute; left: calc(50% - 8px); bottom: -7px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); }
+
+  /* the four made-up sites: designed at 1000px wide, shown at 0.64 */
+  .site { position: absolute; left: 0; top: 0; width: 1000px; height: 722px; transform: scale(.64); transform-origin: 0 0; background: #fff; overflow: hidden; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: #1b1b1b; }
+  .site * { box-sizing: border-box; }
+  .ad { overflow: hidden; max-height: 600px; transition: opacity .3s ease, max-height .45s ease .15s, margin .45s ease .15s, padding .45s ease .15s, border-width .45s ease .15s; }
+  .ad.gone { opacity: 0; max-height: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-width: 0 !important; }
+  .ad.over { max-height: none; }
+  .ad.over.gone { max-height: none !important; pointer-events: none; }
+  .adl { font: 600 10px Inter, sans-serif; letter-spacing: .04em; color: rgba(0,0,0,.45); text-transform: uppercase; }
+  .line { height: 11px; border-radius: 6px; background: #e9e9ec; margin: 0 0 10px; }
+  .nav { display: flex; align-items: center; gap: 26px; height: 64px; padding: 0 44px; border-bottom: 1px solid #eee; font-size: 14px; color: #555; }
+  .nav b { font: 700 24px Georgia, serif; color: #111; margin-right: auto; }
+
+  /* news */
+  .n-lead { display: grid; grid-template-columns: 1fr 260px; gap: 40px; padding: 26px 44px; }
+  .n-kick { font: 700 12px Inter, "Segoe UI", sans-serif; letter-spacing: .08em; color: #c2410c; }
+  .n-h { font: 700 40px/1.08 Georgia, serif; margin: 10px 0 12px; letter-spacing: -.01em; }
+  .n-by { font-size: 13px; color: #777; margin-bottom: 18px; }
+  .n-photo { height: 250px; border-radius: 6px; background: #000 url(img/earth.jpg) center/cover; margin-bottom: 18px; }
+  .n-side h5 { font: 700 13px Inter, "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; }
+  .n-side p { font: 600 15px/1.35 Georgia, serif; padding: 12px 0; border-top: 1px solid #eee; }
+  .ad-lb { margin: 14px 44px 0; height: 96px; border-radius: 6px; display: flex; align-items: center; gap: 22px; padding: 0 26px; background: linear-gradient(90deg, #ffe4d6, #ffd0b5); }
+  .ad-lb strong { font: 800 26px Inter, "Segoe UI", sans-serif; color: #7a2410; letter-spacing: -.02em; }
+  .ad-lb .cta { margin-left: auto; background: #e8590c; color: #fff; font: 700 15px Inter, "Segoe UI", sans-serif; padding: 12px 22px; border-radius: 999px; }
+  .ad-box { height: 250px; border-radius: 8px; margin-top: 18px; padding: 22px; background: #0f5132; color: #fff; display: flex; flex-direction: column; }
+  .ad-box strong { font: 800 26px/1.1 Inter, "Segoe UI", sans-serif; margin: 12px 0 auto; } .ad-box .cta { background: #ffd43b; color: #111; font: 700 14px Inter, "Segoe UI", sans-serif; padding: 11px 16px; border-radius: 8px; text-align: center; }
+  .ad-sticky { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #1c1c2e; color: #fff; display: flex; align-items: center; gap: 16px; padding: 0 30px; font: 600 17px Inter, "Segoe UI", sans-serif; }
+  .ad-sticky .cta { margin-left: auto; background: #7c5cff; padding: 11px 20px; border-radius: 999px; font-size: 14px; }
+  .ad-sticky .x { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.2); font-size: 13px; text-align: center; line-height: 22px; }
+
+  /* recipe */
+  .r-wrap { padding: 28px 44px; display: grid; grid-template-columns: 1fr 300px; gap: 40px; }
+  .r-h { font: 700 42px/1.05 Georgia, serif; letter-spacing: -.01em; }
+  .r-meta { margin: 12px 0 20px; font-size: 14px; color: #666; } .r-meta i { font-style: normal; color: #e8a400; letter-spacing: 2px; }
+  .r-card { border: 1px solid #ececec; border-radius: 10px; padding: 20px 22px; }
+  .r-card h5 { font: 700 16px Inter, "Segoe UI", sans-serif; margin-bottom: 12px; }
+  .r-card li { list-style: none; display: flex; gap: 12px; align-items: center; font-size: 16px; padding: 8px 0; border-top: 1px solid #f2f2f2; }
+  .r-card li::before { content: ""; width: 16px; height: 16px; border: 2px solid #c9c9c9; border-radius: 4px; }
+  .r-steps p { font-size: 16px; line-height: 1.55; color: #333; margin-bottom: 12px; } .r-steps b { color: #c2410c; margin-right: 8px; }
+  .ad-strip { margin: 18px 0; height: 84px; border-radius: 8px; background: #e7f5ff; display: flex; align-items: center; gap: 18px; padding: 0 22px; }
+  .ad-strip strong { font: 800 22px Inter, "Segoe UI", sans-serif; color: #0b4a8b; } .ad-strip .cta { margin-left: auto; background: #1c7ed6; color: #fff; font: 700 14px Inter, "Segoe UI", sans-serif; padding: 10px 18px; border-radius: 8px; }
+  .ad-vid { position: absolute; right: 24px; bottom: 24px; width: 300px; border-radius: 10px; overflow: hidden; background: #111; color: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+  .ad-vid .pic { height: 150px; background: linear-gradient(135deg, #ff6b6b, #f59f00); display: flex; align-items: center; justify-content: center; font: 800 30px Inter, "Segoe UI", sans-serif; }
+  .ad-vid .bar2 { padding: 10px 12px; font: 600 13px Inter, "Segoe UI", sans-serif; display: flex; justify-content: space-between; }
+  .ad-modal { position: absolute; inset: 0; background: rgba(15,15,20,.45); display: flex; align-items: center; justify-content: center; }
+  .ad-modal .card { width: 420px; background: #fff; border-radius: 14px; padding: 30px; text-align: center; }
+  .ad-modal strong { display: block; font: 800 28px/1.1 Inter, "Segoe UI", sans-serif; margin: 8px 0 10px; } .ad-modal p { color: #666; font-size: 15px; margin-bottom: 18px; }
+  .ad-modal .cta { background: #111; color: #fff; font: 700 15px Inter, "Segoe UI", sans-serif; padding: 13px; border-radius: 999px; }
+
+  /* video */
+  .v-wrap { display: grid; grid-template-columns: 1fr 300px; gap: 28px; padding: 20px 32px; }
+  .v-player { position: relative; height: 360px; border-radius: 12px; overflow: hidden; background: #000 url(img/launch.jpg) center/cover; }
+  .v-t { font: 700 20px Inter, "Segoe UI", sans-serif; margin: 14px 0 6px; } .v-ch { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #555; } .v-ch i { width: 34px; height: 34px; border-radius: 50%; background: #1d3f8f; }
+  .v-up { display: flex; gap: 12px; padding: 8px 0; } .v-up i { flex: 0 0 120px; height: 68px; border-radius: 8px; } .v-up p { font: 600 13px/1.3 Inter, "Segoe UI", sans-serif; } .v-up small { display: block; color: #777; font-weight: 400; margin-top: 4px; }
+  .ad-pre { position: absolute; inset: 0; background: linear-gradient(135deg, #2b2d42, #8d99ae); color: #fff; }
+  .ad-pre strong { position: absolute; left: 30px; top: 110px; font: 800 44px/1 Inter, "Segoe UI", sans-serif; letter-spacing: -.02em; } .ad-pre em { position: absolute; left: 30px; top: 170px; font: 400 18px Inter, "Segoe UI", sans-serif; font-style: normal; opacity: .85; }
+  .ad-pre .tag { position: absolute; left: 16px; bottom: 16px; background: #ffd43b; color: #111; font: 700 12px Inter, "Segoe UI", sans-serif; padding: 4px 8px; border-radius: 4px; }
+  .ad-pre .skip { position: absolute; right: 0; bottom: 20px; background: rgba(0,0,0,.7); font: 600 14px Inter, "Segoe UI", sans-serif; padding: 10px 18px; }
+  .ad-spon { border-radius: 8px; background: #fff8db; padding: 10px; margin-bottom: 10px; }
+
+  /* weather */
+  .w-hero { margin: 24px 44px 0; border-radius: 16px; padding: 30px 34px; color: #fff; background: linear-gradient(160deg, #4dabf7, #1c7ed6 55%, #1864ab); display: flex; align-items: flex-end; gap: 30px; }
+  .w-hero .temp { font: 200 110px/0.9 Inter, "Segoe UI", sans-serif; } .w-hero h3 { font: 600 24px Inter, "Segoe UI", sans-serif; } .w-hero p { opacity: .85; font-size: 16px; margin-top: 4px; }
+  .w-hours { display: flex; gap: 10px; margin: 18px 44px 0; } .w-hours div { flex: 1; border: 1px solid #ececec; border-radius: 12px; padding: 12px 0; text-align: center; font-size: 13px; color: #666; } .w-hours b { display: block; font: 600 20px Inter, "Segoe UI", sans-serif; color: #111; margin-top: 6px; }
+  .w-row { display: grid; grid-template-columns: 1fr 300px; gap: 30px; margin: 18px 44px; }
+  .ad-side { height: 160px; border-radius: 10px; background: #f3f0ff; padding: 18px; } .ad-side strong { display: block; font: 800 22px/1.1 Inter, "Segoe UI", sans-serif; color: #5f3dc4; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="note">
+  <b>Set-up step: See the difference.</b> It takes the place of "Watch this" and its made-up news page. Two made-up sites sit in tabs: a news page (banners, a sticky bar and a pop-up) and a video page (an ad before the video). Each one opens with its ads, then a blue line sweeps down and each ad folds away as the line passes it, so the same page closes up clean. A small count shows how many went. The tabs play one after another; click one to watch it again. Kai stands where it does now and talks through each one: curious at the ads, focused while it clears them, happy after. The page is true size (1280×800).
+</div>
+<div class="page">
+  <div class="brand"><img src="img/icon48.png" alt="">Moat</div>
+  <button class="skip">Skip</button>
+  <section class="copy">
+    <div class="progress"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="off"></i></div>
+    <h1>See the difference</h1>
+    <p class="lead">Same page, before and after me.</p>
+    <div class="actions"><button class="next" id="next">Next</button><button class="back" id="back">Back</button></div>
+  </section>
+
+  <div class="browser">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="url"><span id="addr"></span><img src="img/icon48.png" alt=""></div>
+    <div class="view" id="view">
+      <div class="site" id="site"></div><div class="scan"></div>
+      <div class="badge"><img src="img/icon48.png" alt=""><span id="count"></span></div>
+    </div>
+  </div>
+
+  <div class="say" id="say"></div>
+  <div class="kai"><img data-m="curious" src="img/kai-p-curious.png" alt=""><img data-m="focused" src="img/kai-p-focused.png" style="opacity:0" alt=""><img data-m="happy" src="img/kai-p-happy.png" style="opacity:0" alt=""></div>
+</div>
+<script>
+// Allrecipes 32 is from Moat's popup on that page; the other three counts are placeholders until measured.
+
+const L = (w) => `<div class="line" style="width:${w}%"></div>`;
+const SITE_HTML = {
+  news: `<div class="nav"><b>The Lantern</b><span>World</span><span>Science</span><span>Culture</span><span>Opinion</span></div>
+    <div class="ad ad-lb"><span class="adl">Ad</span><strong>Mattress sale ends tonight</strong><span style="color:#7a2410">Up to 60% off</span><span class="cta">Shop now</span></div>
+    <div class="n-lead"><div><div class="n-kick">SPACE</div><div class="n-h">The photo that showed us home, fifty years on</div><div class="n-by">By Ada Brooks · 6 min read</div><div class="n-photo"></div>${L(96)}${L(90)}${L(93)}${L(88)}${L(95)}${L(91)}${L(86)}${L(94)}${L(62)}</div>
+      <div class="n-side"><h5>Most read</h5><p>Why the night sky is getting brighter</p><p>A quiet town keeps the old trains running</p><p>What whales sing about in winter</p><p>The bakery that never closes</p><div class="ad ad-box"><span class="adl" style="color:rgba(255,255,255,.6)">Sponsored</span><strong>Loans approved in 60 seconds</strong><span class="cta">Check your rate</span></div></div></div>
+    <div class="ad ad-sticky over"><span class="adl" style="color:rgba(255,255,255,.5)">Ad</span>Play the game everyone is talking about<span class="cta">Play free</span><span class="x">×</span></div>
+    <div class="ad ad-modal over"><div class="card"><span class="adl">Sponsored</span><strong>Wait! Get 50% off your first box</strong><p>Fresh ingredients delivered to your door</p><div class="cta">Claim my discount</div></div></div>`,
+  recipe: `<div class="nav"><b>Slow Kitchen</b><span>Recipes</span><span>Baking</span><span>Weeknight</span><span>Search</span></div>
+    <div class="r-wrap"><div><div class="r-h">Brown butter chocolate chip cookies</div><div class="r-meta"><i>★★★★★</i> 2,413 ratings · 35 min</div>
+      <div class="r-steps"><p><b>1</b>Melt the butter until it smells nutty and turns golden. Let it cool for ten minutes.</p>
+      <div class="ad ad-strip"><span class="adl">Ad</span><strong>The blender chefs swear by</strong><span class="cta">See deal</span></div>
+      <p><b>2</b>Whisk in both sugars, then the egg and vanilla, until glossy.</p><p><b>3</b>Fold in the flour and chocolate. Chill the dough for an hour.</p><p><b>4</b>Scoop onto a lined tray, leaving room to spread. Bake at 350°F for 11 minutes.</p><p><b>5</b>Let them rest on the tray for five minutes, then sprinkle with flaky salt.</p></div></div>
+      <div class="r-card"><h5>Ingredients</h5><ul><li>1 cup butter</li><li>1 cup brown sugar</li><li>2 eggs</li><li>2¼ cups flour</li><li>2 cups chocolate chips</li></ul></div></div>
+    <div class="ad ad-vid over"><div class="pic">BLENDR</div><div class="bar2"><span>Ad · 0:24</span><span>Mute</span></div></div>
+    <div class="ad ad-modal over"><div class="card"><span class="adl">Sponsored</span><strong>Wait! Get 50% off your first box</strong><p>Fresh ingredients delivered to your door</p><div class="cta">Claim my discount</div></div></div>`,
+  video: `<div class="nav"><b style="font-family:Inter,'Segoe UI',sans-serif;font-weight:800">Watchroom</b><span style="flex:0 0 340px;height:36px;border:1px solid #ddd;border-radius:999px"></span></div>
+    <div class="v-wrap"><div><div class="v-player"><div class="ad ad-pre over"><strong>Run lighter.</strong><em>The new Nova Air, out now</em><span class="tag">Ad · 0:15</span><span class="skip">Skip in 5</span></div></div>
+      <div class="v-t">Launch day: the rocket clears the tower</div><div class="v-ch"><i></i>Space Archive · 1.2M views</div><div style="margin-top:16px;background:#f4f4f5;border-radius:10px;padding:14px">${L(94)}${L(88)}${L(60)}</div></div>
+      <div><div class="ad ad-spon"><div class="v-up" style="padding:0"><i style="background:linear-gradient(135deg,#ffd43b,#fd7e14)"></i><p>Earn cash back on every coffee<small>Sponsored · CoinCup</small></p></div></div>
+        <div class="v-up"><i style="background:#cfe0f5"></i><p>How rockets come back to land<small>Space Archive</small></p></div><div class="v-up"><i style="background:#d8ead3"></i><p>A year on the space station<small>Orbit Notes</small></p></div><div class="v-up"><i style="background:#f1dfd0"></i><p>The quietest place on Earth<small>Field Sound</small></p></div><div class="v-up"><i style="background:#e5dbf3"></i><p>Building a telescope at home<small>Night Bench</small></p></div><div class="v-up"><i style="background:#d3ecec"></i><p>Inside mission control<small>Space Archive</small></p></div></div></div>`,
+  weather: `<div class="nav"><b style="font-family:Inter,'Segoe UI',sans-serif;font-weight:700">Skyline</b><span>Today</span><span>Hourly</span><span>10 day</span><span>Radar</span></div>
+    <div class="w-hero"><div class="temp">47°</div><div><h3>New York</h3><p>Sunny, light wind from the west</p></div></div>
+    <div class="ad ad-strip" style="margin:18px 44px 0"><span class="adl">Ad</span><strong>Cheap flights to somewhere warm</strong><span class="cta">Find flights</span></div>
+    <div class="w-hours"><div>Now<b>47°</b></div><div>1 PM<b>49°</b></div><div>2 PM<b>50°</b></div><div>3 PM<b>50°</b></div><div>4 PM<b>48°</b></div><div>5 PM<b>45°</b></div></div>
+    <div class="w-row"><div><div style="font:700 17px Inter, sans-serif;margin-bottom:12px">This week</div>${L(92)}${L(84)}${L(88)}${L(90)}${L(80)}${L(60)}</div><div class="ad ad-side"><span class="adl">Sponsored</span><strong>Stay warm for less this winter</strong></div></div>
+    <div class="ad ad-modal over"><div class="card"><span class="adl">Ad</span><strong>Get Skyline on your phone</strong><p>Rain alerts before you step outside</p><div class="cta">Download the app</div></div></div>`,
+};
+const SITES = [
+  { k: "news", name: "The Lantern", url: "thelantern.example/space/home-photo", ico: "#c2410c", say: ["So many ads!", "Watch this", "All gone!<br>Just the story now"] },
+  { k: "video", name: "Watchroom", url: "watchroom.example/launch-day", ico: "#e03131", say: ["An ad before<br>your video?", "Watch this", "Skipped!<br>Straight to the video"] },
+];
+const $ = (id) => document.getElementById(id);
+$("tabs").innerHTML = SITES.map((s, i) => `<button class="tab" role="tab" data-i="${i}"><i style="width:16px;height:16px;border-radius:4px;background:${s.ico};flex:0 0 16px"></i>${s.name}</button>`).join("");
+let cur = 0, timers = [];
+function play(i) {
+  timers.forEach(clearTimeout); timers = []; cur = i; const s = SITES[i], v = $("view");
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.i == i));
+  $("addr").textContent = s.url; $("site").innerHTML = SITE_HTML[s.k];
+  const ads = [...$("site").querySelectorAll(".ad")]; $("count").textContent = `${ads.length} blocked`;
+  v.classList.remove("clear", "done"); void v.offsetWidth; talk("curious", s.say[0]);
+  timers.push(setTimeout(() => {
+    talk("focused", s.say[1]); v.classList.add("clear");
+    // each ad goes as the line passes it (the line takes 1.2 s top to bottom)
+    for (const ad of ads) { const y = (ad.getBoundingClientRect().top - v.getBoundingClientRect().top) / v.clientHeight; timers.push(setTimeout(() => ad.classList.add("gone"), Math.max(0, Math.min(1, y)) * 1100)); }
+  }, 1600));
+  timers.push(setTimeout(() => { v.classList.add("done"); talk("happy", s.say[2]); }, 3200));
+  timers.push(setTimeout(() => play((i + 1) % SITES.length), 6400));
+}
+function talk(m, line) { document.querySelectorAll(".kai img").forEach((k) => (k.style.opacity = k.dataset.m === m ? 1 : 0)); $("say").innerHTML = line; }
+$("tabs").addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) play(+t.dataset.i); });
+// Mockup only: Next and Back step through the four sites. In the real set-up, Next goes on to "If a site breaks".
+$("next").addEventListener("click", () => play((cur + 1) % SITES.length));
+$("back").addEventListener("click", () => play((cur + SITES.length - 1) % SITES.length));
+play(0);
+</script>
+</body>
+</html>

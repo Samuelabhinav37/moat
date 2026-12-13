@@ -3,6 +3,61 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.391
+
+### Changed
+- **Set-up: See the difference.** The "Watch this" stop and its made-up news page are replaced by a small browser with two clean made-up sites in tabs, a news page and a video page. Each opens with its ads, then a blue line sweeps down and each ad folds away as it passes, leaving the same page clean. Kai talks through it: curious at the ads, focused while it clears them, happy after. Click a tab to watch it again.
+
+## 0.11.390
+
+### Changed
+- **Kai stays awake on browser pages.** On a new tab or a settings page, the popup's Kai used to fall asleep with its eyes shut. It now looks around with its eyes open while it says Moat works on websites.
+
+## 0.11.389
+
+### Fixed
+- **YouTube black screen.** Videos could stay black for 5 to 25 seconds or more, mostly ones opened from inside YouTube. YouTube now holds a video back when Moat takes out the ad slot it planned, so Moat leaves that slot in and runs any ad in it muted at 16x speed instead of jumping to its end. Videos start in about a second again.
+
+## 0.11.388
+
+### Added
+- **Twitch ads.** A new switch in Settings, on by default. Moat takes the ads out of Twitch streams, so no video ad plays. During a break with nothing but ads, the stream waits until it's back instead.
+
+## 0.11.387
+
+### Changed
+- **Hide low-quality search results has a real list now.** About 900 copycat, AI-written and ad-farm sites, up from 11 dead ones. It updates every day with Moat's other lists. Very popular sites are never on it.
+
+## 0.11.386
+
+### Removed
+- **Camera, microphone and location blocking, the leaked-password check, sync and the two Firefox-only privacy switches.** Their switches left with All settings, so the code behind them is gone too. On update Moat hands back anything they set in your browser and forgets their saved values.
+
+## 0.11.385
+
+### Removed
+- **The "All settings" page.** Settings is one short page now. Gone from it: levels, lists, Check for filter fixes, What Moat connects to, the keyboard shortcut row, the documents list, backup, restore, sync and import from another blocker. The shortcut still works from your browser's shortcuts page.
+
+### Changed
+- **About Moat** at the end of Help opens Version, Privacy policy, Source code and Licenses.
+- If your browser's rule limit switched some lists off, Settings says so above Protection.
+
+## 0.11.384
+
+### Changed
+- **Every switch is in Settings > Protection now.** YouTube ads and Hide sponsored posts sit under Block ads, with the YouTube and Instagram logos before them. Hide low-quality search results, Block all cross-site cookies, Catch hidden trackers, Stop sites recognizing your device and Keep your IP address private follow below.
+
+## 0.11.383
+
+### Fixed
+- **Video calls work with "Keep your IP address private" on.** It used to switch off every direct WebRTC connection, so calls couldn't connect. It now uses only your normal connection, the way uBlock Origin does, so a VPN still hides your real address.
+- **Hide low-quality search results works on Bing again.** Bing sometimes shows a site's name ("wikiHow") where Moat looked for its address, so those results were never hidden.
+
+## 0.11.382
+
+### Changed
+- **One link under Turn off.** The popup shows "Something not right?" and nothing else under Turn off. It opens a small screen with two rows: Hide something on this page, and Report a problem. Back returns to the popup.
+
 ## 0.11.381
 
 ### Changed

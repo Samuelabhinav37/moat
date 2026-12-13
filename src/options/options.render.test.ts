@@ -14,7 +14,6 @@ import { createMockBrowser } from "../shared/mockExtensionBrowser";
 import { loadPageFixture } from "../shared/loadPageFixture";
 import { findInvisibleText } from "../shared/findInvisibleText";
 import type { Settings } from "../types";
-import { presetPatch } from "../shared/filterPresets";
 
 const OPTIONS_HTML = join(__dirname, "options.html");
 const OPTIONS_CSS = join(__dirname, "options.css");
@@ -76,10 +75,23 @@ describe("options.html render", () => {
   // this is empty/unpopulated instead.
   it("actually finishes populating the page (catches a crash partway through render())", async () => {
     await renderOptions();
-    expect(document.getElementById("version-number")?.textContent).toBe("0.0.0-test");
-    expect(document.getElementById("protection-groups")?.children.length).toBeGreaterThan(0);
-    expect(document.getElementById("feature-rows")?.children.length).toBe(3);
+    expect(document.getElementById("id-version")?.textContent).toBe("0.0.0-test");
+    expect(document.querySelectorAll("[data-id-key]")).toHaveLength(8);
+    expect(document.querySelector('[data-id-key="grayscaleUnblockableAds"]')!.getAttribute("aria-checked")).toBe("true");
+    expect(document.querySelectorAll("#id-l-yt svg.brand-youtube")).toHaveLength(1);
     expect(caughtErrors).toEqual([]);
+  });
+
+  it("About Moat opens Version, Privacy policy, Source code and Licenses", async () => {
+    await renderOptions();
+    const about = document.getElementById("id-about")!;
+    expect(about.hidden).toBe(true);
+    document.getElementById("id-more")!.click();
+    expect(about.hidden).toBe(false);
+    expect(document.getElementById("id-more")!.getAttribute("aria-expanded")).toBe("true");
+    expect(about.querySelector('a[href="licenses.html"]')).not.toBeNull();
+    // The old long settings page is gone.
+    expect(document.getElementById("advanced")).toBeNull();
   });
 
   it("has no practically-invisible text with every section open (the v0.11.89 bug class)", async () => {
@@ -89,30 +101,7 @@ describe("options.html render", () => {
     expect(findings).toEqual([]);
   });
 
-  it("hides the Firefox-only privacy.websites rows on the default (Chrome-shaped) mock", async () => {
-    await renderOptions();
-    expect(document.getElementById("protection-firefoxResistFingerprinting-label")).toBeNull();
-    expect(document.getElementById("protection-firefoxFirstPartyIsolate-label")).toBeNull();
-  });
 
-  it("shows the Firefox-only privacy.websites rows on Firefox", async () => {
-    const { browser } = createMockBrowser({ hostname: "example.com" });
-    // Firefox-only, and there before the optional privacy permission is granted.
-    (browser.runtime as Record<string, unknown>).getBrowserInfo = () => Promise.resolve({ name: "Firefox" });
-    vi.doMock("webextension-polyfill", () => ({ default: browser }));
-    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
-    await import("./options");
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
-    expect(document.getElementById("protection-firefoxResistFingerprinting-label")).not.toBeNull();
-    expect(document.getElementById("protection-firefoxFirstPartyIsolate-label")).not.toBeNull();
-    // DR-15: the sync recipient must flip to Mozilla on a Firefox-shaped
-    // build -- a wrong recipient here is a privacy-disclosure bug, not a
-    // cosmetic one.
-    expect(document.getElementById("disclosure-sync-recipient")?.textContent).toContain("Mozilla");
-    expect(document.getElementById("version-build")?.textContent).toBe("Firefox");
-  });
 });
 
 describe("Previously-orphaned i18n keys that turned out to be real content gaps", () => {
@@ -129,60 +118,10 @@ describe("Previously-orphaned i18n keys that turned out to be real content gaps"
     expect(document.getElementById("pick-element-button")?.textContent).toBe("Hide something on a page");
   });
 
-  it("Filter lists: the individual lists have a hint saying what changing one does", async () => {
-    await renderOptions();
 
-    expect(document.body.textContent).toContain("makes it your own mix");
-  });
-
-  it("Privacy extras: the merged permission-guard row has an explanatory line, not just a title and chips", async () => {
-    await renderOptions();
-    expect(document.body.textContent).toContain("Allow a site from the popup when you trust it");
-  });
 });
 
 describe("Where things live (docs/research/settings-ia-2026-09.md)", () => {
-  // A screen, or a tab of the Exceptions screen.
-  const inSection = (page: string, selector: string) =>
-    Array.from(document.querySelectorAll(`section[data-page="${page}"], section#a-${page}`)).some((section) => section.querySelector(selector));
-  const rowTitles = (id: string) => Array.from(document.querySelectorAll(`#${id} .setting-title`), (el) => el.textContent);
-
-  it("puts the pause box on Paused sites and the blocker import with the backup", async () => {
-    await renderOptions();
-    expect(inSection("exceptions", "#ex-add-input")).toBe(true);
-    expect(inSection("backup", "#ex-add-input")).toBe(false);
-    expect(inSection("backup", "#migration-import")).toBe(true);
-    expect(inSection("about", "#migration-import")).toBe(false);
-    expect(inSection("exceptions", "#migration-import")).toBe(false);
-  });
-
-  it("keeps the annoyance fixes on Blocking level and the breach check on Privacy, in groups", async () => {
-    await renderOptions();
-    expect(rowTitles("feature-rows")).toContain("Hide low-quality search results");
-    expect(rowTitles("feature-rows")).not.toContain("Warn about leaked passwords");
-    expect(rowTitles("protection-groups")).toContain("Warn about leaked passwords");
-    expect(Array.from(document.querySelectorAll("#protection-groups .sub-h"), (el) => el.textContent)).toEqual([
-      "Tracking",
-      "Your device",
-      "Permissions and passwords",
-    ]);
-  });
-
-  it("chooses the level only on Blocking level; Filter lists just says which one is in use", async () => {
-    await renderOptions({ ...presetPatch("standard") });
-    expect(document.querySelector("[data-preset]")).toBeNull();
-    expect(document.getElementById("level-line-text")?.textContent).toBe("Using Balanced.");
-    expect(document.getElementById("level-line-change")?.hidden).toBe(false);
-    expect(document.getElementById("level-line-reset")?.hidden).toBe(true);
-  });
-
-  it("offers Reset to Balanced for a hand-picked mix, Essential included", async () => {
-    await renderOptions({ ...presetPatch("essential") });
-    expect(document.getElementById("level-line-text")?.textContent).toMatch(/^(Light|Balanced|Strict), (plus|without) /);
-    expect(document.getElementById("level-line-change")?.hidden).toBe(true);
-    expect(document.getElementById("level-line-reset")?.hidden).toBe(false);
-    expect(document.getElementById("level-note")?.hidden).toBe(false);
-  });
 
   it("lists settings changed for one site, and Reset clears them", async () => {
     // The mock browser starts with example.com's low-quality-results filter off.
@@ -257,84 +196,9 @@ describe("Where things live (docs/research/settings-ia-2026-09.md)", () => {
     expect(sentMessages.filter((m) => m.type === "remove-cosmetic-rule").map((m) => m.selector)).toEqual([".a", ".b"]);
   });
 
-  it("says what a changed level changes, with a reset to the level it came from", async () => {
-    await renderOptions();
-    const note = document.getElementById("level-note")!;
-    expect(note.hidden).toBe(false);
-    expect(note.querySelector("button")?.textContent).toMatch(/^Reset to (Light|Balanced|Strict)$/);
-  });
 });
 
-describe("Backup and sync (DR-15)", () => {
-  it("shows the honest 'Never' state in amber before any backup exists", async () => {
-    await renderOptions();
 
-    expect(document.getElementById("backup-metric-last")?.textContent).toBe("Never");
-    expect(document.getElementById("backup-metric-last")?.classList.contains("caution")).toBe(true);
-    // Never hardcoded -- Google on this (default, Chrome-shaped) mock.
-    expect(document.getElementById("sync-recipient")?.textContent).toBe("Google");
-  });
-
-  it("clicking Export actually records a backup and updates the line live", async () => {
-    const { browser, storageLocalData } = createMockBrowser({ hostname: "example.com" });
-    vi.doMock("webextension-polyfill", () => ({ default: browser }));
-    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
-    // jsdom has no real Blob-URL machinery -- stub just the two static
-    // methods the export handler calls (not the whole URL global, which
-    // options.ts's own normalizeHostname/hostnameOf still need as a real
-    // constructor) so the click resolves instead of throwing.
-    const createObjectURL = vi.fn(() => "blob:mock");
-    const revokeObjectURL = vi.fn();
-    URL.createObjectURL = createObjectURL;
-    URL.revokeObjectURL = revokeObjectURL;
-    await import("./options");
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
-    expect(storageLocalData.lastBackupAt).toBeUndefined();
-    (document.getElementById("export-settings-button") as HTMLButtonElement).click();
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
-    expect(typeof storageLocalData.lastBackupAt).toBe("number");
-    expect(document.getElementById("backup-metric-last")?.textContent).not.toBe("Never");
-    expect(document.getElementById("backup-metric-last")?.classList.contains("caution")).toBe(false);
-  });
-});
-
-describe("About Moat (DR-13)", () => {
-  it("shows Hidden tracker check as on when only it is on (Chrome asks Cloudflare)", async () => {
-    await renderOptions({ cnameUncloaking: true, leakedPasswordCheck: false, syncEnabled: false });
-
-    expect(document.getElementById("flow-state-hidden")?.classList.contains("on")).toBe(true);
-  });
-
-  it("has no intro line over the rows", async () => {
-    await renderOptions({ cnameUncloaking: false, leakedPasswordCheck: false, syncEnabled: false });
-
-    expect(document.getElementById("about-flows-summary")).toBeNull();
-  });
-
-  it("lists the data flows with their current state, and the version", async () => {
-    await renderOptions();
-
-    // Organization events only show under an organization's policy.
-    expect(document.querySelectorAll("#about-flows .flow-row:not([hidden])").length).toBe(6);
-    expect(document.querySelector('#about-flows [data-flow="checkin"]')).toBeNull();
-    expect(document.getElementById("flow-org")?.hidden).toBe(true);
-    expect(document.getElementById("flow-hidden")?.hidden).toBe(false);
-    // Current state, not the install default: the mock has the breach check
-    // on and sync off.
-    expect(document.getElementById("flow-state-breach")?.classList.contains("on")).toBe(true);
-    expect(document.getElementById("flow-state-sync")?.classList.contains("on")).toBe(false);
-    expect(document.getElementById("version-number")?.textContent).toBe("0.0.0-test");
-    expect(document.getElementById("version-build")?.textContent).toBe("Chrome");
-    // This jsdom harness has no real rules/rulesets.json to fetch, so the
-    // count stays the "—" placeholder rather than a made-up number.
-    expect(document.getElementById("version-rules")?.textContent).toBe("—");
-    expect(document.getElementById("disclosure-sync-recipient")?.textContent).toContain("Google");
-  });
-});
 
 describe("First open (the tour replaced the old Welcome panel)", () => {
   it("shows the real settings straight away on a fresh install", async () => {
@@ -348,104 +212,13 @@ describe("First open (the tour replaced the old Welcome panel)", () => {
 
     expect(document.getElementById("welcome-panel")).toBeNull();
     expect((document.getElementById("shell") as HTMLElement | null)?.hidden).toBe(false);
-    expect(document.getElementById("protection-groups")?.children.length).toBeGreaterThan(0);
+    expect(document.querySelector('[data-id-switch="ads"]')!.getAttribute("aria-checked")).toBe("true");
     expect(caughtErrors).toEqual([]);
   });
 });
 
-describe("Block and allow: migration import", () => {
-  it("parses pasted text, actually writes the result to storage, and reports real counts", async () => {
-    const { browser, storageLocalData } = createMockBrowser({ hostname: "example.com" });
-    vi.doMock("webextension-polyfill", () => ({ default: browser }));
-    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
-    await import("./options");
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-
-    (document.getElementById("migration-import") as HTMLDetailsElement).open = true;
-
-    const textarea = document.getElementById("migration-import-textarea") as HTMLTextAreaElement;
-    textarea.value = ["||ads.example.com^", "@@||shop.example.com^", "example.com##.ad-banner", "##.generic-no-domain"].join("\n");
-    (document.getElementById("migration-import-button") as HTMLButtonElement).click();
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-
-    const settings = storageLocalData.settings as {
-      customBlockedDomains: string[];
-      customAllowedDomains: string[];
-      customCosmeticRules: Record<string, string[]>;
-    };
-    expect(settings.customBlockedDomains).toContain("ads.example.com");
-    expect(settings.customAllowedDomains).toContain("shop.example.com");
-    expect(settings.customCosmeticRules["example.com"]).toContain(".ad-banner");
-
-    const status = document.getElementById("migration-import-status");
-    expect(status?.hidden).toBe(false);
-    expect(status?.textContent).toContain("1");
-    expect(textarea.value).toBe("");
-
-    // Exceptions re-renders from the new state without a page reload,
-    // not just a background write nobody sees.
-    await settle();
-    const state = (host: string) => document.querySelector(`#ex-rows .ex-row[data-host="${host}"] .pop-text`)?.textContent;
-    expect(state("ads.example.com")).toBe("Always block");
-    expect(state("shop.example.com")).toBe("Never block");
-  });
-
-  it("reports that nothing was recognized, for text with no supported syntax", async () => {
-    await renderOptions();
-
-    const textarea = document.getElementById("migration-import-textarea") as HTMLTextAreaElement;
-    textarea.value = "/some-regex-filter/";
-    (document.getElementById("migration-import-button") as HTMLButtonElement).click();
-    for (let i = 0; i < 10; i++) await Promise.resolve();
-
-    expect(document.getElementById("migration-import-status")?.hidden).toBe(false);
-    expect(document.getElementById("migration-import-status")?.textContent).not.toBe("");
-  });
-});
 
 describe("Level cards", () => {
-  it("keeps the nearest card selected for a changed level, marked Customized", async () => {
-    // The shared mock is deliberately a custom mix (fingerprinting on, etc.).
-    await renderOptions();
-    const checkedCards = [...document.querySelectorAll("#level-cards .level[aria-checked='true']")];
-    expect(checkedCards).toHaveLength(1);
-    expect(checkedCards[0]!.querySelector(".level-mix")?.textContent).toBe("Customized");
-    expect((document.getElementById("level-note") as HTMLElement).hidden).toBe(false);
-  });
-
-  it("keeps the level selected while Moat is off, with a way to turn it on", async () => {
-    await renderOptions({ ...presetPatch("standard"), enabled: false });
-    const checked = [...document.querySelectorAll<HTMLElement>("#level-cards .level[aria-checked='true']")].map((c) => c.dataset.level);
-    expect(checked).toEqual(["standard"]);
-    expect(document.querySelector("#level-note span")?.textContent).toBe("Moat is off, so nothing is blocked.");
-    document.getElementById("level-note-reset")!.click();
-    await settle();
-    expect(sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { enabled: true } });
-  });
-
-  it("going back to a level from a changed one offers Undo", async () => {
-    const balanced = presetPatch("standard");
-    await renderOptions({ ...balanced, filterGroups: { ...balanced.filterGroups, "social-widgets": true } });
-    document.getElementById("level-note-reset")!.click();
-    await settle();
-    expect(sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { filterGroups: { "social-widgets": false } } });
-    expect(document.body.textContent).toContain("Back to Balanced. Your changes were removed.");
-  });
-
-  it("marks exactly one level card as chosen, and picking another one saves it", async () => {
-    await renderOptions({ ...presetPatch("standard") });
-    const checked = () =>
-      [...document.querySelectorAll<HTMLButtonElement>("#level-cards .level")]
-        .filter((card) => card.getAttribute("aria-checked") === "true")
-        .map((card) => card.dataset.level);
-    expect(checked()).toEqual(["standard"]);
-    expect((document.getElementById("level-note") as HTMLElement).hidden).toBe(true);
-
-    document.querySelector<HTMLButtonElement>("#level-cards .level[data-level='strict']")!.click();
-    await settle();
-    expect(checked()).toEqual(["strict"]);
-  });
 
   it("shows the friendly empty state when no site has an exception", async () => {
     await renderOptions({ disabledSites: [], customCosmeticRules: {}, customGrayscaleRules: {}, customBlockedDomains: [], customAllowedDomains: [], perSiteOverrides: {} });
@@ -455,59 +228,18 @@ describe("Level cards", () => {
   });
 });
 
-describe("Protection keeps the expert material one step in", () => {
-  it("starts with the filter lists and the rule budget closed", async () => {
-    await renderOptions();
-    const more = document.getElementById("filter-lists-more") as HTMLDetailsElement;
-    expect(more.open).toBe(false);
-    expect(more.querySelector(".budget")).not.toBeNull();
-  });
-});
-
-describe("Hand-picked mix of lists", () => {
-  it("marks the level card the mix is closest to", async () => {
-    const balanced = presetPatch("standard");
-    await renderOptions({ ...balanced, filterGroups: { ...balanced.filterGroups, "social-widgets": true } });
-    const badges = [...document.querySelectorAll("#level-cards .level-mix")];
-    expect(badges).toHaveLength(1);
-    expect(badges[0]!.closest(".level")?.getAttribute("data-level")).toBe("standard");
-  });
-
-  it("names the nearest level and what differs, and resets to that level", async () => {
-    const balanced = presetPatch("standard");
-    await renderOptions({ ...balanced, filterGroups: { ...balanced.filterGroups, "social-widgets": true } });
-
-    expect(document.getElementById("level-line-text")?.textContent).toBe("Balanced, plus Social buttons.");
-    expect(document.getElementById("level-line-reset")?.textContent).toBe("Reset to Balanced");
-    expect(document.getElementById("level-line-reset")?.dataset.level).toBe("standard");
-    expect(document.querySelector("#level-note span")?.textContent).toBe("Balanced, plus Social buttons.");
-  });
-});
-
-describe("About: connection states are plain text, with a way to change them", () => {
-  it("shows a Change link only on optional connections, named for its row", async () => {
-    await renderOptions();
-
-    expect(document.querySelectorAll("#about-flows .pill").length).toBe(0);
-    const links = [...document.querySelectorAll<HTMLButtonElement>("#about-flows .flow-change")];
-    expect(links.map((b) => b.dataset.reveal)).toEqual(["protection-leakedPassword-label", "protection-cname-label", "sync-toggle-label"]);
-    expect(links[2]?.getAttribute("aria-label")).toBe("Change: Settings sync");
-    for (const link of links) expect(document.getElementById(link.dataset.reveal!), link.dataset.reveal).not.toBeNull();
-  });
-});
-
 describe("About › Appearance", () => {
   it("shows the saved choice and switches the page when another is picked", async () => {
     localStorage.clear();
     await renderOptions({ theme: "dark" });
 
-    const radio = (v: string) => document.querySelector<HTMLInputElement>(`.theme-choice input[value="${v}"]`)!;
-    expect(radio("dark").checked).toBe(true);
+    const seg = (v: string) => document.querySelector<HTMLElement>(`[data-id-theme="${v}"]`)!;
+    expect(seg("dark").getAttribute("aria-checked")).toBe("true");
     // The fast-start copy caught up with the saved setting.
     expect(localStorage.getItem("moat-theme")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
 
-    radio("light").click();
+    seg("light").click();
     expect(localStorage.getItem("moat-theme")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
   });
@@ -523,15 +255,12 @@ describe("Switches that change a browser setting", () => {
     loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
     await import("./options");
     await settle();
-    const flip = () => {
-      const input = document.querySelector<HTMLInputElement>('input[aria-labelledby="protection-webrtc-label"]')!;
-      input.checked = true;
-      input.dispatchEvent(new Event("change"));
-    };
+    const flip = () => document.querySelector<HTMLElement>('[data-id-key="webrtcLeakProtection"]')!.click();
     flip();
     await settle();
     expect(asked).toEqual([{ permissions: ["privacy"] }]);
     expect(sent.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: {} });
+    expect(document.querySelector('[data-id-key="webrtcLeakProtection"]')!.getAttribute("aria-checked")).toBe("false");
     answer = true;
     flip();
     await settle();
@@ -603,14 +332,3 @@ describe("Keyboard and screen-reader basics", () => {
 });
 
 
-describe("Backup: undo a restore", () => {
-  it("offers to undo a restore that turned protection off", async () => {
-    await renderOptions({ enabled: true }, { importUndo: { time: Date.now() - 1000, before: { enabled: true }, risky: true } });
-    expect(document.getElementById("import-undo")?.hidden).toBe(false);
-    document.getElementById("import-undo-button")!.click();
-    await settle();
-    expect(sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { enabled: true } });
-    // Undone once: the offer goes away.
-    expect(document.getElementById("import-undo")?.hidden).toBe(true);
-  });
-});

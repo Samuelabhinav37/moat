@@ -65,10 +65,13 @@ export async function applyPrivacySettings(settings: Settings): Promise<void> {
   const privacy = browser.privacy;
   if (!privacy) return;
 
+  // Only the default route, like uBlock Origin: a VPN user's real address can't
+  // leak through another adapter, and calls still connect. disable_non_proxied_udp
+  // gave no routes at all and broke every call (live test 2026-12-12).
   await applyOrClear(
     privacy.network?.webRTCIPHandlingPolicy,
     settings.webrtcLeakProtection,
-    "disable_non_proxied_udp"
+    "default_public_interface_only"
   );
 
   // The browser-wide cookie block only while Moat is on: with Moat switched
@@ -84,13 +87,6 @@ export async function applyPrivacySettings(settings: Settings): Promise<void> {
       behavior: "reject_third_party",
     });
   }
-
-  // Firefox-only: both undefined on Chrome, so applyOrClear's own `if
-  // (!setting) return` already makes this a no-op there -- see these two
-  // settings' own doc comment in types.ts for why an extension can't
-  // replicate either one itself.
-  await applyOrClear(websites?.resistFingerprinting, settings.firefoxResistFingerprinting, true);
-  await applyOrClear(websites?.firstPartyIsolate, settings.firefoxFirstPartyIsolate, true);
 
   // Browser-wide, so only switches that can't break a site (a pause can't
   // exempt one): <a ping> beacons, and Chrome's ad interest, auction and

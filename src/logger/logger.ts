@@ -38,8 +38,6 @@ function firedSentence(id: DiagnosticsHeuristicRow["id"]): string {
       return tFallback("diagnosticsDidConsent", "Said no to the cookie banner");
     case "searchSlop":
       return tFallback("diagnosticsDidSearchSlop", "Hid low-quality search results");
-    case "leakedPasswordCheck":
-      return tFallback("diagnosticsDidLeakedPassword", "Checked a password for leaks");
     case "fingerprint":
       return tFallback("diagnosticsDidFingerprint", "Stopped the site recognizing your device");
     case "cnameUncloak":
@@ -66,11 +64,6 @@ function silentDetailFor(id: DiagnosticsHeuristicRow["id"]): string {
       return tFallback("diagnosticsSilentConsent", "This page probably didn't show a cookie banner.");
     case "searchSlop":
       return tFallback("diagnosticsSilentSearchSlop", "None of this search's results matched the filter.");
-    case "leakedPasswordCheck":
-      return tFallback(
-        "diagnosticsSilentLeakedPassword",
-        "Only runs once you actually type a password into a field on this page."
-      );
     case "fingerprint":
       return tFallback("diagnosticsSilentFingerprint", "Nothing needed disguising on this page load.");
     case "cnameUncloak":
