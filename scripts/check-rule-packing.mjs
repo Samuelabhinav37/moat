@@ -12,7 +12,8 @@
 //
 // Exits 1 on any difference. --sample checks every Nth domain (CI uses a
 // sample to stay fast; the full run takes a few minutes).
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { OWN_SITE_GROUPS, OWN_SITE_RULESETS, thirdPartyOnly } from "./lib/ownSiteRequests.mjs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,7 +34,11 @@ const work = mkdtempSync(join(tmpdir(), "moat-packcheck-"));
 const unpackedExt = join(work, "ext");
 cpSync(packedExt, unpackedExt, { recursive: true });
 const unpackedManifest = JSON.parse(readFileSync(join(unpackedRules, "manifest.json"), "utf8"));
-for (const entry of unpackedManifest) cpSync(join(unpackedRules, entry.file), join(unpackedExt, "rules", entry.file));
+// The build makes tracker lists third-party only (scripts/lib/ownSiteRequests.mjs); do the same here.
+for (const entry of unpackedManifest) {
+  if (OWN_SITE_GROUPS.has(entry.group) || OWN_SITE_RULESETS.has(entry.id)) writeFileSync(join(unpackedExt, "rules", entry.file), JSON.stringify(thirdPartyOnly(JSON.parse(readFileSync(join(unpackedRules, entry.file), "utf8")))));
+  else cpSync(join(unpackedRules, entry.file), join(unpackedExt, "rules", entry.file));
+}
 
 // Every domain any rule names, from the original rulesets.
 const domains = new Set();
