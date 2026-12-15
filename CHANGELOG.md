@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.393
+
+### Fixed
+- **Sites that only worked with Moat off.** Tracker lists now block requests to other sites only. A site's own requests load: Akamai's bot check on Dell, REI and other shops, Etsy's beacon, Spotify's event service, Instagram's logging. Those blocks made shops refuse to open and apps half-work until Moat was paused. Trackers from other companies stay blocked, and ad lists are unchanged.
+
 ## 0.11.392
 
 ### Removed

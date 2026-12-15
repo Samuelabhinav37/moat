@@ -12,6 +12,7 @@ import { buildManifest } from "./manifest.ts";
 import { buildDocs } from "./docs/buildDocs.mjs";
 import { buildTrackerDomains } from "./lib/trackerDomains.mjs";
 import { buildAdHosts, buildSecurityHosts } from "./lib/securityHosts.mjs";
+import { OWN_SITE_GROUPS, OWN_SITE_RULESETS, thirdPartyOnly } from "./lib/ownSiteRequests.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
 import { buildScriptletBundles } from "./lib/scriptletRules.mjs";
 import { buildConsentPresence } from "./lib/consentPresence.mjs";
@@ -166,8 +167,17 @@ function copyStaticAssets() {
   // how they're grouped. It ships as rules/rulesets.json, because the Chrome
   // Web Store refuses a package with more than one file named manifest.json.
   cpSync(resolve(rulesDir, "manifest.json"), resolve(outDir, "rules", "rulesets.json"));
+  // Tracker lists block only other sites' requests (scripts/lib/ownSiteRequests.mjs).
+  const ownSite = new Set(
+    JSON.parse(readFileSync(resolve(rulesDir, "manifest.json"), "utf8"))
+      .filter((r) => OWN_SITE_GROUPS.has(r.group) || OWN_SITE_RULESETS.has(r.id))
+      .map((r) => r.file)
+  );
+  for (const file of ownSite) {
+    writeFileSync(resolve(outDir, "rules", file), JSON.stringify(thirdPartyOnly(JSON.parse(readFileSync(resolve(rulesDir, file), "utf8")))));
+  }
   for (const file of [
-    ...rulesetFiles,
+    ...rulesetFiles.filter((f) => !ownSite.has(f)),
     "redirect-domains.json",
     "popup-sites.json",
     "rule-companies.json",
