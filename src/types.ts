@@ -73,7 +73,7 @@ export interface Settings {
   blockTwitchAds: boolean;
   /**
    * Continuously scans Instagram and YouTube feeds for the literal
-   * "Sponsored"/"Ad"/"Paid partnership" label as new posts render (infinite
+   * "Sponsored"/"Ad"/"Promoted" label as new posts render (infinite
    * scroll), and hides the whole post -- catches sponsored content whose
    * class names are randomized specifically to defeat fixed selectors. Off
    * by default: a text-label match, not a fixed rule, so it carries a

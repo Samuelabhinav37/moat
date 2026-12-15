@@ -484,7 +484,10 @@ const ownTrackerRules = [
   trackerBlockRule(3, "||ingest.sentry.io^"),
   trackerBlockRule(4, "||ingest.us.sentry.io^"),
   trackerBlockRule(5, "||ingest.de.sentry.io^"),
-  trackerBlockRule(6, "||sentry-cdn.com^"),
+  // Sentry's SDK loaders only: sentry.io's own app files and images come
+  // from s1.sentry-cdn.com, and blocking the whole domain broke sentry.io.
+  trackerBlockRule(6, "||js.sentry-cdn.com^"),
+  trackerBlockRule(9, "||browser.sentry-cdn.com^"),
   trackerBlockRule(7, "||an.facebook.com^"),
   trackerBlockRule(8, "||ads.pinterest.com^"),
 ];
