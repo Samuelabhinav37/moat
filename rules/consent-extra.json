@@ -1,0 +1,48 @@
+{
+  "$comment": "Moat's own consent-tool rules, in Consent-O-Matic's format, for tools its rule set doesn't cover. Merged into rules/dnr/consent-rules.json by scripts/vendor-consent-rules.mjs; an upstream rule with the same name wins. Each one rejects or closes, never accepts. Osano: Marmot, School Jobs, The North Face Renewed. CookieFirst: Rab, Issey Miyake (2026-12-15).",
+  "osano": {
+    "detectors": [
+      {
+        "presentMatcher": { "type": "css", "target": { "selector": ".osano-cm-window" } },
+        "showingMatcher": { "type": "css", "target": { "selector": ".osano-cm-dialog", "displayFilter": true } }
+      }
+    ],
+    "methods": [
+      {
+        "name": "SAVE_CONSENT",
+        "action": {
+          "type": "ifcss",
+          "target": { "selector": ".osano-cm-dialog .osano-cm-denyAll", "displayFilter": true },
+          "trueAction": { "type": "click", "target": { "selector": ".osano-cm-dialog .osano-cm-denyAll", "displayFilter": true } },
+          "falseAction": { "type": "click", "target": { "selector": ".osano-cm-dialog .osano-cm-dialog__close", "displayFilter": true } }
+        }
+      }
+    ]
+  },
+  "cookiefirst": {
+    "detectors": [
+      {
+        "presentMatcher": { "type": "css", "target": { "selector": ".cookiefirst-root" } },
+        "showingMatcher": { "type": "css", "target": { "selector": ".cookiefirst-root [data-cookiefirst-action]", "displayFilter": true } }
+      }
+    ],
+    "methods": [
+      {
+        "name": "SAVE_CONSENT",
+        "action": {
+          "type": "ifcss",
+          "target": { "selector": ".cookiefirst-root [data-cookiefirst-action='reject']", "displayFilter": true },
+          "trueAction": { "type": "click", "target": { "selector": ".cookiefirst-root [data-cookiefirst-action='reject']", "displayFilter": true } },
+          "falseAction": {
+            "type": "list",
+            "actions": [
+              { "type": "click", "target": { "selector": ".cookiefirst-root [data-cookiefirst-action='adjust']", "displayFilter": true } },
+              { "type": "waitcss", "target": { "selector": ".cookiefirst-root [data-cookiefirst-action^='reject']", "displayFilter": true }, "retries": 10, "waitTime": 200 },
+              { "type": "click", "target": { "selector": ".cookiefirst-root [data-cookiefirst-action^='reject']", "displayFilter": true } }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

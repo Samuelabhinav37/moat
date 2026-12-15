@@ -11,12 +11,17 @@
 // comments for exactly what's included and what's deliberately left out.
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
 import { fetchAndVendor } from "./lib/vendorFetch.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const outFile = join(__dirname, "..", "rules", "dnr", "consent-rules.json");
 
 const SOURCE_URL = "https://raw.githubusercontent.com/cavi-au/Consent-O-Matic/master/Rules.json";
+// Moat's own rules for consent tools Consent-O-Matic doesn't cover (Osano,
+// CookieFirst). Upstream wins on a name clash. Checked by the same
+// validation below.
+const { $comment: _extraNote, ...EXTRA_RULES } = JSON.parse(readFileSync(join(__dirname, "..", "rules", "consent-extra.json"), "utf8"));
 
 // The exact closed vocabulary src/content/consent/types.ts's ActionConfig
 // union recognizes. Kept in sync by hand with that file -- there's no
@@ -74,7 +79,7 @@ const parsed = await fetchAndVendor({
   url: SOURCE_URL,
   describe: "Consent-O-Matic rules",
   outFile,
-  parse: (text) => JSON.parse(text),
+  parse: (text) => ({ ...EXTRA_RULES, ...JSON.parse(text) }),
   validate: (parsed) => {
     const cmpNames = Object.keys(parsed).filter((key) => key !== "$schema");
     if (cmpNames.length === 0) {

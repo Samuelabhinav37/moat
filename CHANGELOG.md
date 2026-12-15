@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.396
+
+### Added
+- **Moat learns pop-up sites.** When you close a pop-up to another site within 3 seconds, three times on the same site, Moat's pop-up guard starts running there. Streaming and sports sites change address too often for the lists: the guard knew aniwave.to and aniwave.tv but not aniwavetv.live. It comes from the trouble log Moat already keeps on your device, so it stops after 14 days without pop-ups.
+
+### Fixed
+- Pop-ups closed seconds apart are each remembered, instead of counting as one.
+
+## 0.11.395
+
+### Fixed
+- **Shop pages missing products.** The cookie-notice list blocked each site's consent tool (OneTrust, Osano, Cookiebot, Didomi and others), and many sites wait for it before they show content. On Abercrombie a carousel of about 20 products was missing. Consent tools now load and Moat answers their banner with Reject, or closes it when there's no Reject. 23 of the owner's 56 most-used sites had their consent tool blocked.
+- **Banners from Osano and CookieFirst** (Marmot, Rab, School Jobs, The North Face Renewed) are now closed or denied. Consent-O-Matic's rules don't cover them, so Moat has its own (`rules/consent-extra.json`).
+- **Checkout and sign-in fraud checks load:** Shape (Target and others), Accertify (REI) and Stripe's fraud check.
+- **sentry.io works.** A rule meant for Sentry's tracking scripts blocked every file on `sentry-cdn.com`, including sentry.io's own app.
+- **Instagram posts marked "Paid partnership" stay.** They're creators' own posts, not ads. Sponsored posts are still hidden.
+
 ## 0.11.394
 
 ### Changed

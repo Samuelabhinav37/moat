@@ -8,7 +8,7 @@
 // limitations"). A fixed selector can't follow that.
 //
 // This instead watches the feed the way a person would: it looks for the
-// literal "Sponsored"/"Ad"/"Promoted"/"Paid partnership" label text next to
+// literal "Sponsored"/"Ad"/"Promoted" label text next to
 // a post as it renders, and hides the whole post/card once it finds one --
 // a MutationObserver re-runs this on everything the feed adds as you
 // scroll, not just what was there at page load. Matching is exact per

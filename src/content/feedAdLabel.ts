@@ -2,7 +2,10 @@
 // storage) so the actual matching logic is importable in tests without a
 // browser environment -- same pattern as generateSelector.ts.
 
-const AD_LABELS = new Set(["sponsored", "ad", "paid partnership", "promoted"]);
+// "Paid partnership" is left out: Instagram puts it on creators' own posts
+// that a brand paid for, which people follow those creators to see. Hiding
+// them took real posts out of the feed (2026-12-15).
+const AD_LABELS = new Set(["sponsored", "ad", "promoted"]);
 
 // Feeds commonly render the label sharing one text node with adjacent
 // metadata -- e.g. Instagram's post header is "Sponsored · 2h" the same way

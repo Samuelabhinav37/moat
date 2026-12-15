@@ -20,9 +20,16 @@ import { QUICK_FIX_PRIORITY } from "../../src/shared/rulePriorities.ts";
 //   prompt. The same script draws the "Sign in with Google" button, so that
 //   button stopped working there.
 //
-// Kept to vendors whose job is the check itself. Pure fingerprinting or
-// fraud-scoring vendors that don't gate a challenge (FingerprintJS, Sift)
-// stay blocked.
+// - Checkout and sign-in fraud checks (2026-12-15, owner's decision of
+//   2026-12-14 that bot and fraud checks load): Shape/F5 (zeronaught.com,
+//   blocked by OISD on Target), Accertify (accdab.net, blocked by Privacy
+//   Badger's list on REI checkout) and Stripe's fraud signals (m.stripe.com,
+//   m.stripe.network, blocked by AdGuard Tracking Protection). Without them a
+//   site sees a visitor with no device check and refuses the sign-in or
+//   payment, or asks for more checks. Riskified, Signifyd, Forter, Sift and
+//   others load without cookies (cookieblockRules.mjs).
+//
+// FingerprintJS stays blocked: it's used for tracking as much as for checks.
 
 /** The live quick-fix band: above every bundled ad, tracker and annoyance
  * rule, below "Never block", pause and the security lists, so a phishing or
@@ -45,6 +52,11 @@ export const COMPAT_ALLOW_URL_FILTERS = [
   "||funcaptcha.com^",
   // ThreatMetrix: banks and payment sign-ins step up to extra checks without it.
   "||online-metrix.net^",
+  // Shape/F5 bot defense, Accertify and Stripe fraud checks at checkout.
+  "||zeronaught.com^",
+  "||accdab.net^",
+  "||m.stripe.com^",
+  "||m.stripe.network^",
   // GeeTest, AWS WAF CAPTCHA.
   "||geetest.com^",
   "||awswaf.com^",

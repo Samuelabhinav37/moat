@@ -11,8 +11,12 @@ describe("isAdLabel", () => {
     expect(isAdLabel("Sponsored")).toBe(true);
     expect(isAdLabel("sponsored")).toBe(true);
     expect(isAdLabel("AD")).toBe(true);
-    expect(isAdLabel("Paid partnership")).toBe(true);
     expect(isAdLabel("Promoted")).toBe(true);
+  });
+
+  it("leaves creators' paid-partnership posts alone", () => {
+    expect(isAdLabel("Paid partnership")).toBe(false);
+    expect(isAdLabel("Paid partnership with nike")).toBe(false);
   });
 
   it("tolerates surrounding whitespace", () => {

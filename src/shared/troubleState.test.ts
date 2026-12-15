@@ -15,6 +15,12 @@ describe("trouble log", () => {
     expect(log[0]).toMatchObject({ step: 2, blocked: ["x.com", "y.com"] });
   });
 
+  it("keeps every closed pop-up, even seconds apart", () => {
+    const pop = (at: number, popupHost: string) => entry({ signal: "popup-closed", at, popupHost });
+    const log = addTrouble(addTrouble([pop(100 * DAY, "a.xyz")], pop(100 * DAY + 2000, "b.xyz")), pop(100 * DAY + 4000, "c.xyz"));
+    expect(log.map((e) => e.popupHost)).toEqual(["a.xyz", "b.xyz", "c.xyz"]);
+  });
+
   it("keeps different moments, drops old ones and caps the log", () => {
     const old = entry({ at: 80 * DAY });
     expect(addTrouble([old], entry({})).map((e) => e.at)).toEqual([100 * DAY]);

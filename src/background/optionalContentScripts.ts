@@ -48,6 +48,8 @@ import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 import { loadTrackerCookieData } from "./cookieClobber";
 import { loadPopupSites } from "./popupSites";
+import { learnedPopupSites } from "../shared/learnedPopupSites";
+import { readTroubleLog } from "../shared/troubleState";
 import { sitesFixedTo } from "../shared/siteFixes";
 
 export interface OptionalScript {
@@ -114,7 +116,18 @@ async function loadScriptletPatterns(): Promise<string[][] | null> {
   }
 }
 
-async function loadReconcileData(): Promise<ReconcileData> {
+/** Sites the guard runs on because people keep closing their pop-ups
+ * (shared/learnedPopupSites.ts). */
+async function loadLearnedPopupSites(): Promise<string[]> {
+  try {
+    // troubleLog.ts's TROUBLE_LOG_KEY; not imported, as that module imports settings.ts, which imports this one.
+    return learnedPopupSites(readTroubleLog((await browser.storage.local.get("troubleLog")).troubleLog));
+  } catch {
+    return [];
+  }
+}
+
+async function loadReconcileData(learned: string[]): Promise<ReconcileData> {
   const [earlyExceptionDomains, trackerCookies, popupSites, scriptletPatterns] = await Promise.all([
     loadEarlyExceptionDomains(),
     loadTrackerCookieData(),
@@ -122,7 +135,7 @@ async function loadReconcileData(): Promise<ReconcileData> {
     loadScriptletPatterns(),
   ]);
   return {
-    popupSites,
+    popupSites: popupSites && [...popupSites, ...learned],
     scriptletPatterns,
     earlyExceptionDomains,
     trackerCookieHosts: trackerCookies?.hosts ?? null,
@@ -342,13 +355,14 @@ export function planReconcile(
  * its own errors: if the scripting API is unavailable or a call fails, the
  * scripts' own isEnabled() guards still keep behaviour correct. */
 export async function reconcileOptionalContentScripts(settings: Settings): Promise<void> {
+  const learned = await loadLearnedPopupSites();
   // Every input is the settings or a file shipped with this version, so the
   // same pair means nothing to do. Skips about 125 ms on each worker wake
   // (reading back the scriptlets' 88,000 patterns). Session storage: gone on
   // browser restart, so a restart checks once.
   let fingerprint: string | null = null;
   try {
-    fingerprint = `${browser.runtime.getManifest().version}|${JSON.stringify(settings)}`;
+    fingerprint = `${browser.runtime.getManifest().version}|${JSON.stringify(settings)}|${learned.join(",")}`;
     if ((await browser.storage.session.get(RECONCILED_KEY))[RECONCILED_KEY] === fingerprint) return;
   } catch {
     // no session storage: just reconcile
@@ -361,7 +375,7 @@ export async function reconcileOptionalContentScripts(settings: Settings): Promi
     return;
   }
 
-  const data = await loadReconcileData();
+  const data = await loadReconcileData(learned);
   const { register, unregisterIds } = planReconcile(settings, current, data);
 
   let ok = true;
