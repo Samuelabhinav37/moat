@@ -51,12 +51,13 @@ export function blockedList(hosts: ReadonlyMap<string, number>): string[] {
 
 /** Adds an entry: drops entries older than 14 days, merges a repeat of the
  * same moment (keeps the later step and the union of blocked hosts), and
- * keeps the newest 200. */
+ * keeps the newest 200. Closed pop-ups never merge: each is its own pop-up,
+ * and a burst of them is what marks a pop-up site (learnedPopupSites.ts). */
 export function addTrouble(log: readonly TroubleEntry[], entry: TroubleEntry): TroubleEntry[] {
   const cutoff = entry.at - TROUBLE_DAYS * 86_400_000;
   const kept = log.filter((e) => e.at >= cutoff);
   const last = kept[kept.length - 1];
-  if (last && last.site === entry.site && last.signal === entry.signal && entry.at - last.at < SAME_MOMENT_MS) {
+  if (last && last.site === entry.site && last.signal === entry.signal && entry.signal !== "popup-closed" && entry.at - last.at < SAME_MOMENT_MS) {
     const blocked = [...new Set([...last.blocked, ...entry.blocked])].slice(0, MAX_BLOCKED_HOSTS);
     kept[kept.length - 1] = { ...last, ...entry, blocked, slow: last.slow || entry.slow || undefined };
     return kept;

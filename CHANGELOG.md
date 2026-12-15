@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.396
+
+### Added
+- **Moat learns pop-up sites.** When you close a pop-up to another site within 3 seconds, three times on the same site, Moat's pop-up guard starts running there. Streaming and sports sites change address too often for the lists: the guard knew aniwave.to and aniwave.tv but not aniwavetv.live. It comes from the trouble log Moat already keeps on your device, so it stops after 14 days without pop-ups.
+
+### Fixed
+- Pop-ups closed seconds apart are each remembered, instead of counting as one.
+
 ## 0.11.395
 
 ### Fixed

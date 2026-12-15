@@ -9,7 +9,7 @@ import { hostnameOf } from "../shared/trackerDomains";
 import { clearTabFromMaps } from "./tabMapCleanup";
 import { rankSuspects } from "../shared/troubleSuspects";
 import { loadTrackerTable } from "./trackerTable";
-import { getEffectiveSettings } from "./settings";
+import { getEffectiveSettings, reapplySettings } from "./settings";
 
 export const TROUBLE_LOG_KEY = "troubleLog";
 
@@ -113,7 +113,13 @@ export function onTabRemoved(tabId: number): void {
   if (popup && !byMoat && Date.now() - popup.at < QUICK_CLOSE_MS) {
     const opener = pageByTab.get(popup.openerTabId);
     const popupHost = hostnameOf(popup.url);
-    if (opener && popupHost) void logTrouble("popup-closed", { tabId: popup.openerTabId, hostname: hostnameOf(opener.url) }, { popupHost });
+    if (opener && popupHost) {
+      // A site whose pop-ups people keep closing gets the pop-up guard
+      // (shared/learnedPopupSites.ts); re-register once the log says so.
+      void logTrouble("popup-closed", { tabId: popup.openerTabId, hostname: hostnameOf(opener.url) }, { popupHost })
+        .then(() => reapplySettings())
+        .catch(() => {});
+    }
   }
   clearTabFromMaps(tabId, pageByTab, openedPopups);
 }
