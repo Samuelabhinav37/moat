@@ -54,7 +54,7 @@ function render(): void {
 
   const titles: Record<BlockKind, string> = {
     danger: msg("blockedTitleDanger", "This site may be dangerous"),
-    ads: msg("blockedTitleAds", "Moat stopped this page"),
+    ads: msg("blockedTitleAdsOnly", "This page only shows ads"),
     custom: msg("blockedTitleCustom", "You blocked this site"),
     policy: msg("blockedTitlePolicy", "Your organization blocked this site"),
     unknown: msg("blockedTitleAds", "Moat stopped this page"),
@@ -62,22 +62,26 @@ function render(): void {
   };
   const reasons: Record<BlockKind, string> = {
     danger: dangerReason(list),
-    ads:
-      list === UNKNOWN_LIST
-        ? msg("blockedWhyAdsUnknown", "It's on one of Moat's lists of sites whose pages show only ads.")
-        : msg("blockedWhyAds", `It's on ${listName(list)}, a list of sites whose pages show only ads.`, listName(list)),
+    // The address says it all; the list's name is under Details.
+    ads: "",
     custom: msg("blockedWhyCustom", "It's on your own block list in Moat's settings."),
     policy: msg("blockedWhyPolicy", "Your organization's policy blocks it."),
     unknown: msg("blockedWhyUnknown", "It's on one of Moat's lists and may be dangerous."),
     lookalike: msg("blockedWhyLookalike", "It was set up in the last few weeks with a name made to look like a well-known site. Don't sign in or pay here unless you're sure."),
   };
-  document.getElementById("title")!.textContent = titles[kind];
-  document.title = host ? `${titles[kind]}: ${host}` : titles[kind];
+  // An email or social click-link that was blocked as a tracker usually
+  // carries the real address. Going there skips only the tracking hop, and
+  // the destination still goes through Moat's lists.
+  const destination = params && kind === "ads" ? destinationIn(params.url) : null;
+  const title = destination ? msg("blockedTitleTrackingLink", "This link tracks you") : titles[kind];
+  document.getElementById("title")!.textContent = title;
+  document.title = host ? `${title}: ${host}` : title;
   const why = document.getElementById("why")!;
-  if (host) {
-    why.append(Object.assign(document.createElement("span"), { className: "host", textContent: host }), document.createTextNode(". "));
+  if (destination) why.hidden = true;
+  else {
+    if (host) why.append(Object.assign(document.createElement("span"), { className: "host", textContent: host }), document.createTextNode(reasons[kind] ? ". " : ""));
+    why.append(document.createTextNode(reasons[kind]));
   }
-  why.append(document.createTextNode(reasons[kind]));
 
   document.getElementById("address")!.textContent = params?.url ?? "";
   document.getElementById("list-name")!.textContent = listName(list);
@@ -93,18 +97,14 @@ function render(): void {
   // "Open anyway": plain for ads and your own blocks, behind Details for a
   // stop Moat couldn't trace to a list, and not at all for a known dangerous
   // site or an organization's block (proceedRules.ts refuses those too).
-  document.getElementById("open-anyway")!.hidden = !params || (kind !== "ads" && kind !== "custom" && kind !== "lookalike");
+  // A tracking link has Continue instead: it skips the tracker, Open anyway wouldn't.
+  document.getElementById("open-anyway")!.hidden = !params || !!destination || (kind !== "ads" && kind !== "custom" && kind !== "lookalike");
   document.getElementById("danger-proceed")!.hidden = !params || kind !== "unknown";
 
-  // An email or social click-link that was blocked as a tracker usually
-  // carries the real address. Going there skips only the tracking hop, and
-  // the destination still goes through Moat's lists.
-  const destination = params && kind === "ads" ? destinationIn(params.url) : null;
   const goTo = document.getElementById("go-to") as HTMLButtonElement;
   goTo.hidden = !destination;
   if (destination) {
-    const destinationHost = new URL(destination).hostname.replace(/^www\./, "");
-    goTo.textContent = msg("blockedGoTo", `Go to ${destinationHost}`, destinationHost);
+    goTo.textContent = msg("blockedContinue", "Continue");
     goTo.addEventListener("click", () => location.assign(destination));
     document.getElementById("go-back")!.classList.remove("primary");
   }

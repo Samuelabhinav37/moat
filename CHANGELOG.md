@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.394
+
+### Changed
+- **Block page in plain words.** A blocked tracking link says "This link tracks you" with Continue, which skips the tracker and opens the page you wanted. A page that only shows ads says so, with its address under it. The list's name moved into Details.
+
 ## 0.11.393
 
 ### Fixed
