@@ -39,14 +39,16 @@ describe("blocked.html", () => {
     expect(document.getElementById("help-link")!.hidden).toBe(false);
   });
 
-  it("offers the real address of a blocked click-link as the main button", async () => {
+  it("calls a blocked click-link a tracking link and offers Continue to its real address", async () => {
     await openPage(q("https://ablink.info.wise.com/ls/click?upn=x&url=https%3A%2F%2Fwww.wise.com%2Fsend", "trackers", "ads"));
     const goTo = document.getElementById("go-to") as HTMLButtonElement;
     expect(goTo.hidden).toBe(false);
-    expect(goTo.textContent).toBe("Go to wise.com");
+    expect(goTo.textContent).toBe("Continue");
+    expect(text("title")).toBe("This link tracks you");
+    expect(document.getElementById("why")!.hidden).toBe(true);
     expect(goTo.classList.contains("primary")).toBe(true);
     expect(document.getElementById("go-back")!.classList.contains("primary")).toBe(false);
-    expect(document.getElementById("open-anyway")!.hidden).toBe(false);
+    expect(document.getElementById("open-anyway")!.hidden).toBe(true);
   });
 
   it("never follows a dangerous page's link, and has no Go to without an address", async () => {
@@ -57,10 +59,12 @@ describe("blocked.html", () => {
     expect(document.getElementById("go-to")!.hidden).toBe(true);
   });
 
-  it("explains an ad list in plain words", async () => {
+  it("says an ad page only shows ads, with its address and the list under Details", async () => {
     await openPage(q("https://pop.example/", "popups", "ads"));
-    expect(text("title")).toBe("Moat stopped this page");
-    expect(text("why")).toContain("It's on Moat's Pop-up ads list, a list of sites whose pages show only ads.");
+    expect(text("title")).toBe("This page only shows ads");
+    expect(text("why")).toBe("pop.example");
+    expect(text("list-name")).toBe("Moat's Pop-up ads list");
+    expect(document.getElementById("open-anyway")!.hidden).toBe(false);
   });
 
   it("points a site on your own list to the list, and an organization's block to IT", async () => {
@@ -127,7 +131,7 @@ describe("blocked.html", () => {
 
   it("shows a safe default for a query it doesn't trust", async () => {
     await openPage("?u=javascript:alert(1)&list=ads&kind=ads");
-    expect(text("title")).toBe("Moat stopped this page");
+    expect(text("title")).toBe("This page only shows ads");
     expect(text("address")).toBe("");
   });
 });

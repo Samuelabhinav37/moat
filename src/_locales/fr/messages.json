@@ -3105,6 +3105,15 @@
     "message": "Page bloquée par Moat",
     "description": "Block page: tab title before the page fills in."
   },
+  "blockedTitleAdsOnly": {
+    "message": "Cette page n'affiche que des pubs"
+  },
+  "blockedTitleTrackingLink": {
+    "message": "Ce lien vous piste"
+  },
+  "blockedContinue": {
+    "message": "Continuer"
+  },
   "blockedBy": {
     "message": "Bloqué par Moat",
     "description": "Block page: small line above the heading."
@@ -3139,19 +3148,6 @@
   },
   "blockedWhyDanger": {
     "message": "Il figure sur l'une des listes de sites dangereux de Moat."
-  },
-  "blockedWhyAds": {
-    "message": "Il figure sur $LIST$, une liste de sites qui n'affichent que des pubs.",
-    "placeholders": {
-      "list": {
-        "content": "$1",
-        "example": "Moat's Pop-up ads list"
-      }
-    },
-    "description": "Block page reason for an ad or tracker list. LIST is like \"Moat's Pop-up ads list\"."
-  },
-  "blockedWhyAdsUnknown": {
-    "message": "Il figure sur une des listes de Moat de sites qui n'affichent que des pubs."
   },
   "blockedWhyUnknown": {
     "message": "Il figure sur une des listes de Moat et peut être dangereux."
@@ -3191,16 +3187,6 @@
   "blockedOpenAnyway": {
     "message": "Ouvrir quand même",
     "description": "Block page: opens an ad or tracker site for this visit only."
-  },
-  "blockedGoTo": {
-    "message": "Aller sur $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "wise.com"
-      }
-    },
-    "description": "Block page: goes straight to the address a blocked tracking link was taking you to. $HOST$ is a site name like wise.com."
   },
   "blockedRiskNote": {
     "message": "Si vous comprenez le risque, vous pouvez ouvrir ce site pour cette visite.",
