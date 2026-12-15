@@ -1,13 +1,9 @@
-// Exceptions: one list of the sites where Moat acts differently, each site
-// once, the way Safari lists its per-website settings. Each row has one
-// pop-up button for what Moat does there (Protected, Paused, Always block,
-// Never block), and a line for anything else set on that site: parts of the
-// page hidden, or settings changed from Moat's icon, each with its one fix.
-// The data comes from Settings (exceptionSites); options.ts does the work.
+// Every site where Moat acts differently, each once: paused, always or never
+// blocked, parts hidden, settings changed from Moat's icon, or fixed. Settings
+// lists them with one switch that puts the site back to Moat's usual.
 import type { Settings } from "../types";
 import { isSiteFixLevel, type SiteFixLevel } from "../shared/siteFixes";
 import { siteName } from "../shared/siteName";
-import { buildPopButton, type PopChoice } from "./popMenu";
 
 export type SiteState = "protected" | "paused" | "block" | "allow";
 
@@ -57,108 +53,10 @@ export function exceptionSites(settings: Settings, note: (hostname: string) => s
   return [...sites.values()].sort((a, b) => siteName(a.hostname).localeCompare(siteName(b.hostname)) || bare(a.hostname).localeCompare(bare(b.hostname)));
 }
 
-export type ExceptionFilter = "all" | "paused" | "hidden" | "block" | "allow";
-
-export function matchesFilter(site: ExceptionSite, filter: ExceptionFilter): boolean {
-  if (filter === "all") return true;
-  if (filter === "hidden") return site.hidden + site.grayed + site.changed + site.fixed + site.allowed.length > 0;
-  return site.state === filter;
-}
-
-export interface ExceptionLabels {
-  menuLabel: (name: string) => string;
-  states: Record<SiteState, { label: string; desc: string }>;
-  hidden: (count: number) => string;
-  grayed: (count: number) => string;
-  changed: (count: number) => string;
-  fixed: (level: SiteFixLevel) => string;
-  allowed: (hosts: string) => string;
-  showAgain: string;
-  reset: string;
-  undoFix: string;
-  remove: string;
-}
-
-export interface ExceptionHandlers {
-  /** `anchor` is the pop-up button, for a follow-up menu (how long to pause). */
-  setState: (site: ExceptionSite, state: SiteState, anchor: HTMLElement) => void;
-  showAgain: (site: ExceptionSite) => void;
-  reset: (site: ExceptionSite) => void;
-  undoFix: (site: ExceptionSite) => void;
-}
-
-export function buildExceptionRow(
-  doc: Document,
-  site: ExceptionSite,
-  labels: ExceptionLabels,
-  handlers: ExceptionHandlers,
-  icon: (hostname: string) => HTMLElement,
-  /** Show the address under the name, where two rows would read the same. */
-  withAddress: boolean
-): HTMLElement {
-  const row = doc.createElement("div");
-  row.className = "ex-row";
-  row.dataset.host = site.hostname;
-  row.dataset.state = site.state;
-  const bare = site.hostname.replace(/^www\./i, "");
-  const name = siteName(site.hostname);
-  row.dataset.search = `${name} ${bare}`;
-  row.title = bare;
-
-  const text = doc.createElement("div");
-  text.className = "ex-text";
-  text.append(Object.assign(doc.createElement("b"), { className: "ex-name", textContent: name }));
-  const lines: HTMLElement[] = [];
-  if (withAddress) lines.push(Object.assign(doc.createElement("span"), { textContent: bare }));
-  if (site.note) lines.push(Object.assign(doc.createElement("span"), { textContent: site.note }));
-  const action = (what: string, label: string, run: () => void) => {
-    const line = doc.createElement("span");
-    const button = Object.assign(doc.createElement("button"), { type: "button", className: "ex-link", textContent: label });
-    button.setAttribute("aria-label", `${label}: ${what}, ${name}`);
-    button.addEventListener("click", run);
-    line.append(doc.createTextNode(`${what} · `), button);
-    return line;
-  };
-  if (site.hidden) lines.push(action(labels.hidden(site.hidden), labels.showAgain, () => handlers.showAgain(site)));
-  if (site.grayed) lines.push(action(labels.grayed(site.grayed), labels.showAgain, () => handlers.showAgain(site)));
-  if (site.changed) lines.push(action(labels.changed(site.changed), labels.reset, () => handlers.reset(site)));
-  if (site.allowed.length) lines.push(action(labels.allowed(site.allowed.join(", ")), labels.undoFix, () => handlers.undoFix(site)));
-  if (site.fixed) lines.push(action(labels.fixed(site.fixed), labels.undoFix, () => handlers.undoFix(site)));
-  if (lines.length) {
-    const sub = doc.createElement("span");
-    sub.className = "ex-sub";
-    sub.append(...lines);
-    text.append(sub);
-  }
-
-  const choices = (): PopChoice<SiteState>[] =>
-    (["protected", "paused", "block", "allow"] as const).map((value) => ({ value, label: labels.states[value].label, desc: labels.states[value].desc }));
-  const pop = buildPopButton<SiteState>(
-    doc,
-    labels.menuLabel(name),
-    () => ({ value: site.state, text: labels.states[site.state].label }),
-    choices,
-    (state) => handlers.setState(site, state, pop.querySelector("button")!),
-    "pop-btn pop-btn-sm"
-  );
-  const tools = doc.createElement("span");
-  tools.className = "ex-tools";
-  tools.append(pop);
-  // Remove puts the site back to Moat's usual blocking (with Undo in the toast)
-  if (site.state !== "protected") {
-    const remove = Object.assign(doc.createElement("button"), { type: "button", className: "ex-remove", textContent: labels.remove });
-    remove.setAttribute("aria-label", `${labels.remove}: ${name}`);
-    remove.addEventListener("click", () => handlers.setState(site, "protected", remove));
-    tools.append(remove);
-  }
-  row.append(icon(site.hostname), text, tools);
-  return row;
-}
-
-/** Names that two or more rows share ("Fandom" for fandom.com and
- * jack-reacher.fandom.com), so those rows show their address too. */
-export function sharedNames(sites: readonly ExceptionSite[]): Set<string> {
-  const seen = new Map<string, number>();
-  for (const s of sites) seen.set(siteName(s.hostname), (seen.get(siteName(s.hostname)) ?? 0) + 1);
-  return new Set([...seen].filter(([, n]) => n > 1).map(([name]) => name));
+/** The one short phrase under a site's name: what it is set to, or the
+ * first other change on it. */
+export function siteNote(site: ExceptionSite, t: { states: Record<Exclude<SiteState, "protected">, string>; hidden: (n: number) => string; changed: string }): string {
+  if (site.state !== "protected") return t.states[site.state];
+  if (site.hidden + site.grayed) return t.hidden(site.hidden + site.grayed);
+  return t.changed;
 }

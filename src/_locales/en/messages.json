@@ -4993,15 +4993,29 @@
   "idAllowedTitle": {
     "message": "Ads allowed on these sites"
   },
-  "idTurnedOff": {
-    "message": "Turned off",
-    "description": "Settings: title of the list of sites where Moat is turned off"
+  "idChangedSites": {
+    "message": "Changed sites",
+    "description": "Settings: title of the list of sites where Moat does something other than usual (paused, always or never blocked, parts hidden)"
   },
   "idBlockAgain": {
     "message": "Block ads again"
   },
-  "idAllowedNone": {
-    "message": "None. Moat blocks ads everywhere."
+  "idChangedNone": {
+    "message": "None"
+  },
+  "idSiteUsual": {
+    "message": "Moat as usual on $NAME$",
+    "description": "Settings: switch label that undoes every change on one site",
+    "placeholders": { "name": { "content": "$1", "example": "CNN" } }
+  },
+  "idAlwaysBlocked": {
+    "message": "Always blocked"
+  },
+  "idNeverBlocked": {
+    "message": "Never blocked"
+  },
+  "idChangedHere": {
+    "message": "Changed from Moat's icon"
   },
   "idLook": {
     "message": "Look"

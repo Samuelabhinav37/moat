@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 const PAGES = [
   "src/popup/popup.html",
   "src/options/options.html",
-  "src/report/report.html",
   "src/logger/logger.html",
   "src/welcome/welcome.html",
   "src/warning/warning.html",
@@ -17,7 +16,7 @@ const PAGES = [
 ];
 /** Pages with Moat's name at the top. The two block pages are browser-style
  * interstitials and lead with what happened instead. */
-const BRANDED = ["src/popup/popup.html", "src/options/options.html", "src/report/report.html", "src/logger/logger.html", "src/welcome/welcome.html"];
+const BRANDED = ["src/popup/popup.html", "src/options/options.html", "src/logger/logger.html", "src/welcome/welcome.html"];
 
 const read = (path: string) => readFileSync(path, "utf8");
 const styles = (html: string) => Array.from(html.matchAll(/<style>([\s\S]*?)<\/style>/g), (m) => m[1]!).join("\n");

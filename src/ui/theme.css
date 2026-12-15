@@ -125,25 +125,6 @@ summary:focus-visible,
   padding: 14px;
 }
 
-ul.site-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-ul.site-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 13px;
-}
-
 /* DR-12, second half: the permission chips in the Protection list are also
    under the 24px floor. Applied directly in options.html, where .chip's
    real rule lives (that inline sheet loads after this one and would shadow

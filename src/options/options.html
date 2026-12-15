@@ -26,17 +26,8 @@
         <div class="top-acts">
         <a href="#overview" class="id-done" data-i18n="idDone">Done</a>
         <a href="#settings" class="help top-settings" data-page="settings" title="Settings" data-i18n-title="settingsTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg><span class="nav-name sr-only" data-i18n="settingsTitle">Settings</span></a>
-        <button type="button" class="help" id="help-button" aria-expanded="false" aria-controls="help-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17v.3" /></svg><span data-i18n="settingsHelp">Help</span></button>
         </div>
       </header>
-
-      <aside class="help-panel" id="help-panel" aria-labelledby="help-panel-title" hidden>
-        <div class="hp-head">
-          <h2 id="help-panel-title" data-i18n="settingsHelp">Help</h2>
-          <button type="button" class="hp-close" aria-label="Close help" data-i18n-aria-label="helpClose">×</button>
-        </div>
-        <div class="hp-body"></div>
-      </aside>
 
       <div class="toast" id="saved-toast" role="status" aria-live="polite" hidden>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
@@ -45,38 +36,9 @@
       </div>
 
       <main class="wrap" id="main" tabindex="-1">
-        <div class="head">
-          <h1 data-i18n="settingsTitle">Settings</h1>
-        </div>
-        <div class="page-head">
-          <div class="page-title-line">
-            <h1 id="page-title"></h1>
-            <button type="button" class="ex-info" id="page-info" hidden aria-expanded="false">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" /><path d="M10 9v4.6" /><circle class="ex-info-dot" cx="10" cy="6.4" r="0.9" /></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Wide screens: a picture of how a setting works, beside the
-             screen's first section or level with the row whose "How it
-             works" was pressed (explainerPanel.ts). Hidden where a screen
-             has none. -->
-        <aside class="explainer" id="explainer" hidden aria-labelledby="explainer-title">
-          <button type="button" class="ex-close" id="explainer-close" aria-label="Close" data-i18n-aria-label="explainClose">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
-          </button>
-          <p class="ex-kicker" data-i18n="explainHowItWorks">How it works</p>
-          <h2 id="explainer-title"></h2>
-          <div class="ex-stage" id="explainer-stage"></div>
-          <div class="ex-say">
-            <span class="ex-kai" aria-hidden="true"></span>
-            <p class="ex-caption" id="explainer-caption"></p>
-          </div>
-        </aside>
-
         <!-- Overview (desktop only): the week at a glance, from the counts
              Moat already keeps on this device (usageStats.ts). -->
-        <section class="sec overview" data-page="overview" aria-labelledby="page-title">
+        <section class="sec overview" data-page="overview">
           <!-- Home (identityView.ts renderHome). -->
           <article class="id-home" id="id-home">
             <div class="id-hero">
@@ -174,7 +136,7 @@
             </div>
           </div>
           <div class="id-grp">
-            <h2 data-i18n="idTurnedOff">Turned off</h2>
+            <h2 data-i18n="idChangedSites">Changed sites</h2>
             <div class="id-panel"><div id="id-allowed"></div></div>
           </div>
           <div class="id-grp">
@@ -193,7 +155,6 @@
             <h2 data-i18n="settingsHelp">Help</h2>
             <div class="id-panel">
               <a class="id-row id-rowlink" id="id-how" href="#" target="_blank" rel="noopener" data-i18n="idHowItWorks">How Moat works</a>
-              <button type="button" class="id-row id-rowlink" id="id-report" data-i18n="idReport">Report a problem</button>
               <button type="button" class="id-row id-rowlink" id="id-more" aria-expanded="false" aria-controls="id-about" data-i18n="idAboutMoat">About Moat</button>
             </div>
           </div>
@@ -207,53 +168,6 @@
               <a class="id-row id-rowlink" href="licenses.html" target="_blank" data-i18n="idLicenses">Licenses</a>
             </div>
           </div>
-        </section>
-
-        <!-- Exceptions: one list of sites, each once, with one menu for what
-             Moat does there (exceptionsList.ts), the way Safari lists its
-             per-website settings. -->
-        <section class="sec ex-sec" data-page="exceptions">
-          <h1 class="id-title ex-title" data-i18n="navExceptions">Exceptions</h1>
-          <!-- a header, not a div: .dash-solo hides a section's first div -->
-          <header class="ex-toolbar">
-            <label class="ex-search">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4-4" /></svg>
-              <input type="search" id="ex-search" placeholder="Search sites" data-i18n-placeholder="exSearch" aria-label="Search sites" data-i18n-aria-label="exSearch" autocomplete="off" />
-            </label>
-            <div class="seg-ctl" id="ex-filter" role="group" aria-label="Show" data-i18n-aria-label="exFilterLabel">
-              <button type="button" data-filter="all" aria-pressed="true" data-i18n="exFilterAll">All</button>
-              <button type="button" data-filter="paused" aria-pressed="false" data-i18n="exFilterPaused">Paused</button>
-              <button type="button" data-filter="hidden" aria-pressed="false" data-i18n="exFilterHidden">Hidden</button>
-              <button type="button" data-filter="block" aria-pressed="false" data-i18n="exFilterBlocked">Blocked</button>
-              <button type="button" data-filter="allow" aria-pressed="false" data-i18n="exFilterAllowed">Allowed</button>
-            </div>
-          </header>
-          <div class="ex-group">
-            <div class="ex-rows" id="ex-rows"></div>
-            <div class="ex-empty" id="ex-empty" hidden>
-              <span class="glyph-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10M11 9.5V4a1.5 1.5 0 0 1 3 0v6M14 9.5V5.5a1.5 1.5 0 0 1 3 0v7.5c0 4-2.5 7-6.5 7-2.5 0-4-1.5-5.5-4l-2-3.5a1.5 1.5 0 0 1 2.6-1.5L8 13" /></svg></span>
-              <div><b id="ex-empty-title" data-i18n="exEmptyTitle">No exceptions yet</b><span id="ex-empty-hint" data-i18n="exEmptyHint">Pause a site, hide part of a page or block a site, and it shows here.</span></div>
-            </div>
-            <form class="ex-add" id="ex-add-form" hidden>
-              <label class="ex-fld"><small data-i18n="exAddSite">Site</small><input type="text" id="ex-add-input" placeholder="example.com" data-i18n-placeholder="commonHostnamePlaceholder" aria-label="Site" data-i18n-aria-label="exAddSite" autocomplete="off" /></label>
-              <label class="ex-fld"><small data-i18n="exAddWhat">What Moat does there</small><select id="ex-add-state" aria-label="What Moat does there" data-i18n-aria-label="exAddWhat">
-                <option value="always" data-i18n="exAddPause">Pause until I turn it back on</option>
-                <option value="hour" data-i18n="exAddPauseHour">Pause for 1 hour</option>
-                <option value="day" data-i18n="exAddPauseDay">Pause for 1 day</option>
-                <option value="block" data-i18n="exAddBlock">Always block</option>
-                <option value="allow" data-i18n="exAddAllow">Never block</option>
-              </select></label>
-              <button type="button" id="ex-add-cancel" data-i18n="commonCancel">Cancel</button>
-              <button type="submit" class="primary" id="ex-add-submit" data-i18n="exAdd">Add</button>
-            </form>
-            <div class="ex-foot">
-              <button type="button" class="ex-foot-btn" id="ex-add-open" aria-controls="ex-add-form" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span data-i18n="exAddOpen">Add a site</span></button>
-              <button type="button" class="ex-foot-btn" id="pick-element-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.8 9.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13 13 0 0 1-2.6 3.9M6.6 6.6C4.5 8 3.1 10 2.5 12c1 2.5 4.5 7 9.5 7 1.6 0 3-.4 4.3-1" /></svg><span data-i18n="exHideSomething">Hide something on a page</span></button>
-            </div>
-          </div>
-          <p class="hint muted ex-status" id="ex-add-status" hidden></p>
-          <p class="hint muted ex-status" id="pick-element-status" hidden></p>
-          <p class="ex-note" data-i18n="exPausedNote">Paused sites still block dangerous pages.</p>
         </section>
 
       </main>
