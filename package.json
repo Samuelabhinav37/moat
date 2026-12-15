@@ -41,7 +41,7 @@
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
-    "@adguard/dnr-rulesets": "^5.0.20261207004145",
+    "@adguard/dnr-rulesets": "^5.0.20261214004940",
     "@eslint/js": "^10.0.1",
     "@ghostery/trackerdb": "^1.0.923",
     "@puppeteer/browsers": "^3.2.3",
