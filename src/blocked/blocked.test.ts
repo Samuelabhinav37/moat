@@ -35,8 +35,7 @@ describe("blocked.html", () => {
     expect(text("why")).toBe("paypa1-secure.top. Moat's Phishing list says this fake sign-in page may steal your passwords or card details.");
     expect(text("list-name")).toBe("Moat's Phishing list");
     expect(text("address")).toBe("https://paypa1-secure.top/login");
-    expect((document.getElementById("report") as HTMLAnchorElement).href).toBe("chrome-extension://moat/report.html?site=paypa1-secure.top&reason=false-alarm");
-    expect((document.getElementById("help-link") as HTMLAnchorElement).href).toBe("chrome-extension://moat/options.html#help/danger");
+    expect((document.getElementById("help-link") as HTMLAnchorElement).href).toBe("https://samuelabhinav.com/moat/support/");
     expect(document.getElementById("help-link")!.hidden).toBe(false);
   });
 
@@ -67,11 +66,11 @@ describe("blocked.html", () => {
   it("points a site on your own list to the list, and an organization's block to IT", async () => {
     await openPage(q("https://mine.example/", "custom", "custom"));
     expect(text("title")).toBe("You blocked this site");
-    expect((document.getElementById("settings-link") as HTMLAnchorElement).href).toBe("chrome-extension://moat/options.html#rules");
+    expect((document.getElementById("settings-link") as HTMLAnchorElement).href).toBe("chrome-extension://moat/options.html#settings");
 
     await openPage(q("https://work.example/", "policy", "policy"));
     expect(text("title")).toBe("Your organization blocked this site");
-    expect(document.getElementById("report")!.hidden).toBe(true);
+    expect(document.getElementById("settings-link")!.hidden).toBe(true);
   });
 
   it("keeps Details closed until asked", async () => {

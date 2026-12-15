@@ -285,29 +285,33 @@ function setSwitch(doc: Document, label: string, on: boolean, set: (on: boolean)
 }
 
 /** Sites where Moat is off: logo, name (opens the site's page) and a switch to block ads there again. */
-export function renderAllowedSites(doc: Document, hosts: readonly string[], name: (host: string) => string, icon: (host: string) => HTMLElement, t: Translate, onBlock: (host: string) => void, onOpen: (host: string) => void): void {
+/** Settings' list of every site with something changed (exceptionsList.ts):
+ * name, one short note, and a switch that puts it back to Moat's usual. */
+export function renderAllowedSites(doc: Document, sites: readonly { hostname: string; note: string }[], name: (host: string) => string, icon: (host: string) => HTMLElement, t: Translate, onRestore: (host: string) => void, onOpen: (host: string) => void): void {
   const list = doc.getElementById("id-allowed")!;
   list.className = "id-scrolly id-allowed";
   list.replaceChildren(
-    ...(hosts.length
-      ? hosts.map((host) => {
+    ...(sites.length
+      ? sites.map(({ hostname: host, note }) => {
           const row = Object.assign(doc.createElement("div"), { className: "id-site id-allowed-row" });
           const open = Object.assign(doc.createElement("button"), { type: "button", className: "id-allowed-open", title: host });
-          open.append(icon(host), Object.assign(doc.createElement("span"), { textContent: name(host) }));
+          const text = Object.assign(doc.createElement("span"), { className: "id-allowed-text" });
+          text.append(Object.assign(doc.createElement("span"), { textContent: name(host) }), Object.assign(doc.createElement("small"), { textContent: note }));
+          open.append(icon(host), text);
           open.addEventListener("click", () => onOpen(host));
           const sw = Object.assign(doc.createElement("button"), { type: "button", className: "id-sw" });
           sw.setAttribute("role", "switch");
           sw.setAttribute("aria-checked", "false");
-          sw.setAttribute("aria-label", t("idBlockAdsOn", `Block ads on ${name(host)}`, name(host)));
+          sw.setAttribute("aria-label", t("idSiteUsual", `Moat as usual on ${name(host)}`, name(host)));
           sw.addEventListener("click", () => {
             sw.setAttribute("aria-checked", "true");
             row.classList.add("going");
-            setTimeout(() => onBlock(host), 350);
+            setTimeout(() => onRestore(host), 350);
           });
           row.append(open, sw);
           return row;
         })
-      : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idAllowedNone", "None. Moat blocks ads everywhere.") })])
+      : [Object.assign(doc.createElement("p"), { className: "id-empty", textContent: t("idChangedNone", "None") })])
   );
   fade(list);
 }

@@ -4678,15 +4678,27 @@
   "idAllowedTitle": {
     "message": "Publicités autorisées sur ces sites"
   },
-  "idTurnedOff": {
-    "message": "Désactivé",
-    "description": "Settings: title of the list of sites where Moat is turned off"
+  "idChangedSites": {
+    "message": "Sites modifiés"
   },
   "idBlockAgain": {
     "message": "Bloquer à nouveau"
   },
-  "idAllowedNone": {
-    "message": "Aucun. Moat bloque les publicités partout."
+  "idChangedNone": {
+    "message": "Aucun"
+  },
+  "idSiteUsual": {
+    "message": "Moat comme d'habitude sur $NAME$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "idAlwaysBlocked": {
+    "message": "Toujours bloqué"
+  },
+  "idNeverBlocked": {
+    "message": "Jamais bloqué"
+  },
+  "idChangedHere": {
+    "message": "Modifié depuis l'icône de Moat"
   },
   "idLook": {
     "message": "Apparence"

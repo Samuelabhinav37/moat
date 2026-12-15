@@ -156,7 +156,6 @@ async function render(): Promise<void> {
   lastResponse = response;
   document.getElementById("diag-summary")!.textContent = summarize(response);
   (document.getElementById("diag-page") as HTMLElement).hidden = !response.hostname;
-  (document.getElementById("diag-report") as HTMLAnchorElement).href = response.hostname ? `report.html?site=${encodeURIComponent(response.hostname)}` : "report.html";
   document.getElementById("diag-heuristic-rows")!.replaceChildren(...pageRows(response));
 
   const table = document.getElementById("diag-matches-table") as HTMLElement;

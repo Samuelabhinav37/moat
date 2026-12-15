@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.392
+
+### Removed
+- **Exceptions page.** Its sites now sit in Settings under Changed sites: each site once, with one short note (Paused, Always blocked, 1 thing hidden) and a switch that puts it back to Moat's usual, with Undo. Old links (#exceptions, #paused, #hidden, #rules) open Settings.
+- **Report page.** Reporting a problem lives in the popup only. The block page, Diagnostics and Settings no longer link to a separate report page. The block page's help link opens Moat's support page.
+- **Old dashboard leftovers.** The hidden Help drawer, "How it works" drawer, tab and jump-chip code, and about 2,400 lines of CSS no screen used. Every page looks the same as before.
+
 ## 0.11.391
 
 ### Changed

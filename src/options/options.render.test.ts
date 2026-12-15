@@ -118,101 +118,54 @@ describe("options.html render", () => {
 
 });
 
-describe("Previously-orphaned i18n keys that turned out to be real content gaps", () => {
-  // Regression: optionsHiddenElementsTitle/Hint, optionsIndividualListsHint,
-  // and optionsPermissionGuardMergedDesc all existed as translated message
-  // keys with zero references anywhere in the markup -- discovered by an
-  // audit's orphaned-key scan, then confirmed (not assumed) to be genuine
-  // missing content rather than rename cruft by checking each one's
-  // plausible location against its sibling sections.
-  it("Exceptions has a Hidden filter and a way to hide something", async () => {
-    await renderOptions();
+describe("Changed sites in Settings (the old Exceptions page, merged)", () => {
+  const rows = () => Array.from(document.querySelectorAll<HTMLElement>("#id-allowed .id-allowed-row"));
+  const row = (host: string) => rows().find((r) => r.querySelector<HTMLElement>(".id-allowed-open")?.title === host)!;
+  const flip = async (host: string) => {
+    row(host).querySelector<HTMLButtonElement>(".id-sw")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await settle();
+    await settle();
+  };
 
-    expect(document.querySelector('#ex-filter [data-filter="hidden"]')?.textContent).toBe("Hidden");
-    expect(document.getElementById("pick-element-button")?.textContent).toBe("Hide something on a page");
+  it("lists each changed site once by name, sorted, with one note", async () => {
+    await renderOptions({ disabledSites: ["zeta.example", "www.alpha.example"], customBlockedDomains: ["gamma.example"], customCosmeticRules: { "news.example": [".a", ".b"] }, customGrayscaleRules: {}, perSiteOverrides: {} });
+    expect(rows().map((r) => r.querySelector(".id-allowed-text > span")?.textContent)).toEqual(["Alpha", "Gamma", "News", "Zeta"]);
+    expect(rows().map((r) => r.querySelector(".id-allowed-text small")?.textContent)).toEqual(["Paused", "Always blocked", "2 things hidden", "Paused"]);
   });
 
+  it("puts a site back to Moat's usual with its switch, and Undo brings every change back", async () => {
+    await renderOptions({ customBlockedDomains: ["b.example"], customCosmeticRules: { "b.example": [".a"] }, customGrayscaleRules: {}, perSiteOverrides: {} });
+    await flip("b.example");
+    expect(sentMessages).toEqual(expect.arrayContaining([
+      { type: "remove-custom-domain", field: "customBlockedDomains", hostname: "b.example" },
+      { type: "remove-cosmetic-rule", hostname: "b.example", selector: ".a" },
+    ]));
+    expect(document.getElementById("saved-toast-label")?.textContent).toBe("Reset B");
+    sentMessages.length = 0;
+    document.getElementById("saved-toast-action")!.click();
+    await settle();
+    await settle();
+    expect(sentMessages).toEqual(expect.arrayContaining([
+      { type: "add-custom-domain", field: "customBlockedDomains", hostname: "b.example" },
+      { type: "save-cosmetic-rule", hostname: "b.example", selector: ".a" },
+    ]));
+  });
 
-});
-
-describe("Where things live (docs/research/settings-ia-2026-09.md)", () => {
-
-  it("lists settings changed for one site, and Reset clears them", async () => {
+  it("resets settings changed from Moat's icon", async () => {
     // The mock browser starts with example.com's low-quality-results filter off.
-    await renderOptions();
-    const row = () => document.querySelector<HTMLElement>('#ex-rows .ex-row[data-host="example.com"]');
-    expect(row()?.querySelector(".ex-name")?.textContent).toBe("Example");
-    expect(row()?.querySelector(".ex-sub")?.textContent).toContain("1 setting changed here · Reset");
-
-    [...row()!.querySelectorAll<HTMLButtonElement>(".ex-link")].find((b) => b.textContent === "Reset")!.click();
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await renderOptions({ customCosmeticRules: {}, customGrayscaleRules: {} });
+    expect(row("example.com").querySelector("small")?.textContent).toBe("Changed from Moat's icon");
+    await flip("example.com");
     expect(sentMessages.filter((m) => m.type === "set-per-site-override").at(-1)).toMatchObject({ hostname: "example.com", value: null });
   });
 
-  it("lists each site once by name, sorted, ignoring www.", async () => {
-    await renderOptions({ disabledSites: ["zeta.example", "www.alpha.example", "beta.example"], customBlockedDomains: ["gamma.example"], perSiteOverrides: {}, customCosmeticRules: {}, customGrayscaleRules: {} });
-    const rows = Array.from(document.querySelectorAll<HTMLElement>("#ex-rows .ex-row"));
-    expect(rows.map((row) => row.querySelector(".ex-name")?.textContent)).toEqual(["Alpha", "Beta", "Gamma", "Zeta"]);
-    expect(rows.map((row) => row.querySelector(".pop-text")?.textContent)).toEqual(["Paused", "Paused", "Always block", "Paused"]);
-    expect(rows[0]!.title).toBe("alpha.example");
+  it("says None when no site is changed", async () => {
+    await renderOptions({ disabledSites: [], customCosmeticRules: {}, customGrayscaleRules: {}, customBlockedDomains: [], customAllowedDomains: [], perSiteOverrides: {} });
+    expect(rows()).toHaveLength(0);
+    expect(document.querySelector("#id-allowed .id-empty")?.textContent).toBe("None");
   });
-
-  it("filters and searches the list", async () => {
-    await renderOptions({ disabledSites: ["a.example"], customBlockedDomains: ["b.example"], perSiteOverrides: {} });
-    const names = () => Array.from(document.querySelectorAll("#ex-rows .ex-name"), (n) => n.textContent);
-    document.querySelector<HTMLButtonElement>('#ex-filter [data-filter="block"]')!.click();
-    expect(names()).toEqual(["B"]);
-    document.querySelector<HTMLButtonElement>('#ex-filter [data-filter="all"]')!.click();
-    const search = document.getElementById("ex-search") as HTMLInputElement;
-    search.value = "a.ex";
-    search.dispatchEvent(new Event("input"));
-    expect(names()).toEqual(["A"]);
-    search.value = "nothing";
-    search.dispatchEvent(new Event("input"));
-    expect(document.getElementById("ex-empty")?.hidden).toBe(false);
-    expect(document.getElementById("ex-empty-title")?.textContent).toBe("No matches.");
-  });
-
-  it("moves a site from Always block to Never block from its menu, with Undo", async () => {
-    await renderOptions({ customBlockedDomains: ["b.example"], perSiteOverrides: {} });
-    document.querySelector<HTMLButtonElement>('#ex-rows .ex-row[data-host="b.example"] .pop-btn')!.click();
-    document.querySelector<HTMLButtonElement>('.pop-menu .pop-item[data-value="allow"]')!.click();
-    await settle();
-    await settle();
-    const domains = sentMessages.filter((m) => m.type === "add-custom-domain" || m.type === "remove-custom-domain");
-    expect(domains.slice(-2)).toEqual([
-      { type: "remove-custom-domain", field: "customBlockedDomains", hostname: "b.example" },
-      { type: "add-custom-domain", field: "customAllowedDomains", hostname: "b.example" },
-    ]);
-    expect(document.getElementById("saved-toast-label")?.textContent).toBe("B: Never block");
-  });
-
-  it("asks how long before pausing a site from its menu", async () => {
-    await renderOptions({ customBlockedDomains: ["b.example"], perSiteOverrides: {} });
-    document.querySelector<HTMLButtonElement>('#ex-rows .ex-row[data-host="b.example"] .pop-btn')!.click();
-    document.querySelector<HTMLButtonElement>('.pop-menu .pop-item[data-value="paused"]')!.click();
-    expect(document.querySelector(".pause-menu")).not.toBeNull();
-    document.querySelector<HTMLButtonElement>('.pause-menu [data-length="hour"]')!.click();
-    await settle();
-    const sent = sentMessages.filter((m) => m.type === "toggle-site").at(-1)!;
-    expect(sent).toMatchObject({ hostname: "b.example", disabled: true });
-    expect(sent.until as number).toBeGreaterThan(Date.now());
-  });
-
-  it("shows how many things were hidden on a site, and Show again brings them back", async () => {
-    await renderOptions({ customCosmeticRules: { "news.example": [".a", ".b"] }, perSiteOverrides: {} });
-    const row = document.querySelector<HTMLElement>('#ex-rows .ex-row[data-host="news.example"]')!;
-    expect(row.querySelector(".ex-sub")?.textContent).toBe("2 things hidden · Show again");
-    expect(row.querySelector(".pop-text")?.textContent).toBe("Protected");
-    row.querySelector<HTMLButtonElement>(".ex-link")!.click();
-    await settle();
-    expect(sentMessages.filter((m) => m.type === "remove-cosmetic-rule").map((m) => m.selector)).toEqual([".a", ".b"]);
-  });
-
 });
-
-
 
 describe("First open (the tour replaced the old Welcome panel)", () => {
   it("shows the real settings straight away on a fresh install", async () => {
@@ -231,16 +184,6 @@ describe("First open (the tour replaced the old Welcome panel)", () => {
   });
 });
 
-
-describe("Level cards", () => {
-
-  it("shows the friendly empty state when no site has an exception", async () => {
-    await renderOptions({ disabledSites: [], customCosmeticRules: {}, customGrayscaleRules: {}, customBlockedDomains: [], customAllowedDomains: [], perSiteOverrides: {} });
-    expect(document.getElementById("ex-rows")?.children.length).toBe(0);
-    expect(document.getElementById("ex-empty")?.hidden).toBe(false);
-    expect(document.getElementById("ex-empty-title")?.textContent).toBe("No exceptions yet");
-  });
-});
 
 describe("About › Appearance", () => {
   it("shows the saved choice and switches the page when another is picked", async () => {
@@ -279,59 +222,6 @@ describe("Switches that change a browser setting", () => {
     flip();
     await settle();
     expect(sent.filter((m) => m.type === "set-settings-patch").at(-1)).toMatchObject({ patch: { webrtcLeakProtection: true } });
-  });
-});
-
-describe("Pausing for a while", () => {
-  it("adds a site from Exceptions, paused for the length picked, with a label on the field", async () => {
-    await renderOptions();
-    document.getElementById("ex-add-open")!.click();
-    expect((document.getElementById("ex-add-form") as HTMLElement).hidden).toBe(false);
-    const input = document.getElementById("ex-add-input") as HTMLInputElement;
-    expect(input.getAttribute("aria-label")).toBe("Site");
-    input.value = "x.example";
-    (document.getElementById("ex-add-state") as HTMLSelectElement).value = "day";
-    const before = Date.now();
-    (document.getElementById("ex-add-form") as HTMLFormElement).requestSubmit();
-    await settle();
-    const sent = sentMessages.filter((m) => m.type === "toggle-site").at(-1)!;
-    expect(sent).toMatchObject({ hostname: "x.example", disabled: true });
-    expect(sent.until as number).toBeGreaterThanOrEqual(before + 86_400_000);
-  });
-
-  it("shows when a timed pause ends in the paused list", async () => {
-    const until = Date.now() + 3_600_000;
-    await renderOptions({ disabledSites: ["paused.example"], pausedUntil: { "paused.example": until } });
-    const row = document.querySelector('#ex-rows .ex-row[data-host="paused.example"]');
-    expect(row?.querySelector(".ex-sub")?.textContent).toMatch(/^Until /);
-  });
-
-  it("says where and when a site was paused", async () => {
-    const at = Date.now() - 3 * 86_400_000;
-    await renderOptions({ disabledSites: ["paused.example", "old.example"], pauseInfo: { "paused.example": { at, from: "popup" } } });
-    const note = (host: string) => document.querySelector(`#ex-rows .ex-row[data-host="${host}"] .ex-sub`)?.textContent ?? null;
-    expect(note("paused.example")).toBe("From Moat's icon, 3 days ago");
-    expect(note("old.example")).toBeNull();
-  });
-
-  it("lists a site changed from Moat's icon in Exceptions, under Hidden too", async () => {
-    await renderOptions({ perSiteOverrides: { "a.example": { hideSeoSpamResults: false } }, customCosmeticRules: {}, customGrayscaleRules: {} });
-    document.querySelector<HTMLButtonElement>('#ex-filter [data-filter="hidden"]')!.click();
-    expect(Array.from(document.querySelectorAll<HTMLElement>("#ex-rows .ex-row"), (r) => r.dataset.host)).toEqual(["a.example"]);
-  });
-
-  it("asks how long when a site is switched off on Sites, and puts the switch back on cancel", async () => {
-    await renderOptions({ disabledSites: [] });
-    const input = document.querySelector<HTMLInputElement>("#s-table .switch input");
-    if (!input) return; // no sites in this week's sample
-    input.click();
-    expect(document.querySelector(".pause-menu")).not.toBeNull();
-    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    expect(input.checked).toBe(true);
-    input.click();
-    document.querySelector<HTMLButtonElement>('.pause-menu [data-length="hour"]')!.click();
-    await settle();
-    expect(sentMessages.filter((m) => m.type === "toggle-site").at(-1)).toMatchObject({ disabled: true });
   });
 });
 

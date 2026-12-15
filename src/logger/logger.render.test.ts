@@ -101,10 +101,9 @@ describe("logger.html (Diagnostics) render", () => {
     expect(document.querySelectorAll("#diag-matches-body tr").length).toBe(1);
   });
 
-  it("answers in the title, and sends Report a problem with the site", async () => {
+  it("answers in the title", async () => {
     await renderLogger();
     expect(document.getElementById("diag-summary")?.textContent).toBe("Moat is working on example.com");
-    expect(document.getElementById("diag-report")?.getAttribute("href")).toBe("report.html?site=example.com");
   });
 
   it("copies details without the page address", async () => {

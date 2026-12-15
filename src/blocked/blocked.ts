@@ -2,6 +2,7 @@
 // background/blockedPage.ts for how a tab gets here.
 import browser from "webextension-polyfill";
 import { applyStaticI18n } from "../shared/i18n";
+import { SITE_URLS } from "../shared/siteUrls";
 import { CUSTOM_LIST, LOOKALIKE_LIST, POLICY_LIST, UNKNOWN_LIST, destinationIn, parseBlockedPageQuery, type BlockKind } from "../shared/blockedPage";
 import { LIST_LABELS } from "../options/filterListLabels";
 import type { OpenBlockedPageMessage } from "../types";
@@ -81,16 +82,13 @@ function render(): void {
   document.getElementById("address")!.textContent = params?.url ?? "";
   document.getElementById("list-name")!.textContent = listName(list);
 
-  const report = document.getElementById("report") as HTMLAnchorElement;
-  report.hidden = kind === "policy" || !host;
-  report.href = browser.runtime.getURL(`report.html?${new URLSearchParams({ site: host, reason: "false-alarm" }).toString()}`);
   const settingsLink = document.getElementById("settings-link") as HTMLAnchorElement;
   settingsLink.hidden = kind === "policy";
   settingsLink.textContent = kind === "custom" ? msg("blockedEditBlockList", "Edit your block list") : msg("blockedSeeLists", "See Moat's lists");
-  settingsLink.href = browser.runtime.getURL(kind === "custom" ? "options.html#rules" : "options.html#filters");
+  settingsLink.href = browser.runtime.getURL("options.html#settings");
   const helpLink = document.getElementById("help-link") as HTMLAnchorElement;
   helpLink.hidden = kind !== "danger";
-  helpLink.href = browser.runtime.getURL("options.html#help/danger");
+  helpLink.href = SITE_URLS.support;
 
   // "Open anyway": plain for ads and your own blocks, behind Details for a
   // stop Moat couldn't trace to a list, and not at all for a known dangerous
