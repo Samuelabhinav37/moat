@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Fixed
+- **Chrome slowing down and using more memory over time with Moat on.** Each time a page loaded, Moat saved its stats, and Chrome sent the whole saved file (a megabyte or more after a few days of browsing, and the 3.9 MB scam-site list on each live update) to every frame of every open tab. With 8 tabs open, saving once a second took page CPU from 2% to 190% and grew page memory from 0.7 to 2.3 GB. Open pages now get a short message from Moat only when their settings change.
+- **Less memory in every tab.** Chrome keeps a copy of the site list of every site fix in each tab and frame process. A site with several fixes was listed once per fix, 89,000 entries in all; it's now listed once, 51,500 entries. Each page process uses about 10 MB less (median 49 MB to 39 MB in a test with ad frames).
+
 ## 0.11.396
 
 ### Added

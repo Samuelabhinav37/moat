@@ -33,7 +33,8 @@ import { buildCmps, runConsentRejection } from "./consent/engine";
 import { runHeuristicFallback } from "./consent/heuristicFallback";
 import { looksLikeConsentNode } from "./consent/consentNode";
 import type { RuleSet } from "./consent/types";
-import { STORAGE_KEY, type RecordUsageSignalMessage } from "../types";
+import type { RecordUsageSignalMessage } from "../types";
+import { onSettingsChanged } from "../shared/settingsChanged";
 import type { Cmp } from "./consent/cmp";
 import { platformPresent, type ConsentPresence } from "./consent/presence";
 
@@ -143,8 +144,7 @@ async function run(): Promise<void> {
   await start();
 }
 
-browser.storage.onChanged.addListener((changes, area) => {
-  if (area !== "managed" && !(area === "local" && STORAGE_KEY in changes)) return;
+onSettingsChanged(() => {
   void (async () => {
     if (await isEnabled()) await start();
     else activeCleanup?.();

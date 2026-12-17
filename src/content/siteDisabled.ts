@@ -14,6 +14,7 @@ import { DEFAULT_SETTINGS, STORAGE_KEY, type Settings } from "../types";
 import { getManagedPolicy, applyManagedOverrides } from "../background/managedPolicy";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { isLoopbackHost } from "../shared/loopback";
+import { onSettingsChanged } from "../shared/settingsChanged";
 import { SITE_EXCEPTIONS_FORMAT, SITE_EXCEPTIONS_KEY, applySiteExceptions, parseSiteExceptions } from "../shared/siteExceptions";
 
 // Every script above is built as its own fully self-contained Rollup IIFE
@@ -29,7 +30,7 @@ import { SITE_EXCEPTIONS_FORMAT, SITE_EXCEPTIONS_KEY, applySiteExceptions, parse
 //
 // Several of these scripts deliberately react live to a settings change
 // while the page is still open (see e.g. feedAdScanner.ts's own
-// storage.onChanged listener, which re-checks whether it should keep
+// onSettingsChanged listener, which re-checks whether it should keep
 // running, specifically so toggling a setting doesn't need a reload) -- so
 // this cannot just be cached forever for the page's lifetime. It's
 // invalidated on the same event instead, via one shared listener installed
@@ -51,10 +52,8 @@ function ensureInvalidationListener(): void {
   const host = cacheHost();
   if (host[LISTENER_KEY]) return;
   host[LISTENER_KEY] = true;
-  browser.storage.onChanged.addListener((changes, area) => {
-    if (area === "managed" || (area === "local" && (STORAGE_KEY in changes || SITE_EXCEPTIONS_KEY in changes))) {
-      delete host[CACHE_KEY];
-    }
+  onSettingsChanged(() => {
+    delete host[CACHE_KEY];
   });
 }
 
