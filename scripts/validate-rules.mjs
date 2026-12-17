@@ -5,6 +5,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { exposesExtensionAddress } from "./lib/fetchableRedirects.mjs";
 import { isRetryLoopStubRule } from "./lib/retryLoopStubRules.mjs";
+import { unsafeRuleAction } from "./lib/ruleActionSafety.mjs";
 import { createPublicKey, verify as edVerify } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -56,6 +57,15 @@ for (const entry of manifest) {
     ids.add(rule.id);
     if (!ALLOWED_ACTION_TYPES.has(rule.action?.type)) {
       console.error(`${entry.file}: rule ${rule.id} has unknown action.type "${rule.action?.type}"`);
+      ok = false;
+    }
+    // Redirects and header edits are the two things a rule can do beyond
+    // blocking a request: hold them to an allowlist (scripts/lib/
+    // ruleActionSafety.mjs) so no list can ship one that sends visits
+    // elsewhere or loosens a site's own protections.
+    const unsafe = unsafeRuleAction(rule);
+    if (unsafe) {
+      console.error(`${entry.file}: rule ${rule.id} ${unsafe}`);
       ok = false;
     }
     if (exposesExtensionAddress(rule) && !isRetryLoopStubRule(rule)) {
