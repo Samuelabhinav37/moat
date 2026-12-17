@@ -15,13 +15,23 @@
 // or the same site after a restart, get different noise from this same
 // deterministic math.
 
+// Built-ins the seed passes through, taken when this module loads (at
+// document_start in the page's world, before any page script). Looked up at
+// call time instead, a page that replaced String.prototype.charCodeAt would
+// receive the seed string as `this` the next time it read a canvas, and
+// could then compute and strip the noise.
+const imul = Math.imul;
+const charCodeAt: (value: string, index: number) => number = Function.prototype.call.bind(
+  String.prototype.charCodeAt
+) as (value: string, index: number) => number;
+
 /** Small, fast, deterministic PRNG (mulberry32). Same seed -> same sequence. */
 export function mulberry32(seed: number): () => number {
   let state = seed | 0;
   return () => {
     state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    let t = imul(state ^ (state >>> 15), 1 | state);
+    t = (t + imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
@@ -30,7 +40,7 @@ export function mulberry32(seed: number): () => number {
 export function hashString(value: string): number {
   let hash = 0;
   for (let i = 0; i < value.length; i += 1) {
-    hash = (Math.imul(31, hash) + value.charCodeAt(i)) | 0;
+    hash = (imul(31, hash) + charCodeAt(value, i)) | 0;
   }
   return hash >>> 0;
 }
