@@ -139,11 +139,12 @@ describe("startSurveyor", () => {
     expect(onNew).not.toHaveBeenCalled();
   });
 
-  it("self-disables after enough consecutive flushes find nothing new", async () => {
+  it("slows down after quiet flushes but still catches an ad added later", async () => {
     const onNew = vi.fn();
     startSurveyor(document, [], resolver({ [tokenHash("wanted")]: [".wanted"] }), onNew, {
       flushDelayMs: 0,
-      quietFlushesToStop: 2,
+      maxFlushDelayMs: 40,
+      quietFlushesToSlowDown: 2,
     });
 
     // Well past the threshold, even if some appends coalesce into one flush.
@@ -157,8 +158,48 @@ describe("startSurveyor", () => {
     const el = document.createElement("div");
     el.className = "wanted";
     document.body.append(el);
-    await new Promise((r) => setTimeout(r, 60));
+    await waitFor(() => onNew.mock.calls.length > 0);
+    expect(onNew).toHaveBeenCalledWith([".wanted"]);
+  });
 
-    expect(onNew).not.toHaveBeenCalled();
+  it("spaces flushes further apart while they find nothing", async () => {
+    const calls: number[] = [];
+    const counting: ResolveHashes = async () => {
+      calls.push(Date.now());
+      return [];
+    };
+    startSurveyor(document, [], counting, vi.fn(), { flushDelayMs: 5, maxFlushDelayMs: 80, quietFlushesToSlowDown: 1 });
+    await tick();
+    calls.length = 0;
+    // A feed adding a new row every 2 ms for 400 ms.
+    for (let i = 0; i < 200; i += 1) {
+      const el = document.createElement("div");
+      el.className = `row-${i}`;
+      document.body.append(el);
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    // Without slowing down that's about 400 / 5 = 80 lookups.
+    expect(calls.length).toBeLessThan(20);
+    const gaps = calls.slice(1).map((t, i) => t - calls[i]!);
+    expect(Math.max(...gaps)).toBeGreaterThanOrEqual(60);
+  });
+
+  it("reads a row's tokens once per batch, skipping rows already removed", async () => {
+    const seen: string[][] = [];
+    const recording: ResolveHashes = async (hashes) => {
+      seen.push(hashes);
+      return [];
+    };
+    startSurveyor(document, [], recording, vi.fn(), { flushDelayMs: 20 });
+    await tick();
+    seen.length = 0;
+    const kept = document.createElement("div");
+    kept.className = "kept";
+    const gone = document.createElement("div");
+    gone.className = "gone";
+    document.body.append(kept, gone);
+    gone.remove();
+    await waitFor(() => seen.length > 0);
+    expect(seen.flat()).toEqual([tokenHash("kept")]);
   });
 });

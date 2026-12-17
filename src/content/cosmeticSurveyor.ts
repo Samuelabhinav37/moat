@@ -6,9 +6,13 @@
 // handful of generic selectors relevant to it, not the whole ~17k set.
 //
 // Mirrors uBlock Origin's low-level-token surveyor: an initial pass, then a
-// batched MutationObserver, self-disabling once it stops finding anything
-// new or once it has walked MAX_SURVEY_NODES nodes (the backstop against a
-// pathological mutation flood).
+// batched MutationObserver. When it stops finding anything new, or once it
+// has walked MAX_SURVEY_NODES nodes (a mutation flood), it slows down
+// instead of stopping: flushes come further apart, up to MAX_FLUSH_DELAY_MS,
+// so an ad that an endless feed adds minutes later is still caught. The
+// observer only notes which elements changed; their tokens are read at
+// flush time, once per batch, so a slowed-down surveyor costs next to
+// nothing between flushes.
 //
 // The token -> selector lookup lives in the service worker
 // (background/cosmeticIndex.ts, reached via get-cosmetic-generics) so the
@@ -18,10 +22,14 @@ import { tokenHash } from "../shared/tokenHash";
 
 const MAX_SURVEY_NODES = 100_000;
 const FLUSH_DELAY_MS = 250;
-// Stop after this many consecutive flushes that turned up no new selector.
-// Mutations may still be arriving -- a busy SPA feed that never adds an
-// ad-relevant class shouldn't keep the observer alive forever.
-const QUIET_FLUSHES_TO_STOP = 8;
+// After this many consecutive flushes that turned up no new selector, each
+// further quiet flush doubles the delay, up to MAX_FLUSH_DELAY_MS. A busy SPA
+// feed that never adds an ad-relevant class costs one batch every 8 s.
+const QUIET_FLUSHES_TO_SLOW_DOWN = 8;
+const MAX_FLUSH_DELAY_MS = 8_000;
+// Elements noted between flushes. Past this, the next flush reads the whole
+// page once instead (cheaper than holding on to a flood of nodes).
+const MAX_PENDING_ELEMENTS = 5_000;
 
 /** The class and id tokens on one element. */
 export function tokensOfElement(el: Element): string[] {
@@ -56,8 +64,9 @@ export interface SurveyorHandle {
 
 export interface SurveyorOptions {
   flushDelayMs?: number;
+  maxFlushDelayMs?: number;
   maxSurveyNodes?: number;
-  quietFlushesToStop?: number;
+  quietFlushesToSlowDown?: number;
 }
 
 /** Resolve a batch of class/id token hashes to the bundled generic selectors
@@ -81,8 +90,9 @@ export function startSurveyor(
   options: SurveyorOptions = {}
 ): SurveyorHandle {
   const flushDelayMs = options.flushDelayMs ?? FLUSH_DELAY_MS;
+  const maxFlushDelayMs = Math.max(flushDelayMs, options.maxFlushDelayMs ?? MAX_FLUSH_DELAY_MS);
   const maxSurveyNodes = options.maxSurveyNodes ?? MAX_SURVEY_NODES;
-  const quietFlushesToStop = options.quietFlushesToStop ?? QUIET_FLUSHES_TO_STOP;
+  const quietFlushesToSlowDown = options.quietFlushesToSlowDown ?? QUIET_FLUSHES_TO_SLOW_DOWN;
 
   const seenHashes = new Set<string>();
   const injected = new Set(alreadyInjected);
@@ -92,7 +102,9 @@ export function startSurveyor(
   // One resolveHashes call in flight at a time: keeps seenHashes / injected
   // bookkeeping and the quiet-flush count race-free across the await.
   let flushing = false;
-  let pending: string[] = [];
+  // Elements added or re-classed since the last flush, read at flush time.
+  let pendingElements = new Set<Element>();
+  let rescanPage = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   function stop(): void {
@@ -102,7 +114,18 @@ export function startSurveyor(
       clearTimeout(timer);
       timer = undefined;
     }
+    pendingElements.clear();
     observer.disconnect();
+  }
+
+  /** How long to wait before the next flush: the normal delay while flushes
+   * keep finding something, then doubling with each quiet one, and the
+   * slowest pace for good once a mutation flood has used up the node budget. */
+  function currentDelay(): number {
+    if (nodesSurveyed >= maxSurveyNodes) return maxFlushDelayMs;
+    const extra = quietFlushes - quietFlushesToSlowDown;
+    if (extra < 0) return flushDelayMs;
+    return Math.min(maxFlushDelayMs, Math.max(flushDelayMs, 1) * 2 ** (extra + 1));
   }
 
   /** Not-yet-seen token hashes from `tokens`, marked seen as they're pulled. */
@@ -116,6 +139,27 @@ export function startSurveyor(
       }
     }
     return fresh;
+  }
+
+  /** Tokens of everything noted since the last flush, in one walk each. */
+  function takePendingTokens(): string[] {
+    const elements = pendingElements;
+    const wholePage = rescanPage;
+    pendingElements = new Set();
+    rescanPage = false;
+    if (wholePage) {
+      const tokens = collectTokens(doc);
+      nodesSurveyed += doc.getElementsByTagName("*").length;
+      return tokens;
+    }
+    const tokens: string[] = [];
+    for (const el of elements) {
+      // Gone again before the flush (a feed recycling its rows): nothing to hide.
+      if (!el.isConnected) continue;
+      tokens.push(...collectTokens(el));
+      nodesSurveyed += 1 + el.getElementsByTagName("*").length;
+    }
+    return tokens;
   }
 
   /** Resolve `hashes` to selectors and inject the ones not already on the
@@ -143,42 +187,49 @@ export function startSurveyor(
     }
   }
 
+  function hasPending(): boolean {
+    return rescanPage || pendingElements.size > 0;
+  }
+
   async function flush(): Promise<void> {
     timer = undefined;
     if (stopped || flushing) return;
-    const batch = pending;
-    pending = [];
-    const added = await consume(newHashesFrom(batch));
+    const added = await consume(newHashesFrom(takePendingTokens()));
     if (stopped) return;
     quietFlushes = added ? 0 : quietFlushes + 1;
-    if (quietFlushes >= quietFlushesToStop || nodesSurveyed >= maxSurveyNodes) {
-      stop();
-      return;
-    }
-    if (pending.length > 0) schedule();
+    if (hasPending()) schedule();
   }
 
   function schedule(): void {
-    if (timer === undefined && !stopped && !flushing) timer = setTimeout(() => void flush(), flushDelayMs);
+    if (timer === undefined && !stopped && !flushing) timer = setTimeout(() => void flush(), currentDelay());
+  }
+
+  function note(el: Element): void {
+    if (rescanPage) return;
+    if (pendingElements.size >= MAX_PENDING_ELEMENTS) {
+      pendingElements.clear();
+      rescanPage = true;
+      return;
+    }
+    pendingElements.add(el);
   }
 
   const observer = new MutationObserver((records) => {
     if (stopped) return;
     for (const record of records) {
       if (record.type === "attributes") {
-        if (record.target instanceof Element) {
-          pending.push(...tokensOfElement(record.target));
-          nodesSurveyed += 1;
+        // Only the element itself changed: no need to walk its subtree.
+        if (record.target instanceof Element && !rescanPage) {
+          for (const token of tokensOfElement(record.target)) if (!seenHashes.has(tokenHash(token))) {
+            note(record.target);
+            break;
+          }
         }
         continue;
       }
-      for (const node of record.addedNodes) {
-        if (!(node instanceof Element)) continue;
-        pending.push(...collectTokens(node));
-        nodesSurveyed += 1 + node.querySelectorAll("*").length;
-      }
+      for (const node of record.addedNodes) if (node instanceof Element) note(node);
     }
-    schedule();
+    if (hasPending()) schedule();
   });
 
   // Initial pass over whatever the parser has produced so far (at
@@ -187,7 +238,7 @@ export function startSurveyor(
   // outside the quiet-flush accounting -- an empty first pass isn't a "quiet
   // flush". If mutations land while it's in flight, pick them up after.
   void consume(newHashesFrom(collectTokens(doc))).then(() => {
-    if (!stopped && pending.length > 0) schedule();
+    if (!stopped && hasPending()) schedule();
   });
   observer.observe(doc.documentElement, {
     childList: true,
