@@ -9,6 +9,7 @@
 // or override anything bundled. The guardrails below bound what a bad or
 // compromised upstream list could do to "block a site that shouldn't be".
 import { isSharedLinkHost } from "./sharedLinkHosts.ts";
+import { isKnownPublicSuffix } from "./siteOf.ts";
 
 /** Filter groups a live list refreshes, and where each comes from (one URL
  * or several, joined). The bundled rulesets for these groups come from the
@@ -59,12 +60,15 @@ const HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61
 
 /** A host name a security list may block: well formed, not an IP address,
  * not a protected site, not a link host every customer of an email or
- * link service shares (sharedLinkHosts.ts). (Public suffixes are dropped by
- * the publisher, which has the Public Suffix List.) */
+ * link service shares (sharedLinkHosts.ts), not a public suffix siteOf.ts
+ * knows (co.uk, github.io). The publisher also drops every other public
+ * suffix with the full list. */
 export function isAllowedSecurityHost(domain: string): boolean {
   if (domain.length > 253 || !HOST.test(domain)) return false;
   const bare = domain.startsWith("www.") ? domain.slice(4) : domain;
-  return !PROTECTED.has(bare) && !isSharedLinkHost(bare);
+  // The publisher drops public suffixes with the full list; checked again
+  // here so a bad publish can't block every site on github.io or co.uk.
+  return !PROTECTED.has(bare) && !isSharedLinkHost(bare) && !isKnownPublicSuffix(domain);
 }
 
 /** Host names from a hosts-style or plain domain list: one per line,

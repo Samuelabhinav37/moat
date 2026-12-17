@@ -164,3 +164,27 @@ describe("clampTimestamp", () => {
     expect(clampTimestamp(clampTimestamp(1234))).toBe(clampTimestamp(1234));
   });
 });
+
+describe("seed exposure to page hooks", () => {
+  it("doesn't pass the seed through String.prototype.charCodeAt or Math.imul a page could replace later", () => {
+    const seen: unknown[] = [];
+    const originalCharCodeAt = String.prototype.charCodeAt;
+    const originalImul = Math.imul;
+    String.prototype.charCodeAt = function (this: unknown, index: number) {
+      seen.push(String(this));
+      return originalCharCodeAt.call(String(this), index);
+    };
+    Math.imul = (a: number, b: number) => {
+      seen.push([a, b]);
+      return originalImul(a, b);
+    };
+    try {
+      noisifyRGBA(new Uint8ClampedArray(8), "secret-seed:canvas:2x1");
+      noisifyFloatSamples(new Float32Array(4), "secret-seed:audio:0");
+    } finally {
+      String.prototype.charCodeAt = originalCharCodeAt;
+      Math.imul = originalImul;
+    }
+    expect(seen).toEqual([]);
+  });
+});

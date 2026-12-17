@@ -131,10 +131,12 @@ describe("startProceduralCosmetic — regex cache correctness", () => {
 });
 
 describe("startProceduralCosmetic — lifecycle", () => {
-  it("applies to nodes added later, then self-disables", async () => {
-    startProceduralCosmetic(document, [rule({ s: ".late", t: [["has-text", "promo"]] })], {
+  it("applies to nodes added later, and still does after slowing down", async () => {
+    const handle = startProceduralCosmetic(document, [rule({ s: ".late", t: [["has-text", "promo"]] })], {
       flushDelayMs: 0,
-      quietFlushesToStop: 2,
+      maxFlushDelayMs: 30,
+      quietFlushesToSlowDown: 2,
+      fastWindowMs: 0,
     });
 
     const el = document.createElement("div");
@@ -144,7 +146,7 @@ describe("startProceduralCosmetic — lifecycle", () => {
     await settle();
     expect(isHidden(el)).toBe(true);
 
-    // Well past the quiet threshold -- observer should have disconnected.
+    // Well past the quiet threshold: the observer slows down but stays.
     for (let i = 0; i < 5; i += 1) {
       document.body.append(document.createElement("span"));
       await settle();
@@ -153,8 +155,29 @@ describe("startProceduralCosmetic — lifecycle", () => {
     late2.className = "late";
     late2.textContent = "promo two";
     document.body.append(late2);
+    await new Promise((r) => setTimeout(r, 80));
+    expect(isHidden(late2)).toBe(true);
+    handle.stop();
+  });
+
+  it("keeps to the slowest pace once its passes have used their time budget", async () => {
+    const handle = startProceduralCosmetic(document, [rule({ s: ".late", t: [["has-text", "promo"]] })], {
+      flushDelayMs: 0,
+      maxFlushDelayMs: 150,
+      passBudgetMs: 0,
+      fastWindowMs: 0,
+    });
+    document.body.append(document.createElement("span"));
     await settle();
-    expect(isHidden(late2)).toBe(false);
+    const el = document.createElement("div");
+    el.className = "late";
+    el.textContent = "promo";
+    document.body.append(el);
+    await new Promise((r) => setTimeout(r, 40));
+    expect(isHidden(el)).toBe(false);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(isHidden(el)).toBe(true);
+    handle.stop();
   });
 
   it("stop() disconnects the observer", async () => {
@@ -247,12 +270,14 @@ describe("startProceduralCosmetic — next-frame passes while the page loads", (
   });
 
   it("a flush after a busy next-frame pass doesn't count as quiet", async () => {
-    // quietFlushesToStop 1: if the flush counted the frame-pass batch as quiet,
-    // it would stop the observer and the second slot would stay visible.
+    // quietFlushesToSlowDown 1: if the flush counted the frame-pass batch as
+    // quiet, the next wait would double to 200 ms and the second slot, added
+    // after the next-frame window, would still be visible at 150 ms.
     const handle = startProceduralCosmetic(document, [rule({ s: ".slot", t: [["has-text", "Advertisement"]] })], {
-      flushDelayMs: 40,
-      quietFlushesToStop: 1,
-      fastWindowMs: 60_000,
+      flushDelayMs: 100,
+      maxFlushDelayMs: 2_000,
+      quietFlushesToSlowDown: 1,
+      fastWindowMs: 100,
     });
     const add = () => {
       const el = document.createElement("div");
@@ -262,9 +287,9 @@ describe("startProceduralCosmetic — next-frame passes while the page loads", (
       return el;
     };
     add();
-    await new Promise((r) => setTimeout(r, 80));
+    await new Promise((r) => setTimeout(r, 130));
     const second = add();
-    await new Promise((r) => setTimeout(r, 80));
+    await new Promise((r) => setTimeout(r, 150));
     expect(isHidden(second)).toBe(true);
     handle.stop();
   });

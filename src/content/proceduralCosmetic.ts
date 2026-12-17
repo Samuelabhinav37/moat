@@ -11,22 +11,29 @@
 // wrapped so a bad one can't break the page or the other rules.
 //
 // Budgeted like cosmeticSurveyor.ts: an initial pass, then a batched
-// MutationObserver that self-disables once it stops finding anything or hits
-// a hard pass cap.
+// MutationObserver that slows down once it stops finding anything (each
+// quiet flush doubles the wait, up to MAX_FLUSH_DELAY_MS) and keeps to the
+// slowest pace once its passes have used PASS_BUDGET_MS in all. It never
+// stops on its own, so a "Sponsored" post an endless feed adds minutes
+// later is still hidden.
 import { isSafeProceduralPrefix, isSafeProceduralTask } from "../shared/proceduralSafety";
 import type { ProceduralRule, ProceduralTask } from "../types";
 import { pageMarker } from "./pageMarker";
 
 const FLUSH_DELAY_MS = 300;
-const QUIET_FLUSHES_TO_STOP = 6;
-const MAX_PASSES = 60;
+const QUIET_FLUSHES_TO_SLOW_DOWN = 6;
+const MAX_FLUSH_DELAY_MS = 10_000;
+// Total time the debounced passes may take before they keep to the slowest
+// pace. A pass is usually 0.3 ms or less, so this is thousands of passes on
+// an ordinary page and about a hundred on a huge one with a broad rule.
+const PASS_BUDGET_MS = 1_000;
 // While the page is first loading (and often re-rendering itself, as React
 // sites do on hydration), a slot the debounced flush hides 300 ms later has
 // already painted, and hiding it then shifts the page (weather.com's
 // ".bg-gray-100:has-text(Advertisement)" moved everything 298px, twice).
 // For this window each mutation batch also gets a pass in the next animation
 // frame, which runs before that frame paints. These passes are extra: the
-// debounced flush still runs and decides when to stop.
+// debounced flush still runs and sets the pace.
 const FAST_WINDOW_MS = 3000;
 const MAX_FAST_PASSES = 120;
 // A pass with a site's real rules took 0.3 ms or less (median) on the busiest
@@ -36,8 +43,8 @@ export const HIDDEN_ATTR = `data-${pageMarker()}`;
 
 // A rule's task patterns are static strings fixed at parse time -- the same
 // pattern gets re-parsed by toRegExp() on every element, on every pass, for
-// as long as the observer stays alive (up to MAX_PASSES), which is pure
-// waste once compiled the first time. Cached by pattern string rather than
+// as long as the observer stays alive, which is pure waste once compiled the
+// first time. Cached by pattern string rather than
 // precomputed once per rule up front, since the same literal pattern can
 // legitimately appear in more than one rule's tasks.
 const regexCache = new Map<string, RegExp | null>();
@@ -174,8 +181,9 @@ export interface ProceduralHandle {
 
 export interface ProceduralOptions {
   flushDelayMs?: number;
-  quietFlushesToStop?: number;
-  maxPasses?: number;
+  maxFlushDelayMs?: number;
+  quietFlushesToSlowDown?: number;
+  passBudgetMs?: number;
   /** How long after start mutations also get a next-frame pass; 0 turns it off. */
   fastWindowMs?: number;
 }
@@ -191,8 +199,9 @@ export function startProceduralCosmetic(
   options: ProceduralOptions = {}
 ): ProceduralHandle {
   const flushDelayMs = options.flushDelayMs ?? FLUSH_DELAY_MS;
-  const quietFlushesToStop = options.quietFlushesToStop ?? QUIET_FLUSHES_TO_STOP;
-  const maxPasses = options.maxPasses ?? MAX_PASSES;
+  const maxFlushDelayMs = Math.max(flushDelayMs, options.maxFlushDelayMs ?? MAX_FLUSH_DELAY_MS);
+  const quietFlushesToSlowDown = options.quietFlushesToSlowDown ?? QUIET_FLUSHES_TO_SLOW_DOWN;
+  const passBudgetMs = options.passBudgetMs ?? PASS_BUDGET_MS;
   const fastUntil = Date.now() + (options.fastWindowMs ?? FAST_WINDOW_MS);
   const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : undefined;
 
@@ -201,7 +210,7 @@ export function startProceduralCosmetic(
 
   let stopped = false;
   let quietFlushes = 0;
-  let passes = 0;
+  let passSpentMs = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let frame: number | undefined;
   let fastPasses = 0;
@@ -251,14 +260,24 @@ export function startProceduralCosmetic(
     observer.disconnect();
   }
 
+  /** The wait before the next debounced pass: normal while passes find
+   * something, then doubling with each quiet one, and the slowest pace for
+   * good once the passes have used their time budget. */
+  function currentDelay(): number {
+    if (passSpentMs >= passBudgetMs) return maxFlushDelayMs;
+    const extra = quietFlushes - quietFlushesToSlowDown;
+    if (extra < 0) return flushDelayMs;
+    return Math.min(maxFlushDelayMs, Math.max(flushDelayMs, 1) * 2 ** (extra + 1));
+  }
+
   function flush(): void {
     timer = undefined;
     if (stopped) return;
-    passes += 1;
+    const t0 = performance.now();
     const acted = pass() + fastActed;
+    passSpentMs += performance.now() - t0;
     fastActed = 0;
     quietFlushes = acted > 0 ? 0 : quietFlushes + 1;
-    if (quietFlushes >= quietFlushesToStop || passes >= maxPasses) stop();
   }
 
   function fastFlush(): void {
@@ -272,7 +291,7 @@ export function startProceduralCosmetic(
 
   function schedule(): void {
     if (stopped) return;
-    if (timer === undefined) timer = setTimeout(flush, flushDelayMs);
+    if (timer === undefined) timer = setTimeout(flush, currentDelay());
     if (raf && frame === undefined && fastPasses < MAX_FAST_PASSES && fastSpentMs < FAST_BUDGET_MS && Date.now() < fastUntil) frame = raf(fastFlush);
   }
 
@@ -281,7 +300,6 @@ export function startProceduralCosmetic(
   });
 
   // First pass now; then watch for the DOM changing under it.
-  passes += 1;
   pass();
   observer.observe(doc.documentElement, {
     childList: true,

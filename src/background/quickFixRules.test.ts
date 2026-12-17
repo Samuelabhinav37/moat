@@ -3,6 +3,7 @@ import {
   allQuickFixRuleIds,
   buildQuickFixRules,
   filterValidQuickFixes,
+  MAX_ALLOW_QUICK_FIXES,
   MAX_QUICK_FIX_RULES,
   QUICK_FIX_ID_START,
   type QuickFixEntry,
@@ -47,11 +48,45 @@ describe("filterValidQuickFixes", () => {
 
   it("never lets action.redirect.url or regexSubstitution shapes through -- only block/allow exist", () => {
     const { valid } = filterValidQuickFixes([
-      { action: "block", urlFilter: "x", resourceTypes: ["script"], redirect: { url: "https://evil.example" } },
+      { action: "block", urlFilter: "||x.example^", resourceTypes: ["script"], redirect: { url: "https://evil.example" } },
     ]);
     // The extra "redirect" field is simply ignored by buildQuickFixRules -- it only
     // ever reads entry.action, so there's no code path that could honor it even if present.
     expect(valid).toHaveLength(1);
+  });
+
+  it("only accepts an allow fix for one named site", () => {
+    const ok = (urlFilter: string) => filterValidQuickFixes([{ ...allow, urlFilter }]).valid.length === 1;
+    expect(ok("||over-blocked.example^")).toBe(true);
+    expect(ok("||cdn.shop.example/player/")).toBe(true);
+    expect(ok("||shop.example")).toBe(true);
+    // Anything that would reach past one site is refused.
+    expect(ok("*")).toBe(false);
+    expect(ok("|https://")).toBe(false);
+    expect(ok("||*.example^")).toBe(false);
+    expect(ok("||example^")).toBe(false);
+    expect(ok("||com^")).toBe(false);
+    expect(ok("doubleclick")).toBe(false);
+    expect(ok("||shop.example/*")).toBe(false);
+  });
+
+  it("refuses a block fix with no text of its own", () => {
+    const ok = (urlFilter: string) => filterValidQuickFixes([{ ...block, urlFilter }]).valid.length === 1;
+    expect(ok("*")).toBe(false);
+    expect(ok("|http")).toBe(false);
+    expect(ok("|https://")).toBe(false);
+    expect(ok("|wss://*")).toBe(false);
+    expect(ok("||*^")).toBe(false);
+    expect(ok("?*=*Y2JpZnJhbWU9")).toBe(true);
+    expect(ok("||krilovane.info^")).toBe(true);
+  });
+
+  it(`keeps at most ${MAX_ALLOW_QUICK_FIXES} allow fixes`, () => {
+    const many = Array.from({ length: MAX_ALLOW_QUICK_FIXES + 5 }, (_, i) => ({ ...allow, urlFilter: `||site${i}.example^` }));
+    const { valid, rejectedCount } = filterValidQuickFixes([...many, block]);
+    expect(valid.filter((e) => e.action === "allow")).toHaveLength(MAX_ALLOW_QUICK_FIXES);
+    expect(valid).toContainEqual(block);
+    expect(rejectedCount).toBe(5);
   });
 
   it("silently drops non-object entries instead of throwing", () => {

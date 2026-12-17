@@ -5,13 +5,14 @@
 import { readFileSync, existsSync } from "node:fs";
 import { exposesExtensionAddress } from "./lib/fetchableRedirects.mjs";
 import { isRetryLoopStubRule } from "./lib/retryLoopStubRules.mjs";
+import { unsafeRuleAction } from "./lib/ruleActionSafety.mjs";
 import { createPublicKey, verify as edVerify } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { LIVE_MANIFEST_PUBLIC_KEY } from "../src/shared/liveSigningKey.ts";
 import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
 import { effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
-import { BUNDLED_NON_SECURITY_MAX_PRIORITY, ENTERPRISE_PRIORITY, NEVER_BLOCK_PRIORITY, PAUSE_PRIORITY } from "../src/shared/rulePriorities.ts";
+import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rulesDir = join(__dirname, "..", "rules", "dnr");
@@ -58,6 +59,15 @@ for (const entry of manifest) {
       console.error(`${entry.file}: rule ${rule.id} has unknown action.type "${rule.action?.type}"`);
       ok = false;
     }
+    // Redirects and header edits are the two things a rule can do beyond
+    // blocking a request: hold them to an allowlist (scripts/lib/
+    // ruleActionSafety.mjs) so no list can ship one that sends visits
+    // elsewhere or loosens a site's own protections.
+    const unsafe = unsafeRuleAction(rule);
+    if (unsafe) {
+      console.error(`${entry.file}: rule ${rule.id} ${unsafe}`);
+      ok = false;
+    }
     if (exposesExtensionAddress(rule) && !isRetryLoopStubRule(rule)) {
       console.error(`${entry.file}: rule ${rule.id} answers fetch()/XHR with a stand-in file, showing pages Moat's address`);
       ok = false;
@@ -80,10 +90,12 @@ console.log(`\n${manifest.length} rulesets, ${totalRules} total rules`);
 // is what a fresh install turns on, so it has to fit on its own with some
 // headroom -- otherwise Chrome drops lists on every new install, which is
 // exactly what happened until 0.11.130. Fail here instead of shipping that.
-// Priority bands (src/shared/rulePriorities.ts): a paused site and "Never
-// block" must beat every bundled ad/tracker/annoyance rule, and lose to every
-// bundled security rule. An upstream list that ships a rule outside its band
-// would quietly break one of those promises, so fail instead.
+// Priority bands (src/shared/rulePriorities.ts): a live quick fix, the
+// lookalike warning, a paused site and "Never block" must beat every bundled
+// ad/tracker/annoyance rule, and lose to every bundled security rule; "Open
+// anyway" on the block page must beat every bundled security rule. An
+// upstream list that ships a rule outside its band would quietly break one of
+// those promises, so fail instead.
 for (const entry of manifest) {
   const rules = JSON.parse(readFileSync(join(rulesDir, entry.file), "utf8"));
   const priorities = rules.map((rule) => rule.priority ?? 1);
@@ -94,16 +106,16 @@ for (const entry of manifest) {
       ok = false;
     }
     const highest = Math.max(...priorities);
-    if (highest >= ENTERPRISE_PRIORITY) {
-      console.error(`${entry.id}: security rule at priority ${highest} reaches the enterprise band (${ENTERPRISE_PRIORITY})`);
+    if (highest >= USER_PROCEED_PRIORITY) {
+      console.error(`${entry.id}: security rule at priority ${highest} reaches "Open anyway" (${USER_PROCEED_PRIORITY}), so the block page's button would stop working`);
       ok = false;
     }
   } else {
     const highest = Math.max(...priorities);
     if (highest > BUNDLED_NON_SECURITY_MAX_PRIORITY) {
       console.error(
-        `${entry.id}: rule at priority ${highest} reaches the "Never block" band (${NEVER_BLOCK_PRIORITY}); ` +
-          "pausing a site or allowing it would no longer beat it"
+        `${entry.id}: rule at priority ${highest} is above ${BUNDLED_NON_SECURITY_MAX_PRIORITY}, toward the lookalike warning (${LOOKALIKE_PRIORITY}); ` +
+          "a live quick fix, the lookalike warning, pausing a site or \"Never block\" would no longer beat it"
       );
       ok = false;
     }

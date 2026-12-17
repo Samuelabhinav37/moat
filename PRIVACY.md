@@ -10,12 +10,14 @@
   press Send.
 - **What's stored:** your settings (filter lists, paused sites, custom
   rules) in your browser's own local storage, never transmitted by default.
-- **What leaves your device:** roughly once a day Moat downloads a few
-  static files from a public GitHub Pages URL (filter fixes and today's
-  phishing, malware and scam domain lists) — a plain file download that
-  carries nothing about you. Two opt-in features (both off by
-  default) send something derived from what you type to a third party (never
-  to Moat); one enterprise-only feature sends security events to your own
+- **What leaves your device:** every 6 hours (about every hour for the
+  small YouTube fix file) Moat downloads a few static files from a public
+  GitHub Pages URL (filter fixes and today's phishing, malware and scam
+  domain lists) — a plain file download that carries nothing about you.
+  Two opt-in features (both off by default) send something to a third
+  party (never to Moat): looking up hidden trackers sends some hostnames to
+  a DNS resolver, and settings sync uses your browser's own sync account;
+  one enterprise-only feature sends security events to your own
   organization's server; and a problem report you write reaches Moat's
   developer only when you press Send. All are detailed below.
 
@@ -107,14 +109,10 @@ only to an organization's own infrastructure, never to Moat's developer.
    history or which page you were on. Nothing is looked up for a site
    you have paused. Either way, this never runs at all unless you
    explicitly enable it.
-3. **Warn about leaked passwords, off by default.** If you turn on "Warn
-   about leaked passwords" in Settings, Moat checks a password you
-   type into a page against Have I Been Pwned's Pwned Passwords database,
-   using HIBP's k-anonymity API: your password is hashed (SHA-1) on your
-   device, and only the **first 5 characters of that hash** are ever sent to
-   `api.pwnedpasswords.com` -- never the full hash, and never the password
-   itself. This is a request to a third party (HIBP), not to Moat -- Moat's
-   own developer never sees it. Off unless you explicitly enable it.
+3. **Leaked-password warning: removed.** Versions before 0.11.386 had an
+   opt-in "Warn about leaked passwords" setting that sent the first 5
+   characters of a password's SHA-1 hash to Have I Been Pwned. It was
+   removed in 0.11.386, and Moat no longer contacts Have I Been Pwned.
 4. **Opt-in settings sync, off by default.** If you turn on "Sync across devices"
    in Settings, your settings (excluding the per-install fingerprint-noise
    seed) are mirrored to `browser.storage.sync` -- your browser vendor's own
