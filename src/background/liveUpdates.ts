@@ -25,10 +25,13 @@
 // Integrity, two layers:
 //   1. Ed25519 signature over `manifest.json` (liveSignature.ts) -- when a
 //      public key is configured in src/shared/liveSigningKey.ts. A manifest
-//      whose signature doesn't verify is rejected outright, so trust rests on
-//      the offline signing key, not on the GitHub account or the CDN. Until a
-//      key is set the check is skipped and layer 2 alone applies (the
-//      behaviour that shipped before signing).
+//      whose signature doesn't verify is rejected outright, so the host and
+//      CDN are untrusted. The key is NOT offline: sign-live.yml and
+//      security-live.yml hold it as an Actions secret and sign whatever is
+//      in live/ on master, so anyone who can push to master (or take over
+//      the GitHub account) can publish a signed update. The shape validators
+//      below are what bound that. Until a key is set the check is skipped and
+//      layer 2 alone applies (the behaviour that shipped before signing).
 //   2. SHA-256 of each payload, listed in the manifest, checked before apply.
 //      Catches corruption and *atomicity* -- a fresh manifest served against a
 //      still-propagating stale payload is caught and the baseline kept.

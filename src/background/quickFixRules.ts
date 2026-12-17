@@ -15,9 +15,11 @@
 // from a *remotely fetched* source is precisely the pattern Chrome's MV3
 // review enforced against when it made AdGuard permanently remove its Quick
 // Fixes filter (early 2025). live/quick-fixes.json is fetched over HTTPS with
-// a SHA-256 payload check (see live/manifest.json) but no code-signing, so
-// block/allow -- which cannot send traffic anywhere -- is the whole safe
-// surface this channel gets. Query-param stripping that needs a live push
+// a SHA-256 payload check and an Ed25519-signed manifest, but the signing
+// key sits in a GitHub Actions job (sign-live.yml) that signs whatever lands
+// in live/ on master -- so block/allow, which cannot send traffic anywhere,
+// is the whole surface this channel gets, and each entry is held to one site
+// or a specific pattern (isBoundedFilter below). Query-param stripping that needs a live push
 // belongs in a bundled static ruleset refreshed by `npm run filters:update`.
 import type { DeclarativeNetRequest } from "webextension-polyfill";
 import { ALL_RESOURCE_TYPES } from "./customRules";
@@ -25,6 +27,32 @@ import { QUICK_FIX_PRIORITY } from "../shared/rulePriorities";
 
 export const QUICK_FIX_ID_START = 950_000;
 export const MAX_QUICK_FIX_RULES = 500;
+/** Allow fixes undo over-blocking on one site at a time; a real list has a
+ * handful. More than this in one push is not a fix. */
+export const MAX_ALLOW_QUICK_FIXES = 50;
+
+// What one entry may match. The live channel is signed by a key that a
+// GitHub Actions job holds, so a push to master is enough to publish it:
+// these limits are what stands between a bad push and every installed copy.
+//
+// - An allow fix must name one site: `||host^` or `||host/path`, with a real
+//   host (at least two labels, no wildcard). Quick fixes sit above every
+//   bundled ad and tracker rule (QUICK_FIX_PRIORITY), so an unanchored allow
+//   such as "*" or "|https://" would switch ad blocking off everywhere.
+// - A block fix must carry some text of its own: at least 4 characters that
+//   aren't wildcards, separators or a bare scheme. "*" or "|https://" would
+//   block the web.
+const ALLOW_FILTER = /^\|\|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}(?:\^|\/[^*]*)?$/;
+const MIN_BLOCK_FILTER_TEXT = 4;
+
+function isBoundedFilter(action: "block" | "allow", urlFilter: string): boolean {
+  if (action === "allow") return ALLOW_FILTER.test(urlFilter);
+  const text = urlFilter
+    .replace(/[*^|]/g, "")
+    .replace(/^(?:https?|wss?)(?::\/{0,2})?/i, "")
+    .replace(/^[:/]+/, "");
+  return text.length >= MIN_BLOCK_FILTER_TEXT;
+}
 
 const VALID_RESOURCE_TYPES = new Set<string>(ALL_RESOURCE_TYPES);
 
@@ -46,13 +74,19 @@ function isValidEntry(entry: unknown): entry is QuickFixEntry {
   if (typeof entry !== "object" || entry === null) return false;
   const e = entry as Record<string, unknown>;
   if (!hasValidBase(e)) return false;
-  return e.action === "block" || e.action === "allow";
+  if (e.action !== "block" && e.action !== "allow") return false;
+  return isBoundedFilter(e.action, e.urlFilter);
 }
 
 /** Returns the valid entries plus how many were rejected, so callers can report/log it -- same
  * pattern as filterValidRedirectDomains, since this list is remote (GitHub-hosted) content too. */
 export function filterValidQuickFixes(entries: unknown[]): { valid: QuickFixEntry[]; rejectedCount: number } {
-  const valid = entries.filter(isValidEntry);
+  let allows = 0;
+  const valid = entries.filter(isValidEntry).filter((entry) => {
+    if (entry.action !== "allow") return true;
+    allows += 1;
+    return allows <= MAX_ALLOW_QUICK_FIXES;
+  });
   return { valid, rejectedCount: entries.length - valid.length };
 }
 
