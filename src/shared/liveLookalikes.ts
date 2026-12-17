@@ -33,13 +33,15 @@ export function parseLiveLookalikePayload(value: unknown): Record<string, string
   const payload = value as Partial<LiveLookalikePayload>;
   if (payload.format !== LIVE_LOOKALIKES_FORMAT || typeof payload.domains !== "object" || payload.domains === null) return null;
   const out: Record<string, string> = {};
+  let kept = 0;
   const entries = Object.entries(payload.domains);
   const clean = new Set(cleanSecurityDomains(entries.map(([domain]) => domain)));
   for (const [domain, entry] of entries) {
     const brand = (entry as { brand?: unknown } | null)?.brand;
     if (!clean.has(domain) || typeof brand !== "string" || !BRAND.test(brand)) continue;
     out[domain] = brand;
-    if (Object.keys(out).length >= MAX_LOOKALIKES) break;
+    kept += 1;
+    if (kept >= MAX_LOOKALIKES) break;
   }
   return out;
 }

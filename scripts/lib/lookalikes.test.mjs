@@ -17,6 +17,10 @@ describe("lookalikeBrand", () => {
     ["apple-xp.top", "Apple"],
     ["dhl-tracking.live", "DHL"],
     ["pаypal.com", "PayPal"], // Cyrillic а
+    ["office365-login.com", "Microsoft"], // a token with digits in it
+    ["0ffice365-verify.com", "Microsoft"],
+    ["purchase-chase-login.com", "Chase"], // "purchase" doesn't hide the real "chase"
+    ["google-authorize.com", "Google"], // authorize is a phishing word, author isn't
   ])("%s imitates %s", (domain, expected) => {
     expect(brand(domain)).toBe(expected);
   });
@@ -33,6 +37,10 @@ describe("lookalikeBrand", () => {
     "upstream-news.com", // "ups" not as a word
     "ups-store.com", // a short name needs a phishing word
     "applefarmersmarket.com", // an everyday word with too much around it
+    "applebees-login.com", // a restaurant, not Apple
+    "google-author.com", // "author" holds "auth" but isn't a phishing word
+    "chase-accountant.com", // "accountant" holds "account"
+    "ledgerauthor.com",
   ])("%s is not a lookalike", (domain) => {
     expect(brand(domain)).toBeNull();
   });
