@@ -25,6 +25,17 @@ describe("isAllowedSecurityHost", () => {
     expect(isAllowedSecurityHost("xn--80ak6aa92e.com")).toBe(true);
   });
 
+  it("refuses public suffixes, which would block every site under them", () => {
+    for (const suffix of ["co.uk", "com.br", "github.io", "pages.dev", "s3.amazonaws.com", "blogspot.com"]) {
+      expect(isAllowedSecurityHost(suffix), suffix).toBe(false);
+    }
+    // Sites under a suffix stay blockable, www. included (www.wixsite.com is
+    // in today's list and is one site, not all of wixsite.com).
+    for (const site of ["evil.github.io", "www.github.io", "www.wixsite.com", "phish.co.uk", "go.ly"]) {
+      expect(isAllowedSecurityHost(site), site).toBe(true);
+    }
+  });
+
   it("refuses IP addresses and malformed names", () => {
     expect(isAllowedSecurityHost("192.168.1.1")).toBe(false);
     expect(isAllowedSecurityHost("localhost")).toBe(false);
