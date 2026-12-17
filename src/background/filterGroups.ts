@@ -83,12 +83,14 @@ export async function applyFilterGroupState(settings: Settings, options: ApplyFi
     // MV3 service workers re-run their whole top-level module (including
     // the reapplySettings() call that reaches here) on every cold start --
     // any page navigation after ~30s idle is enough -- not just when
-    // settings actually change. Skipping declarativeNetRequest.updateEnabledRulesets
-    // entirely when the desired state is byte-for-byte identical to the
-    // last time it was FULLY applied (no groups dropped) avoids redundant
-    // work on every one of those wake-ups. Only set after a fully
-    // successful apply below, so a degraded (budget-limited) state always
-    // keeps retrying rather than getting stuck on a stale "done" cache.
+    // settings actually change. Skip all of the work below when the
+    // desired state is byte-for-byte identical to the last one applied in
+    // this browser session. That includes a degraded (budget-limited)
+    // result: rerunning the one-list-at-a-time fallback and rebuilding
+    // every daily list on each wake costs real time and gets the same
+    // answer unless something outside Moat changed, and that case is what
+    // the daily forced reapply in liveUpdates.ts is for. A browser restart
+    // or extension reload clears storage.session, so those retry too.
     const cached = await browser.storage.session.get(APPLIED_FINGERPRINT_KEY);
     if (cached[APPLIED_FINGERPRINT_KEY] === fingerprint) return;
   }
@@ -141,14 +143,7 @@ export async function applyFilterGroupState(settings: Settings, options: ApplyFi
     await applyLiveSecurityRules().catch(() => {});
     await applyLiveAdRules().catch(() => {});
     await applyLookalikeRules().catch(() => {});
-    if (droppedGroups.length === 0) {
-      await browser.storage.session.set({ [APPLIED_FINGERPRINT_KEY]: fingerprint });
-    } else {
-      // Degraded state -- never cache this as "done" so the next call
-      // (next SW wake, or the daily reconciliation retry) keeps trying,
-      // in case budget frees up for reasons outside Moat's own settings.
-      await browser.storage.session.remove(APPLIED_FINGERPRINT_KEY);
-    }
+    await browser.storage.session.set({ [APPLIED_FINGERPRINT_KEY]: fingerprint });
     return;
   }
 
@@ -165,4 +160,8 @@ export async function applyFilterGroupState(settings: Settings, options: ApplyFi
   await browser.storage.local.set({
     [STATUS_KEY]: { ok: false, timestamp: Date.now(), availableStaticRuleCount } satisfies FilterGroupStatus,
   });
+  // Same reasoning as the degraded case above: trying every list again on
+  // each wake won't fit any better until the budget changes, and the daily
+  // forced reapply notices when it does.
+  await browser.storage.session.set({ [APPLIED_FINGERPRINT_KEY]: fingerprint });
 }
