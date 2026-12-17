@@ -1,18 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SETTINGS, STORAGE_KEY, type Settings } from "../types";
+import { DEFAULT_SETTINGS, type Settings } from "../types";
 
 const localGet = vi.fn();
 const managedGet = vi.fn();
-const onChangedListeners: Array<(changes: Record<string, unknown>, area: string) => void> = [];
+const onMessageListeners: Array<(message: unknown) => void> = [];
 
 vi.mock("webextension-polyfill", () => ({
   default: {
     storage: {
       local: { get: (...args: unknown[]) => localGet(...args) },
       managed: { get: (...args: unknown[]) => managedGet(...args) },
-      onChanged: {
-        addListener: (fn: (changes: Record<string, unknown>, area: string) => void) => {
-          onChangedListeners.push(fn);
+    },
+    runtime: {
+      onMessage: {
+        addListener: (fn: (message: unknown) => void) => {
+          onMessageListeners.push(fn);
         },
       },
     },
@@ -32,7 +34,7 @@ describe("getEffectiveSettingsHere caching", () => {
   beforeEach(() => {
     localGet.mockReset().mockResolvedValue({});
     managedGet.mockReset().mockResolvedValue({});
-    onChangedListeners.length = 0;
+    onMessageListeners.length = 0;
     // Simulates a fresh page load: no leftover cache from a previous test.
     delete (globalThis as Record<string, unknown>).__moatEffectiveSettingsCache;
     delete (globalThis as Record<string, unknown>).__moatEffectiveSettingsCacheListenerInstalled;
@@ -67,30 +69,22 @@ describe("getEffectiveSettingsHere caching", () => {
     expect(managedGet).toHaveBeenCalledTimes(1);
   });
 
-  it("re-fetches after a relevant local storage change", async () => {
+  it("re-fetches after the worker says the settings changed", async () => {
     const { getEffectiveSettingsHere } = await importFresh();
     await getEffectiveSettingsHere();
     expect(localGet).toHaveBeenCalledTimes(1);
 
-    expect(onChangedListeners).toHaveLength(1);
-    onChangedListeners[0]!({ [STORAGE_KEY]: { newValue: {} } }, "local");
+    expect(onMessageListeners).toHaveLength(1);
+    onMessageListeners[0]!({ type: "settings-changed" });
 
     await getEffectiveSettingsHere();
     expect(localGet).toHaveBeenCalledTimes(2);
   });
 
-  it("re-fetches after a managed-policy change", async () => {
+  it("ignores other messages", async () => {
     const { getEffectiveSettingsHere } = await importFresh();
     await getEffectiveSettingsHere();
-    onChangedListeners[0]!({}, "managed");
-    await getEffectiveSettingsHere();
-    expect(managedGet).toHaveBeenCalledTimes(2);
-  });
-
-  it("ignores an unrelated local storage change", async () => {
-    const { getEffectiveSettingsHere } = await importFresh();
-    await getEffectiveSettingsHere();
-    onChangedListeners[0]!({ someOtherKey: { newValue: 1 } }, "local");
+    onMessageListeners[0]!({ type: "popup-notice" });
     await getEffectiveSettingsHere();
     expect(localGet).toHaveBeenCalledTimes(1);
   });
@@ -112,7 +106,7 @@ describe("getEffectiveSettingsHere caching", () => {
     await scriptA.getEffectiveSettingsHere();
     await scriptB.getEffectiveSettingsHere();
 
-    expect(onChangedListeners).toHaveLength(1);
+    expect(onMessageListeners).toHaveLength(1);
   });
 });
 

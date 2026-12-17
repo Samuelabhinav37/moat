@@ -19,7 +19,8 @@
 // unblockable video ads").
 import browser from "webextension-polyfill";
 import { getEffectiveSettingsHere, isDisabled } from "./siteDisabled";
-import { STORAGE_KEY, type RecordUsageSignalMessage } from "../types";
+import type { RecordUsageSignalMessage } from "../types";
+import { onSettingsChanged } from "../shared/settingsChanged";
 import { pageMarker } from "./pageMarker";
 
 function reportDimmed(): void {
@@ -201,8 +202,7 @@ async function run(): Promise<void> {
 // Settings.grayscaleUnblockableAds is only checked once at startup above --
 // react live to it changing so switching it off in options.html actually
 // stops the observers on an already-open tab instead of waiting for reload.
-browser.storage.onChanged.addListener((changes, area) => {
-  if (area !== "managed" && !(area === "local" && STORAGE_KEY in changes)) return;
+onSettingsChanged(() => {
   void (async () => {
     if (await isEnabled()) startWatching();
     else stopWatching();

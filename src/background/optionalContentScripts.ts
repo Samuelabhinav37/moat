@@ -283,8 +283,8 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     // into a stripped one's.
     excludeMatches: (_s, d) => [...new Set(d.trackerCookieKeep.filter((h) => domainPattern(h)).map((h) => `*://${h}/*`))].sort(),
   },
-  // Site-specific scriptlets from uBO's and AdGuard's lists, one bundle per
-  // scriptlet (scripts/lib/scriptletRules.mjs). Off where the page guard is off:
+  // Site-specific scriptlets from uBO's and AdGuard's lists, each site in one
+  // bundle (scripts/lib/scriptletRules.mjs). Off where the page guard is off:
   // paused sites, challenge frames and sites "Fix this site" has worked on.
   ...Array.from({ length: SCRIPTLET_BUCKETS }, (_, i): OptionalScript => ({
     id: `moat-scriptlets-${i}`,
@@ -358,7 +358,7 @@ export async function reconcileOptionalContentScripts(settings: Settings): Promi
   const learned = await loadLearnedPopupSites();
   // Every input is the settings or a file shipped with this version, so the
   // same pair means nothing to do. Skips about 125 ms on each worker wake
-  // (reading back the scriptlets' 88,000 patterns). Session storage: gone on
+  // (reading back the scriptlets' 51,000 patterns). Session storage: gone on
   // browser restart, so a restart checks once.
   let fingerprint: string | null = null;
   try {

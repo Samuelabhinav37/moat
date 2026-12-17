@@ -21,6 +21,7 @@ import { recordInstallTime } from "./checkin";
 import { goodbyeUrl } from "../shared/siteUrls";
 import { maybeOpenFirstRunTour } from "./firstRunTour";
 import { initPopupGuard } from "./popupGuard";
+import { listenForPageSettingsChanges } from "./settingsBroadcast";
 import { initLiveUpdates } from "./liveUpdates";
 import { initPauseExpiry } from "./pauseExpiry";
 import { getManagedPolicy } from "./managedPolicy";
@@ -93,6 +94,10 @@ browser.runtime.onInstalled.addListener((details) => {
 // own comment): a policy push that newly configures or removes Athena
 // should create or clear that alarm right away, not only on the next
 // service-worker restart.
+// Open pages hear about it from here, not from storage.onChanged
+// (shared/settingsChanged.ts).
+listenForPageSettingsChanges();
+
 browser.storage.onChanged.addListener((_changes, area) => {
   if (area !== "managed") return;
   void reapplySettings();

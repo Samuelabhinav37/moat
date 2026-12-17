@@ -189,8 +189,8 @@ function copyStaticAssets() {
     cpSync(resolve(rulesDir, file), resolve(outDir, "rules", file));
   }
 
-  // Site-specific scriptlets (scripts/lib/scriptletRules.mjs): one page
-  // bundle per scriptlet, registered on its sites by optionalContentScripts.ts.
+  // Site-specific scriptlets (scripts/lib/scriptletRules.mjs): page bundles,
+  // each site in one, registered on their sites by optionalContentScripts.ts.
   const scriptletFile = resolve(rulesDir, "scriptlet-rules.json");
   if (!existsSync(scriptletFile)) throw new Error('rules/dnr/scriptlet-rules.json is missing. Run "npm run filters:update" first.');
   const scriptletBundles = buildScriptletBundles(JSON.parse(readFileSync(scriptletFile, "utf8")));

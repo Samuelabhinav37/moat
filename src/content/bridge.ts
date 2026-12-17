@@ -7,7 +7,6 @@ import {
   BRIDGE_READY_EVENT,
   GUARD_CONNECT_EVENT,
   POPUP_GUARD_HELLO_EVENT,
-  STORAGE_KEY,
   type BlockedMessage,
   type FingerprintGuardConfig,
   type GuardBlockReport,
@@ -23,6 +22,7 @@ import { isLoopbackHost } from "../shared/loopback";
 import { effectiveValue } from "../shared/perSiteOverrides";
 import { siteFixLevel } from "../shared/siteFixes";
 import { listenForPopupNotice } from "./popupNotice";
+import { onSettingsChanged } from "../shared/settingsChanged";
 
 // Routed through the background worker rather than calling
 // getOrCreateFingerprintSeed/getOrCreateSessionFingerprintSeed directly the
@@ -131,9 +131,7 @@ connectGuards();
 if (window === window.top) listenForPopupNotice();
 void sendConfig();
 
-browser.storage.onChanged.addListener((changes, area) => {
-  if (area === "managed" || (area === "local" && STORAGE_KEY in changes)) void sendConfig();
-});
+onSettingsChanged(() => void sendConfig());
 
 function forwardGuardReport(event: MessageEvent<GuardBlockReport>): void {
   // A paused page's guard blocks nothing, so a report there isn't real.

@@ -16,7 +16,7 @@ export function scriptletSources(year = new Date().getUTCFullYear()) {
   ];
 }
 
-/** How many page bundles there are room for, one per scriptlet (src/background/optionalContentScripts.ts registers one each). */
+/** How many page bundles there are room for, at most one per scriptlet (src/background/optionalContentScripts.ts registers one each). */
 export const SCRIPTLET_BUCKETS = 64;
 
 // Left out: window.open (the pop-up guard does that), logging and debugging
@@ -157,8 +157,10 @@ export function keyPatterns(key) {
 }
 
 /* The part of each page bundle that picks the rules for this page. Runs in
-   the page, so it uses nothing from this module: it's copied in as text. */
-function pageRunner(rules, fn, name) {
+   the page, so it uses nothing from this module: it's copied in as text. A
+   rule is [function, args, excluded subdomains?], the function an index
+   into this bundle's own `fns`. */
+function pageRunner(rules, fns, names) {
   let host = location.hostname;
   // about:blank and srcdoc frames take their creator's site
   if (!host) {
@@ -171,10 +173,10 @@ function pageRunner(rules, fn, name) {
   const labels = host.toLowerCase().split(".");
   for (let i = 0; i < labels.length - 1; i++) {
     for (const key of [labels.slice(i).join("."), `${labels[i]}.*`]) {
-      for (const [args, except] of rules[key] || []) {
+      for (const [f, args, except] of rules[key] || []) {
         if (except && except.some((e) => host === e || host.endsWith(`.${e}`))) continue;
         try {
-          fn({ name, args, engine: "extension", version: "", verbose: false, domainName: host }, args);
+          fns[f]({ name: names[f], args, engine: "extension", version: "", verbose: false, domainName: host }, args);
         } catch (_) {
           // one broken rule must not stop the others
         }
@@ -183,23 +185,53 @@ function pageRunner(rules, fn, name) {
   }
 }
 
-/** The page bundles, one per scriptlet (slot i runs names[i]), the way uBO
- * Lite splits them: a page loads only the scriptlets its site uses. Each is
- * its code (or null when unused) and the match patterns to register it for. */
+/** The host a match pattern from keyPatterns names. */
+const patternHost = (p) => p.slice("*://*.".length, -"/*".length);
+
+/** Drop a pattern another one in the same list already covers: `*://*.b.com/*`
+ * reaches every page `*://*.a.b.com/*` does, and the page runner still finds
+ * a.b.com's rules there. */
+function withoutCovered(patterns) {
+  const hosts = new Set([...patterns].map(patternHost));
+  return [...patterns]
+    .filter((p) => {
+      const labels = patternHost(p).split(".");
+      for (let i = 1; i < labels.length - 1; i++) if (hosts.has(labels.slice(i).join("."))) return false;
+      return true;
+    })
+    .sort();
+}
+
+/** The page bundles. Every site is in exactly one, so its match patterns are
+ * registered once: Chrome keeps a copy of every registered pattern in every
+ * tab and frame process (about 270 bytes each), and the old split, one
+ * bundle per scriptlet, registered a site once for each scriptlet it used
+ * (89,000 patterns where 51,000 were different, ~23 MB per process measured
+ * in Chrome 160). A site goes to the bundle of the biggest scriptlet it
+ * uses, which carries the code of every scriptlet its sites use, so a page
+ * still loads only code its site needs, mostly from one bundle. Each is its
+ * code (or null when unused) and the match patterns to register it for. */
 export function buildScriptletBundles({ names, rules }, count = SCRIPTLET_BUCKETS) {
   if (names.length > count) throw new Error(`${names.length} scriptlets but ${count} slots: raise SCRIPTLET_BUCKETS here and in optionalContentScripts.ts`);
-  const slots = Array.from({ length: count }, () => ({ rules: {}, patterns: new Set() }));
+  const size = names.map((n) => scriptletSource(n).length);
+  const slots = Array.from({ length: count }, () => ({ rules: {}, used: new Set(), patterns: new Set() }));
   for (const [key, list] of Object.entries(rules)) {
-    for (const [g, args, except] of list) {
-      (slots[g].rules[key] ??= []).push(except ? [args, except] : [args]);
-      for (const p of keyPatterns(key)) slots[g].patterns.add(p);
-    }
+    // the biggest scriptlet this site uses, the first of equals
+    const home = list.reduce((best, [g]) => (size[g] > size[best] || (size[g] === size[best] && g < best) ? g : best), list[0][0]);
+    const slot = slots[home];
+    slot.rules[key] = list.map(([g, args, except]) => [g, args, ...(except ? [except] : [])]);
+    for (const [g] of list) slot.used.add(g);
+    for (const p of keyPatterns(key)) slot.patterns.add(p);
   }
   return slots.map((b, i) => {
     if (!b.patterns.size) return { code: null, patterns: [] };
+    const used = [...b.used].sort((x, y) => (x === i ? -1 : y === i ? 1 : x - y));
+    const local = new Map(used.map((g, j) => [g, j]));
+    const bundleRules = {};
+    for (const [key, list] of Object.entries(b.rules)) bundleRules[key] = list.map(([g, ...rest]) => [local.get(g), ...rest]);
     const code =
-      `// Moat scriptlet ${names[i]}: generated by scripts/build.mjs from uBlock Origin and AdGuard lists (GPL-3.0), scriptlet code from @adguard/scriptlets (GPL-3.0).\n` +
-      `(() => {\n(${pageRunner})(JSON.parse(${JSON.stringify(JSON.stringify(b.rules))}), ${scriptletSource(names[i])}, ${JSON.stringify(names[i])});\n})();\n`;
-    return { code, patterns: [...b.patterns].sort() };
+      `// Moat scriptlets ${used.map((g) => names[g]).join(", ")}: generated by scripts/build.mjs from uBlock Origin and AdGuard lists (GPL-3.0), scriptlet code from @adguard/scriptlets (GPL-3.0).\n` +
+      `(() => {\n(${pageRunner})(JSON.parse(${JSON.stringify(JSON.stringify(bundleRules))}), [${used.map((g) => scriptletSource(names[g])).join(",\n")}], ${JSON.stringify(used.map((g) => names[g]))});\n})();\n`;
+    return { code, patterns: withoutCovered(b.patterns) };
   });
 }

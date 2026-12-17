@@ -1,7 +1,7 @@
 // Writes rules/dnr/scriptlet-rules.json: the site-specific scriptlet rules
 // from uBlock Origin's and AdGuard's lists (scripts/lib/scriptletRules.mjs).
 // Part of `npm run filters:update`; scripts/build.mjs turns it into the
-// page bundles (one per scriptlet).
+// page bundles (each site in one).
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fetchWithRetry } from "./lib/fetchWithRetry.mjs";
