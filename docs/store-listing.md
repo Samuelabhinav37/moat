@@ -46,10 +46,18 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
 - Remote data only, never remote code: `src/background/liveUpdates.ts` fetches
   JSON (block/allow domain lists + CSS selector strings) from GitHub Pages,
   verifies an Ed25519 signature on the manifest and a SHA-256 per payload, and
-  passes selectors through `isSafeCosmeticSelector`. No `eval`, no
-  `Function()`, no script injection from the network.
-- `webRequest` (Chrome) is non-blocking, used only when "Uncloak disguised
-  trackers" is enabled.
+  passes selectors through `isSafeCosmeticSelector`. No script injection
+  from the network.
+- `eval`: Moat's own code doesn't use `eval` or `Function()`. web-ext lint
+  flags DANGEROUS_EVAL in three scriptlet bundles: these are built from the
+  `@adguard/scriptlets` npm package at build time (never downloaded at run
+  time), and the flagged code is AdGuard's own scriptlets that watch or
+  stop a page's `eval` (`noeval`, `prevent-eval-if`, `log-eval` and similar).
+- COINMINER_USAGE_DETECTED in a rules file: the file is a block list, so it
+  names coin-miner domains in order to block them.
+- `webRequest` (Firefox, blocking) is used for "Uncloak disguised trackers";
+  `webRequest` listeners that only observe also count refused requests for
+  the popup and read each frame's CSP header on every page.
 
 ---
 
@@ -74,9 +82,9 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
 
 > No. `src/background/liveUpdates.ts` fetches signed/hash-verified JSON
 > (domain lists and CSS selector strings) from a GitHub Pages URL we control,
-> never executable code. Nothing is `eval`'d or run via `Function()`; fetched
-> selectors are passed through `isSafeCosmeticSelector` before use the same as
-> every bundled selector.
+> never executable code. Nothing fetched is `eval`'d or run via `Function()`;
+> fetched selectors are passed through `isSafeCosmeticSelector` before use the
+> same as every bundled selector. All code runs from the package.
 
 **Data usage** (the "What user data do you plan to collect" checkboxes)
 
@@ -104,6 +112,6 @@ policy is a common rejection reason.
 | `privacy` | Optional permission, requested only when the user turns on a toggle that changes a browser setting (third-party cookie blocking, WebRTC leak protection). |
 | `alarms` | Schedules the download of signed filter fixes and danger lists (every 6 hours; YouTube fixes hourly), ends a timed pause ("pause for 1 hour") on time, and refreshes an organization's managed policy where one is set. |
 | `scripting` | Register the optional content scripts (feed ad removal, YouTube dimmer) scoped only to the sites each applies to; inject cosmetic CSS from the background service worker; run the element picker only when the user clicks "Hide something on this page…". |
-| `webRequest` (non-blocking) | Observe candidate requests for the opt-in "Uncloak disguised trackers" feature; inert unless that toggle is on. Chrome's MV3 `webRequest` can no longer block, so this is observation-only feeding `declarativeNetRequest` dynamic rules. |
-| `contentSettings` | Optional permission, requested only when the user turns on the camera/microphone/location guard, which sets that browser default to "block". |
+| `webRequest` (non-blocking) | Observation only; Chrome's MV3 `webRequest` can't block. On every page it counts requests the blocking rules refused (for the popup's blocked count) and reads each frame's Content-Security-Policy header, which the fingerprint guard needs before it changes how the page's workers start. With the opt-in "Uncloak disguised trackers" on, it also watches for candidate tracker requests and turns them into `declarativeNetRequest` dynamic rules. Nothing is sent anywhere. |
+| `contentSettings` | Optional permission, never requested by current versions. It is kept for one release so the 0.11.386 update can clear the camera/microphone/location blocks set by a guard that was removed; Moat drops it after that. |
 | `favicon` | Show each site's icon beside its name in the Settings page's paused-site and block/allow lists, read from Chrome's local favicon cache. No network request is made and nothing is sent anywhere. |

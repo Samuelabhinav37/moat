@@ -1181,7 +1181,7 @@
     "message": "Deine eigene Auswahl"
   },
   "toastUndo": {
-    "message": "RÃ¼ckgÃ¤ngig"
+    "message": "Rückgängig"
   },
   "toastResumed": {
     "message": "Moat ist wieder aktiv auf $HOST$",
@@ -1192,49 +1192,6 @@
       }
     }
   },
-  "toastRemoved": {
-    "message": "$HOST$ entfernt",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRuleRemoved": {
-    "message": "Element auf $HOST$ entfernt",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelectAll": {
-    "message": "Alle auswÃ¤hlen"
-  },
-  "bulkSelectRow": {
-    "message": "$LABEL$ auswÃ¤hlen",
-    "placeholders": {
-      "label": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelected": {
-    "message": "$COUNT$ ausgewÃ¤hlt",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkResume": {
-    "message": "$COUNT$ fortsetzen",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "bulkRemove": {
     "message": "$COUNT$ entfernen",
     "placeholders": {
@@ -1242,25 +1199,6 @@
         "content": "$1"
       }
     }
-  },
-  "toastResumedMany": {
-    "message": "$COUNT$ Websites fortgesetzt",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRemovedMany": {
-    "message": "$COUNT$ Websites entfernt",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "ovKindAds": {
-    "message": "Werbung"
   },
   "ovKindTrackers": {
     "message": "Tracker"

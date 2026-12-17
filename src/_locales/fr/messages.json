@@ -1192,49 +1192,6 @@
       }
     }
   },
-  "toastRemoved": {
-    "message": "$HOST$ retirÃ©",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRuleRemoved": {
-    "message": "Ã‰lÃ©ment retirÃ© sur $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelectAll": {
-    "message": "Tout sÃ©lectionner"
-  },
-  "bulkSelectRow": {
-    "message": "SÃ©lectionner $LABEL$",
-    "placeholders": {
-      "label": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelected": {
-    "message": "$COUNT$ sÃ©lectionnÃ©s",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkResume": {
-    "message": "RÃ©activer $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "bulkRemove": {
     "message": "Retirer $COUNT$",
     "placeholders": {
@@ -1242,25 +1199,6 @@
         "content": "$1"
       }
     }
-  },
-  "toastResumedMany": {
-    "message": "$COUNT$ sites rÃ©activÃ©s",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRemovedMany": {
-    "message": "$COUNT$ sites retirÃ©s",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "ovKindAds": {
-    "message": "publicitÃ©s"
   },
   "ovKindTrackers": {
     "message": "traqueurs"

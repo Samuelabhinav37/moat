@@ -100,6 +100,7 @@ const {
   removeGrayscaleRule,
   applyFreshInstallDefaults,
   runMigrations,
+  versionAtLeast,
 } = await import("./settings");
 const { PRESETS, STRICT_LISTS } = await import("../shared/filterPresets");
 
@@ -197,6 +198,54 @@ describe("runMigrations", () => {
     expect(settings.enabled).toBe(true);
     expect(await (browser.storage.sync as unknown as { get(key: string): Promise<unknown> }).get("settings")).toEqual({});
     delete (browser as unknown as Record<string, unknown>).contentSettings;
+  });
+
+  it("doesn't undo choices made after a fresh install on the first update", async () => {
+    await applyFreshInstallDefaults();
+    const installed = await getSettings();
+    await setSettings({
+      aggressiveFeedAdRemoval: false,
+      blockThirdPartyCookies: true,
+      filterGroups: { ...installed.filterGroups, annoyances: false },
+    });
+    await runMigrations();
+    const settings = await getSettings();
+    expect(settings.aggressiveFeedAdRemoval).toBe(false);
+    expect(settings.blockThirdPartyCookies).toBe(true);
+    expect(settings.filterGroups.annoyances).toBe(false);
+  });
+
+  it("records the migrations as done on install even when settings were saved first", async () => {
+    await setSettings({ aggressiveFeedAdRemoval: false });
+    await applyFreshInstallDefaults();
+    await runMigrations();
+    expect((await getSettings()).aggressiveFeedAdRemoval).toBe(false);
+  });
+
+  it("keeps the choices of a copy installed before installs recorded migrations", async () => {
+    // Installed on 0.11.396 (no migration record), owner changed things, then updated.
+    await setSettings({ aggressiveFeedAdRemoval: false, blockThirdPartyCookies: true, filterGroups: { ...STRICT_LISTS, annoyances: false } });
+    await runMigrations("0.11.396");
+    const settings = await getSettings();
+    expect(settings.aggressiveFeedAdRemoval).toBe(false);
+    expect(settings.blockThirdPartyCookies).toBe(true);
+    expect(settings.filterGroups.annoyances).toBe(false);
+  });
+
+  it("still runs the migrations newer than the version a never-updated copy came from", async () => {
+    await setSettings({ aggressiveFeedAdRemoval: false, blockThirdPartyCookies: true, filterGroups: { ...PRESETS.standard.filterGroups } });
+    await runMigrations("0.11.351");
+    const settings = await getSettings();
+    expect(settings.aggressiveFeedAdRemoval).toBe(false);
+    expect(settings.blockThirdPartyCookies).toBe(true);
+    expect(settings.filterGroups).toEqual(STRICT_LISTS);
+  });
+
+  it("runs everything still owed when a record exists, whatever the old version", async () => {
+    await browser.storage.local.set({ migrations: { browserWideCookies: true } });
+    await setSettings({ aggressiveFeedAdRemoval: false });
+    await runMigrations("0.11.396");
+    expect((await getSettings()).aggressiveFeedAdRemoval).toBe(true);
   });
 
   it("leaves everything else alone", async () => {
@@ -584,5 +633,15 @@ describe("sanitizeStoredSettings", () => {
     expect((out as unknown as { futureField: number }).futureField).toBe(1);
     expect(sanitizeStoredSettings("garbage").disabledSites).toEqual([]);
     expect(sanitizeStoredSettings(null).enabled).toBe(true);
+  });
+});
+
+describe("versionAtLeast", () => {
+  it("compares dotted versions part by part", () => {
+    expect(versionAtLeast("0.11.396", "0.11.386")).toBe(true);
+    expect(versionAtLeast("0.11.386", "0.11.386")).toBe(true);
+    expect(versionAtLeast("0.11.99", "0.11.277")).toBe(false);
+    expect(versionAtLeast("0.12.0", "0.11.386")).toBe(true);
+    expect(versionAtLeast("0.11", "0.11.0")).toBe(true);
   });
 });

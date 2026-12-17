@@ -51,9 +51,9 @@ initAthenaIntegration(getManagedPolicy);
 // Shared by both call sites below. applyFreshInstallDefaults checks "is
 // storage.local genuinely still empty?" right before writing, so calling this
 // twice in a row (bootstrap, then onInstalled) is safe.
-async function initializeSettings(reason?: Runtime.OnInstalledReason): Promise<void> {
+async function initializeSettings(reason?: Runtime.OnInstalledReason, previousVersion?: string): Promise<void> {
   if (reason === "install") await applyFreshInstallDefaults();
-  if (reason === "update") await runMigrations();
+  if (reason === "update") await runMigrations(previousVersion);
   await reapplySettings();
   // Sweeps any customRuleStats.ts entry whose underlying rule no longer
   // exists in Settings (an import, or a managed-policy change, that
@@ -83,7 +83,7 @@ void Promise.resolve()
 browser.runtime.onInstalled.addListener((details) => {
   void recordUpdateSeen(details.reason);
   void recordInstallTime(details.reason);
-  void initializeSettings(details.reason);
+  void initializeSettings(details.reason, details.previousVersion);
   void maybeOpenFirstRunTour(details.reason);
 });
 
