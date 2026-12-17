@@ -1197,49 +1197,6 @@
       }
     }
   },
-  "toastRemoved": {
-    "message": "Removed $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRuleRemoved": {
-    "message": "Removed an element on $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelectAll": {
-    "message": "Select all"
-  },
-  "bulkSelectRow": {
-    "message": "Select $LABEL$",
-    "placeholders": {
-      "label": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelected": {
-    "message": "$COUNT$ selected",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkResume": {
-    "message": "Resume $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "bulkRemove": {
     "message": "Remove $COUNT$",
     "placeholders": {
@@ -1247,25 +1204,6 @@
         "content": "$1"
       }
     }
-  },
-  "toastResumedMany": {
-    "message": "Resumed $COUNT$ sites",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRemovedMany": {
-    "message": "Removed $COUNT$ sites",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "ovKindAds": {
-    "message": "ads"
   },
   "ovKindTrackers": {
     "message": "trackers"
