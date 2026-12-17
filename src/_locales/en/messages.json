@@ -715,11 +715,11 @@
     "message": "Nothing. Runs entirely on your device."
   },
   "optionsDisclosureUpdatesName": {
-    "message": "Daily list updates",
-    "description": "Settings > About, 'What Moat connects to': the daily download of filter fixes and security lists."
+    "message": "List updates",
+    "description": "Settings > About, 'What Moat connects to': the regular download of filter fixes and security lists."
   },
   "optionsDisclosureUpdatesSent": {
-    "message": "Filter fixes and today's phishing and scam lists, downloaded once a day as signed files. Nothing about you is sent."
+    "message": "Filter fixes and today's phishing and scam lists, downloaded as signed files every 6 hours (YouTube fixes about every hour). Nothing about you is sent."
   },
   "optionsDisclosureUpdatesRecipient": {
     "message": "GitHub Pages, a file host"

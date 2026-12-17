@@ -28,17 +28,15 @@ const ic = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" f
 
 // Every way Moat touches the network. [icon, name, what is sent, who receives it, when, state class, detail paragraphs]
 const CONNECTIONS = [
-  ["download", "Daily list updates", "Nothing about you", "GitHub Pages (a public file host)", "Once a day", "on",
+  ["download", "List updates", "Nothing about you", "GitHub Pages (a public file host)", "Every 6 hours", "on",
     ["Moat downloads a few public files: fixes for broken filters, today's lists of phishing, malware and scam sites, new ad sites, and new sites made to look like well-known ones. It's a plain file download, like opening a web page.",
      "Every file is checked against a signature before Moat uses it. If the check fails, Moat keeps the lists it already has.",
+     "The general lists are checked every 6 hours, and a small file of YouTube fixes about every hour.",
      "GitHub sees your IP address, as with any web request. Nothing else is sent."]],
   ["search", "Catch hidden trackers", "Some web addresses your browser is about to load", "Cloudflare (on Chrome only)", "Off by default", "off",
     ["Some trackers hide behind a site's own address. To catch them, Moat asks where those addresses really point.",
      "Only addresses that look like part of the site you're on are checked, never your whole history. Nothing is checked on paused sites.",
      "Firefox does this through its own resolver, so nothing extra leaves your browser."]],
-  ["key", "Warn about leaked passwords", "The first 5 characters of a scrambled password", "Have I Been Pwned", "Off by default", "off",
-    ["When you type a password, Moat scrambles it on your device (SHA-1) and sends only the first 5 characters of the result.",
-     "Have I Been Pwned answers with a list, and Moat checks for a match on your device. Your password and its full scrambled form never leave it."]],
   ["sync", "Settings sync", "Your Moat settings, no browsing data", "Your browser account (Google or Mozilla)", "Off by default", "off",
     ["Your settings are copied to your browser's own sync, under the account you're already signed into. Moat runs no server for this."]],
   ["flag", "Problem reports", "The site, what went wrong, your note, Moat's version and settings", "Moat's developer, privately", "When you press Send", "send",
@@ -87,7 +85,7 @@ export function buildPrivacyBody({ fullHtml }) {
 </section>
 
 <section class="pv-sec" id="connections">
-  <div class="pv-h"><h2>Every connection Moat makes</h2><p>Eight in total. Two happen without you asking: the daily list download, and the page that opens after you remove Moat. Neither carries anything about you.</p></div>
+  <div class="pv-h"><h2>Every connection Moat makes</h2><p>Seven in total. Two happen without you asking: the list download, and the page that opens after you remove Moat. Neither carries anything about you.</p></div>
   <div class="pv-table" role="list">
     <div class="pv-head" aria-hidden="true"><span></span><span>What</span><span>What's sent</span><span>Who receives it</span><span>When</span><span></span></div>
     ${CONNECTIONS.map(([icon, name, sent, who, when, st, detail]) => `
