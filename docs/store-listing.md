@@ -65,8 +65,8 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
 
 > Moat blocks ads, trackers, and hijacked popups/redirects, and hides the
 > cosmetic leftovers (empty ad boxes, cookie banners) that blocking can't
-> reach. Every other toggle (fingerprint resistance, feed ad removal, leaked-
-> password check, low-quality search-result hiding, CNAME uncloaking, GPC) is a variant of the same purpose —
+> reach. Every other toggle (fingerprint resistance, feed ad removal,
+> low-quality search-result hiding, CNAME uncloaking, GPC) is a variant of the same purpose —
 > stopping a page from tracking, redirecting, or serving unwanted content to
 > the person viewing it — not an unrelated bundled feature.
 
@@ -83,9 +83,9 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
 Tick **Web history** only. A problem report the user chooses to send carries the site's name
 (the full address only if they tick the box) and the names of sites Moat blocked on that page
 (unless they untick it), and "Uncloak disguised trackers" (opt-in) looks up
-tracker hostnames with a public DNS resolver. Leave every other category unticked: the
-leaked-password check sends a 5-character hash prefix, not credentials, and nothing else leaves
-the device. The check-in (0.11.287) sends only a rating, an optional note the user writes to the
+tracker hostnames with a public DNS resolver. Leave every other category unticked: nothing else
+leaves the device (the leaked-password check that sent a 5-character hash prefix was removed in
+0.11.386). The check-in (0.11.287) sends only a rating, an optional note the user writes to the
 developer, the version, browser and weeks installed: product feedback, no site, no personal data.
 Then tick all three certifications (not sold to third parties; not used or
 transferred for purposes unrelated to the single purpose; not used to determine
@@ -102,7 +102,7 @@ policy is a common rejection reason.
 | `declarativeNetRequestFeedback` | Read-only match feedback (`getMatchedRules`) to show the user which categories (ads/trackers/popups) were blocked on the current page. |
 | `storage` | Keeps the user's settings, paused sites and the week's block counts shown in Settings, on the device. Never transmitted. |
 | `privacy` | Optional permission, requested only when the user turns on a toggle that changes a browser setting (third-party cookie blocking, WebRTC leak protection). |
-| `alarms` | Schedules the daily download of signed filter fixes and danger lists, ends a timed pause ("pause for 1 hour") on time, and refreshes an organization's managed policy where one is set. |
+| `alarms` | Schedules the download of signed filter fixes and danger lists (every 6 hours; YouTube fixes hourly), ends a timed pause ("pause for 1 hour") on time, and refreshes an organization's managed policy where one is set. |
 | `scripting` | Register the optional content scripts (feed ad removal, YouTube dimmer) scoped only to the sites each applies to; inject cosmetic CSS from the background service worker; run the element picker only when the user clicks "Hide something on this page…". |
 | `webRequest` (non-blocking) | Observe candidate requests for the opt-in "Uncloak disguised trackers" feature; inert unless that toggle is on. Chrome's MV3 `webRequest` can no longer block, so this is observation-only feeding `declarativeNetRequest` dynamic rules. |
 | `contentSettings` | Optional permission, requested only when the user turns on the camera/microphone/location guard, which sets that browser default to "block". |
