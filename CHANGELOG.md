@@ -9,6 +9,24 @@ All notable changes to this project are documented here. Format loosely follows
 - **Chrome slowing down and using more memory over time with Moat on.** Each time a page loaded, Moat saved its stats, and Chrome sent the whole saved file (a megabyte or more after a few days of browsing, and the 3.9 MB scam-site list on each live update) to every frame of every open tab. With 8 tabs open, saving once a second took page CPU from 2% to 190% and grew page memory from 0.7 to 2.3 GB. Open pages now get a short message from Moat only when their settings change.
 - **Less memory in every tab.** Chrome keeps a copy of the site list of every site fix in each tab and frame process. A site with several fixes was listed once per fix, 89,000 entries in all; it's now listed once, 51,500 entries. Each page process uses about 10 MB less (median 49 MB to 39 MB in a test with ad frames).
 
+## 0.11.397
+
+### Fixed
+- **Chrome stays fast with many tabs open.** Every page load made every open tab copy Moat's saved stats, and every 6 hours its scam-site list too; now open pages only hear when their settings change. Each tab also carries about 10 MB less.
+- **Your choices survive Moat's first update.** On a new install, the first update turned "Hide sponsored posts" back on, "Block cross-site cookies" off and every list back on. It now leaves what you set alone.
+- **Endless feeds keep their ads hidden.** Element hiding slows down on a quiet page instead of switching itself off, so ads that load further down a feed are still hidden.
+- **Sites on shared hosts are kept apart.** Two different sites on github.io, blogspot.com and similar hosts no longer count as the same site for the pop-up and cookie guards.
+- **Fake sign-in pages are caught more reliably.** The lookalike warning now catches names like `office365-login.com`, and no longer warns on harmless names that only contain a brand.
+- **Background work after the browser rests.** When not every list fits Chrome's rule limit, Moat remembers that instead of redoing the work each time Chrome wakes it.
+- The German Undo button reads "Rückgängig" again.
+
+### Security
+- Page scripts can no longer read the seed behind fingerprint protection, which could have identified you across sites, and a hiding rule can no longer load a stylesheet from another site.
+- Daily quick fixes are limited to one site or a specific address pattern, and bundled lists can't redirect you to an outside site or weaken a site's security headers.
+
+### Changed
+- The privacy policy describes exactly what Moat sends today.
+
 ## 0.11.396
 
 ### Added
