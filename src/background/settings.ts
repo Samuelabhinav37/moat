@@ -149,23 +149,59 @@ function mutateSettings(mutator: (current: Settings) => Partial<Settings> | null
  */
 export function applyFreshInstallDefaults(): Promise<void> {
   return queued(async () => {
-    const local = await browser.storage.local.get(STORAGE_KEY);
-    if (STORAGE_KEY in local) return;
-    await browser.storage.local.set({
-      [STORAGE_KEY]: { ...DEFAULT_SETTINGS, filterGroups: STRICT_LISTS },
-    });
+    // A new install already starts where every migration leads. Without
+    // this, the first update ran them all and undid what the owner had
+    // changed since installing: sponsored posts back on, the browser-wide
+    // cookie block off, every list back on. Recorded even if something saved
+    // settings first, since on an install those settings are this version's.
+    const [settings, migrations] = await Promise.all([browser.storage.local.get(STORAGE_KEY), browser.storage.local.get(MIGRATIONS_KEY)]);
+    const local = { ...settings, ...migrations };
+    const patch: Record<string, unknown> = {};
+    if (!(MIGRATIONS_KEY in local)) patch[MIGRATIONS_KEY] = Object.fromEntries(MIGRATIONS.map((name) => [name, true]));
+    if (!(STORAGE_KEY in local)) patch[STORAGE_KEY] = { ...DEFAULT_SETTINGS, filterGroups: STRICT_LISTS };
+    if (Object.keys(patch).length) await browser.storage.local.set(patch);
   });
 }
 
 // One-time changes to settings saved by an older version, each run once
-// per install and remembered under this key.
+// per install and remembered under this key. A new one goes in MIGRATIONS
+// too, so fresh installs (which start up to date) never run it.
 const MIGRATIONS_KEY = "migrations";
+// Each with the version that made the change: an install on that version or
+// later already starts with it.
+const MIGRATION_VERSIONS = {
+  browserWideCookies: "0.11.277",
+  feedAdsOn: "0.11.350",
+  strictLists: "0.11.354",
+  removedFeatures: "0.11.386",
+} as const;
+type MigrationName = keyof typeof MIGRATION_VERSIONS;
+const MIGRATIONS = Object.keys(MIGRATION_VERSIONS) as MigrationName[];
+
+/** True when version a is the same as or later than b ("0.11.354" style). */
+export function versionAtLeast(a: string, b: string): boolean {
+  const pa = a.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const pb = b.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i += 1) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff > 0;
+  }
+  return true;
+}
 
 /** Runs any one-time settings changes this install hasn't had yet. Called on
- * every extension update (index.ts). */
-export async function runMigrations(): Promise<void> {
+ * every extension update (index.ts) with the version it updated from. */
+export async function runMigrations(previousVersion?: string): Promise<void> {
   const stored = (await browser.storage.local.get(MIGRATIONS_KEY))[MIGRATIONS_KEY] as Record<string, boolean> | undefined;
-  const done = { ...stored };
+  const done: Partial<Record<MigrationName, boolean>> = { ...stored };
+  // No record at all: this copy has never been through an update since
+  // migrations began (0.11.277), so it was installed on previousVersion
+  // itself, before 0.11.397 recorded them at install. Whatever that version
+  // already did on install isn't redone, so the first update keeps the
+  // choices the owner made since.
+  if (stored === undefined && previousVersion && versionAtLeast(previousVersion, MIGRATION_VERSIONS.browserWideCookies)) {
+    for (const name of MIGRATIONS) if (versionAtLeast(previousVersion, MIGRATION_VERSIONS[name])) done[name] = true;
+  }
   // 0.11.277: "Block cross-site cookies" used to flip the browser's own
   // cookie setting, for every site, even paused ones and with Moat off, and
   // Strict turned it on. It broke sign-ins (field report 2026-10-14). The
