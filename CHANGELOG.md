@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.403
+
+### Removed
+- **Leftovers from removed features.** The camera, microphone and location permission is gone. The check-in Moat stopped asking for no longer records anything. 878 old text strings nothing showed were deleted, which takes three quarters of the translation files. The privacy policy no longer describes the leaked-password check, settings sync or organization events, all removed earlier.
+
 ## 0.11.402
 
 ### Removed

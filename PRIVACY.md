@@ -35,8 +35,7 @@ itself.
   where each was paused, custom block/allow rules, custom cosmetic rules)
   are stored in `browser.storage.local` --
   local to your browser profile, never transmitted anywhere by default, and
-  never read by anyone but the extension itself. (See "Opt-in sync" below
-  for the one setting that changes this, and only if you turn it on.)
+  never read by anyone but the extension itself.
 - Ad/tracker blocking, popup/redirect blocking, cosmetic element hiding,
   fingerprint resistance, the YouTube ad dimmer, the feed ad scanner, and
   cookie-banner auto-rejection all run entirely inside your browser against
@@ -102,22 +101,7 @@ itself.
    history or which page you were on. Nothing is looked up for a site
    you have paused. Either way, this never runs at all unless you
    explicitly enable it.
-3. **Warn about leaked passwords, off by default.** If you turn on "Warn
-   about leaked passwords" in Settings, Moat checks a password you
-   type into a page against Have I Been Pwned's Pwned Passwords database,
-   using HIBP's k-anonymity API: your password is hashed (SHA-1) on your
-   device, and only the **first 5 characters of that hash** are ever sent to
-   `api.pwnedpasswords.com` -- never the full hash, and never the password
-   itself. This is a request to a third party (HIBP), not to Moat -- Moat's
-   own developer never sees it. Off unless you explicitly enable it.
-4. **Opt-in settings sync, off by default.** If you turn on "Sync across devices"
-   in Settings, your settings (excluding the per-install fingerprint-noise
-   seed) are mirrored to `browser.storage.sync` -- your browser vendor's own
-   sync service (Google's for Chrome, Mozilla's for Firefox), using
-   whichever account you're already signed into there, not a server Moat
-   runs. This is what lets a fresh install seed itself from an existing
-   synced copy. Off unless you explicitly enable it.
-5. **Problem reports, only when you press Send.** "Report a problem…" in
+3. **Problem reports, only when you press Send.** "Report a problem…" in
    the popup opens a short form right there (Settings and "More options"
    open the same form as a page inside Moat). Nothing is sent until you
    press Send, and "What will be sent" shows the whole report first. A
@@ -144,20 +128,7 @@ itself.
    it as it is, and never passes it on. If you'd rather, the same page can
    copy the report or open it as a public GitHub issue instead.
 
-6. **The check-in, only when you answer.** After Moat has been installed
-   for ten days and in use on at least five of them, the popup asks once
-   "How is Moat working for you?" It asks at most three times a year, at
-   least two weeks apart, never in the three days after you sent a report,
-   paused a site or Moat stopped a page, and never again after you choose
-   "Don't ask again". Nothing is sent unless you tap an answer and press
-   Send. Then it sends your answer (Great, Okay or Not well), your note if
-   you wrote one, Moat's version, your browser and its major version, and
-   how many whole weeks Moat has been installed. No site, no address,
-   nothing about your browsing. It goes through the same report service as
-   problem reports, into the same private repository. The dates Moat uses
-   to decide when to ask stay on your device.
-
-7. **The uninstall page.** When you remove Moat, your browser opens
+4. **The uninstall page.** When you remove Moat, your browser opens
    samuelabhinav.com/moat/goodbye/ with the removed version in the address
    (for example `?v=0.11.287`), and nothing else about you or your
    install. The page asks one optional question. If you answer, it sends

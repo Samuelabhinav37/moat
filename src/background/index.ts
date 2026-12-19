@@ -17,7 +17,6 @@ import {
 } from "./settings";
 import { startCookieClobber } from "./cookieClobber";
 import { recordUpdateSeen } from "./updateNotice";
-import { recordInstallTime } from "./checkin";
 import { goodbyeUrl } from "../shared/siteUrls";
 import { maybeOpenFirstRunTour } from "./firstRunTour";
 import { initPopupGuard } from "./popupGuard";
@@ -72,7 +71,6 @@ void Promise.resolve()
 
 browser.runtime.onInstalled.addListener((details) => {
   void recordUpdateSeen(details.reason);
-  void recordInstallTime(details.reason);
   void initializeSettings(details.reason);
   void maybeOpenFirstRunTour(details.reason);
 });

@@ -85,8 +85,7 @@ Tick **Web history** only. A problem report the user chooses to send carries the
 (unless they untick it), and "Uncloak disguised trackers" (opt-in) looks up
 tracker hostnames with a public DNS resolver. Leave every other category unticked: the
 leaked-password check sends a 5-character hash prefix, not credentials, and nothing else leaves
-the device. The check-in (0.11.287) sends only a rating, an optional note the user writes to the
-developer, the version, browser and weeks installed: product feedback, no site, no personal data.
+the device.
 Then tick all three certifications (not sold to third parties; not used or
 transferred for purposes unrelated to the single purpose; not used to determine
 creditworthiness). Keep this in step with `PRIVACY.md` — a mismatch between these boxes and the
@@ -105,5 +104,4 @@ policy is a common rejection reason.
 | `alarms` | Schedules the daily download of signed filter fixes and danger lists, ends a timed pause ("pause for 1 hour") on time, and refreshes an organization's managed policy where one is set. |
 | `scripting` | Register the optional content scripts (feed ad removal, YouTube dimmer) scoped only to the sites each applies to; inject cosmetic CSS from the background service worker; run the element picker only when the user clicks "Hide something on this page…". |
 | `webRequest` (non-blocking) | Observe candidate requests for the opt-in "Uncloak disguised trackers" feature; inert unless that toggle is on. Chrome's MV3 `webRequest` can no longer block, so this is observation-only feeding `declarativeNetRequest` dynamic rules. |
-| `contentSettings` | Optional permission, requested only when the user turns on the camera/microphone/location guard, which sets that browser default to "block". |
 | `favicon` | Show each site's icon beside its name in the Settings page's paused-site and block/allow lists, read from Chrome's local favicon cache. No network request is made and nothing is sent anywhere. |

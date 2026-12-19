@@ -4,7 +4,6 @@
 // (messageRouter.test.ts); index.ts registers it.
 import { isSiteHostname } from "../shared/siteHostname";
 import { getBlockedHosts } from "./liveBlocks";
-import { noteTrouble } from "./checkin";
 import { activeTabFor, logTrouble, troubleSuspectFor } from "./troubleLog";
 import { topBlockedHosts } from "../shared/problemReport";
 import browser, { type Runtime } from "webextension-polyfill";
@@ -244,8 +243,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       const until = message.until;
       if (until !== undefined && (typeof until !== "number" || !Number.isFinite(until) || until <= Date.now() || until > Date.now() + 366 * 864e5)) return undefined;
       const from = PAUSE_SOURCES.includes(message.from as PauseSource) ? message.from : undefined;
-      // Pausing a site means something was wrong there: not the moment for the check-in.
-      if (message.disabled === true) void noteTrouble();
       if (message.disabled === true && from === "popup") void activeTabFor(message.hostname).then((tabId) => logTrouble("pause", { tabId, hostname: message.hostname }));
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
     }
@@ -265,7 +262,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
 
     case "fix-site": {
       if (!isSiteHostname(message.hostname)) return undefined;
-      void noteTrouble();
       return Promise.all([fixSite(message.hostname), activeTabFor(message.hostname)]).then(([level, tabId]) => {
         void logTrouble("fix", { tabId, hostname: message.hostname }, { step: level });
         return { level };

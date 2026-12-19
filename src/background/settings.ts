@@ -214,10 +214,7 @@ async function dropRemovedFeatures(): Promise<void> {
   const stored = (await browser.storage.local.get(STORAGE_KEY))[STORAGE_KEY] as Record<string, unknown> | undefined;
   if (!stored) return;
   const clear = (setting: Clearable | undefined) => setting?.clear({}).catch(() => {});
-  const content = (browser as unknown as { contentSettings?: Record<string, Clearable | undefined> }).contentSettings;
-  if (stored.permissionGuardCamera) await clear(content?.camera);
-  if (stored.permissionGuardMicrophone) await clear(content?.microphone);
-  if (stored.permissionGuardLocation) await clear(content?.location);
+  // The camera/mic/location blocks were cleared by 0.11.386-0.11.401, which still had contentSettings.
   const websites = (browser as unknown as { privacy?: { websites?: Record<string, Clearable | undefined> } }).privacy?.websites;
   if (stored.firefoxResistFingerprinting) await clear(websites?.resistFingerprinting);
   if (stored.firefoxFirstPartyIsolate) await clear(websites?.firstPartyIsolate);

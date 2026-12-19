@@ -36,37 +36,23 @@ const CONNECTIONS = [
     ["Some trackers hide behind a site's own address. To catch them, Moat asks where those addresses really point.",
      "Only addresses that look like part of the site you're on are checked, never your whole history. Nothing is checked on paused sites.",
      "Firefox does this through its own resolver, so nothing extra leaves your browser."]],
-  ["key", "Warn about leaked passwords", "The first 5 characters of a scrambled password", "Have I Been Pwned", "Off by default", "off",
-    ["When you type a password, Moat scrambles it on your device (SHA-1) and sends only the first 5 characters of the result.",
-     "Have I Been Pwned answers with a list, and Moat checks for a match on your device. Your password and its full scrambled form never leave it."]],
-  ["sync", "Settings sync", "Your Moat settings, no browsing data", "Your browser account (Google or Mozilla)", "Off by default", "off",
-    ["Your settings are copied to your browser's own sync, under the account you're already signed into. Moat runs no server for this."]],
   ["flag", "Problem reports", "The site, what went wrong, your note, Moat's version and settings", "Moat's developer, privately", "When you press Send", "send",
     ["Nothing is sent until you press Send, and the report page shows you the whole report first.",
      "It includes the site's name (the full address only if you tick that box), the problem you picked, whether pausing helped, your note, Moat's version, your browser and its major version, your blocking level and which lists are on. It also names up to 30 sites Moat blocked on that page, unless you untick that box. Nothing else.",
      "It goes through a Cloudflare Worker that keeps no logs into a private GitHub repository only Moat's developer can read. Your IP address is used to limit how many reports one address can send, and, scrambled with a secret key, to tell different people apart. The scrambled form is deleted after 7 days."]],
-  ["chat", "Check-in question", "Your answer, your note, Moat's version, your browser and how many weeks Moat has been installed", "Moat's developer, privately", "Only when you answer", "send",
-    ["After Moat has been in use for a while, the popup asks once how it's working for you. It asks at most three times a year, and never right after something went wrong.",
-     "Nothing is sent unless you tap an answer and press Send. The answer never includes a site or anything about your browsing.",
-     "It goes through the same Cloudflare Worker as problem reports, into the same private repository."]],
   ["wave", "Uninstall page", "The Moat version, in the page's address", "samuelabhinav.com", "When you remove Moat", "on",
     ["When you remove Moat, your browser opens a page on Moat's website asking why. Moat itself is gone by then.",
      "The page's address carries only the version you removed. Answering is optional: your answer and note go to Moat's developer, privately. Nothing else."]],
-  ["building", "Organization security events", "A category, risk level, time and blocked domain", "Your organization's own server", "Set up by your IT team", "org",
-    ["This can't be turned on by a person. It only exists when an organization's device-management policy sets it up, pointing at that organization's own server, never Moat's developer.",
-     "It never sends full addresses, page content or browsing history. If you installed Moat yourself, this doesn't apply to you."]],
 ];
 
 const LOCAL = [
   ["sliders", "Your settings", "Lists, paused sites and when you paused them, your rules and hidden parts of pages."],
   ["bars", "This week's numbers", "What was blocked, on which sites and when, and which list stopped a whole page. Deleted after 14 days."],
   ["eye", "Everything Moat does on a page", "Blocking, hiding ads, rejecting cookie banners and the rest all happen in your browser."],
-  ["trash", "Clear site data", "Deletes a site's cookies and storage on your device, only when you confirm twice."],
 ];
 
 const CHOICES = [
   ["off", "Turn features off", "Every optional connection above is off by default and has a switch in Settings."],
-  ["sync", "Keep settings on this device", "Leave Settings › Backup and sync › Sync off, and nothing leaves your browser."],
   ["trash", "Remove everything", "Removing Moat from your browser deletes its settings and numbers with it."],
 ];
 
