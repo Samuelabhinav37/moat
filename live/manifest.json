@@ -1,0 +1,14 @@
+{
+  "sequence": 1797683875,
+  "generated": "2026-12-19T12:37:55.000Z",
+  "files": {
+    "redirect-domains.json": "5c422eaad8ce151cf688f9b889f14401e304ece8748e228ba5245912f27bcce7",
+    "quick-fixes.json": "60dee7ff786038e577c9f6dc4473d11950e24e41295818b91947802a5f7acd0e",
+    "cosmetic-fixes.json": "5aae36a9e81f5397fa3bcf64b0c3a671cbe61d30322f3136cecb2370d2f8afae",
+    "youtube-quick-fixes.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "security-domains.json": "babba80502e5e0c57d0d3369f557708c66326fe120e7af5ad42c97aa5b1957c0",
+    "ad-domains.json": "33b1dc2f30d6eeb5f24aa0d7b7af1faca1457f94fc5d2fd25e8dd3e7873cd5ce",
+    "lookalike-domains.json": "c96e295bcaf67528a800391a837c2bf63887f82a7efe423bcd769f8e601a72ec",
+    "search-slop-domains.json": "fcd56337d8d7b2e7c7f158c51fe79078cfa6de8dad0f75289594afab6eba54b6"
+  }
+}
