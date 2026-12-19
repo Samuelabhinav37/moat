@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adgArgs, buildScriptletBundles, keyPatterns, parseScriptletRules, scriptletSource } from "./scriptletRules.mjs";
+import { adgArgs, buildScriptletBundles, parseScriptletRules, scriptletSource } from "./scriptletRules.mjs";
 
 describe("parseScriptletRules", () => {
   it("reads uBO and AdGuard rules into one map by host, under one name per function", () => {
@@ -39,11 +39,9 @@ describe("parseScriptletRules", () => {
     expect(Object.keys(rules)).toEqual(["example.com"]);
   });
 
-  it("keeps name.* as one key, with a match pattern per common ending", () => {
+  it("keeps name.* as one key", () => {
     const { rules } = parseScriptletRules(["site.*##+js(aopr, x)"]);
     expect(Object.keys(rules)).toEqual(["site.*"]);
-    expect(keyPatterns("site.*")).toContain("*://*.site.net/*");
-    expect(keyPatterns("a.com")).toEqual(["*://*.a.com/*"]);
   });
 });
 
@@ -56,12 +54,13 @@ it("scriptletSource gives a function that runs on its own", () => {
   expect(src.startsWith("function abortOnPropertyRead(source, args)")).toBe(true);
 });
 
-it("puts each scriptlet in its own bundle, registered only on its sites", () => {
+it("puts each scriptlet in its own bundle, registered on every site", () => {
   const parsed = parseScriptletRules(["a.com##+js(set, x, false)\nb.com##+js(aopr, y)\nc.com##+js(set, z, 0)"]);
   const bundles = buildScriptletBundles(parsed, 4);
   expect(bundles.filter((b) => b.code)).toHaveLength(2);
-  expect(bundles[0].patterns).toEqual(["*://*.a.com/*", "*://*.c.com/*"]);
-  expect(bundles[1].patterns).toEqual(["*://*.b.com/*"]);
+  // A site list here is copied into every renderer by Chrome: the bundle checks the site.
+  expect(bundles[0].patterns).toEqual(["<all_urls>"]);
+  expect(bundles[2].patterns).toEqual([]);
   expect(bundles[1].code).not.toContain("setConstant");
   expect(() => buildScriptletBundles(parsed, 1)).toThrow(/slots/);
 });
@@ -71,7 +70,6 @@ it("a page bundle runs its rule on the listed site and its subdomains only", asy
   const parsed = parseScriptletRules(["shop.com,~m.shop.com##+js(set, adsEnabled, false)"]);
   const bundles = buildScriptletBundles(parsed, 4);
   const mine = bundles.find((b) => b.code);
-  expect(mine.patterns).toEqual(["*://*.shop.com/*"]);
   const run = (hostname) => {
     const win = { location: { hostname }, adsEnabled: true };
     win.window = win;
@@ -81,6 +79,25 @@ it("a page bundle runs its rule on the listed site and its subdomains only", asy
   expect(run("www.shop.com")).toBe(false);
   expect(run("m.shop.com")).toBe(true);
   expect(run("other.com")).toBe(true);
+  expect(run("shop.com.evil.net")).toBe(true);
+});
+
+it("a name.* rule runs on the common endings only, at the site's own name", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const parsed = parseScriptletRules(["dood.*,a.com,b.com,c.com,d.com##+js(set, adsEnabled, false)"]);
+  const mine = buildScriptletBundles(parsed, 4).find((b) => b.code);
+  const run = (hostname) => {
+    const win = { location: { hostname }, adsEnabled: true };
+    win.window = win;
+    runInNewContext(mine.code, win);
+    return win.adsEnabled;
+  };
+  expect(run("dood.to")).toBe(false);
+  expect(run("www.dood.xyz")).toBe(false);
+  expect(run("c.com")).toBe(false);
+  expect(run("dood.example.com")).toBe(true);
+  expect(run("dood.co.uk")).toBe(true);
+  expect(run("e.com")).toBe(true);
 });
 
 describe("uBO aliases", () => {

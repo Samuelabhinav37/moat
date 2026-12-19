@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.398
+
+### Changed
+- **Moat uses far less memory.** Moat's site fixes were registered with a list of 89,000 site addresses, and Chrome keeps a copy of that list in every tab, about 27 MB each. Each fix now checks the site itself, the way uBlock Origin Lite does, so a blank tab costs the same as with no extension. The fixes and the sites they run on are unchanged.
+
 ## 0.11.396
 
 ### Added
