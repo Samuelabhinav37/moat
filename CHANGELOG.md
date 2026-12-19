@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.404
+
+### Changed
+- **Moat rests when you do.** Moat's background part used to wake up whenever any tab changed its title or icon, which busy news sites do every few seconds, so it never got to sleep. It now listens for that only in the few seconds after a page opens a new tab, which is the only time it needs to. In a test with six news sites open and left alone, it now falls asleep after about 20 seconds instead of staying awake. Pop-unders are still closed, including late ones and ones opened while Moat was asleep.
+
 ## 0.11.403
 
 ### Removed
