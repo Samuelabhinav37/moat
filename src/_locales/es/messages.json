@@ -5396,5 +5396,29 @@
   "signInCheckReal": {
     "message": "Es el sitio real",
     "description": "Sign-in check link: the person says the page is genuine; Moat will not warn on this site again."
+  },
+  "pasteGuardTitle": {
+    "message": "No lo pegues en ningún sitio",
+    "description": "Paste guard card title, shown when a page put a run command on the clipboard."
+  },
+  "pasteGuardLine": {
+    "message": "Esta página copió un comando que puede instalar software dañino. Moat lo quitó de tu portapapeles",
+    "description": "Paste guard card line."
+  },
+  "pasteGuardBack": {
+    "message": "Volver a la página",
+    "description": "Paste guard button that closes the card."
+  },
+  "scarewareTitle": {
+    "message": "Es una alerta falsa",
+    "description": "Scareware card title, shown when a page went full screen with a fake virus alert."
+  },
+  "scarewareLine": {
+    "message": "Tu ordenador está bien. Esta página ocupó la pantalla para asustarte y que llames",
+    "description": "Scareware card line."
+  },
+  "scarewareStay": {
+    "message": "Dejar la página como está",
+    "description": "Scareware link that closes the card and leaves the page."
   }
 }

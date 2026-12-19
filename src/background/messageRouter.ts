@@ -130,6 +130,8 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "blocked",
   // The sign-in check's "Close tab": only ever the sender's own tab.
   "close-sender-tab",
+  // The scareware card: only ever the sender's own tab.
+  "mute-sender-tab",
   "get-cosmetic-generics",
   "get-procedural-rules",
   "get-fingerprint-seed",
@@ -438,6 +440,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     case "close-sender-tab": {
       const tabId = sender.tab?.id;
       return tabId === undefined ? Promise.resolve() : browser.tabs.remove(tabId);
+    }
+
+    case "mute-sender-tab": {
+      const tabId = sender.tab?.id;
+      return tabId === undefined ? Promise.resolve() : browser.tabs.update(tabId, { muted: true }).then(() => undefined);
     }
 
     case "get-log-entries": {

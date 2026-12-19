@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.401
+
+### Added
+- **Fake "I'm human" checks.** Some pages ask you to prove you're human by pressing Windows + R and pasting, and they've quietly copied a command that installs malware. Moat now empties the clipboard before you can paste it and says "Don't paste that anywhere". Copy buttons on install guides like Homebrew or Bun still work.
+- **Fake virus alerts.** When a page goes full screen with a fake virus warning and a number to call, Moat takes it out of full screen, mutes the tab and says "This is a fake alert". Games and videos in full screen aren't touched.
+
+Both are part of "Warn me about scam sites".
+
 ## 0.11.400
 
 ### Added

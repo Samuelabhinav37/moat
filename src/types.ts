@@ -367,6 +367,11 @@ export interface CloseSenderTabMessage {
   type: "close-sender-tab";
 }
 
+/** content/signInCheck.ts's scareware card: mutes the tab that sent it. */
+export interface MuteSenderTabMessage {
+  type: "mute-sender-tab";
+}
+
 /** Deliberately hostname-only, not the full URL -- avoids leaking a page's
  * tracking/session query-string params into a public GitHub issue body. */
 export interface ReportContextResponse {
@@ -773,6 +778,7 @@ export interface CustomRuleStat {
 
 export type RuntimeMessage =
   | CloseSenderTabMessage
+  | MuteSenderTabMessage
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage

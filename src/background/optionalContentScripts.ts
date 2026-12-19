@@ -225,6 +225,16 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     excludeMatches: pausedSitePatterns,
   },
   {
+    // ClickFix: run commands a page puts on the clipboard (content/pasteGuard.ts).
+    id: "moat-paste-guard",
+    js: "paste-guard.js",
+    matches: ["http://*/*", "https://*/*"],
+    runAt: "document_start",
+    world: "MAIN",
+    wants: (s) => s.enabled && s.filterGroups["phishing-urls"] !== false,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
     id: "moat-main-world-guard",
     js: "main-world-guard.js",
     matches: popupSitePatterns,

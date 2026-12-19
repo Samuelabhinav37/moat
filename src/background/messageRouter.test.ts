@@ -105,6 +105,13 @@ describe("close-sender-tab", () => {
   });
 });
 
+describe("mute-sender-tab", () => {
+  it("mutes only the content script's own tab", async () => {
+    await send({ type: "mute-sender-tab" }, contentSender());
+    expect(browserMock.tabs.update).toHaveBeenCalledWith(7, { muted: true });
+  });
+});
+
 describe("hostnameOf", () => {
   it("returns the hostname, or an empty string for anything unparseable", () => {
     expect(hostnameOf("https://a.example/x")).toBe("a.example");

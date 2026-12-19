@@ -40,6 +40,7 @@ const ENTRIES = [
   ["main-world-guard", "src/content/mainWorldGuard.ts"],
   ["main-world-frame-guard", "src/content/mainWorldGuard.ts"],
   ["sign-in-check", "src/content/signInCheck.ts"],
+  ["paste-guard", "src/content/pasteGuard.ts"],
   ["admiral-guard", "src/content/admiralGuard.ts"],
   ["fingerprint-guard", "src/content/fingerprintGuard.ts"],
   ["bridge", "src/content/bridge.ts"],

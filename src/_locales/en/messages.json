@@ -5713,5 +5713,29 @@
   "signInCheckReal": {
     "message": "It's the real site",
     "description": "Sign-in check link: the person says the page is genuine; Moat will not warn on this site again."
+  },
+  "pasteGuardTitle": {
+    "message": "Don't paste that anywhere",
+    "description": "Paste guard card title, shown when a page put a run command on the clipboard."
+  },
+  "pasteGuardLine": {
+    "message": "This page copied a command that can install harmful software. Moat removed it from your clipboard",
+    "description": "Paste guard card line."
+  },
+  "pasteGuardBack": {
+    "message": "Back to page",
+    "description": "Paste guard button that closes the card."
+  },
+  "scarewareTitle": {
+    "message": "This is a fake alert",
+    "description": "Scareware card title, shown when a page went full screen with a fake virus alert."
+  },
+  "scarewareLine": {
+    "message": "Your computer is fine. This page took over the screen to scare you into calling",
+    "description": "Scareware card line."
+  },
+  "scarewareStay": {
+    "message": "Leave the page as it is",
+    "description": "Scareware link that closes the card and leaves the page."
   }
 }

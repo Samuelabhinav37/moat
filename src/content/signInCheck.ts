@@ -4,7 +4,10 @@
 // no brand in its title or address that isn't its own site.
 // When it warns: a card over the page, the page itself inert behind it
 // (docs/mockups/phish-warning, option C, wording 1).
+// The same card warns about the Phase 1 page guards (docs/mockups/page-guards):
+// a ClickFix command put on the clipboard, and a full-screen scareware page.
 import browser from "webextension-polyfill";
+import { isClickFixCommand, isScarewareText, PASTE_GUARD_EVENT } from "../shared/pageGuards";
 import { claimedBrand, signInWarning, type Brand } from "../shared/signInCheck";
 
 declare const __MOAT_SIGN_IN_BRANDS__: Brand[];
@@ -34,12 +37,54 @@ async function check(): Promise<void> {
   const stored = await browser.storage.local.get(TRUSTED_KEY).catch(() => ({}) as Record<string, unknown>);
   const trusted = stored[TRUSTED_KEY];
   if (Array.isArray(trusted) && trusted.includes(host)) return;
-  if (!shown) show(brand);
+  if (!shown) warnSignIn(brand);
 }
 
-function show([name, , sites]: Brand): void {
-  shown = true;
+function warnSignIn([name, , sites]: Brand): void {
   const realSite = sites[0] ?? "";
+  showCard(msg("signInCheckTitle", `Is this really ${name}?`, [name]), msg("signInCheckLine", `This page isn't on ${realSite}, so don't sign in here`, [realSite]), [
+    ["go", msg("signInCheckGo", `Go to ${realSite}`, [realSite]), () => location.assign(`https://${realSite}/`)],
+    ["close", msg("signInCheckClose", "Close tab"), closeTab],
+    [
+      "real",
+      msg("signInCheckReal", "It's the real site"),
+      (dismiss) => {
+        void (async () => {
+          const stored = await browser.storage.local.get(TRUSTED_KEY).catch(() => ({}) as Record<string, unknown>);
+          const list = Array.isArray(stored[TRUSTED_KEY]) ? (stored[TRUSTED_KEY] as string[]) : [];
+          await browser.storage.local.set({ [TRUSTED_KEY]: [...new Set([...list, location.hostname])].slice(-500) }).catch(() => {});
+        })();
+        dismiss();
+      },
+    ],
+  ]);
+}
+
+const closeTab = (): void => void browser.runtime.sendMessage({ type: "close-sender-tab" }).catch(() => {});
+
+function warnPaste(): void {
+  showCard(msg("pasteGuardTitle", "Don't paste that anywhere"), msg("pasteGuardLine", "This page copied a command that can install harmful software. Moat removed it from your clipboard"), [
+    ["go", msg("signInCheckClose", "Close tab"), closeTab],
+    ["close", msg("pasteGuardBack", "Back to page"), (dismiss) => dismiss()],
+  ]);
+}
+
+function warnScareware(): void {
+  // Out of full screen, sound off, before anything else: that's the pressure the page relies on.
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  for (const media of document.querySelectorAll("audio, video")) (media as HTMLMediaElement).pause();
+  void browser.runtime.sendMessage({ type: "mute-sender-tab" }).catch(() => {});
+  showCard(msg("scarewareTitle", "This is a fake alert"), msg("scarewareLine", "Your computer is fine. This page took over the screen to scare you into calling"), [
+    ["go", msg("signInCheckClose", "Close tab"), closeTab],
+    ["real", msg("scarewareStay", "Leave the page as it is"), (dismiss) => dismiss()],
+  ]);
+}
+
+type CardButton = [cls: "go" | "close" | "real", label: string, onClick: (dismiss: () => void) => void];
+
+function showCard(titleText: string, lineText: string, buttons: CardButton[]): void {
+  if (shown) return;
+  shown = true;
   const holder = document.createElement("div");
   const root = holder.attachShadow({ mode: "closed" });
   // DOM calls, not innerHTML: pages with Trusted Types refuse innerHTML.
@@ -79,15 +124,11 @@ function show([name, , sites]: Brand): void {
   card.setAttribute("aria-describedby", "d");
   const logo = el("span", "brand");
   logo.append(moatMark(), "Moat");
-  const title = el("h1", "", msg("signInCheckTitle", `Is this really ${name}?`, [name]));
+  const title = el("h1", "", titleText);
   title.id = "t";
-  const line = el("p", "", msg("signInCheckLine", `This page isn't on ${realSite}, so don't sign in here`, [realSite]));
+  const line = el("p", "", lineText);
   line.id = "d";
-  const go = el("button", "go", msg("signInCheckGo", `Go to ${realSite}`, [realSite]));
-  const close = el("button", "close", msg("signInCheckClose", "Close tab"));
-  const real = el("button", "real", msg("signInCheckReal", "It's the real site"));
   const row = el("div", "row");
-  row.append(go, close, real);
   card.append(logo, title, line, row);
   root.append(style, el("div", "veil"), card);
   // The page behind can't be clicked or typed into while the card is up.
@@ -95,18 +136,17 @@ function show([name, , sites]: Brand): void {
   const wasInert = body?.inert ?? false;
   if (body) body.inert = true;
   document.documentElement.append(holder);
-  go.focus();
-  go.addEventListener("click", () => location.assign(`https://${realSite}/`));
-  close.addEventListener("click", () => void browser.runtime.sendMessage({ type: "close-sender-tab" }).catch(() => {}));
-  real.addEventListener("click", () => {
-    void (async () => {
-      const stored = await browser.storage.local.get(TRUSTED_KEY).catch(() => ({}) as Record<string, unknown>);
-      const list = Array.isArray(stored[TRUSTED_KEY]) ? (stored[TRUSTED_KEY] as string[]) : [];
-      await browser.storage.local.set({ [TRUSTED_KEY]: [...new Set([...list, location.hostname])].slice(-500) }).catch(() => {});
-    })();
+  const dismiss = (): void => {
     holder.remove();
     if (body) body.inert = wasInert;
-  });
+    shown = false;
+  };
+  for (const [cls, label, onClick] of buttons) {
+    const button = el("button", cls, label);
+    button.addEventListener("click", () => onClick(dismiss));
+    row.append(button);
+  }
+  (row.firstElementChild as HTMLElement | null)?.focus();
 }
 
 /** Moat's mark, the same drawing as the block page's. */
@@ -133,6 +173,31 @@ function moatMark(): SVGSVGElement {
     svg.append(node);
   }
   return svg;
+}
+
+/** Text a copy event will leave on the clipboard: what the page set, or the selection. */
+function copiedText(e: ClipboardEvent): string {
+  if (e.defaultPrevented) return e.clipboardData?.getData("text/plain") ?? "";
+  const field = document.activeElement;
+  if (field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement) {
+    return field.value.slice(field.selectionStart ?? 0, field.selectionEnd ?? 0);
+  }
+  return String(getSelection() ?? "");
+}
+
+if (window.top === window) {
+  document.addEventListener(PASTE_GUARD_EVENT, warnPaste);
+  // Bubble phase on window: after the page's own copy handlers have set their text.
+  window.addEventListener("copy", (e) => {
+    if (!isClickFixCommand(copiedText(e), document.body?.innerText.slice(0, 20000) ?? "")) return;
+    e.clipboardData?.setData("text/plain", "");
+    e.preventDefault();
+    warnPaste();
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const screen = document.fullscreenElement;
+    if (screen && isScarewareText((screen as HTMLElement).innerText ?? "")) warnScareware();
+  });
 }
 
 void check();
