@@ -1,0 +1,7 @@
+{
+  "memPct": 10,
+  "cpuPct": 5,
+  "workerAsleepMinPct": 80,
+  "soakWarmupMin": 30,
+  "soakGrowthPct": 15
+}
