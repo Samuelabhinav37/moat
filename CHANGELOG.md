@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.402
+
+### Removed
+- **The Athena integration.** Moat no longer connects to an Athena server, sends security events anywhere, or fetches a signed block list from one. Its managed-settings key, warning page and messages are gone. Managed policy itself stays: IT can still force Moat on, lock filter groups and add blocked domains.
+
 ## 0.11.401
 
 ### Added

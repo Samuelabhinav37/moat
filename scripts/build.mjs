@@ -57,7 +57,6 @@ const ENTRIES = [
   ["popup", "src/popup/popup.ts"],
   ["options", "src/options/options.ts"],
   ["logger", "src/logger/logger.ts"],
-  ["warning", "src/warning/warning.ts"],
   ["blocked", "src/blocked/blocked.ts"],
   ["welcome", "src/welcome/welcome.ts"],
   ["theme-boot", "src/ui/themeBoot.ts"],
@@ -255,7 +254,6 @@ function copyStaticAssets() {
   cpSync(resolve(root, "src/options/options.html"), resolve(outDir, "options.html"));
   cpSync(resolve(root, "src/options/options.css"), resolve(outDir, "options.css"));
   cpSync(resolve(root, "src/logger/logger.html"), resolve(outDir, "logger.html"));
-  cpSync(resolve(root, "src/warning/warning.html"), resolve(outDir, "warning.html"));
   cpSync(resolve(root, "src/blocked/blocked.html"), resolve(outDir, "blocked.html"));
   cpSync(resolve(root, "src/welcome/welcome.html"), resolve(outDir, "welcome.html"));
   // The two NASA photos (public domain) in the set-up's "See the difference" sites.

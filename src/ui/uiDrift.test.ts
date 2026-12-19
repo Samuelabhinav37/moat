@@ -11,7 +11,6 @@ const PAGES = [
   "src/options/options.html",
   "src/logger/logger.html",
   "src/welcome/welcome.html",
-  "src/warning/warning.html",
   "src/blocked/blocked.html",
 ];
 /** Pages with Moat's name at the top. The two block pages are browser-style

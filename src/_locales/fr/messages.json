@@ -625,42 +625,6 @@
   "optionsRuleStaleMeta": {
     "message": "Aucune correspondance depuis 30 jours. Le site a probablement changé."
   },
-  "warningBadge": {
-    "message": "Bloqué par la politique de l'organisation"
-  },
-  "warningTitle": {
-    "message": "Ce site a été bloqué"
-  },
-  "warningLede": {
-    "message": "La politique de sécurité de votre organisation bloque ce site."
-  },
-  "warningGoBack": {
-    "message": "Retour"
-  },
-  "warningReportMistake": {
-    "message": "Signaler une erreur"
-  },
-  "warningOverrideNote": {
-    "message": "Cela envoie une note à l’équipe de sécurité de votre organisation pour examen. Cela ne débloque pas le site."
-  },
-  "warningReasonPlaceholder": {
-    "message": "Pourquoi pensez-vous que ce blocage est une erreur ?"
-  },
-  "warningSubmit": {
-    "message": "Envoyer à votre équipe de sécurité"
-  },
-  "warningGoesToIT": {
-    "message": "Va à votre équipe informatique, pas à Moat."
-  },
-  "warningHostnameFallback": {
-    "message": "cette page"
-  },
-  "warningReportedSuccess": {
-    "message": "Signalé à votre équipe de sécurité. Cette page reste bloquée jusqu'à son examen."
-  },
-  "warningReportedError": {
-    "message": "Impossible d’envoyer le signalement. Réessaie dans un instant."
-  },
   "commonAlwaysOn": {
     "message": "toujours activé"
   },
@@ -1819,9 +1783,6 @@
   },
   "settingsPageTitle": {
     "message": "Réglages de Moat"
-  },
-  "warningPageTitle": {
-    "message": "Site bloqué par Moat"
   },
   "optionsMigrationImportBlocked": {
     "message": "Toujours bloquer : $COUNT$",

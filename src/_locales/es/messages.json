@@ -625,42 +625,6 @@
   "optionsRuleStaleMeta": {
     "message": "No coincide desde hace 30 días. Probablemente el sitio cambió."
   },
-  "warningBadge": {
-    "message": "Bloqueado por política de la organización"
-  },
-  "warningTitle": {
-    "message": "Este sitio fue bloqueado"
-  },
-  "warningLede": {
-    "message": "La política de seguridad de tu organización bloquea este sitio."
-  },
-  "warningGoBack": {
-    "message": "Volver"
-  },
-  "warningReportMistake": {
-    "message": "Reportar un error"
-  },
-  "warningOverrideNote": {
-    "message": "Esto envía una nota al equipo de seguridad de tu organización para que la revise. No desbloquea el sitio."
-  },
-  "warningReasonPlaceholder": {
-    "message": "¿Por qué crees que esto se bloqueó por error?"
-  },
-  "warningSubmit": {
-    "message": "Enviar a tu equipo de seguridad"
-  },
-  "warningGoesToIT": {
-    "message": "Va a tu equipo de TI, no a Moat."
-  },
-  "warningHostnameFallback": {
-    "message": "esta página"
-  },
-  "warningReportedSuccess": {
-    "message": "Reportado a tu equipo de seguridad. Esta página sigue bloqueada hasta que la revisen."
-  },
-  "warningReportedError": {
-    "message": "No se pudo enviar el informe. Inténtalo de nuevo en un momento."
-  },
   "commonAlwaysOn": {
     "message": "siempre activo"
   },
@@ -1819,9 +1783,6 @@
   },
   "settingsPageTitle": {
     "message": "Ajustes de Moat"
-  },
-  "warningPageTitle": {
-    "message": "Sitio bloqueado por Moat"
   },
   "optionsMigrationImportBlocked": {
     "message": "Bloquear siempre: $COUNT$",

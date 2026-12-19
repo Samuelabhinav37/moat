@@ -161,8 +161,8 @@ their own sections further down.
   `ExtensionSettings` policy or Firefox's `policies.json` `3rdparty` key (schema:
   `src/managed_schema.json`): force protection on, lock the filter-list toggles, or add an
   org-wide blocklist. Locked controls show a "Managed by your organization" badge instead of
-  silently overriding the user. Full deployment details, and the optional Athena integration, are
-  in [`enterprise.md`](enterprise.md).
+  silently overriding the user. Full deployment details are in
+  [`enterprise.md`](enterprise.md).
 
 ## Source layout and the testing pattern
 

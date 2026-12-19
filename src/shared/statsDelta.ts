@@ -1,6 +1,6 @@
 // The popup's count is refreshed more than once per page now (on load, a few
-// seconds later, and when the popup opens), but the weekly usage stats and
-// Athena's security events add up whatever they're given. These work out
+// seconds later, and when the popup opens), but the weekly usage stats add
+// up whatever they're given. These work out
 // what a refresh found that an earlier refresh of the same page hasn't
 // already recorded.
 

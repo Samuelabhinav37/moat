@@ -625,42 +625,6 @@
   "optionsRuleStaleMeta": {
     "message": "Seit 30 Tagen kein Treffer mehr. Die Website hat sich wahrscheinlich geändert."
   },
-  "warningBadge": {
-    "message": "Durch Organisationsrichtlinie blockiert"
-  },
-  "warningTitle": {
-    "message": "Diese Website wurde blockiert"
-  },
-  "warningLede": {
-    "message": "Die Sicherheitsrichtlinie deiner Organisation blockiert diese Website."
-  },
-  "warningGoBack": {
-    "message": "Zurück"
-  },
-  "warningReportMistake": {
-    "message": "Fehler melden"
-  },
-  "warningOverrideNote": {
-    "message": "Damit geht eine Notiz zur Prüfung an das Sicherheitsteam deiner Organisation. Die Website wird dadurch nicht freigegeben."
-  },
-  "warningReasonPlaceholder": {
-    "message": "Warum denkst du, dass dies irrtümlich blockiert wurde?"
-  },
-  "warningSubmit": {
-    "message": "An dein Sicherheitsteam senden"
-  },
-  "warningGoesToIT": {
-    "message": "Geht an dein IT-Team, nicht an Moat."
-  },
-  "warningHostnameFallback": {
-    "message": "diese Seite"
-  },
-  "warningReportedSuccess": {
-    "message": "An dein Sicherheitsteam gemeldet. Diese Seite bleibt blockiert, bis sie geprüft wurde."
-  },
-  "warningReportedError": {
-    "message": "Die Meldung konnte nicht gesendet werden. Versuche es gleich noch einmal."
-  },
   "commonAlwaysOn": {
     "message": "immer an"
   },
@@ -1819,9 +1783,6 @@
   },
   "settingsPageTitle": {
     "message": "Moat-Einstellungen"
-  },
-  "warningPageTitle": {
-    "message": "Website von Moat blockiert"
   },
   "optionsMigrationImportBlocked": {
     "message": "Immer blockieren: $COUNT$",

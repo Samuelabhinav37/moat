@@ -28,7 +28,6 @@ const RANGES: { start: number; end: number; list: string | "live-security" }[] =
   { start: 820_000, end: 830_000, list: POLICY_LIST }, // customRules.ts MANAGED_BLOCK_ID_START
   { start: 930_000, end: 935_000, list: "live-security" }, // liveSecurityRules.ts
   { start: 935_000, end: 936_000, list: LOOKALIKE_LIST }, // liveLookalikeRules.ts
-  { start: 960_000, end: 970_000, list: POLICY_LIST }, // athenaPolicyRules.ts
 ];
 
 export interface MatchedRule {

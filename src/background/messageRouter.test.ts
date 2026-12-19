@@ -52,7 +52,6 @@ vi.mock("./blockStats", () => ({
 }));
 vi.mock("./filterGroups", () => ({ getFilterGroupStatus: vi.fn(async () => ({ droppedGroups: [] })) }));
 vi.mock("./managedPolicy", () => ({ getManagedPolicy: vi.fn(async () => ({})) }));
-vi.mock("./athenaIntegration", () => ({ queueSecurityEvent: vi.fn(async () => undefined) }));
 vi.mock("./cosmeticIndex", () => ({
   cosmeticGenericsFor: vi.fn(async () => ({ selectors: [".ad-slot"] })),
   proceduralRulesFor: vi.fn(async () => []),
@@ -160,10 +159,6 @@ describe("handleMessage: boundary checks", () => {
     expect(usageStats.recordSignalEvent).not.toHaveBeenCalled();
   });
 
-  it("drops an Athena override with no reason or an overlong one", () => {
-    expect(send({ type: "report-athena-override", reason: "" }, contentSender())).toBeUndefined();
-    expect(send({ type: "report-athena-override", reason: "x".repeat(100_000) }, contentSender())).toBeUndefined();
-  });
 });
 
 describe("handleMessage: get-status", () => {

@@ -44,16 +44,12 @@ import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
 import { blobWorkersAllowed } from "./frameCsp";
 import { dismissOnboarding, dismissUpdateNotice, getPopupUiNotices } from "./updateNotice";
 import { fetchAndApply, getLiveUpdateStatus } from "./liveUpdates";
-import { getManagedPolicy } from "./managedPolicy";
-import { queueSecurityEvent } from "./athenaIntegration";
-import { getBlockedHostname } from "./athenaBlockReason";
 import { getEntries as getLoggedEntries, isSupported as isLoggerSupported, startRuleLogger } from "./ruleLogger";
 import { loadRulesetManifest } from "./rulesetManifestLoader";
 import { summarizeFilterLists } from "../shared/rulesetManifest";
 import { effectiveFilterGroupState } from "./filterGroupState";
 import { getFilterGroupStatus } from "./filterGroups";
 import type {
-  AthenaBlockReasonResponse,
   CompanyBreakdownResponse,
   FilterListMatchesResponse,
   FingerprintSeedResponse,
@@ -79,7 +75,6 @@ import { injectGenericSelectors } from "./cosmeticInject";
 import { openBlockedPage } from "./proceedRules";
 import { frameHasGuard } from "./popupSites";
 import {
-  MAX_OVERRIDE_REASON_LENGTH,
   clampUsageSignalCount,
   isHostnameSelectorHits,
   isValidMessageString,
@@ -200,17 +195,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
           const notice: PopupNoticeMessage = { type: "popup-notice", url: httpUrl(message.url, sender.url) };
           browser.tabs.sendMessage(tabId, notice, { frameId: 0 }).catch(() => {});
         }
-        // Cross-browser event source (unlike the getMatchedRules-based one in
-        // matchStats.ts, which is Chrome-only) -- no-ops instantly on every
-        // normal install, same as that one. message.url is already the exact
-        // thing the popup/redirect firewall caught -- domain-only, matching
-        // the same minimization the "override" event already uses, and the
-        // one AthenaSecurityEvent category that was silently omitting it
-        // despite having it on hand (see the systems audit this fixes).
-        const domain = hostnameOf(message.url ?? undefined) || undefined;
-        void getManagedPolicy().then((policy) =>
-          queueSecurityEvent(policy, { category: "popup-redirect", riskTier: "medium", domain })
-        );
       });
       return undefined;
     }
@@ -476,34 +460,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       })();
     }
 
-    case "get-athena-block-reason": {
-      return (async (): Promise<AthenaBlockReasonResponse> => ({
-        hostname: sender.tab?.id !== undefined ? getBlockedHostname(sender.tab.id) : null,
-      }))();
-    }
-
     case "open-blocked-page": {
       // Only Moat's block page, open in that tab, can ask (and only for the
       // address the worker itself sent the tab there for).
       if (sender.tab?.id === undefined || !sender.url?.startsWith(browser.runtime.getURL("blocked.html"))) return undefined;
       return openBlockedPage(sender.tab.id);
-    }
-
-    case "report-athena-override": {
-      // Logged, not an instant local unblock -- see warning.ts's own
-      // comment and the README's Athena-integration section for why: an
-      // org's Athena instance reviewing and re-pushing an updated policy is
-      // the actual mechanism that lifts a block, matching Athena's own
-      // "a human approves" governing rule rather than a self-service bypass.
-      if (typeof message.reason !== "string" || message.reason.length === 0 || message.reason.length > MAX_OVERRIDE_REASON_LENGTH) {
-        return undefined;
-      }
-      if (sender.tab?.id === undefined) return undefined;
-      const hostname = getBlockedHostname(sender.tab.id);
-      if (!hostname) return undefined;
-      return getManagedPolicy().then((policy) =>
-        queueSecurityEvent(policy, { category: "override", riskTier: "low", domain: hostname, note: message.reason })
-      );
     }
 
     case "record-usage-signal": {

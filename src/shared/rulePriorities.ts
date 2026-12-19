@@ -10,7 +10,7 @@
 //   paused site (allowAllRequests)           1,300,000
 //   bundled security lists                   original + 2,000,000
 //   "Open anyway" on the block page          3,500,000
-//   enterprise managed blocks / Athena       4,000,000
+//   enterprise managed blocks                4,000,000
 //
 // Pausing a site or adding it to "Never block" beats every ad and tracker
 // rule, but known phishing/malware/scam domains stay blocked either way,

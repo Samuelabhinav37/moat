@@ -102,7 +102,6 @@ describe("data-i18n contract: no [data-i18n] element may have child elements", (
   const pages = [
     "options/options.html",
     "popup/popup.html",
-    "warning/warning.html",
     "logger/logger.html",
   ];
 
@@ -130,7 +129,7 @@ describe("data-i18n contract: no [data-i18n] element may have child elements", (
 // sources instead, so a future `data-i18n` reuse that repeats the mistake
 // fails here.
 describe("data-i18n contract: HTML fallback text must match en/messages.json when the key already exists", () => {
-  const pages = ["options/options.html", "popup/popup.html", "warning/warning.html", "logger/logger.html"];
+  const pages = ["options/options.html", "popup/popup.html", "logger/logger.html"];
   const englishMessages = loadEnglishMessages();
 
   it.each(pages)("%s", (relativePath) => {

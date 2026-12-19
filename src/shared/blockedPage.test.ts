@@ -14,7 +14,6 @@ describe("listForRule", () => {
   it("names dynamic rules by their id range", () => {
     expect(listForRule({ rulesetId: "_dynamic", ruleId: 800_003 }, MANIFEST, () => null)).toBe("custom");
     expect(listForRule({ rulesetId: "_dynamic", ruleId: 820_001 }, MANIFEST, () => null)).toBe("policy");
-    expect(listForRule({ rulesetId: "_dynamic", ruleId: 960_000 }, MANIFEST, () => null)).toBe("policy");
     expect(listForRule({ rulesetId: "_dynamic", ruleId: 930_000 }, MANIFEST, () => "scam")).toBe("scam");
     expect(listForRule({ rulesetId: "_dynamic", ruleId: 930_000 }, MANIFEST, () => null)).toBe("unknown");
     expect(listForRule({ rulesetId: "_dynamic", ruleId: 935_000 }, MANIFEST, () => "scam")).toBe("lookalike");
