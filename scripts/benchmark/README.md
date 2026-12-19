@@ -53,3 +53,17 @@ live phishing list takes Phishing Army, which takes OpenPhish, so the catch rate
 speed; the `missed` addresses in `.cache/benchmark/phish-scorecard-<date>.json` are the zero-day set.
 One line a run goes to `.cache/benchmark/phish-history.jsonl`. Plan:
 `docs/research/2026-12-18-zero-day-phishing.md`.
+
+## Breakage bisect
+
+```
+npm run build && npm run breakage:bisect -- --url=https://site/page --check="css selector"
+```
+
+Finds which Moat rule breaks a page. `--check` is a selector that must be visible when the page
+works (or `--js="expression"` that must be truthy). It loads the page without Moat (must pass), with
+Moat (must fail), then allows the requests Moat blocked or swapped for a stand-in back, half at a
+time, and names the rule Chrome matched. If no request is to blame it does the same with Moat's
+registered page scripts. Example, 2026-12-19: speedtest.net with "gpt.js downloads" as the check
+found `securepubads.g.doubleclick.net/tag/js/gpt.js`, rule `ruleset_trackers-3/696349623`, in 5
+reloads. Result in `.cache/benchmark/bisect-<host>.json`.
