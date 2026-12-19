@@ -1,6 +1,6 @@
 // Performance budget: Moat vs uBO Lite, whole-Chrome CPU and memory.
 //   npm run build && node scripts/benchmark/fetch-competitors.mjs   (once, for uBO Lite)
-//   node scripts/benchmark/perf-budget.mjs [--rounds=3]       budget check, ~4 min a round
+//   node scripts/benchmark/perf-budget.mjs [--rounds=3] [--only=moat] [--ext=dir]   budget check, ~4 min a round
 //   node scripts/benchmark/perf-budget.mjs --soak=240 --tabs=30   long session, Moat only
 // Budget run: per round, uBO Lite then Moat each get a fresh profile, open 6 ad-heavy
 // sites in 6 tabs, scroll them, then sit 60 s with the tabs open. CPU = OS kernel+user
@@ -23,7 +23,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const outDir = join(root, ".cache", "benchmark");
 const flags = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith("--")).map((a) => { const [k, v] = a.slice(2).split("="); return [k, v ?? "true"]; }));
 const budget = JSON.parse(readFileSync(join(root, "scripts", "benchmark", "perf-budget.json"), "utf8"));
-const EXT = { moat: join(root, "dist", "chrome"), ubol: join(outDir, "ext", "ubol") };
+const EXT = { moat: flags.ext ? resolve(flags.ext) : join(root, "dist", "chrome"), ubol: join(outDir, "ext", "ubol") };
 const SITES = ["https://www.cnn.com/", "https://weather.com/", "https://www.theverge.com/", "https://www.allrecipes.com/", "https://www.dailymail.co.uk/home/index.html", "https://www.forbes.com/"];
 const SOAK_SITES = [...SITES, "https://www.bbc.com/news", "https://www.nytimes.com/", "https://www.reddit.com/r/news/", "https://www.youtube.com/", "https://en.wikipedia.org/wiki/Special:Random", "https://www.espn.com/", "https://www.accuweather.com/", "https://www.imdb.com/", "https://www.foxnews.com/", "https://www.washingtonpost.com/"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -136,12 +136,14 @@ if (flags.soak) {
 const runs = { moat: [], ubol: [] };
 const rounds = Number(flags.rounds ?? 3);
 for (let round = 1; round <= rounds; round++) {
-  for (const name of ["ubol", "moat"]) {
+  for (const name of flags.only ? [flags.only] : ["ubol", "moat"]) {
     const r = await budgetRun(name);
     runs[name].push(r);
     console.log(`round ${round} ${name.padEnd(4)} cpu ${r.cpuS} s  mem ${r.memMB} MB  worker asleep ${r.workerAsleepPct}%  ${JSON.stringify(r.memByKind)}`);
   }
 }
+// One side only: an experiment, no verdict and no results file overwritten.
+if (flags.only) process.exit(0);
 const reasons = perfVerdict(runs.moat, runs.ubol, budget);
 writeFileSync(join(outDir, `perf-budget-${today}.json`), JSON.stringify({ budget, runs, medians: { moat: summarizeRuns(runs.moat), ubol: summarizeRuns(runs.ubol) }, reasons }, null, 2));
 console.log(reasons.length ? `OVER BUDGET\n- ${reasons.join("\n- ")}` : "inside budget");

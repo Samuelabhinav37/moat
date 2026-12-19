@@ -28,7 +28,7 @@ import { initAthenaIntegration, reconcileAthenaAlarm } from "./athenaIntegration
 import { isPolicyBlockedHostname } from "./athenaPolicySync";
 import { forgetTab as forgetBlockReasonTab, recordBlockedHostname } from "./athenaBlockReason";
 import { safeHostname } from "./redirectDomainMatch";
-import { forgetTab as forgetLoggerTab, initRuleLogger } from "./ruleLogger";
+import { forgetTab as forgetLoggerTab } from "./ruleLogger";
 import { forgetTab as forgetLastNormalTab, noteTabUrl } from "./lastNormalTab";
 import { recentMatchedRulesCalls } from "./matchStats";
 import { startLiveBlockCounting } from "./liveBlocks";
@@ -43,7 +43,6 @@ import { logTrouble, onPageCommitted, onPageCompleted, onTabRemoved as onTrouble
 initPopupGuard();
 initLiveUpdates();
 initPauseExpiry();
-initRuleLogger();
 // No-op on every normal install -- see athenaIntegration.ts. Only does
 // anything once an org's own managed policy provisions ManagedPolicy.athena.
 initAthenaIntegration(getManagedPolicy);

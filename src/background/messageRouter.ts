@@ -47,7 +47,7 @@ import { fetchAndApply, getLiveUpdateStatus } from "./liveUpdates";
 import { getManagedPolicy } from "./managedPolicy";
 import { queueSecurityEvent } from "./athenaIntegration";
 import { getBlockedHostname } from "./athenaBlockReason";
-import { getEntries as getLoggedEntries, isSupported as isLoggerSupported } from "./ruleLogger";
+import { getEntries as getLoggedEntries, isSupported as isLoggerSupported, startRuleLogger } from "./ruleLogger";
 import { loadRulesetManifest } from "./rulesetManifestLoader";
 import { summarizeFilterLists } from "../shared/rulesetManifest";
 import { effectiveFilterGroupState } from "./filterGroupState";
@@ -440,6 +440,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         // Trackers/Filter-Lists tabs solve with resolveNormalTabId, not the
         // diagnostics tab's own chrome-extension:// URL (sender.tab, used
         // here previously, pointed at the diagnostics tab itself).
+        startRuleLogger();
         const tabId = await resolveNormalTabId();
         const tab = tabId === null ? undefined : await browser.tabs.get(tabId).catch(() => undefined);
         const hostname = hostnameOf(tab?.url);

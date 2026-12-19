@@ -55,8 +55,15 @@ export function forgetTab(tabId: number): void {
   entriesByTab.delete(tabId);
 }
 
-export function initRuleLogger(): void {
-  if (!isSupported()) return;
+let started = false;
+
+/** Starts recording when the diagnostic log page first asks for entries, not
+ * at worker start: the event fires on every matched request (unpacked
+ * installs only) and kept the worker awake through every page's ads, which
+ * made the performance budget measure a cost store installs never have. */
+export function startRuleLogger(): void {
+  if (started || !isSupported()) return;
+  started = true;
 
   chrome.declarativeNetRequest.onRuleMatchedDebug.addListener((info) => {
     const { tabId } = info.request;
