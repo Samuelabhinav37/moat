@@ -191,3 +191,17 @@ Candidate keywords tested on 459 normal pages: none matched a non-owner page (Mi
 The 87% is mostly list speed: the live phishing list takes Phishing Army, which takes OpenPhish.
 The 13% on 2026-12-18 came from an offline check of the published list file, a different
 method; why the two differ this much is not yet explained, and this scorecard replaces it. Phases 1-2 are judged on the missed set and on false alarms.
+
+## Phase 3 result (2026-12-19)
+
+| Measure | Result |
+|---|---|
+| Hosts in the published security lists | 164,311 |
+| Dead in DNS today (NXDOMAIN) | 69,535 (42%); phishing 69,210 of 153,826 (45%) |
+| No answer (kept as they are) | 11,692 |
+| Time for the whole check | 92 s at 200 lookups at once |
+| Fresh OpenPhish hosts in the list that look dead | 0 of 12 |
+
+Hosts dead for 14 days in a row leave the published list (`scripts/lib/deadDomains.mjs`), so the
+phishing list should settle near half its size two weeks after this ships. Newly registered
+domains were already covered: the daily lookalike list reads HaGeZi's NRD feed.

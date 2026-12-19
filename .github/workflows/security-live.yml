@@ -56,6 +56,15 @@ jobs:
         with:
           node-version: "24"
 
+      # Which listed hosts have been dead in DNS since when (scripts/lib/deadDomains.mjs).
+      # Only this scheduled workflow on master writes it; losing it just restarts the 14-day count.
+      - name: Restore dead-host state
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/live/dead-since.json
+          key: dead-since-${{ github.run_id }}
+          restore-keys: dead-since-
+
       - name: Fetch and check today's lists
         id: fetch
         env:
@@ -86,6 +95,13 @@ jobs:
           if [ "$ads" -eq 3 ] || [ "$look" -eq 3 ] || [ "$slop" -eq 3 ]; then code=3; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           if [ -n "$(git status --porcelain live/)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Save dead-host state
+        if: always() && hashFiles('.cache/live/dead-since.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/live/dead-since.json
+          key: dead-since-${{ github.run_id }}
 
       - name: Sign the live manifest
         if: steps.fetch.outputs.changed == 'true' && steps.fetch.outputs.code == '0'

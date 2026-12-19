@@ -11,13 +11,19 @@
 // day that would have blocked more than a few popular sites, since that
 // usually means a bad upstream list.
 //
+// Dead hosts (scripts/lib/deadDomains.mjs): once a day every listed host is
+// looked up in DNS, and one whose name hasn't existed for 14 days in a row
+// is left out. The state lives in DEAD_STATE (the workflow keeps it in the
+// Actions cache); without it nothing is left out until 14 days have passed.
+//
 // Exit codes: 0 = written (or unchanged), 3 = written but needs a person
 // to review it (the workflow opens a pull request instead of publishing),
 // 1 = failed (nothing written; the published file stays as it is).
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchWithRetry } from "./lib/fetchWithRetry.mjs";
+import { answersTrustworthy, checkHosts, dropDead, nextDeadState } from "./lib/deadDomains.mjs";
 import { loadPopularSites, dropPopularSites, newPopularSites } from "./lib/popularSites.mjs";
 import { loadPsl, registrableDomain } from "./lib/publicSuffixList.mjs";
 import {
@@ -37,6 +43,10 @@ const psl = await loadPsl();
 const popular = await loadPopularSites(psl);
 const MAX_POPULAR_DROPS = 5;
 
+const statePath = process.env.DEAD_STATE ?? join(root, ".cache", "live", "dead-since.json");
+const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : { checked: null, deadSince: {} };
+const today = new Date().toISOString().slice(0, 10);
+
 const groups = {};
 const popularLeftOut = {};
 const reviews = [];
@@ -47,14 +57,38 @@ for (const group of LIVE_SECURITY_GROUPS) {
   const registrable = cleaned.filter((domain) => registrableDomain(domain, psl) !== null);
   const dropped = cleaned.length - registrable.length;
   const { kept: domains, dropped: popularDropped } = dropPopularSites(registrable, popular);
-  let review = securityChangeNeedsReview(previous.groups?.[group] ?? [], domains);
   popularLeftOut[group] = popularDropped;
-  const newPopular = newPopularSites(previous.popularLeftOut?.[group], popularDropped);
-  if (!review && newPopular.length > MAX_POPULAR_DROPS) review = `${newPopular.length} new popular sites listed`;
-  if (review) reviews.push(`${group}: ${review}`);
   groups[group] = domains;
-  console.log(`${group}: ${domains.length} domains${dropped ? ` (${dropped} public suffixes dropped)` : ""}${review ? ` -- NEEDS REVIEW: ${review}` : ""}`);
+  console.log(`${group}: ${domains.length} domains${dropped ? ` (${dropped} public suffixes dropped)` : ""}`);
   if (popularDropped.length > 0) console.log(`  popular sites left out: ${popularDropped.join(", ")}`);
+}
+
+if (state.checked !== today) {
+  const hosts = [...new Set(LIVE_SECURITY_GROUPS.flatMap((group) => groups[group]))];
+  const started = Date.now();
+  const answers = await checkHosts(hosts);
+  const counts = { alive: 0, dead: 0, unknown: 0 };
+  for (const answer of answers.values()) counts[answer]++;
+  console.log(`DNS check of ${hosts.length} hosts in ${Math.round((Date.now() - started) / 1000)} s: ${counts.alive} alive, ${counts.dead} dead, ${counts.unknown} no answer`);
+  if (answersTrustworthy(answers)) {
+    state.deadSince = nextDeadState(state.deadSince, answers, today);
+    state.checked = today;
+    mkdirSync(dirname(statePath), { recursive: true });
+    writeFileSync(statePath, JSON.stringify(state));
+  } else console.log("::warning::DNS answers look wrong today; dead-host state left as it was");
+}
+for (const group of LIVE_SECURITY_GROUPS) {
+  const before = groups[group].length;
+  groups[group] = dropDead(groups[group], state.deadSince, today);
+  if (groups[group].length < before) console.log(`${group}: ${before - groups[group].length} hosts dead for 14 days left out`);
+  // After pruning, so hosts left out yesterday don't count as added today.
+  let review = securityChangeNeedsReview(previous.groups?.[group] ?? [], groups[group]);
+  const newPopular = newPopularSites(previous.popularLeftOut?.[group], popularLeftOut[group]);
+  if (!review && newPopular.length > MAX_POPULAR_DROPS) review = `${newPopular.length} new popular sites listed`;
+  if (review) {
+    reviews.push(`${group}: ${review}`);
+    console.log(`${group}: NEEDS REVIEW: ${review}`);
+  }
 }
 
 const unchanged = LIVE_SECURITY_GROUPS.every(
