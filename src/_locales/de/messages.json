@@ -5373,5 +5373,28 @@
   },
   "sdUp3": {
     "message": "Der leiseste Ort der Erde"
+  },
+  "signInCheckTitle": {
+    "message": "Ist das wirklich $BRAND$?",
+    "placeholders": { "brand": { "content": "$1", "example": "PayPal" } },
+    "description": "Sign-in check card title. BRAND is the brand a page claims, like PayPal."
+  },
+  "signInCheckLine": {
+    "message": "Diese Seite ist nicht auf $SITE$, also melde dich hier nicht an",
+    "placeholders": { "site": { "content": "$1", "example": "paypal.com" } },
+    "description": "Sign-in check card line. SITE is the brand's real site, like paypal.com."
+  },
+  "signInCheckGo": {
+    "message": "Zu $SITE$",
+    "placeholders": { "site": { "content": "$1", "example": "paypal.com" } },
+    "description": "Sign-in check button to the brand's real site."
+  },
+  "signInCheckClose": {
+    "message": "Tab schließen",
+    "description": "Sign-in check button that closes the tab."
+  },
+  "signInCheckReal": {
+    "message": "Das ist die echte Seite",
+    "description": "Sign-in check link: the person says the page is genuine; Moat will not warn on this site again."
   }
 }

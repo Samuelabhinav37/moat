@@ -8,6 +8,7 @@ const browserMock = vi.hoisted(() => ({
     update: vi.fn(async () => ({})),
     sendMessage: vi.fn(async (): Promise<unknown> => undefined),
     create: vi.fn(async () => ({})),
+    remove: vi.fn(async () => undefined),
   },
   windows: { update: vi.fn(async () => ({})) },
   scripting: { executeScript: vi.fn(async () => []) },
@@ -91,6 +92,17 @@ const send = (message: unknown, sender: Runtime.MessageSender = pageSender) => h
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe("close-sender-tab", () => {
+  it("closes only the content script's own tab", async () => {
+    await send({ type: "close-sender-tab" }, contentSender());
+    expect(browserMock.tabs.remove).toHaveBeenCalledWith(7);
+  });
+  it("does nothing for a sender without a tab", async () => {
+    await send({ type: "close-sender-tab" });
+    expect(browserMock.tabs.remove).not.toHaveBeenCalled();
+  });
 });
 
 describe("hostnameOf", () => {

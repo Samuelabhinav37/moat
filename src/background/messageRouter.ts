@@ -128,6 +128,8 @@ export function hostnameOf(url: string | undefined): string {
 const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "allow-popups",
   "blocked",
+  // The sign-in check's "Close tab": only ever the sender's own tab.
+  "close-sender-tab",
   "get-cosmetic-generics",
   "get-procedural-rules",
   "get-fingerprint-seed",
@@ -431,6 +433,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
 
     case "dismiss-onboarding": {
       return dismissOnboarding();
+    }
+
+    case "close-sender-tab": {
+      const tabId = sender.tab?.id;
+      return tabId === undefined ? Promise.resolve() : browser.tabs.remove(tabId);
     }
 
     case "get-log-entries": {

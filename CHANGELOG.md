@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.400
+
+### Added
+- **Fake sign-in pages.** Moat now catches fake sign-in pages that aren't on any list yet. When a page uses a brand's name (PayPal, Microsoft, Telstra and about 90 others) on a site that brand doesn't own, and the site looks thrown together (free hosting, a cheap address, or links that go somewhere else), Moat asks "Is this really PayPal?" over the page. Buttons take you to the real site or close the tab. "It's the real site" lets you through and Moat won't ask again there. On pages from the 2026-12-18 test it caught 34 of 51 live fakes, mostly ones the lists missed, and flagged none of 459 real pages. It's part of "Warn me about scam sites".
+
 ## 0.11.399
 
 ### Changed

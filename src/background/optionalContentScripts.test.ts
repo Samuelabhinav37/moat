@@ -45,6 +45,8 @@ const CONSENT_NONE_PAUSED = { id: CONSENT, excludeMatches: withLoopback([]) };
 // The pop-up guard also stays out of bot-check frames (0.11.303).
 const guardExcludes = (patterns: string[]): string[] => [...withLoopback(patterns), ...CHALLENGE_FRAME_MATCHES].sort();
 const GUARD_NONE_PAUSED = { id: GUARD, excludeMatches: guardExcludes([]) };
+const SIGNIN = "moat-sign-in-check";
+const SIGNIN_NONE_PAUSED = { id: SIGNIN, excludeMatches: withLoopback([]) };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -56,25 +58,25 @@ beforeEach(() => {
 
 describe("planReconcile", () => {
   it("registers a script whose setting is on and which isn't registered yet", () => {
-    const { register, unregisterIds } = planReconcile(settings({ cookieBannerAutoReject: true }), [GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    const { register, unregisterIds } = planReconcile(settings({ cookieBannerAutoReject: true }), [GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     expect(register.map((s) => s.id)).toEqual([CONSENT]);
     expect(unregisterIds).toEqual([]);
   });
 
   it("unregisters a script a past version registered whose file is gone", () => {
-    const { unregisterIds } = planReconcile(settings({}), [LEAKED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    const { unregisterIds } = planReconcile(settings({}), [LEAKED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     expect(unregisterIds).toEqual([LEAKED]);
   });
 
   it("unregisters a script whose setting went off", () => {
-    const { register, unregisterIds } = planReconcile(settings({ cookieBannerAutoReject: false }), [CONSENT, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    const { register, unregisterIds } = planReconcile(settings({ cookieBannerAutoReject: false }), [CONSENT, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     expect(register).toEqual([]);
     expect(unregisterIds).toEqual([CONSENT]);
   });
 
   it("is a no-op when registration already matches the settings", () => {
     const on = settings({ cookieBannerAutoReject: true, grayscaleUnblockableAds: true });
-    const { register, unregisterIds } = planReconcile(on, [CONSENT_NONE_PAUSED, YOUTUBE_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    const { register, unregisterIds } = planReconcile(on, [CONSENT_NONE_PAUSED, YOUTUBE_NONE_PAUSED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     expect(register).toEqual([]);
     expect(unregisterIds).toEqual([]);
   });
@@ -82,33 +84,33 @@ describe("planReconcile", () => {
   it("handles the two scripts independently", () => {
     const { register, unregisterIds } = planReconcile(
       settings({ cookieBannerAutoReject: true, grayscaleUnblockableAds: false }),
-      [YOUTUBE_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]
+      [YOUTUBE_NONE_PAUSED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]
     );
     expect(register.map((s) => s.id)).toEqual([CONSENT]);
     expect(unregisterIds).toEqual([YOUTUBE]);
   });
 
-  it("defaults register the cookie-banner rejector, the early stylesheet, the pop-up guard, the Admiral guard, YouTube ads and Twitch ads", () => {
+  it("defaults register the cookie-banner rejector, the early stylesheet, the sign-in check, the pop-up guard, the Admiral guard, YouTube ads and Twitch ads", () => {
     const { register, unregisterIds } = planReconcile(DEFAULT_SETTINGS, []);
-    expect(register.map((s) => s.id)).toEqual([CONSENT, EARLY, GUARD, ADMIRAL, "moat-youtube-ads", "moat-twitch-ads"]);
+    expect(register.map((s) => s.id)).toEqual([CONSENT, EARLY, SIGNIN, GUARD, ADMIRAL, "moat-youtube-ads", "moat-twitch-ads"]);
     expect(unregisterIds).toEqual([]);
   });
 
   it("re-registers the paused-site-aware ones when the paused sites change, and not otherwise", () => {
     const paused = settings({ disabledSites: ["weather.com"] });
-    expect(planReconcile(paused, [CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED])).toEqual({
-      register: [expect.objectContaining({ id: CONSENT }), expect.objectContaining({ id: EARLY }), expect.objectContaining({ id: GUARD }), expect.objectContaining({ id: ADMIRAL })],
-      unregisterIds: [CONSENT, EARLY, GUARD, ADMIRAL],
+    expect(planReconcile(paused, [CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED])).toEqual({
+      register: [expect.objectContaining({ id: CONSENT }), expect.objectContaining({ id: EARLY }), expect.objectContaining({ id: SIGNIN }), expect.objectContaining({ id: GUARD }), expect.objectContaining({ id: ADMIRAL })],
+      unregisterIds: [CONSENT, EARLY, SIGNIN, GUARD, ADMIRAL],
     });
     const excluded = withLoopback(["*://*.weather.com/*"]);
-    expect(planReconcile(paused, [{ id: CONSENT, excludeMatches: excluded }, { id: GUARD, excludeMatches: guardExcludes(["*://*.weather.com/*"]) }, { id: ADMIRAL, excludeMatches: excluded }, { id: EARLY, excludeMatches: excluded }])).toEqual({
+    expect(planReconcile(paused, [{ id: CONSENT, excludeMatches: excluded }, { id: GUARD, excludeMatches: guardExcludes(["*://*.weather.com/*"]) }, { id: SIGNIN, excludeMatches: excluded }, { id: ADMIRAL, excludeMatches: excluded }, { id: EARLY, excludeMatches: excluded }])).toEqual({
       register: [],
       unregisterIds: [],
     });
   });
 
   it("drops both guards and the early stylesheet while Moat is off everywhere", () => {
-    expect(planReconcile(settings({ enabled: false }), [CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]).unregisterIds).toEqual([EARLY, GUARD, ADMIRAL]);
+    expect(planReconcile(settings({ enabled: false }), [CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]).unregisterIds).toEqual([EARLY, SIGNIN, GUARD, ADMIRAL]);
   });
 });
 
@@ -194,16 +196,16 @@ describe("reconcileOptionalContentScripts", () => {
   });
 
   it("does nothing when the registration already matches", async () => {
-    scripting.getRegisteredContentScripts.mockResolvedValue([CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    scripting.getRegisteredContentScripts.mockResolvedValue([CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     await reconcileOptionalContentScripts(settings({ cookieBannerAutoReject: true }));
     expect(scripting.registerContentScripts).not.toHaveBeenCalled();
     expect(scripting.unregisterContentScripts).not.toHaveBeenCalled();
   });
 
   it("leaves paused sites out of the Admiral guard", async () => {
-    scripting.getRegisteredContentScripts.mockResolvedValue([CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
+    scripting.getRegisteredContentScripts.mockResolvedValue([CONSENT_NONE_PAUSED, GUARD_NONE_PAUSED, SIGNIN_NONE_PAUSED, ADMIRAL_NONE_PAUSED, EARLY_NONE_PAUSED]);
     await reconcileOptionalContentScripts(settings({ disabledSites: ["weather.com"] }));
-    expect(scripting.unregisterContentScripts).toHaveBeenCalledWith({ ids: [CONSENT, EARLY, GUARD, ADMIRAL] });
+    expect(scripting.unregisterContentScripts).toHaveBeenCalledWith({ ids: [CONSENT, EARLY, SIGNIN, GUARD, ADMIRAL] });
     expect(registered()).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: CONSENT, excludeMatches: withLoopback(["*://*.weather.com/*"]) }),
     ]));

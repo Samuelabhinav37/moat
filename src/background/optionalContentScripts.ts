@@ -216,6 +216,15 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     excludeMatches: earlyExceptedPatterns,
   },
   {
+    // Fake sign-in pages (content/signInCheck.ts), with "Warn me about scam sites".
+    id: "moat-sign-in-check",
+    js: "sign-in-check.js",
+    matches: ["http://*/*", "https://*/*"],
+    runAt: "document_idle",
+    wants: (s) => s.enabled && s.filterGroups["phishing-urls"] !== false,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
     id: "moat-main-world-guard",
     js: "main-world-guard.js",
     matches: popupSitePatterns,

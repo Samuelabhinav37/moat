@@ -15,6 +15,7 @@ import { buildAdHosts, buildSecurityHosts } from "./lib/securityHosts.mjs";
 import { isTransformed, shippedRules } from "./lib/shipTransforms.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
 import { buildScriptletBundles } from "./lib/scriptletRules.mjs";
+import { signInBrands } from "./lib/signInBrands.mjs";
 import { buildConsentPresence } from "./lib/consentPresence.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +39,7 @@ const ENTRIES = [
   ["background", "src/background/index.ts"],
   ["main-world-guard", "src/content/mainWorldGuard.ts"],
   ["main-world-frame-guard", "src/content/mainWorldGuard.ts"],
+  ["sign-in-check", "src/content/signInCheck.ts"],
   ["admiral-guard", "src/content/admiralGuard.ts"],
   ["fingerprint-guard", "src/content/fingerprintGuard.ts"],
   ["bridge", "src/content/bridge.ts"],
@@ -99,6 +101,7 @@ const entryDefines = {
   // and every frame on a listed site.
   "main-world-guard": { __MOAT_FRAMES_ONLY__: "false", __MOAT_POPUP_SITES__: "[]" },
   "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true", __MOAT_POPUP_SITES__: JSON.stringify(popupSites) },
+  "sign-in-check": { __MOAT_SIGN_IN_BRANDS__: JSON.stringify(signInBrands()) },
   "cookie-clobber": { __MOAT_TRACKER_OWNERS__: JSON.stringify(trackerOwners) },
   "consent-rejector": { __MOAT_CONSENT_PRESENCE__: JSON.stringify(consentPresence) },
   // The ad-network list src/content/adCollapse.ts collapses the leftover space of.

@@ -362,6 +362,11 @@ export interface DismissOnboardingMessage {
   type: "dismiss-onboarding";
 }
 
+/** content/signInCheck.ts's "Close tab": closes the tab that sent it. */
+export interface CloseSenderTabMessage {
+  type: "close-sender-tab";
+}
+
 /** Deliberately hostname-only, not the full URL -- avoids leaking a page's
  * tracking/session query-string params into a public GitHub issue body. */
 export interface ReportContextResponse {
@@ -767,6 +772,7 @@ export interface CustomRuleStat {
 }
 
 export type RuntimeMessage =
+  | CloseSenderTabMessage
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage
