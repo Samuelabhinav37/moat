@@ -37,6 +37,7 @@
     "smoke:firefox": "node scripts/firefox-smoke.mjs",
     "canary": "node scripts/canary.mjs",
     "perf:budget": "node scripts/benchmark/perf-budget.mjs",
+    "phish:scorecard": "node scripts/benchmark/phish-scorecard.mjs",
     "perf:soak": "node scripts/benchmark/perf-budget.mjs --soak=240 --tabs=30"
   },
   "dependencies": {

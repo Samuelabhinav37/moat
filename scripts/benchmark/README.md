@@ -39,3 +39,17 @@ CPU within 5%, extension worker asleep no more than 10 points less often than uB
 30-minute warm-up within 15%. Measured from the OS (every Chrome process), not from Chrome's own
 counters. Windows (PowerShell 7) and Linux (procps). Written up in
 `docs/research/2026-12-18-performance-audit.md`.
+
+## Phishing scorecard
+
+```sh
+npm run build && npm run phish:scorecard   # ~5 minutes
+```
+
+Loads the built extension with today's signed live lists and asks Chrome's own matcher whether each
+address would be stopped: the OpenPhish public feed (catch rate) and the Tranco top 1,000 home pages
+(false alarm = a security list stops one; ad and tracker lists stop ad servers on purpose). Moat's
+live phishing list takes Phishing Army, which takes OpenPhish, so the catch rate mostly measures list
+speed; the `missed` addresses in `.cache/benchmark/phish-scorecard-<date>.json` are the zero-day set.
+One line a run goes to `.cache/benchmark/phish-history.jsonl`. Plan:
+`docs/research/2026-12-18-zero-day-phishing.md`.
