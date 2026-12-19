@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.399
+
+### Changed
+- **Less memory again.** The pop-up guard carried its list of 12,000 pop-up sites the same way, copied into every tab. The list is now built into the guard, which checks the site itself. Sites Moat learned from your closed pop-ups still get the full guard.
+
 ## 0.11.398
 
 ### Changed

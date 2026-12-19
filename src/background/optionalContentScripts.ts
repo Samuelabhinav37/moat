@@ -47,7 +47,6 @@ import type { Settings } from "../types";
 import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 import { loadTrackerCookieData } from "./cookieClobber";
-import { loadPopupSites } from "./popupSites";
 import { learnedPopupSites } from "../shared/learnedPopupSites";
 import { readTroubleLog } from "../shared/troubleState";
 import { sitesFixedTo } from "../shared/siteFixes";
@@ -88,8 +87,9 @@ export interface ReconcileData {
   trackerCookieHosts: string[] | null;
   /** Sign-in and payment hosts under those, which keep their cookies. */
   trackerCookieKeep: string[];
-  /** Sites the full pop-up guard runs on (rules/popup-sites.json), or null
-   * if the list couldn't be read. */
+  /** Sites the full pop-up guard is registered on: the ones learned from
+   * closed pop-ups. The listed ones (rules/popup-sites.json) are built into
+   * the frame guard, which goes full there itself. */
   popupSites: string[] | null;
   /** Each scriptlet bundle's match patterns (rules/scriptlet-patterns.json),
    * or null if the list couldn't be read. */
@@ -128,14 +128,13 @@ async function loadLearnedPopupSites(): Promise<string[]> {
 }
 
 async function loadReconcileData(learned: string[]): Promise<ReconcileData> {
-  const [earlyExceptionDomains, trackerCookies, popupSites, scriptletPatterns] = await Promise.all([
+  const [earlyExceptionDomains, trackerCookies, scriptletPatterns] = await Promise.all([
     loadEarlyExceptionDomains(),
     loadTrackerCookieData(),
-    loadPopupSites(),
     loadScriptletPatterns(),
   ]);
   return {
-    popupSites: popupSites && [...popupSites, ...learned],
+    popupSites: learned,
     scriptletPatterns,
     earlyExceptionDomains,
     trackerCookieHosts: trackerCookies?.hosts ?? null,
@@ -237,7 +236,7 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     runAt: "document_start",
     world: "MAIN",
     wants: (s) => s.enabled,
-    // Not on the listed sites: the full guard is there.
+    // Not on the learned sites: the full guard is there.
     excludeMatches: (s, d) => [...new Set([...guardExcludes(s), ...popupSitePatterns(d)])].sort(),
   },
   {

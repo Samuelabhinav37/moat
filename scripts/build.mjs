@@ -90,10 +90,15 @@ const trackerOwners = existsSync(trackerCookieHostsFile) ? JSON.parse(readFileSy
 // their platforms is on the page (scripts/lib/consentPresence.mjs).
 const consentRulesFile = resolve(root, "rules", "dnr", "consent-rules.json");
 const consentPresence = buildConsentPresence(existsSync(consentRulesFile) ? JSON.parse(readFileSync(consentRulesFile, "utf8")) : {});
+// The frame guard runs everywhere and goes full on the listed pop-up sites
+// itself: as match patterns, Chrome copied the 12,000 sites into every renderer.
+const popupSitesFile = resolve(root, "rules", "dnr", "popup-sites.json");
+const popupSites = existsSync(popupSitesFile) ? JSON.parse(readFileSync(popupSitesFile, "utf8")).map((h) => h.toLowerCase()).sort() : [];
 const entryDefines = {
-  // One source, two scripts: the frame copy guards only cross-site frames.
-  "main-world-guard": { __MOAT_FRAMES_ONLY__: "false" },
-  "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true" },
+  // One source, two scripts: the frame copy guards only cross-site frames,
+  // and every frame on a listed site.
+  "main-world-guard": { __MOAT_FRAMES_ONLY__: "false", __MOAT_POPUP_SITES__: "[]" },
+  "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true", __MOAT_POPUP_SITES__: JSON.stringify(popupSites) },
   "cookie-clobber": { __MOAT_TRACKER_OWNERS__: JSON.stringify(trackerOwners) },
   "consent-rejector": { __MOAT_CONSENT_PRESENCE__: JSON.stringify(consentPresence) },
   // The ad-network list src/content/adCollapse.ts collapses the leftover space of.
