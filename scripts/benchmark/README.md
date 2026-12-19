@@ -35,7 +35,7 @@ npm run perf:soak          # Moat alone, 30 tabs for 4 hours, exit 1 when memory
 ```
 
 Budgets are in `perf-budget.json`: Moat's median whole-Chrome memory within 10% of uBO Lite,
-CPU within 5%, extension worker asleep at least 80% of the time, and soak memory growth after a
+CPU within 5%, extension worker asleep no more than 10 points less often than uBO Lite's (uBO Lite's own is awake ~65% of a busy run), and soak memory growth after a
 30-minute warm-up within 15%. Measured from the OS (every Chrome process), not from Chrome's own
 counters. Windows (PowerShell 7) and Linux (procps). Written up in
 `docs/research/2026-12-18-performance-audit.md`.

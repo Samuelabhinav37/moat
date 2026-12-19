@@ -29,8 +29,9 @@ export function perfVerdict(moatRuns, refRuns, budget) {
     reasons.push(`memory ${Math.round(moat.memMB)} MB is ${over(moat.memMB, ref.memMB)}% over ${Math.round(ref.memMB)} MB (budget ${budget.memPct}%)`);
   if (moat.cpuS > ref.cpuS * (1 + budget.cpuPct / 100))
     reasons.push(`CPU ${moat.cpuS.toFixed(1)} s is ${over(moat.cpuS, ref.cpuS)}% over ${ref.cpuS.toFixed(1)} s (budget ${budget.cpuPct}%)`);
-  if (moat.workerAsleepPct < budget.workerAsleepMinPct)
-    reasons.push(`worker asleep ${Math.round(moat.workerAsleepPct)}% of the time (budget at least ${budget.workerAsleepMinPct}%)`);
+  // Relative, not absolute: uBO Lite's worker is itself awake ~65% of a busy run.
+  if (moat.workerAsleepPct < ref.workerAsleepPct - budget.workerAsleepGapPts)
+    reasons.push(`worker asleep ${Math.round(moat.workerAsleepPct)}% of the time vs ${Math.round(ref.workerAsleepPct)}% (budget ${budget.workerAsleepGapPts} points less)`);
   return reasons;
 }
 

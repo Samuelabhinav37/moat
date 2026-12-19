@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { median, perfVerdict, soakVerdict } from "./perfVerdict.mjs";
 
-const budget = { memPct: 10, cpuPct: 5, workerAsleepMinPct: 80, soakWarmupMin: 30, soakGrowthPct: 15 };
+const budget = { memPct: 10, cpuPct: 5, workerAsleepGapPts: 10, soakWarmupMin: 30, soakGrowthPct: 15 };
 const run = (memMB, cpuS = 70, workerAsleepPct = 100) => ({ memMB, cpuS, workerAsleepPct });
 
 describe("perfVerdict", () => {
@@ -17,7 +17,7 @@ describe("perfVerdict", () => {
     expect(perfVerdict([run(4100, 80, 10)], [run(3500, 70)], budget)).toEqual([
       "memory 4100 MB is 17% over 3500 MB (budget 10%)",
       "CPU 80.0 s is 14% over 70.0 s (budget 5%)",
-      "worker asleep 10% of the time (budget at least 80%)",
+      "worker asleep 10% of the time vs 100% (budget 10 points less)",
     ]);
   });
 });

@@ -1,7 +1,7 @@
 {
   "memPct": 10,
   "cpuPct": 5,
-  "workerAsleepMinPct": 80,
+  "workerAsleepGapPts": 10,
   "soakWarmupMin": 30,
   "soakGrowthPct": 15
 }
