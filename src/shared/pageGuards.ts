@@ -4,14 +4,17 @@
 
 /** Windows Run-dialog / terminal one-liners (Microsoft's ClickFix hunting list). */
 const RUN_COMMAND =
-  /\b(?:powershell|pwsh|mshta|rundll32|wscript|cscript|msiexec|bitsadmin|certutil|forfiles|conhost)\b|\bcmd(?:\.exe)?\s+\/[ck]\b|\biex\b|invoke-expression|invoke-webrequest|downloadstring|frombase64string|\s-(?:e|ec|enc|encodedcommand)\s+[a-z0-9+/=]{16,}|\s-w(?:indowstyle)?\s+h(?:idden)?\b/i;
+  /\b(?:powershell|pwsh|mshta|rundll32|wscript|cscript|msiexec|bitsadmin|certutil|forfiles|conhost)\b|\bcmd(?:\.exe)?\s+\/[ck]\b|\biex\b|invoke-expression|invoke-webrequest|downloadstring|frombase64string|\s-(?:e|ec|enc|encodedcommand)\s+[a-z0-9+/=]{16,}|\s-w(?:indowstyle)?\s+h(?:idden)?\b|\bfinger(?:\.exe)?\s+\S+@|\bnslookup\b|\bnet\s+use\s|\bmsbuild\b|\bregasm\b|\bftp(?:\.exe)?\s+-s:|\bssh(?:\.exe)?\s(?:[^\n]*\s)?(?:-o\s|proxycommand|-R\s)|\bwt(?:\.exe)?\s+(?:-|new-tab|powershell|cmd)|\bexplorer(?:\.exe)?\s+"?(?:\\\\|shell:|search-ms:)/i;
 /** macOS / Linux: a download piped into a shell, or the quarantine strip. */
 const SHELL_COMMAND = /\bcurl\b[^\n|]*\|\s*(?:ba|z)?sh\b|\bwget\b[^\n|]*\|\s*(?:ba|z)?sh\b|base64\s+(?:-d|--decode)[^\n]*\|\s*(?:ba|z)?sh|\bosascript\b|xattr\s+-c/i;
 /** The fake-CAPTCHA comment ClickFix puts after the command, so the Run box shows only it. */
-const LURE_TAIL = /(?:#|::|rem\s|✅|✔)[^\n]*\b(?:robot|captcha|verif\w*|human|ray id|cloudflare)\b/i;
+const LURE_TAIL =
+  /(?:#|::|rem\s|✅|✔)[^\n]*\b(?:robot|captcha|verif\w*|human|ray id|cloudflare)\b|(?:#|::|rem\s)\s*"?[a-z]:\\[^\n]*\.(?:pdf|docx?|xlsx?|pptx?|txt)\b/i;
 /** The page telling someone to run it. Install guides (Homebrew, Chocolatey, rustup) don't say these. */
+// Lures write the keys many ways (Win-R, Win + R, Windows key + X, Cmd-Space then Terminal),
+// and FileFix has the command pasted into File Explorer's address bar.
 const LURE_PAGE =
-  /\b(?:win(?:dows)?\s*(?:key\s*)?\+\s*r|windows\s*\+\s*x|run dialog|verify you are (?:a )?human|i'?m not a robot|i am not a robot|human verification|verification steps|captcha)\b/i;
+  /\b(?:win(?:dows)?\s*(?:key\s*)?[-+]\s*[rx]\b|press (?:the )?win(?:dows)?(?: key)? on your keyboard|run dialog|verify you are (?:a )?human|i'?m not a robot|i am not a robot|human verification|verification steps|captcha)\b|(?:cmd|command|⌘)\s*[-+]\s*space\b[\s\S]{0,80}?\bterminal\b|(?:ctrl|cmd|command|⌘)\s*[-+]\s*v\b[^\n]{0,60}\b(?:verif\w*|recovery|fix)\b|\bfile explorer\b[\s\S]{0,120}?\baddress bar\b|\baddress bar\b[\s\S]{0,120}?\bfile explorer\b/i;
 
 /** True for a command a page should never put on someone's clipboard. */
 export function isClickFixCommand(text: string, pageText: string): boolean {

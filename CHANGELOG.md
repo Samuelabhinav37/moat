@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.405
+
+### Changed
+- **Fake "I'm human" checks, more of them.** Moat now understands the ways these pages actually write their steps, like "Press Win-R", "Press Win on your keyboard", "Win+X then I" and, on a Mac, "Cmd-Space, type Terminal". It also knows newer tricks that paste into File Explorer's address bar or use programs like finger, nslookup and net use. In a replay of 81 documented lures it now recognises 71, up from 4. No normal page in a 459-site test was flagged.
+
 ## 0.11.404
 
 ### Changed
