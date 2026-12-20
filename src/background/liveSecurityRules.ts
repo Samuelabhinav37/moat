@@ -86,17 +86,24 @@ export async function storeLiveSecurityPayload(value: unknown): Promise<number> 
   const groups = parseLiveSecurityPayload(value);
   if (!groups) throw new Error("security-domains payload was malformed");
   await browser.storage.local.set({ [LIVE_SECURITY_KEY]: groups });
-  await applyLiveSecurityRules();
+  // Hand over the lists just parsed, so they aren't read back and parsed a
+  // second time (the full lists run to six figures of domains).
+  await applyLiveSecurityRules(groups);
   return Object.values(groups).reduce((sum, list) => sum + (list?.length ?? 0), 0);
 }
 
 /** (Re)apply the stored lists for the lists that are on. Called after a
- * fetch and whenever the filter lists change. */
-export async function applyLiveSecurityRules(): Promise<void> {
-  const stored = (await browser.storage.local.get(LIVE_SECURITY_KEY))[LIVE_SECURITY_KEY];
-  const groups = parseLiveSecurityPayload({ format: 1, generated: "", groups: stored ?? {} }) ?? {};
+ * fetch (with the lists it just parsed) and whenever the filter lists
+ * change (with nothing, so it reads and checks what's stored). */
+export async function applyLiveSecurityRules(parsed?: Partial<Record<LiveSecurityGroup, string[]>>): Promise<void> {
+  const groups = parsed ?? (await readStoredGroups());
   await browser.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: allLiveSecurityRuleIds(),
     addRules: buildLiveSecurityRules(groups, await activeGroups()),
   });
+}
+
+async function readStoredGroups(): Promise<Partial<Record<LiveSecurityGroup, string[]>>> {
+  const stored = (await browser.storage.local.get(LIVE_SECURITY_KEY))[LIVE_SECURITY_KEY];
+  return parseLiveSecurityPayload({ format: 1, generated: "", groups: stored ?? {} }) ?? {};
 }

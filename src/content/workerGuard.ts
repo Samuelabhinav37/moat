@@ -27,6 +27,12 @@ export function workerGuardPrelude(seed: string, scriptUrl: string, preludeSourc
   type AnyFn = (...args: any[]) => any;
   type Ctor = new (...args: any[]) => any;
   const g = globalThis as any;
+  // Taken before the worker's own script runs: the seed passes through
+  // these, and a replaced String.prototype.charCodeAt, Math.imul or
+  // JSON.stringify would hand it to the page's code.
+  const imul = g.Math.imul as (a: number, b: number) => number;
+  const charCodeAt = g.Function.prototype.call.bind(g.String.prototype.charCodeAt) as (value: string, index: number) => number;
+  const nativeJsonStringify = g.JSON.stringify as (value: unknown) => string;
 
   // --- built-in look-alikes (see nativeToString.ts) ---------------------
   const fnProto = g.Function.prototype;
@@ -97,15 +103,15 @@ export function workerGuardPrelude(seed: string, scriptUrl: string, preludeSourc
   // --- the noise (copied from fingerprintNoise.ts) ------------------------
   function hashString(value: string): number {
     let hash = 0;
-    for (let i = 0; i < value.length; i += 1) hash = (Math.imul(31, hash) + value.charCodeAt(i)) | 0;
+    for (let i = 0; i < value.length; i += 1) hash = (imul(31, hash) + charCodeAt(value, i)) | 0;
     return hash >>> 0;
   }
   function mulberry32(start: number): () => number {
     let state = start | 0;
     return () => {
       state = (state + 0x6d2b79f5) | 0;
-      let t = Math.imul(state ^ (state >>> 15), 1 | state);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      let t = imul(state ^ (state >>> 15), 1 | state);
+      t = (t + imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
@@ -215,7 +221,7 @@ export function workerGuardPrelude(seed: string, scriptUrl: string, preludeSourc
     const module = options?.type === "module";
     if (module && options.credentials !== undefined && options.credentials !== "same-origin") return args;
     // Same bootstrap shapes as fingerprintGuard.ts's guardedWorkerArgs.
-    const json = JSON.stringify;
+    const json = nativeJsonStringify;
     const blobUrl = (text: string): string => createObjectURL(new NativeBlob([text], { type: "text/javascript" }));
     const prelude = `(${preludeSource})(${json(seed)},${json(url)},${json(preludeSource)});`;
     let source = `${prelude}\nimportScripts(${json(url)});`;

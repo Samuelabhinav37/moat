@@ -100,6 +100,17 @@ describe("storeLiveSecurityPayload / applyLiveSecurityRules", () => {
     expect(addRules.map((r) => r.condition.requestDomains)).toEqual([["a.example"]]);
   });
 
+  it("applies the lists it just parsed instead of reading them back from storage", async () => {
+    enabledRulesets = ["ruleset_scam"];
+    const get = vi.mocked((await import("webextension-polyfill")).default.storage.local.get);
+    get.mockClear();
+    await storeLiveSecurityPayload({ format: 1, generated: "", groups: { scam: ["s.example"] } });
+    const reads = get.mock.calls.map(([key]) => key);
+    expect(reads).not.toContain("liveSecurityDomains");
+    const [{ addRules }] = updateDynamicRules.mock.calls[0] as unknown as [{ addRules: { condition: { requestDomains: string[] } }[] }];
+    expect(addRules.map((r) => r.condition.requestDomains)).toEqual([["s.example"]]);
+  });
+
   it("refuses a malformed payload and leaves what's applied alone", async () => {
     await expect(storeLiveSecurityPayload({ format: 2, groups: {} })).rejects.toThrow();
     expect(updateDynamicRules).not.toHaveBeenCalled();

@@ -40,6 +40,9 @@ let blobWorkers = false;
 // worker bootstrap below carries the seed, and a page that hooked Blob or
 // createObjectURL would read it.
 const NativeBlob = Blob;
+// The bootstrap serializes the seed; JSON.stringify looked up later could be
+// a page's own function, which would receive the seed.
+const nativeJsonStringify = JSON.stringify;
 const nativeCreateObjectURL = URL.createObjectURL;
 const nativeRevokeObjectURL = URL.revokeObjectURL;
 const WORKER_PRELUDE = workerGuardPrelude.toString();
@@ -203,7 +206,7 @@ function guardedWorkerArgs(w: GuardWindow, args: unknown[]): { args: unknown[]; 
     if (pageBlobUrl) nativeRevokeObjectURL(pageBlobUrl);
     return null;
   }
-  const json = JSON.stringify;
+  const json = nativeJsonStringify;
   const blobUrl = (text: string): string => nativeCreateObjectURL(new NativeBlob([text], { type: "text/javascript" }));
   const prelude = `(${WORKER_PRELUDE})(${json(seed)},${json(address.href)},${json(WORKER_PRELUDE)});`;
   // URLs the worker fetches after it starts, revoked once it's running.

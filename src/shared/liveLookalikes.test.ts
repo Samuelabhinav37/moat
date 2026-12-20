@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LIVE_LOOKALIKES_FORMAT, MAX_LOOKALIKE_DAILY_ADDS, lookalikeChangeNeedsReview, parseLiveLookalikePayload } from "./liveLookalikes";
+import { LIVE_LOOKALIKES_FORMAT, MAX_LOOKALIKES, MAX_LOOKALIKE_DAILY_ADDS, lookalikeChangeNeedsReview, parseLiveLookalikePayload } from "./liveLookalikes";
 
 const payload = (domains: Record<string, unknown>) => ({ format: LIVE_LOOKALIKES_FORMAT, generated: "", domains });
 
@@ -16,6 +16,15 @@ describe("parseLiveLookalikePayload", () => {
         })
       )
     ).toEqual({ "paypal-login.example": "PayPal" });
+  });
+
+  it("stops at the cap, quickly", () => {
+    const domains = Object.fromEntries(Array.from({ length: MAX_LOOKALIKES + 500 }, (_, i) => [`s${i}.example`, { brand: "PayPal" }]));
+    const started = performance.now();
+    const out = parseLiveLookalikePayload(payload(domains));
+    expect(Object.keys(out ?? {})).toHaveLength(MAX_LOOKALIKES);
+    // Counting the kept sites each time round was quadratic: seconds at the cap.
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 
   it("refuses the wrong format", () => {

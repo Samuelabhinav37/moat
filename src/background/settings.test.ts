@@ -394,27 +394,34 @@ describe("getOrCreateSessionFingerprintSeed", () => {
 });
 
 describe("scopeFingerprintSeedToSite", () => {
-  it("gives two different sites a different scoped seed from the same base seed", () => {
-    const a = scopeFingerprintSeedToSite("base-seed", "site-a.com");
-    const b = scopeFingerprintSeedToSite("base-seed", "site-b.com");
+  it("never contains the base seed, so a page that reads it learns nothing about other sites", async () => {
+    const scoped = await scopeFingerprintSeedToSite("base-seed-uuid", "site-a.com");
+    expect(scoped).not.toContain("base-seed-uuid");
+    expect(scoped).not.toContain("site-a.com");
+    expect(scoped).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("gives two different sites a different scoped seed from the same base seed", async () => {
+    const a = await scopeFingerprintSeedToSite("base-seed", "site-a.com");
+    const b = await scopeFingerprintSeedToSite("base-seed", "site-b.com");
     expect(a).not.toBe(b);
   });
 
-  it("gives the same site the same scoped seed every time (stable within its scope)", () => {
-    const first = scopeFingerprintSeedToSite("base-seed", "site-a.com");
-    const second = scopeFingerprintSeedToSite("base-seed", "site-a.com");
+  it("gives the same site the same scoped seed every time (stable within its scope)", async () => {
+    const first = await scopeFingerprintSeedToSite("base-seed", "site-a.com");
+    const second = await scopeFingerprintSeedToSite("base-seed", "site-a.com");
     expect(first).toBe(second);
   });
 
-  it("gives two different subdomains of the same site different scoped seeds", () => {
-    const a = scopeFingerprintSeedToSite("base-seed", "a.example.com");
-    const b = scopeFingerprintSeedToSite("base-seed", "b.example.com");
+  it("gives two different subdomains of the same site different scoped seeds", async () => {
+    const a = await scopeFingerprintSeedToSite("base-seed", "a.example.com");
+    const b = await scopeFingerprintSeedToSite("base-seed", "b.example.com");
     expect(a).not.toBe(b);
   });
 
-  it("changes the scoped seed if the base seed itself changes (e.g. a session rotation)", () => {
-    const before = scopeFingerprintSeedToSite("session-seed-1", "site-a.com");
-    const after = scopeFingerprintSeedToSite("session-seed-2", "site-a.com");
+  it("changes the scoped seed if the base seed itself changes (e.g. a session rotation)", async () => {
+    const before = await scopeFingerprintSeedToSite("session-seed-1", "site-a.com");
+    const after = await scopeFingerprintSeedToSite("session-seed-2", "site-a.com");
     expect(before).not.toBe(after);
   });
 });

@@ -383,7 +383,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         // scopeFingerprintSeedToSite's own comment on why a third-party
         // iframe must get the *embedding* site's scope, not its own domain.
         return {
-          seed: scopeFingerprintSeedToSite(baseSeed, hostnameOf(sender.tab?.url)),
+          seed: await scopeFingerprintSeedToSite(baseSeed, hostnameOf(sender.tab?.url)),
           blobWorkers: await blobWorkersAllowed(sender.tab?.id, sender.frameId, sender.url),
         };
       })();

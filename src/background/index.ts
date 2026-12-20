@@ -20,6 +20,7 @@ import { recordUpdateSeen } from "./updateNotice";
 import { goodbyeUrl } from "../shared/siteUrls";
 import { maybeOpenFirstRunTour } from "./firstRunTour";
 import { initPopupGuard } from "./popupGuard";
+import { listenForPageSettingsChanges } from "./settingsBroadcast";
 import { initLiveUpdates } from "./liveUpdates";
 import { initPauseExpiry } from "./pauseExpiry";
 import { forgetTab as forgetLoggerTab } from "./ruleLogger";
@@ -74,6 +75,10 @@ browser.runtime.onInstalled.addListener((details) => {
   void initializeSettings(details.reason);
   void maybeOpenFirstRunTour(details.reason);
 });
+
+// Open pages hear about settings changes from here, not from storage.onChanged
+// (shared/settingsChanged.ts).
+listenForPageSettingsChanges();
 
 // An admin can push/change managed policy at any point during a session
 // (not just at browser startup) -- reapply everything when that happens,

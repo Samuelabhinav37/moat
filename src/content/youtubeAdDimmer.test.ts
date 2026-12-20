@@ -7,12 +7,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const settings = { grayscaleUnblockableAds: true, paused: false };
 const sendMessage = vi.fn(async (_: unknown) => {});
-let onChanged: ((changes: Record<string, unknown>, area: string) => void) | null = null;
+let onMessage: ((message: unknown) => void) | null = null;
 
 vi.mock("webextension-polyfill", () => ({
   default: {
-    runtime: { sendMessage: (m: unknown) => sendMessage(m) },
-    storage: { onChanged: { addListener: (fn: typeof onChanged) => (onChanged = fn) } },
+    runtime: { sendMessage: (m: unknown) => sendMessage(m), onMessage: { addListener: (fn: typeof onMessage) => (onMessage = fn) } },
   },
 }));
 // Fixed names: this test reloads the module, and each load would otherwise
@@ -60,7 +59,7 @@ beforeEach(() => {
   settings.grayscaleUnblockableAds = true;
   settings.paused = false;
   sendMessage.mockClear();
-  onChanged = null;
+  onMessage = null;
   vi.useRealTimers();
 });
 
@@ -206,7 +205,7 @@ describe("when it shouldn't run", () => {
     await load();
 
     settings.grayscaleUnblockableAds = false;
-    onChanged!({ settings: {} }, "local");
+    onMessage!({ type: "settings-changed" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     player().classList.add("ad-showing");
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -214,17 +213,17 @@ describe("when it shouldn't run", () => {
 
     player().classList.remove("ad-showing");
     settings.grayscaleUnblockableAds = true;
-    onChanged!({ settings: {} }, "local");
+    onMessage!({ type: "settings-changed" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     player().classList.add("ad-showing");
     await vi.waitFor(() => expect(dimmed()).toBe(true));
   });
 
-  it("ignores storage changes that aren't its settings", async () => {
+  it("ignores messages that aren't about its settings", async () => {
     addPlayer();
     await load();
     settings.grayscaleUnblockableAds = false;
-    onChanged!({ somethingElse: {} }, "local");
+    onMessage!({ type: "start-picker" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     player().classList.add("ad-showing");
     await vi.waitFor(() => expect(dimmed()).toBe(true));

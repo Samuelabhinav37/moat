@@ -20,7 +20,7 @@
  * whole word plus a phishing word. */
 export const BRANDS = [
   ["PayPal", ["paypal"], ["paypal.com", "paypal.me", "paypalobjects.com"], "distinct"],
-  ["Apple", ["apple", "icloud", "appleid"], ["apple.com", "icloud.com", "apple.com.cn", "icloud.com.cn"], "word", ["appleton", "pineapple", "applesauce"]],
+  ["Apple", ["apple", "icloud", "appleid"], ["apple.com", "icloud.com", "apple.com.cn", "icloud.com.cn"], "word", ["appleton", "pineapple", "applesauce", "applebee"]],
   ["Microsoft", ["microsoft", "office365"], ["microsoft.com", "office.com", "outlook.com", "live.com", "hotmail.com", "onedrive.com", "microsoftonline.com"], "distinct"],
   ["Hotmail", ["hotmail"], ["hotmail.com", "live.com", "microsoft.com"], "word"],
   ["OneDrive", ["onedrive"], ["onedrive.com", "live.com", "microsoft.com"], "word"],
@@ -87,16 +87,51 @@ const CONFUSABLE_CHARS = {
 };
 const CONFUSABLE_PAIRS = [["rn", "m"], ["vv", "w"], ["cl", "d"]];
 
+/** Folds look-alike letter pairs (rn for m). */
+function foldPairs(text) {
+  let paired = text;
+  for (const [from, to] of CONFUSABLE_PAIRS) paired = paired.split(from).join(to);
+  return paired;
+}
+
 /** The name with look-alikes folded, and whether any were. */
 export function foldConfusables(name) {
   let folded = "";
   for (const ch of name.normalize("NFKC").toLowerCase()) folded += CONFUSABLE_CHARS[ch] ?? ch;
-  let paired = folded;
-  for (const [from, to] of CONFUSABLE_PAIRS) paired = paired.split(from).join(to);
-  return { folded, paired, disguised: folded !== name.toLowerCase() };
+  return { folded, paired: foldPairs(folded), disguised: folded !== name.toLowerCase() };
 }
 
 const OWN = new Map(BRANDS.flatMap(([brand, , own]) => own.map((domain) => [domain, brand])));
+
+// Tokens go through the same folding as names, so a token with digits in it
+// (office365) still matches its own spelling once the name is folded.
+const FOLDED_TOKENS = new Map(
+  BRANDS.flatMap(([, tokens]) => tokens).map((token) => {
+    const { folded } = foldConfusables(token);
+    return [token, { folded, paired: foldPairs(folded) }];
+  }),
+);
+
+// Everyday words that hold a phishing word (author holds auth, accountant
+// holds account). They're taken out before looking for phishing words, so
+// google-author and chase-accountant don't count as sign-in pages.
+// authorize and authorise stay: phishing pages use those.
+const NOT_PHISHING = [/author(?!i[sz])/g, /accountant/g];
+
+function hasPhishingWordIn(folded) {
+  let text = folded;
+  for (const pattern of NOT_PHISHING) text = text.replace(pattern, "-");
+  return PHISHING_WORDS.some((word) => text.includes(word));
+}
+
+/** Blanks out words that hold a token but aren't the brand (purchase holds
+ * chase), so the rest of the name is still checked. Same length, so
+ * positions don't move, and a blank splits words like a hyphen. */
+function maskNotBrand(folded, notBrand) {
+  let masked = folded;
+  for (const word of notBrand) masked = masked.split(word).join("-".repeat(word.length));
+  return masked;
+}
 
 /**
  * @param {string} unicodeName - the domain with its public suffix removed,
@@ -106,26 +141,29 @@ const OWN = new Map(BRANDS.flatMap(([brand, , own]) => own.map((domain) => [doma
  */
 export function lookalikeBrand(unicodeName, registrable) {
   if (OWN.has(registrable)) return null;
-  const { folded, paired, disguised: lettersSwapped } = foldConfusables(unicodeName);
-  const words = folded.split(/[-.]/);
-  const hasPhishingWord = PHISHING_WORDS.some((word) => folded.includes(word));
+  const plain = unicodeName.normalize("NFKC").toLowerCase();
+  const { folded: rawFolded, disguised: lettersSwapped } = foldConfusables(unicodeName);
   for (const [brand, tokens, , kind, notBrand = []] of BRANDS) {
-    if (notBrand.some((word) => folded.includes(word))) continue;
+    const folded = maskNotBrand(rawFolded, notBrand);
+    const paired = foldPairs(folded);
+    const words = folded.split(/[-.]/);
+    const hasPhishingWord = hasPhishingWordIn(folded);
     for (const token of tokens) {
+      const { folded: foldedToken, paired: pairedToken } = FOLDED_TOKENS.get(token);
       if (kind === "short") {
-        if (words.includes(token) && hasPhishingWord) return brand;
+        if (words.includes(foldedToken) && hasPhishingWord) return brand;
         continue;
       }
       // Found only through letter pairs (rn for m), or only after folding
       // look-alike letters: a disguise.
-      const at = folded.indexOf(token);
-      if (at === -1 && !paired.includes(token)) continue;
+      const at = folded.indexOf(foldedToken);
+      if (at === -1 && !paired.includes(pairedToken)) continue;
       // A whole word: enough for a distinctive name; for an everyday word,
       // only with at most 4 other letters around it.
-      if (words.includes(token) && (kind === "distinct" || folded.replace(/[^a-z]/g, "").length - token.length <= 4)) return brand;
-      const disguised = at === -1 || (lettersSwapped && !unicodeName.toLowerCase().includes(token));
+      if (words.includes(foldedToken) && (kind === "distinct" || folded.replace(/[^a-z]/g, "").length - foldedToken.replace(/[^a-z]/g, "").length <= 4)) return brand;
+      const disguised = at === -1 || (lettersSwapped && !plain.includes(token));
       // Letters on both sides: the token sits inside some other word.
-      const buried = at !== -1 && /[a-z]/.test(folded[at - 1] ?? "") && /[a-z]/.test(folded[at + token.length] ?? "");
+      const buried = at !== -1 && /[a-z]/.test(folded[at - 1] ?? "") && /[a-z]/.test(folded[at + foldedToken.length] ?? "");
       if (disguised || hasPhishingWord || (kind === "distinct" && !buried)) return brand;
     }
   }

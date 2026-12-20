@@ -10,12 +10,13 @@
   press Send.
 - **What's stored:** your settings (filter lists, paused sites, custom
   rules) in your browser's own local storage, never transmitted by default.
-- **What leaves your device:** roughly once a day Moat downloads a few
-  static files from a public GitHub Pages URL (filter fixes and today's
-  phishing, malware and scam domain lists) — a plain file download that
-  carries nothing about you. Two opt-in features (both off by
-  default) send something derived from what you type to a third party (never
-  to Moat); and a problem report you write reaches Moat's developer only
+- **What leaves your device:** every 6 hours (about every hour for the
+  small YouTube fix file) Moat downloads a few static files from a public
+  GitHub Pages URL (filter fixes and today's phishing, malware and scam
+  domain lists) — a plain file download that carries nothing about you.
+  One opt-in feature (off by default) sends something to a third party
+  (never to Moat): looking up hidden trackers sends some hostnames to a DNS
+  resolver; and a problem report you write reaches Moat's developer only
   when you press Send. All are detailed below.
 
 Moat does not collect, sell, or transmit any user data to Moat or its

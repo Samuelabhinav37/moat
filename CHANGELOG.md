@@ -8,6 +8,9 @@ All notable changes to this project are documented here. Format loosely follows
 ### Changed
 - **Moat rests when you do.** Moat's background part used to wake up whenever any tab changed its title or icon, which busy news sites do every few seconds, so it never got to sleep. It now listens for that only in the few seconds after a page opens a new tab, which is the only time it needs to. In a test with six news sites open and left alone, it now falls asleep after about 20 seconds instead of staying awake. Pop-unders are still closed, including late ones and ones opened while Moat was asleep.
 
+### Fixed
+- **Chrome slowing down and using more memory over time with Moat on.** Each time a page loaded, Moat saved its stats, and Chrome sent the whole saved file (a megabyte or more after a few days of browsing, and the 3.9 MB scam-site list on each live update) to every frame of every open tab. With 8 tabs open, saving once a second took page CPU from 2% to 190% and grew page memory from 0.7 to 2.3 GB. Open pages now get a short message from Moat only when their settings change.
+
 ## 0.11.403
 
 ### Removed

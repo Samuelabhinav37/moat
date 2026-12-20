@@ -547,6 +547,19 @@ export function getOrCreateSessionFingerprintSeed(): Promise<string> {
  * functional regression -- nothing depends on canvas/audio noise staying
  * consistent across subdomains of the same site.
  */
-export function scopeFingerprintSeedToSite(baseSeed: string, topLevelHostname: string): string {
-  return `${baseSeed}:${topLevelHostname}`;
+export async function scopeFingerprintSeedToSite(baseSeed: string, topLevelHostname: string): Promise<string> {
+  // HMAC, not `${baseSeed}:${hostname}`: the result is handed to code running
+  // in the page's own world, and a page can sometimes read it there (a hooked
+  // built-in, a bug in the guard). With plain concatenation that read would
+  // also reveal baseSeed -- the same value on every site, i.e. a cross-site
+  // identifier, exactly what fingerprint resistance is meant to prevent. An
+  // HMAC keyed with baseSeed gives each site an unrelated value instead.
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(baseSeed), { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(topLevelHostname)));
+  let hex = "";
+  for (const byte of mac) hex += byte.toString(16).padStart(2, "0");
+  return hex;
 }

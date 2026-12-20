@@ -3,7 +3,8 @@
 // lets every request in that frame through unless a rule above P matches.
 // So the order of these bands is the whole policy:
 //
-//   bundled ads / trackers / annoyances   <= 1,100,201 (AdGuard's own range)
+//   bundled ads / trackers / annoyances   <= 1,100,201 (AdGuard's own range),
+//                                            Moat's own fixes up to 1,150,000
 //   live quick fixes (block or allow)        1,150,000
 //   new lookalike sites (warning page)       1,190,000
 //   user "Never block" (allow)               1,200,000
@@ -19,12 +20,14 @@
 // scripts/validate-rules.mjs fails the build if any bundled rule lands in the
 // wrong band.
 
-/** Highest priority any bundled non-security rule may have. */
-export const BUNDLED_NON_SECURITY_MAX_PRIORITY = 1_199_999;
 /** Live quick fixes (quickFixRules.ts): above every bundled ad/tracker rule,
  * so an allow fix really unbreaks a site, but below your own "Never block"
  * and pause, and far below the security lists it can never unblock. */
 export const QUICK_FIX_PRIORITY = 1_150_000;
+/** Highest priority any bundled non-security rule may have. Moat's own
+ * compatibility allows sit at the quick-fix level; nothing bundled may
+ * reach the lookalike warning, or a bundled allow would silence it. */
+export const BUNDLED_NON_SECURITY_MAX_PRIORITY = QUICK_FIX_PRIORITY;
 /** New sites dressed up as a brand (liveLookalikeRules.ts): a warning, so
  * "Never block" and pausing a site step past it, but a quick fix doesn't. */
 export const LOOKALIKE_PRIORITY = 1_190_000;

@@ -135,7 +135,7 @@ describe("applyFilterGroupState under a tight rule budget", () => {
   });
 });
 
-describe("applyFilterGroupState's fast path (skip re-applying an unchanged, fully-successful state)", () => {
+describe("applyFilterGroupState's fast path (skip re-applying an unchanged state)", () => {
   it("skips the declarativeNetRequest call entirely on a second call with the same settings", async () => {
     updateCalls = [];
     sessionStore = {};
@@ -158,15 +158,45 @@ describe("applyFilterGroupState's fast path (skip re-applying an unchanged, full
     expect(updateCalls.length).toBe(2);
   });
 
-  it("never skips when the last apply left something dropped, even without force", async () => {
+  it("skips a degraded state too, so a worker wake doesn't redo the one-at-a-time fallback", async () => {
     updateCalls = [];
     sessionStore = {};
     maxFittableRulesets = 2; // annoyances gets dropped
     await applyFilterGroupState(DEFAULT_SETTINGS);
     const first = updateCalls.length; // the full attempt, then the fill
+    expect(first).toBeGreaterThan(1);
 
     await applyFilterGroupState(DEFAULT_SETTINGS);
-    expect(updateCalls.length).toBeGreaterThan(first); // retried, not skipped
+    expect(updateCalls.length).toBe(first); // same answer, not recomputed
+    expect((await getFilterGroupStatus())?.droppedGroups).toEqual(["annoyances"]); // still reported
+  });
+
+  it("retries a degraded state on the daily forced reapply, and keeps what newly fits", async () => {
+    updateCalls = [];
+    sessionStore = {};
+    maxFittableRulesets = 2;
+    await applyFilterGroupState(DEFAULT_SETTINGS);
+    expect((await getFilterGroupStatus())?.droppedGroups).toEqual(["annoyances"]);
+
+    maxFittableRulesets = 3; // another extension freed up room
+    await applyFilterGroupState(DEFAULT_SETTINGS, { force: true });
+    expect((await getFilterGroupStatus())?.ok).toBe(true);
+    expect((await getFilterGroupStatus())?.droppedGroups).toBeUndefined();
+  });
+
+  it("skips a state where nothing fit at all, until forced", async () => {
+    updateCalls = [];
+    sessionStore = {};
+    alwaysFail = true;
+    await applyFilterGroupState(DEFAULT_SETTINGS);
+    const first = updateCalls.length;
+
+    await applyFilterGroupState(DEFAULT_SETTINGS);
+    expect(updateCalls.length).toBe(first);
+
+    await applyFilterGroupState(DEFAULT_SETTINGS, { force: true });
+    expect(updateCalls.length).toBeGreaterThan(first);
+    alwaysFail = false;
   });
 
   it("re-applies once the desired settings actually change, even with a cached fingerprint", async () => {
