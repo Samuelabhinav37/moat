@@ -168,20 +168,26 @@ describe("startSurveyor", () => {
       calls.push(Date.now());
       return [];
     };
-    startSurveyor(document, [], counting, vi.fn(), { flushDelayMs: 5, maxFlushDelayMs: 80, quietFlushesToSlowDown: 1 });
-    await tick();
-    calls.length = 0;
-    // A feed adding a new row every 2 ms for 400 ms.
-    for (let i = 0; i < 200; i += 1) {
-      const el = document.createElement("div");
-      el.className = `row-${i}`;
-      document.body.append(el);
-      await new Promise((r) => setTimeout(r, 2));
+    // Fake timers: real 2 ms timers are ~15 ms on Windows, which changed the count.
+    vi.useFakeTimers();
+    try {
+      startSurveyor(document, [], counting, vi.fn(), { flushDelayMs: 5, maxFlushDelayMs: 80, quietFlushesToSlowDown: 1 });
+      await vi.advanceTimersByTimeAsync(10);
+      calls.length = 0;
+      // A feed adding a new row every 2 ms for 400 ms.
+      for (let i = 0; i < 200; i += 1) {
+        const el = document.createElement("div");
+        el.className = `row-${i}`;
+        document.body.append(el);
+        await vi.advanceTimersByTimeAsync(2);
+      }
+      // Without slowing down that's about 400 / 5 = 80 lookups.
+      expect(calls.length).toBeLessThan(20);
+      const gaps = calls.slice(1).map((t, i) => t - calls[i]!);
+      expect(Math.max(...gaps)).toBeGreaterThanOrEqual(60);
+    } finally {
+      vi.useRealTimers();
     }
-    // Without slowing down that's about 400 / 5 = 80 lookups.
-    expect(calls.length).toBeLessThan(20);
-    const gaps = calls.slice(1).map((t, i) => t - calls[i]!);
-    expect(Math.max(...gaps)).toBeGreaterThanOrEqual(60);
   });
 
   it("reads a row's tokens once per batch, skipping rows already removed", async () => {
