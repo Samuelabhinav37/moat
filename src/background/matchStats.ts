@@ -16,13 +16,8 @@ import {
   type UncountedRules,
 } from "../shared/matchedRuleCategories";
 import { summarizeCompanies, type RuleCompanies } from "../shared/matchedRuleCompanies";
-import { securityMatches } from "../shared/securityRuleCategories";
 import { clearTabFromMaps } from "./tabMapCleanup";
 import { loadRulesetManifest } from "./rulesetManifestLoader";
-import { getManagedPolicy } from "./managedPolicy";
-import { isAthenaConfigured, queueSecurityEvent } from "./athenaIntegration";
-import { resolveSecurityRuleDomain } from "./securityRuleDomain";
-import { NOTHING_RECORDED, unrecorded, type Recorded } from "../shared/statsDelta";
 
 export type { Breakdown };
 
@@ -110,9 +105,6 @@ const groupsByTab = new Map<number, Record<string, number>>();
 // included (an ad-heavy site's late requests showed up on the example.com
 // that replaced it), so the refresh asks only for matches since this.
 const pageStartByTab = new Map<number, number>();
-// Security matches already sent to Athena for the tab's current page, so a
-// second refresh of the same page doesn't send them again.
-const securitySentByTab = new Map<number, Recorded>();
 
 export function getBreakdown(tabId: number): Breakdown {
   return breakdownByTab.get(tabId) ?? EMPTY;
@@ -143,7 +135,7 @@ export function isMatchedRulesSupported(): boolean {
 }
 
 function clearTab(tabId: number): void {
-  clearTabFromMaps(tabId, breakdownByTab, companiesByTab, groupsByTab, pageStartByTab, securitySentByTab);
+  clearTabFromMaps(tabId, breakdownByTab, companiesByTab, groupsByTab, pageStartByTab);
 }
 
 /** Called when a tab's top frame commits a new page. pageStart is the
@@ -184,34 +176,6 @@ export async function refreshBreakdown(tabId: number): Promise<Breakdown> {
     companiesByTab.set(tabId, summarizeCompanies(companies, matches));
     groupsByTab.set(tabId, summarizeMatchesByGroup(manifest, matches));
 
-    // Cheap on every normal install: securityMatches is pure/in-memory, and
-    // only reaches for the managed policy (the one part of this that costs
-    // an actual storage call) when this page's matches actually included a
-    // malicious/phishing/scam/badware hit -- which is the rare case, not
-    // the common one. queueSecurityEvent itself still no-ops instantly if
-    // Athena isn't configured; this guard just avoids the policy read at
-    // all for the vast majority of page loads that hit neither.
-    const allFlagged = securityMatches(manifest, matches);
-    const flagged = newSecurityMatches(tabId, allFlagged);
-    if (flagged.length > 0) {
-      const policy = await getManagedPolicy();
-      // Domain resolution (a ruleset fetch-and-index) only runs when
-      // there's actually somewhere to send it -- isAthenaConfigured is the
-      // same cheap in-memory check queueSecurityEvent itself does, checked
-      // again here specifically to skip the heavier lookup on every normal,
-      // non-Athena install that happens to hit a security-list match.
-      const athenaConfigured = isAthenaConfigured(policy);
-      for (const match of flagged) {
-        const domain = athenaConfigured ? await resolveSecurityRuleDomain(match.rulesetId, match.ruleId) : null;
-        void queueSecurityEvent(policy, {
-          category: "security-rule",
-          riskTier: match.riskTier,
-          rulesetId: match.rulesetId,
-          ruleId: match.ruleId,
-          domain: domain ?? undefined,
-        });
-      }
-    }
 
     return breakdown;
   } catch {
@@ -221,20 +185,3 @@ export async function refreshBreakdown(tabId: number): Promise<Breakdown> {
   }
 }
 
-/** The flagged matches not already sent for this tab's current page. The
- * same rule can match several requests, so this counts per rule. */
-function newSecurityMatches<T extends { rulesetId: string; ruleId?: number }>(tabId: number, flagged: T[]): T[] {
-  if (flagged.length === 0) return flagged;
-  const key = (m: T) => `${m.rulesetId}:${m.ruleId ?? ""}`;
-  const counts: Record<string, number> = {};
-  for (const m of flagged) counts[key(m)] = (counts[key(m)] ?? 0) + 1;
-  const fresh = unrecorded(securitySentByTab.get(tabId) ?? NOTHING_RECORDED, flagged.length, counts);
-  securitySentByTab.set(tabId, fresh.next);
-  const remaining = { ...fresh.counts };
-  return flagged.filter((m) => {
-    const k = key(m);
-    if (!remaining[k]) return false;
-    remaining[k] -= 1;
-    return true;
-  });
-}

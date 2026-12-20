@@ -5,10 +5,8 @@
 import type { DeclarativeNetRequest } from "webextension-polyfill";
 import { ALL_RESOURCE_TYPES } from "./customRules";
 
-// Next free block after athenaPolicyRules.ts's 960_000 (see that file's own
-// comment for the full reserved-range list: customRules.ts 800_000/810_000,
-// liveRedirectRules.ts 900_000, quickFixRules.ts 950_000, athenaPolicyRules.ts
-// 960_000).
+// Clear of the other reserved dynamic-rule ranges: customRules.ts
+// 800_000/810_000, liveRedirectRules.ts 900_000, quickFixRules.ts 950_000.
 export const CNAME_DOH_BLOCK_ID_START = 970_000;
 
 // A session-scoped discovery list, not a growing blocklist -- capped small.

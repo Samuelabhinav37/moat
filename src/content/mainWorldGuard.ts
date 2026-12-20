@@ -12,6 +12,7 @@ import { isFrameEscape, topSiteOf, type FrameContext } from "./frameEscape";
 import { isClickCatcher } from "./clickCatcher";
 import { maskRealm, nativeGetter, nativeMethod } from "./nativeToString";
 import { siteOf } from "../shared/siteOf";
+import { onListedSite } from "./listedSite";
 
 /** Where this frame sits, for the frame-escape check. */
 function frameContext(): FrameContext {
@@ -30,19 +31,33 @@ function frameContext(): FrameContext {
 }
 
 // Built twice (scripts/build.mjs). main-world-guard.js is registered on the
-// sites a list names for pop-ups (rules/popup-sites.json) and guards every
-// frame there. main-world-frame-guard.js is registered everywhere else and
-// guards only frames from another site than the top page, i.e. ad frames:
+// sites Moat learned from closed pop-ups (shared/learnedPopupSites.ts) and
+// guards every frame there. main-world-frame-guard.js is registered
+// everywhere else: every frame on a site the list names for pop-ups
+// (rules/popup-sites.json, built in), elsewhere only frames from another
+// site than the top page, i.e. ad frames:
 // the top page and its own frames get nothing replaced, so bot checks there
 // have nothing to find (field review 2026-11).
 declare const __MOAT_FRAMES_ONLY__: boolean;
+// Sorted; the frame copy's list of sites that get the full guard.
+declare const __MOAT_POPUP_SITES__: string[];
 
 function inCrossSiteFrame(): boolean {
   const ctx = frameContext();
   return !ctx.isTop && topSiteOf(ctx) !== siteOf(location.hostname);
 }
 
-if (!__MOAT_FRAMES_ONLY__ || inCrossSiteFrame()) install();
+/** The frame's site, or for about:blank and srcdoc frames its creator's. */
+function frameHost(): string {
+  if (location.hostname) return location.hostname.toLowerCase();
+  try {
+    return new URL(location.ancestorOrigins[0] ?? "").hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+if (!__MOAT_FRAMES_ONLY__ || onListedSite(frameHost(), __MOAT_POPUP_SITES__) || inCrossSiteFrame()) install();
 
 function install(): void {
   const nativeOpen = window.open.bind(window);

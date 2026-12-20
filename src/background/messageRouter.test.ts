@@ -8,6 +8,7 @@ const browserMock = vi.hoisted(() => ({
     update: vi.fn(async () => ({})),
     sendMessage: vi.fn(async (): Promise<unknown> => undefined),
     create: vi.fn(async () => ({})),
+    remove: vi.fn(async () => undefined),
   },
   windows: { update: vi.fn(async () => ({})) },
   scripting: { executeScript: vi.fn(async () => []) },
@@ -51,7 +52,6 @@ vi.mock("./blockStats", () => ({
 }));
 vi.mock("./filterGroups", () => ({ getFilterGroupStatus: vi.fn(async () => ({ droppedGroups: [] })) }));
 vi.mock("./managedPolicy", () => ({ getManagedPolicy: vi.fn(async () => ({})) }));
-vi.mock("./athenaIntegration", () => ({ queueSecurityEvent: vi.fn(async () => undefined) }));
 vi.mock("./cosmeticIndex", () => ({
   cosmeticGenericsFor: vi.fn(async () => ({ selectors: [".ad-slot"] })),
   proceduralRulesFor: vi.fn(async () => []),
@@ -91,6 +91,24 @@ const send = (message: unknown, sender: Runtime.MessageSender = pageSender) => h
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe("close-sender-tab", () => {
+  it("closes only the content script's own tab", async () => {
+    await send({ type: "close-sender-tab" }, contentSender());
+    expect(browserMock.tabs.remove).toHaveBeenCalledWith(7);
+  });
+  it("does nothing for a sender without a tab", async () => {
+    await send({ type: "close-sender-tab" });
+    expect(browserMock.tabs.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe("mute-sender-tab", () => {
+  it("mutes only the content script's own tab", async () => {
+    await send({ type: "mute-sender-tab" }, contentSender());
+    expect(browserMock.tabs.update).toHaveBeenCalledWith(7, { muted: true });
+  });
 });
 
 describe("hostnameOf", () => {
@@ -141,10 +159,6 @@ describe("handleMessage: boundary checks", () => {
     expect(usageStats.recordSignalEvent).not.toHaveBeenCalled();
   });
 
-  it("drops an Athena override with no reason or an overlong one", () => {
-    expect(send({ type: "report-athena-override", reason: "" }, contentSender())).toBeUndefined();
-    expect(send({ type: "report-athena-override", reason: "x".repeat(100_000) }, contentSender())).toBeUndefined();
-  });
 });
 
 describe("handleMessage: get-status", () => {

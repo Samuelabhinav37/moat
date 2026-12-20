@@ -11,7 +11,6 @@ const { allQuickFixRuleIds } = await import("./quickFixRules");
 const { allCnameDohBlockRuleIds } = await import("./cnameUncloakDoh");
 const { allLiveDynamicRuleIds } = await import("./liveRedirectRules");
 const { allLiveSecurityRuleIds } = await import("./liveSecurityRules");
-const { allAthenaPolicyRuleIds } = await import("./athenaPolicyRules");
 const { SITE_EXCEPTION_ID_START } = await import("./siteExceptionRules");
 const { LOOKALIKE_RULE_ID } = await import("../shared/liveLookalikes");
 const { LIVE_AD_ID_START, MAX_LIVE_AD_RULES } = await import("../shared/liveAds");
@@ -29,7 +28,6 @@ const owners: Record<string, number[]> = {
   "live ads": Array.from({ length: MAX_LIVE_AD_RULES }, (_, i) => LIVE_AD_ID_START + i),
   "site exceptions": [SITE_EXCEPTION_ID_START],
   "quick fixes": allQuickFixRuleIds(),
-  athena: allAthenaPolicyRuleIds(),
   "cname doh": allCnameDohBlockRuleIds(),
 };
 

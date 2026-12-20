@@ -15,6 +15,7 @@ import { buildAdHosts, buildSecurityHosts } from "./lib/securityHosts.mjs";
 import { isTransformed, shippedRules } from "./lib/shipTransforms.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
 import { buildScriptletBundles } from "./lib/scriptletRules.mjs";
+import { signInBrands } from "./lib/signInBrands.mjs";
 import { buildConsentPresence } from "./lib/consentPresence.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -38,6 +39,8 @@ const ENTRIES = [
   ["background", "src/background/index.ts"],
   ["main-world-guard", "src/content/mainWorldGuard.ts"],
   ["main-world-frame-guard", "src/content/mainWorldGuard.ts"],
+  ["sign-in-check", "src/content/signInCheck.ts"],
+  ["paste-guard", "src/content/pasteGuard.ts"],
   ["admiral-guard", "src/content/admiralGuard.ts"],
   ["fingerprint-guard", "src/content/fingerprintGuard.ts"],
   ["bridge", "src/content/bridge.ts"],
@@ -54,7 +57,6 @@ const ENTRIES = [
   ["popup", "src/popup/popup.ts"],
   ["options", "src/options/options.ts"],
   ["logger", "src/logger/logger.ts"],
-  ["warning", "src/warning/warning.ts"],
   ["blocked", "src/blocked/blocked.ts"],
   ["welcome", "src/welcome/welcome.ts"],
   ["theme-boot", "src/ui/themeBoot.ts"],
@@ -90,10 +92,16 @@ const trackerOwners = existsSync(trackerCookieHostsFile) ? JSON.parse(readFileSy
 // their platforms is on the page (scripts/lib/consentPresence.mjs).
 const consentRulesFile = resolve(root, "rules", "dnr", "consent-rules.json");
 const consentPresence = buildConsentPresence(existsSync(consentRulesFile) ? JSON.parse(readFileSync(consentRulesFile, "utf8")) : {});
+// The frame guard runs everywhere and goes full on the listed pop-up sites
+// itself: as match patterns, Chrome copied the 12,000 sites into every renderer.
+const popupSitesFile = resolve(root, "rules", "dnr", "popup-sites.json");
+const popupSites = existsSync(popupSitesFile) ? JSON.parse(readFileSync(popupSitesFile, "utf8")).map((h) => h.toLowerCase()).sort() : [];
 const entryDefines = {
-  // One source, two scripts: the frame copy guards only cross-site frames.
-  "main-world-guard": { __MOAT_FRAMES_ONLY__: "false" },
-  "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true" },
+  // One source, two scripts: the frame copy guards only cross-site frames,
+  // and every frame on a listed site.
+  "main-world-guard": { __MOAT_FRAMES_ONLY__: "false", __MOAT_POPUP_SITES__: "[]" },
+  "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true", __MOAT_POPUP_SITES__: JSON.stringify(popupSites) },
+  "sign-in-check": { __MOAT_SIGN_IN_BRANDS__: JSON.stringify(signInBrands()) },
   "cookie-clobber": { __MOAT_TRACKER_OWNERS__: JSON.stringify(trackerOwners) },
   "consent-rejector": { __MOAT_CONSENT_PRESENCE__: JSON.stringify(consentPresence) },
   // The ad-network list src/content/adCollapse.ts collapses the leftover space of.
@@ -246,7 +254,6 @@ function copyStaticAssets() {
   cpSync(resolve(root, "src/options/options.html"), resolve(outDir, "options.html"));
   cpSync(resolve(root, "src/options/options.css"), resolve(outDir, "options.css"));
   cpSync(resolve(root, "src/logger/logger.html"), resolve(outDir, "logger.html"));
-  cpSync(resolve(root, "src/warning/warning.html"), resolve(outDir, "warning.html"));
   cpSync(resolve(root, "src/blocked/blocked.html"), resolve(outDir, "blocked.html"));
   cpSync(resolve(root, "src/welcome/welcome.html"), resolve(outDir, "welcome.html"));
   // The two NASA photos (public domain) in the set-up's "See the difference" sites.

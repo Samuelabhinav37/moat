@@ -53,6 +53,7 @@ vi.stubGlobal("MessageEvent", StandInMessageEvent);
 async function loadGuard(framesOnly: boolean): Promise<StandInPort | null> {
   vi.resetModules();
   vi.stubGlobal("__MOAT_FRAMES_ONLY__", framesOnly);
+  vi.stubGlobal("__MOAT_POPUP_SITES__", []);
   let bridgeEnd: unknown = null;
   const takeHello = (event: Event) => {
     bridgeEnd = (event as StandInMessageEvent).ports[0];
@@ -300,6 +301,7 @@ describe("hello to the bridge", () => {
   it("says hello again when the bridge loads second, and only once", async () => {
     vi.resetModules();
     vi.stubGlobal("__MOAT_FRAMES_ONLY__", false);
+    vi.stubGlobal("__MOAT_POPUP_SITES__", []);
     await import("./mainWorldGuard"); // nobody takes this first hello
 
     const hellos: Event[] = [];

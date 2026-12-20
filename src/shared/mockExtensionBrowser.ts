@@ -196,7 +196,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
       unregisterContentScripts: callbackOrPromise(undefined),
       getRegisteredContentScripts: callbackOrPromise([]),
     },
-    contentSettings: {},
     webNavigation: {
       onCommitted: { addListener() {} },
       onBeforeNavigate: { addListener() {} },

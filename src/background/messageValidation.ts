@@ -16,11 +16,6 @@
 // itself shouldn't -- a compact, independent check at this boundary so it
 // stays safe against any future sender, not just the current one.
 export const MAX_MESSAGE_STRING_LENGTH = 2000;
-// Deliberately smaller than the general cap above: this is the one message
-// carrying free text a user typed, headed to an org's Athena instance --
-// capped independently rather than just reusing the general limit.
-export const MAX_OVERRIDE_REASON_LENGTH = 500;
-
 export function isValidMessageString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= MAX_MESSAGE_STRING_LENGTH;
 }

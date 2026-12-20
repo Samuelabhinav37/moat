@@ -2,7 +2,7 @@
 // lands on a domain from the AdGuard Popups / URL Tracking filters, in case
 // the popup was opened somewhere our content script never ran (e.g. a PDF
 // viewer, or a race on a very slow frame).
-import browser from "webextension-polyfill";
+import browser, { type Tabs } from "webextension-polyfill";
 import { recordDynamicCatch } from "./blockStats";
 import { matchesKnownRedirectDomain, safeHostname } from "./redirectDomainMatch";
 import { LIVE_REDIRECT_DOMAINS_KEY } from "../types";
@@ -93,6 +93,7 @@ interface PendingWatch {
 
 const pendingWatch = new Map<number, PendingWatch>();
 const WATCH_WINDOW_MS = 4000;
+const LATE_CHECK_MS = 30_000;
 
 export function initPopupGuard(): void {
   void loadRedirectDomains();
@@ -116,37 +117,50 @@ export function initPopupGuard(): void {
       openerTabId: details.sourceTabId,
       expires: Date.now() + WATCH_WINDOW_MS,
     });
-  });
-
-  browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
-    const watch = pendingWatch.get(tabId);
-    if (!watch || !changeInfo.url) return;
-
-    // Check the URL that actually arrived even on the update that finds the
-    // watch already expired, rather than discarding it unchecked -- a
-    // redirect deliberately delayed to land right at/after WATCH_WINDOW_MS
-    // (a real, unsophisticated evasion malvertisers already use against
-    // short heuristic windows) previously sailed through untouched here,
-    // since expiry was checked before the URL ever was. Still stops
-    // watching either way once expired; this only closes the one-update
-    // gap at the boundary, it doesn't extend the window.
-    const domains = await loadRedirectDomains();
-    const hostname = safeHostname(changeInfo.url);
-    const matchedKnownRedirect = Boolean(hostname && matchesKnownRedirectDomain(hostname, domains));
-
-    if (Date.now() > watch.expires) {
-      pendingWatch.delete(tabId);
-      if (matchedKnownRedirect) await closeSilently(tabId, watch.openerTabId);
-      return;
-    }
-
-    if (matchedKnownRedirect) {
-      pendingWatch.delete(tabId);
-      await closeSilently(tabId, watch.openerTabId);
-    }
+    watchTabUpdates();
+    // Past the window the first address change is still checked (see onTabUpdated), for a while.
+    setTimeout(() => {
+      pendingWatch.delete(details.tabId);
+      if (pendingWatch.size === 0) browser.tabs.onUpdated.removeListener(onTabUpdated);
+    }, LATE_CHECK_MS);
   });
 
   browser.tabs.onRemoved.addListener((tabId) => {
     pendingWatch.delete(tabId);
   });
+}
+
+/** Only while a new tab is watched: a listener left on would wake the worker
+ * for every title, favicon and loading change in every tab. The watch lives
+ * in memory for 4 s, so a worker that slept meanwhile had nothing to watch. */
+function watchTabUpdates(): void {
+  if (!browser.tabs.onUpdated.hasListener(onTabUpdated)) browser.tabs.onUpdated.addListener(onTabUpdated);
+}
+
+async function onTabUpdated(tabId: number, changeInfo: Tabs.OnUpdatedChangeInfoType): Promise<void> {
+  const watch = pendingWatch.get(tabId);
+  if (!watch || !changeInfo.url) return;
+
+  // Check the URL that actually arrived even on the update that finds the
+  // watch already expired, rather than discarding it unchecked -- a
+  // redirect deliberately delayed to land right at/after WATCH_WINDOW_MS
+  // (a real, unsophisticated evasion malvertisers already use against
+  // short heuristic windows) previously sailed through untouched here,
+  // since expiry was checked before the URL ever was. Still stops
+  // watching either way once expired; this only closes the one-update
+  // gap at the boundary, it doesn't extend the window.
+  const domains = await loadRedirectDomains();
+  const hostname = safeHostname(changeInfo.url);
+  const matchedKnownRedirect = Boolean(hostname && matchesKnownRedirectDomain(hostname, domains));
+
+  if (Date.now() > watch.expires) {
+    pendingWatch.delete(tabId);
+    if (matchedKnownRedirect) await closeSilently(tabId, watch.openerTabId);
+    return;
+  }
+
+  if (matchedKnownRedirect) {
+    pendingWatch.delete(tabId);
+    await closeSilently(tabId, watch.openerTabId);
+  }
 }

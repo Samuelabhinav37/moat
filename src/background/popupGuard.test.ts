@@ -36,6 +36,10 @@ vi.mock("webextension-polyfill", () => ({
         addListener: (fn: NonNullable<typeof listeners.onUpdated>) => {
           listeners.onUpdated = fn;
         },
+        hasListener: (fn: unknown) => listeners.onUpdated === fn,
+        removeListener: (fn: unknown) => {
+          if (listeners.onUpdated === fn) listeners.onUpdated = undefined;
+        },
       },
       onRemoved: {
         addListener: (fn: NonNullable<typeof listeners.onRemoved>) => {
@@ -68,6 +72,17 @@ describe("popupGuard", () => {
     const { initPopupGuard } = await import("./popupGuard");
     initPopupGuard();
     await flush();
+  });
+
+  it("listens to tab updates only while a new tab is watched, so idle tabs don't wake the worker", async () => {
+    vi.useFakeTimers();
+    listeners.onUpdated = undefined;
+    await listeners.onCreatedNavigationTarget!({ tabId: 11, sourceTabId: 9, url: "about:blank" });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(listeners.onUpdated).toBeTypeOf("function");
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(listeners.onUpdated).toBeUndefined();
+    vi.useRealTimers();
   });
 
   it("closes a tab immediately if its very first URL is a known redirect domain", async () => {

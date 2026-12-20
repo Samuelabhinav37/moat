@@ -3,11 +3,46 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.11.404
+
+### Changed
+- **Moat rests when you do.** Moat's background part used to wake up whenever any tab changed its title or icon, which busy news sites do every few seconds, so it never got to sleep. It now listens for that only in the few seconds after a page opens a new tab, which is the only time it needs to. In a test with six news sites open and left alone, it now falls asleep after about 20 seconds instead of staying awake. Pop-unders are still closed, including late ones and ones opened while Moat was asleep.
 
 ### Fixed
 - **Chrome slowing down and using more memory over time with Moat on.** Each time a page loaded, Moat saved its stats, and Chrome sent the whole saved file (a megabyte or more after a few days of browsing, and the 3.9 MB scam-site list on each live update) to every frame of every open tab. With 8 tabs open, saving once a second took page CPU from 2% to 190% and grew page memory from 0.7 to 2.3 GB. Open pages now get a short message from Moat only when their settings change.
-- **Less memory in every tab.** Chrome keeps a copy of the site list of every site fix in each tab and frame process. A site with several fixes was listed once per fix, 89,000 entries in all; it's now listed once, 51,500 entries. Each page process uses about 10 MB less (median 49 MB to 39 MB in a test with ad frames).
+
+## 0.11.403
+
+### Removed
+- **Leftovers from removed features.** The camera, microphone and location permission is gone. The check-in Moat stopped asking for no longer records anything. 878 old text strings nothing showed were deleted, which takes three quarters of the translation files. The privacy policy no longer describes the leaked-password check, settings sync or organization events, all removed earlier.
+
+## 0.11.402
+
+### Removed
+- **The Athena integration.** Moat no longer connects to an Athena server, sends security events anywhere, or fetches a signed block list from one. Its managed-settings key, warning page and messages are gone. Managed policy itself stays: IT can still force Moat on, lock filter groups and add blocked domains.
+
+## 0.11.401
+
+### Added
+- **Fake "I'm human" checks.** Some pages ask you to prove you're human by pressing Windows + R and pasting, and they've quietly copied a command that installs malware. Moat now empties the clipboard before you can paste it and says "Don't paste that anywhere". Copy buttons on install guides like Homebrew or Bun still work.
+- **Fake virus alerts.** When a page goes full screen with a fake virus warning and a number to call, Moat takes it out of full screen, mutes the tab and says "This is a fake alert". Games and videos in full screen aren't touched.
+
+Both are part of "Warn me about scam sites".
+
+## 0.11.400
+
+### Added
+- **Fake sign-in pages.** Moat now catches fake sign-in pages that aren't on any list yet. When a page uses a brand's name (PayPal, Microsoft, Telstra and about 90 others) on a site that brand doesn't own, and the site looks thrown together (free hosting, a cheap address, or links that go somewhere else), Moat asks "Is this really PayPal?" over the page. Buttons take you to the real site or close the tab. "It's the real site" lets you through and Moat won't ask again there. On pages from the 2026-12-18 test it caught 34 of 51 live fakes, mostly ones the lists missed, and flagged none of 459 real pages. It's part of "Warn me about scam sites".
+
+## 0.11.399
+
+### Changed
+- **Less memory again.** The pop-up guard carried its list of 12,000 pop-up sites the same way, copied into every tab. The list is now built into the guard, which checks the site itself. Sites Moat learned from your closed pop-ups still get the full guard.
+
+## 0.11.398
+
+### Changed
+- **Moat uses far less memory.** Moat's site fixes were registered with a list of 89,000 site addresses, and Chrome keeps a copy of that list in every tab, about 27 MB each. Each fix now checks the site itself, the way uBlock Origin Lite does, so a blank tab costs the same as with no extension. The fixes and the sites they run on are unchanged.
 
 ## 0.11.396
 

@@ -11,8 +11,6 @@ vi.mock("./rulesetManifestLoader", () => ({
     ]),
 }));
 vi.mock("./managedPolicy", () => ({ getManagedPolicy: vi.fn() }));
-vi.mock("./athenaIntegration", () => ({ isAthenaConfigured: () => false, queueSecurityEvent: vi.fn() }));
-vi.mock("./securityRuleDomain", () => ({ resolveSecurityRuleDomain: vi.fn() }));
 
 const files: Record<string, unknown> = {
   "test://rules/rule-companies.json": {},

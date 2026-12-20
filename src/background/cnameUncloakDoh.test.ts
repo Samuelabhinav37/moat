@@ -41,8 +41,8 @@ describe("allCnameDohBlockRuleIds", () => {
 
   it("stays clear of every other reserved dynamic-rule id range", () => {
     // customRules.ts 800_000 (+1000), 810_000 (+1000); liveRedirectRules.ts
-    // 900_000 (+2000); quickFixRules.ts 950_000; athenaPolicyRules.ts 960_000
-    // -- see cnameUncloakDoh.ts's own comment for the full list.
+    // 900_000 (+2000); quickFixRules.ts 950_000 -- see cnameUncloakDoh.ts's
+    // own comment for the full list.
     expect(CNAME_DOH_BLOCK_ID_START).toBeGreaterThan(960_000);
   });
 });

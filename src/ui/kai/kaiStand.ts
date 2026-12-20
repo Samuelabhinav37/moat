@@ -26,6 +26,10 @@ const POOL: Record<KaiStand, Pool> = {
   snow: [["event", 3], ["lookAround", 1], ["tilt", 1], ["nodSmall", 1]],
   plain: [["event", 2], ["tilt", 2], ["nodSmall", 2], ["lookAround", 1]],
 };
+/** How long Kai watches the moving thing after each scene beat. */
+const FOLLOW_MS = 3000;
+/** How long without pointer, key or scroll input before ambient motion holds still. */
+const HUSH_AFTER_MS = 20000;
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 function pick<T>(pool: [T, number][]): T {
   let r = Math.random() * pool.reduce((t, [, w]) => t + w, 0);
@@ -186,20 +190,27 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
       plain: () => { const g = actor("kai-glint"); place(g, rnd(0.25, 0.75) * W, top + 4); later(() => g.remove(), 1800); kai.lookAt(g); },
     };
     const pool = POOL[current];
+    // Eyes follow the moving thing a couple of times a second, in short spells.
+    // Following it nonstop kept Kai drawing every frame for as long as the page
+    // was visible: about a third of a CPU core on the welcome page.
+    const follow = (): void => {
+      if (!watch) return;
+      const w = watch;
+      clearInterval(looker);
+      looker = window.setInterval(() => { if (!resting) kai.lookAt(w); }, 500);
+      later(() => clearInterval(looker), FOLLOW_MS);
+    };
     const next = (): void => later(() => {
       const a = pick(pool);
       if (a === "event") events[current]();
       else if (a === "blink") kai.blink(true);
       else act(a);
+      follow();
       next();
     }, rnd(9000, 18000));
     later(() => events[current](), rnd(3000, 6000));
     next();
-    // Eyes follow the moving thing, a couple of times a second.
-    if (watch) {
-      const w = watch;
-      looker = window.setInterval(() => { if (!resting) kai.lookAt(w); }, 500);
-    }
+    follow();
   }
 
   function render(): void {
@@ -209,14 +220,45 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
     startScene();
   }
 
+  // Ambient motion (the float, the butterflies) holds still after a while with
+  // no input and picks up again on the next move. Left running, it redrew the
+  // page every frame for as long as a Moat page stayed on screen.
+  let hushTimer = 0;
+  function hush(): void {
+    for (const t of timers) clearTimeout(t);
+    timers = [];
+    clearInterval(looker);
+    for (const a of anims) a.pause?.();
+    host.classList.add("is-still");
+  }
+  const wake = (): void => {
+    clearTimeout(hushTimer);
+    hushTimer = window.setTimeout(hush, HUSH_AFTER_MS);
+    if (!host.classList.contains("is-still")) return;
+    host.classList.remove("is-still");
+    startScene();
+  };
+  const INPUT = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+  for (const e of INPUT) doc.addEventListener(e, wake, { passive: true });
+
   // Pause the scene while the page is hidden (a background tab costs nothing).
-  const onVisible = (): void => (doc.hidden ? stopScene() : startScene());
+  const onVisible = (): void => {
+    if (doc.hidden) return stopScene();
+    host.classList.add("is-still");
+    wake();
+  };
   doc.addEventListener("visibilitychange", onVisible);
   render();
+  wake();
 
   return {
     setStand(s) { current = s; render(); },
     setOff(o) { if (o === off) return; off = o; if (off) kai?.lookAt(null); render(); },
-    destroy() { stopScene(); doc.removeEventListener("visibilitychange", onVisible); },
+    destroy() {
+      stopScene();
+      clearTimeout(hushTimer);
+      doc.removeEventListener("visibilitychange", onVisible);
+      for (const e of INPUT) doc.removeEventListener(e, wake);
+    },
   };
 }

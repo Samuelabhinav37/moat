@@ -14,27 +14,21 @@
   small YouTube fix file) Moat downloads a few static files from a public
   GitHub Pages URL (filter fixes and today's phishing, malware and scam
   domain lists) — a plain file download that carries nothing about you.
-  Two opt-in features (both off by default) send something to a third
-  party (never to Moat): looking up hidden trackers sends some hostnames to
-  a DNS resolver, and settings sync uses your browser's own sync account;
-  one enterprise-only feature sends security events to your own
-  organization's server; and a problem report you write reaches Moat's
-  developer only when you press Send. All are detailed below.
+  One opt-in feature (off by default) sends something to a third party
+  (never to Moat): looking up hidden trackers sends some hostnames to a DNS
+  resolver; and a problem report you write reaches Moat's developer only
+  when you press Send. All are detailed below.
 
 Moat does not collect, sell, or transmit any user data to Moat or its
 developer on its own. The one exception is a problem report: it's sent only
 when you fill it in and press Send, and the report page shows you exactly
-what it contains first (item 6 below). Nothing is ever sent automatically.
-There is no crash reporting and no account or sign-in of any kind. For a personal or open-source
-install -- everyone reading this outside of an organization that has
-specifically deployed enterprise device-management policy for Moat -- there
-is also no analytics or telemetry of any kind, full stop. This document
-discloses every case where Moat's own code talks to a network at all: most
-are plain file downloads that carry nothing about you; two (both off by
-default) send something derived from what you typed, to a third party,
-never to Moat itself; and one (item 5, enterprise-managed only, impossible
-to enable as a regular user) sends minimized security-event telemetry, but
-only to an organization's own infrastructure, never to Moat's developer.
+what it contains first (item 5 below). Nothing is ever sent automatically.
+There is no crash reporting, no account or sign-in of any kind, and no
+analytics or telemetry of any kind, full stop. This document discloses
+every case where Moat's own code talks to a network at all: most are plain
+file downloads that carry nothing about you, and two (both off by default)
+send something derived from what you typed, to a third party, never to Moat
+itself.
 
 ## What stays on your device
 
@@ -42,8 +36,7 @@ only to an organization's own infrastructure, never to Moat's developer.
   where each was paused, custom block/allow rules, custom cosmetic rules)
   are stored in `browser.storage.local` --
   local to your browser profile, never transmitted anywhere by default, and
-  never read by anyone but the extension itself. (See "Opt-in sync" below
-  for the one setting that changes this, and only if you turn it on.)
+  never read by anyone but the extension itself.
 - Ad/tracker blocking, popup/redirect blocking, cosmetic element hiding,
   fingerprint resistance, the YouTube ad dimmer, the feed ad scanner, and
   cookie-banner auto-rejection all run entirely inside your browser against
@@ -109,43 +102,7 @@ only to an organization's own infrastructure, never to Moat's developer.
    history or which page you were on. Nothing is looked up for a site
    you have paused. Either way, this never runs at all unless you
    explicitly enable it.
-3. **Leaked-password warning: removed.** Versions before 0.11.386 had an
-   opt-in "Warn about leaked passwords" setting that sent the first 5
-   characters of a password's SHA-1 hash to Have I Been Pwned. It was
-   removed in 0.11.386, and Moat no longer contacts Have I Been Pwned.
-4. **Opt-in settings sync, off by default.** If you turn on "Sync across devices"
-   in Settings, your settings (excluding the per-install fingerprint-noise
-   seed) are mirrored to `browser.storage.sync` -- your browser vendor's own
-   sync service (Google's for Chrome, Mozilla's for Firefox), using
-   whichever account you're already signed into there, not a server Moat
-   runs. This is what lets a fresh install seed itself from an existing
-   synced copy. Off unless you explicitly enable it.
-5. **Enterprise-managed Athena integration -- not available to you at all
-   unless your organization deployed it.** This has no Settings toggle and
-   cannot be turned on by a user; it only activates when an organization's
-   own device-management policy (`chrome.storage.managed`) provisions it,
-   pointing at that organization's own self-hosted Athena instance -- never
-   at any server Moat's developer operates. When active, it sends minimized
-   security events for requests already blocked by Moat's malicious-URL,
-   phishing, scam, and badware filter lists, and for popup/redirect-firewall
-   catches: a category, a risk tier, a timestamp, and the domain involved
-   (already public -- it comes straight from Moat's own openly-published
-   filter data) or, for a "Report mistake" override, the already-policy-known
-   hostname Athena itself named plus the user's bounded report reason. It
-   never sends the full URL, page content, email content, or browsing
-   history that triggered the block. If you use a personal or open-source
-   install of Moat, this section does not apply to you -- nothing about it
-   can activate without your organization's own IT policy.
-
-   This same integration also periodically **receives** a domain-block
-   policy from that organization's own Athena instance (a signed list of
-   domains to block, applied the same way Moat's own bundled filter lists
-   are) -- a separate, inbound request to the same organization-controlled
-   server as the outbound events above, never to any server Moat's
-   developer operates. The response is signature-verified before anything
-   in it is applied; a policy that doesn't verify is discarded.
-
-6. **Problem reports, only when you press Send.** "Report a problem…" in
+3. **Problem reports, only when you press Send.** "Report a problem…" in
    the popup opens a short form right there (Settings and "More options"
    open the same form as a page inside Moat). Nothing is sent until you
    press Send, and "What will be sent" shows the whole report first. A
@@ -172,20 +129,7 @@ only to an organization's own infrastructure, never to Moat's developer.
    it as it is, and never passes it on. If you'd rather, the same page can
    copy the report or open it as a public GitHub issue instead.
 
-7. **The check-in, only when you answer.** After Moat has been installed
-   for ten days and in use on at least five of them, the popup asks once
-   "How is Moat working for you?" It asks at most three times a year, at
-   least two weeks apart, never in the three days after you sent a report,
-   paused a site or Moat stopped a page, and never again after you choose
-   "Don't ask again". Nothing is sent unless you tap an answer and press
-   Send. Then it sends your answer (Great, Okay or Not well), your note if
-   you wrote one, Moat's version, your browser and its major version, and
-   how many whole weeks Moat has been installed. No site, no address,
-   nothing about your browsing. It goes through the same report service as
-   problem reports, into the same private repository. The dates Moat uses
-   to decide when to ask stay on your device.
-
-8. **The uninstall page.** When you remove Moat, your browser opens
+4. **The uninstall page.** When you remove Moat, your browser opens
    samuelabhinav.com/moat/goodbye/ with the removed version in the address
    (for example `?v=0.11.287`), and nothing else about you or your
    install. The page asks one optional question. If you answer, it sends

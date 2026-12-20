@@ -50,7 +50,7 @@ import { applyStaticI18n, getMessageOrFallback } from "../shared/i18n";
 // one another's change when both write back.
 /** Switches that change a browser setting, and the optional permission each
  * needs (scripts/manifest.ts). Asked for on the click that turns one on. */
-const NEEDS_PERMISSION: Partial<Record<keyof Settings, "privacy" | "contentSettings">> = {
+const NEEDS_PERMISSION: Partial<Record<keyof Settings, "privacy">> = {
   blockThirdPartyCookies: "privacy",
   webrtcLeakProtection: "privacy",
 };
@@ -59,7 +59,6 @@ async function setSettings(patch: Partial<Settings>): Promise<void> {
   const turningOn = (Object.keys(patch) as (keyof Settings)[]).filter((key) => patch[key] === true && NEEDS_PERMISSION[key]);
   if (turningOn.length) {
     const permissions = [...new Set(turningOn.map((key) => NEEDS_PERMISSION[key]!))];
-    // The polyfill types lack "contentSettings" (Chrome-only).
     const granted = await browser.permissions.request({ permissions: permissions as Manifest.OptionalPermission[] }).catch(() => false);
     // Declined: the rest of the change still saves, those switches stay off.
     if (!granted) patch = Object.fromEntries(Object.entries(patch).filter(([key]) => !turningOn.includes(key as keyof Settings)));

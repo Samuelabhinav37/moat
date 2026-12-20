@@ -8,126 +8,20 @@
   "popupSettingsLink": {
     "message": "Configuración"
   },
-  "popupOnboardingCard": {
-    "message": "Moat bloquea anuncios y rastreadores en todos los sitios. Si un sitio falla, pausa Moat allí con el interruptor de ese sitio."
-  },
-  "popupUpdateLinkText": {
-    "message": "Ver novedades"
-  },
-  "popupBudgetNotice": {
-    "message": "Parte del bloqueo está desactivado. Se llenó el límite de tu navegador para extensiones de bloqueo. "
-  },
   "popupBudgetNoticeLink": {
     "message": "Abrir Configuración"
-  },
-  "popupBlockedOnPage": {
-    "message": "Bloqueado en esta página"
-  },
-  "popupProtectionNone": {
-    "message": "Nada que bloquear en esta página"
-  },
-  "popupProtectionLight": {
-    "message": "Algunos anuncios y rastreadores bloqueados"
-  },
-  "popupProtectionModerate": {
-    "message": "Bastantes anuncios y rastreadores bloqueados"
-  },
-  "popupProtectionHeavy": {
-    "message": "Muchos anuncios y rastreadores bloqueados"
-  },
-  "popupAds": {
-    "message": "Anuncios"
-  },
-  "popupTrackers": {
-    "message": "Rastreadores"
-  },
-  "popupPopups": {
-    "message": "Ventanas emergentes"
-  },
-  "popupByCompany": {
-    "message": "Por empresa"
-  },
-  "popupCompaniesOne": {
-    "message": "$A$ intentó rastrearte aquí.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Google"
-      }
-    },
-    "description": "Popup, under the counts: the one tracker company stopped on this page."
-  },
-  "popupCompaniesTwo": {
-    "message": "$A$ y $B$ intentaron rastrearte aquí.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Google"
-      },
-      "b": {
-        "content": "$2",
-        "example": "Meta"
-      }
-    },
-    "description": "Popup, under the counts: the two tracker companies stopped on this page."
-  },
-  "popupCompaniesMany": {
-    "message": "$A$, $B$ y $N$ más intentaron rastrearte aquí.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Google"
-      },
-      "b": {
-        "content": "$2",
-        "example": "Meta"
-      },
-      "n": {
-        "content": "$3",
-        "example": "4"
-      }
-    },
-    "description": "Popup, under the counts: the two biggest tracker companies on this page and how many others."
-  },
-  "popupWeekLink": {
-    "message": "Esta semana: $TOTAL$ bloqueados ›",
-    "placeholders": {
-      "total": {
-        "content": "$1",
-        "example": "4,046"
-      }
-    },
-    "description": "Popup footer link to Settings > Overview, with this week's total."
-  },
-  "popupCustomizeSite": {
-    "message": "Personalizar para este sitio"
   },
   "popupOverrideFingerprint": {
     "message": "Impedir que los sitios reconozcan tu dispositivo"
   },
-  "popupOverrideFingerprintSub": {
-    "message": "Hace que tu navegador se vea un poco distinto en cada sitio, para que a los sitios les cueste más reconocerte."
-  },
   "popupOverrideCookieBanner": {
     "message": "Rechazar avisos de cookies"
-  },
-  "popupOverrideCookieBannerSub": {
-    "message": "Hace clic en “rechazar” en los avisos de cookies por ti."
   },
   "popupOverrideFeedAds": {
     "message": "Ocultar publicaciones patrocinadas"
   },
-  "popupOverrideFeedAdsSub": {
-    "message": "Oculta publicaciones patrocinadas mientras navegas."
-  },
   "popupOverrideSeoSpam": {
     "message": "Ocultar resultados de búsqueda de baja calidad"
-  },
-  "popupOverrideSeoSpamSub": {
-    "message": "Oculta resultados de búsqueda de sitios de baja calidad conocidos."
-  },
-  "popupOverrideReset": {
-    "message": "Restablecer"
   },
   "popupProtected": {
     "message": "Protegido"
@@ -140,27 +34,6 @@
   },
   "popupReloadPage": {
     "message": "Recargar página"
-  },
-  "popupAllowHere": {
-    "message": "Permitir aquí"
-  },
-  "popupSuspect": {
-    "message": "Moat bloqueó $HOST$ aquí. Puede ser lo que la rompió.",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "cdn.example.com"
-      }
-    }
-  },
-  "popupAllowedHere": {
-    "message": "$HOST$ ya carga aquí. Todo lo demás sigue bloqueado.",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "cdn.example.com"
-      }
-    }
   },
   "popupFixSite": {
     "message": "Arreglar este sitio"
@@ -177,659 +50,44 @@
   "popupFixed3": {
     "message": "Ahora no se bloquea nada en este sitio, salvo los sitios peligrosos."
   },
-  "popupFixAgain": {
-    "message": "¿Sigue fallando? Vuelve a arreglarlo."
-  },
-  "popupFixLast": {
-    "message": "¿Sigue fallando? Si lo arreglas otra vez, Moat se pausará aquí."
-  },
-  "popupBlockElement": {
-    "message": "Ocultar algo de esta página…"
-  },
-  "popupFreshStartButton": {
-    "message": "Borrar datos del sitio…"
-  },
-  "popupFreshStartConfirm": {
-    "message": "Haz clic otra vez para borrar. Se cerrará tu sesión en este sitio."
-  },
-  "popupFreshStartError": {
-    "message": "No se pudieron borrar los datos de este sitio. Recarga la página e inténtalo de nuevo."
-  },
-  "popupReportProblem": {
-    "message": "Reportar un problema…"
-  },
   "popupLoadError": {
     "message": "No se pudieron cargar los detalles de esta página. Vuelve a hacer clic en el icono de Moat."
   },
   "popupReportError": {
     "message": "No se pudo abrir la página de reporte. Intenta de nuevo."
   },
-  "tabFilters": {
-    "message": "Listas de filtros"
-  },
-  "tabTrackers": {
-    "message": "Rastreadores"
-  },
-  "tabAbout": {
-    "message": "Acerca de"
-  },
-  "optionsManagedBadge": {
-    "message": "Administrado por tu organización"
-  },
   "optionsCookiesToggleLabel": {
     "message": "Bloquear todas las cookies entre sitios"
-  },
-  "optionsCookiesToggleHint": {
-    "message": "Se aplica a todo tu navegador, incluso en sitios en pausa, y puede impedir iniciar sesión."
   },
   "optionsWebrtcToggleLabel": {
     "message": "Mantener privada tu dirección IP"
   },
-  "optionsWebrtcToggleHint": {
-    "message": "Impide que las páginas averigüen tu dirección IP real, que muestra más o menos dónde estás. Funciona aunque uses una VPN."
-  },
   "optionsFingerprintToggleLabel": {
     "message": "Impedir que los sitios reconozcan tu dispositivo"
-  },
-  "optionsFingerprintRotateToggleLabel": {
-    "message": "Usar un disfraz nuevo cada vez que reinicias el navegador"
   },
   "optionsGrayscaleToggleLabel": {
     "message": "Bloquear anuncios de YouTube"
   },
-  "optionsGrayscaleToggleHint": {
-    "message": "Detiene los anuncios de vídeo de YouTube. Si alguno se cuela, Moat lo silencia y lo salta."
-  },
   "optionsFeedScanToggleLabel": {
     "message": "Ocultar publicaciones patrocinadas"
-  },
-  "optionsFeedScanToggleHint": {
-    "message": "Elimina publicaciones patrocinadas de los feeds de Instagram, LinkedIn y YouTube."
   },
   "optionsConsentRejectToggleLabel": {
     "message": "Rechazar avisos de cookies"
   },
-  "optionsConsentRejectToggleHint": {
-    "message": "Elige la opción que menos comparte, para que no tengas que hacerlo tú."
-  },
   "optionsCnameToggleLabel": {
     "message": "Detectar rastreadores ocultos"
-  },
-  "optionsCnameUnsupportedHint": {
-    "message": "No disponible en este navegador."
-  },
-  "optionsCnameChromeDohHint": {
-    "message": "Para encontrarlos en Chrome, Moat pregunta a Cloudflare adónde llevan de verdad las direcciones de un sitio. Puede pasar por alto el primero de cada sitio. Firefox lo comprueba solo, así que no se pregunta nada."
-  },
-  "optionsLiveStatusNotChecked": {
-    "message": "Aún no verificado."
-  },
-  "optionsExceptionsHint": {
-    "message": "En estos sitios los anuncios y rastreadores cargan con normalidad. Los sitios peligrosos conocidos siguen bloqueados. Añade uno aquí o pausa un sitio desde el icono de Moat mientras lo visitas."
-  },
-  "optionsNoSitesAdded": {
-    "message": "Aún no hay sitios."
-  },
-  "commonHostnamePlaceholder": {
-    "message": "ejemplo.com"
-  },
-  "optionsFilterBudgetWarning": {
-    "message": "Algunas listas de Moat no pudieron activarse. Tu navegador limita cuántas reglas de bloqueo comparten todas las extensiones, y otro bloqueador puede estar usando la mayoría. Desactívalo, o desactiva una lista aquí."
-  },
-  "optionsFilterBudgetDetail": {
-    "message": "Tu navegador dice que quedan $COUNT$ reglas para todas tus extensiones juntas. ¿Sigue bajo tras desactivar otras extensiones y recargar Moat? Desactiva una lista aquí. Molestias y Avisos de cookies son buenas para empezar.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsFilterBudgetDropped": {
-    "message": "$NAMES$ están desactivadas por ahora para no pasar el límite de tu navegador.",
-    "placeholders": {
-      "names": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsFilterBudgetDroppedBadge": {
-    "message": "Desactivada para no pasar el límite del navegador"
-  },
-  "presetLite": {
-    "message": "Ligero"
-  },
-  "presetEssential": {
-    "message": "Esencial"
-  },
-  "presetStandard": {
-    "message": "Equilibrado"
-  },
-  "presetStrict": {
-    "message": "Estricto"
-  },
-  "optionsIndividualListsHint": {
-    "message": "Las listas detrás de tu nivel de bloqueo. Si activas o desactivas una aquí, pasa a ser tu propia combinación."
-  },
-  "optionsLoadListsError": {
-    "message": "No se pudieron cargar las listas de filtros. Recarga esta página para intentarlo de nuevo."
-  },
-  "optionsBlockedSitesTitle": {
-    "message": "Bloquear siempre"
-  },
-  "optionsBlockedSitesHint": {
-    "message": "Bloquea siempre estos sitios, digan lo que digan las listas de filtros."
-  },
-  "optionsAddDomainInvalid": {
-    "message": "Escribe la dirección de un sitio, como example.com."
-  },
-  "optionsAddDomainFailed": {
-    "message": "No se pudo agregar ese dominio. Intenta de nuevo."
-  },
-  "commonBlock": {
-    "message": "Bloquear"
-  },
-  "optionsAllowedSitesTitle": {
-    "message": "No bloquear nunca"
-  },
-  "optionsAllowedSitesHint": {
-    "message": "Deja que esta dirección cargue en todos los sitios, aunque una lista de filtros la bloquee. Los demás anuncios de la página siguen bloqueados."
-  },
-  "optionsHiddenElementsHint": {
-    "message": "Partes de páginas que ocultaste. Quita una para que vuelva a aparecer."
-  },
-  "optionsNothingSelected": {
-    "message": "Aún no hay nada en gris."
-  },
-  "optionsDimmedElementsTitle": {
-    "message": "En gris"
-  },
-  "optionsTrackersRefresh": {
-    "message": "Actualizar"
-  },
-  "optionsTrackersSeenOn": {
-    "message": "Empresas bloqueadas en $HOST$.",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsTrackersCount": {
-    "message": "$COUNT$ bloqueados",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsTrackersEmpty": {
-    "message": "No se encontraron rastreadores en la última pestaña que tuviste abierta."
-  },
-  "optionsTrackersUnsupported": {
-    "message": "Esta lista detallada de rastreadores solo funciona en Chrome por ahora. Firefox todavía no la admite."
-  },
-  "optionsPrivacyPolicyLink": {
-    "message": "Política de privacidad completa"
-  },
-  "optionsChangelogLink": {
-    "message": "Registro de cambios"
   },
   "optionsSourceCodeLink": {
     "message": "Código fuente"
   },
-  "aboutOpensGithub": {
-    "message": "(abre GitHub)",
-    "description": "Settings > About: read by screen readers after 'Source code', which opens a web page."
-  },
-  "optionsThirdPartyNoticesLink": {
-    "message": "Licencias de terceros"
-  },
-  "optionsSyncToggleLabel": {
-    "message": "Sincronizar entre dispositivos"
-  },
-  "optionsSyncToggleHint": {
-    "message": "Se guarda en la cuenta de tu navegador. No incluye datos de navegación."
-  },
-  "optionsSyncStatusFailed": {
-    "message": "No se pudieron sincronizar tus ajustes el $WHEN$. Puede que tengas más reglas o sitios de los que caben en el almacenamiento de sincronización de tu navegador. Siguen guardados en este dispositivo.",
-    "placeholders": {
-      "when": {
-        "content": "$1"
-      }
-    }
-  },
-  "presetHintOff": {
-    "message": "No se bloquea nada."
-  },
-  "presetHintEssential": {
-    "message": "Anuncios, ventanas emergentes y sitios peligrosos."
-  },
-  "presetHintCustom": {
-    "message": "Una combinación que has armado tú mismo."
-  },
-  "optionsLiveStatusOk": {
-    "message": "Última actualización: $WHEN$. Cubre $COUNT$ sitios.",
-    "placeholders": {
-      "when": {
-        "content": "$1"
-      },
-      "count": {
-        "content": "$2"
-      }
-    }
-  },
-  "optionsLiveStatusFailed": {
-    "message": "La última actualización falló el $WHEN$. Moat sigue usando las listas que tiene hasta el próximo intento.",
-    "placeholders": {
-      "when": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsLiveStatusQuickFixes": {
-    "message": " Correcciones extra: $COUNT$.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsLiveStatusCosmeticFixes": {
-    "message": " Correcciones de diseño: $COUNT$.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsLiveStatusYoutubeFixes": {
-    "message": " Correcciones para YouTube: $COUNT$.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsLiveStatusStale": {
-    "message": " La actualización más reciente tiene más de dos semanas, así que puede que las actualizaciones se hayan detenido.",
-    "description": "Settings › About, after the update status: the newest signed update Moat could get is over 14 days old."
-  },
-  "optionsRuleCount": {
-    "message": "$COUNT$ reglas",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "commonResume": {
-    "message": "Reanudar"
-  },
-  "commonRemove": {
-    "message": "Eliminar"
-  },
-  "optionsImportedSuccess": {
-    "message": "Configuración importada."
-  },
-  "optionsImportedInvalid": {
-    "message": "Ese archivo no parece ser una exportación de configuración válida de Moat."
-  },
-  "optionsImportReadError": {
-    "message": "No se pudo leer ese archivo. Elige una copia de seguridad guardada por Moat."
-  },
-  "leakedPasswordWarning": {
-    "message": "Esta contraseña ha aparecido en una filtración de datos conocida."
-  },
-  "optionsLeakedPasswordToggleLabel": {
-    "message": "Avisar de contraseñas filtradas"
-  },
-  "popupPermissionGuardIntro": {
-    "message": "Este sitio pidió tu cámara, micrófono o ubicación. Moat lo detuvo."
-  },
-  "popupAllowCameraHere": {
-    "message": "Permitir cámara aquí"
-  },
-  "popupAllowMicrophoneHere": {
-    "message": "Permitir micrófono aquí"
-  },
-  "popupAllowLocationHere": {
-    "message": "Permitir ubicación aquí"
-  },
   "optionsSearchSlopToggleLabel": {
     "message": "Ocultar resultados de búsqueda de baja calidad"
-  },
-  "optionsFingerprintDrawerDesc": {
-    "message": "Hace más difícil que los sitios reconozcan tu dispositivo."
-  },
-  "optionsFingerprintCaution": {
-    "message": "De vez en cuando esto interfiere con una comprobación de «No soy un robot» o con la verificación de dispositivo de un banco. Si un sitio falla, desactiva esto primero."
-  },
-  "optionsCnameDrawerDesc": {
-    "message": "Encuentra rastreadores que se esconden tras la propia dirección de un sitio."
-  },
-  "optionsSearchSlopDrawerDesc": {
-    "message": "Pliega los sitios de baja calidad hechos para posicionarse en los resultados de búsqueda."
-  },
-  "optionsSearchSlopCaution": {
-    "message": "Cada grupo oculto queda a un clic, tras un enlace «Mostrar»."
-  },
-  "optionsLeakedPasswordDrawerDesc": {
-    "message": "Te avisa si una contraseña que escribes ha aparecido en una filtración de datos."
-  },
-  "optionsLeakedPasswordCaution": {
-    "message": "Solo se comprueba un pequeño fragmento cifrado."
-  },
-  "optionsPermissionGuardMergedLabel": {
-    "message": "Bloquear solicitudes de permiso inesperadas"
-  },
-  "optionsPermissionGuardMergedDesc": {
-    "message": "Impide que las páginas pidan tu cámara, micrófono o ubicación nada más cargar. Permite un sitio desde la ventana emergente cuando confíes en él."
-  },
-  "optionsChipsLabel": {
-    "message": "Bloquear solicitudes de:"
-  },
-  "optionsChipCameraLabel": {
-    "message": "Cámara"
-  },
-  "optionsChipMicrophoneLabel": {
-    "message": "Micrófono"
-  },
-  "optionsChipLocationLabel": {
-    "message": "Ubicación"
-  },
-  "optionsFingerprintMetricLabel": {
-    "message": "sitios que vieron un dispositivo disfrazado esta semana"
-  },
-  "optionsCnameMetricLabel": {
-    "message": "sitios protegidos esta semana"
-  },
-  "optionsFirefoxRFPToggleLabel": {
-    "message": "Usar el propio modo de camuflaje de Firefox"
-  },
-  "optionsFirefoxRFPToggleHint": {
-    "message": "Activa la protección de dispositivo propia de Firefox, más fuerte. Cubre más de lo que Moat puede, como el tamaño de ventana, las fuentes y la zona horaria."
-  },
-  "optionsFirefoxRFPCaution": {
-    "message": "Esto cambia cómo funciona el propio Firefox, no solo lo que ven las páginas, así que puede romper más que la protección de dispositivo de Moat de arriba. Pruébalo unos días antes de confiar en él."
-  },
-  "optionsFirefoxFPIToggleLabel": {
-    "message": "Evita que los rastreadores te vinculen entre sitios"
-  },
-  "optionsFirefoxFPIToggleHint": {
-    "message": "Mantiene separados los datos almacenados de cada sitio, para que el mismo rastreador incrustado en dos sitios distintos no pueda relacionar lo que vio en cada uno."
-  },
-  "optionsFirefoxFPICaution": {
-    "message": "Puede impedir iniciar sesión con Google o Facebook en otros sitios. Si un inicio de sesión deja de funcionar, desactiva esto primero."
-  },
-  "optionsGrayscaleMetricLabel": {
-    "message": "anuncios saltados hoy"
-  },
-  "optionsFeedScanMetricLabel": {
-    "message": "publicaciones ocultas esta semana"
-  },
-  "optionsConsentRejectMetricLabel": {
-    "message": "avisos rechazados esta semana"
-  },
-  "optionsLeakedPasswordMetricLabel": {
-    "message": "contraseñas verificadas esta semana"
-  },
-  "optionsSearchSlopMetricLabel": {
-    "message": "resultados ocultos esta semana"
-  },
-  "optionsProtectionEvidenceToday": {
-    "message": "$COUNT$ sitios hoy",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsProtectionEvidenceWeek": {
-    "message": "$COUNT$ sitios esta semana",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsGrayscaleEvidenceToday": {
-    "message": "$COUNT$ anuncios atenuados hoy",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsBudgetPercentUsed": {
-    "message": "$PERCENT$ % del límite usado",
-    "placeholders": {
-      "percent": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsFilterMatchedOnPage": {
-    "message": " · coincidió $COUNT$ veces en esta página",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsPickElementButton": {
-    "message": "Ocultar algo de una página"
-  },
-  "optionsPickElementFailed": {
-    "message": "No se pudo iniciar ahí. Moat no funciona en páginas del navegador ni en tiendas de extensiones. Abre un sitio web e inténtalo de nuevo."
-  },
-  "optionsRuleStaleMeta": {
-    "message": "No coincide desde hace 30 días. Probablemente el sitio cambió."
-  },
-  "warningBadge": {
-    "message": "Bloqueado por política de la organización"
-  },
-  "warningTitle": {
-    "message": "Este sitio fue bloqueado"
-  },
-  "warningLede": {
-    "message": "La política de seguridad de tu organización bloquea este sitio."
-  },
-  "warningGoBack": {
-    "message": "Volver"
-  },
-  "warningReportMistake": {
-    "message": "Reportar un error"
-  },
-  "warningOverrideNote": {
-    "message": "Esto envía una nota al equipo de seguridad de tu organización para que la revise. No desbloquea el sitio."
-  },
-  "warningReasonPlaceholder": {
-    "message": "¿Por qué crees que esto se bloqueó por error?"
-  },
-  "warningSubmit": {
-    "message": "Enviar a tu equipo de seguridad"
-  },
-  "warningGoesToIT": {
-    "message": "Va a tu equipo de TI, no a Moat."
-  },
-  "warningHostnameFallback": {
-    "message": "esta página"
-  },
-  "warningReportedSuccess": {
-    "message": "Reportado a tu equipo de seguridad. Esta página sigue bloqueada hasta que la revisen."
-  },
-  "warningReportedError": {
-    "message": "No se pudo enviar el informe. Inténtalo de nuevo en un momento."
-  },
-  "commonAlwaysOn": {
-    "message": "siempre activo"
-  },
-  "commonChooseFile": {
-    "message": "Elegir archivo"
-  },
-  "commonNobody": {
-    "message": "Nadie"
-  },
-  "commonOff": {
-    "message": "desactivado"
-  },
-  "commonOn": {
-    "message": "activado"
-  },
-  "commonRefresh": {
-    "message": "Actualizar"
-  },
-  "tabBackup": {
-    "message": "Copia y sincronía"
-  },
-  "optionsMigrationImportSummary": {
-    "message": "Importar desde otro bloqueador…"
-  },
-  "optionsMigrationImportHint": {
-    "message": "Pega reglas exportadas de uBlock Origin, AdGuard u otro bloqueador parecido. Moat importa sitios bloqueados y permitidos, y reglas que ocultan partes de un sitio. Los demás tipos de reglas se omiten."
-  },
-  "optionsMigrationImportButton": {
-    "message": "Importar"
-  },
-  "optionsBackupDesc": {
-    "message": "Guarda a salvo tu configuración, reglas y sitios pausados, o llévalos a otro ordenador."
-  },
-  "optionsExportTitle": {
-    "message": "Guardar una copia"
-  },
-  "optionsImportTitle": {
-    "message": "Restaurar desde un archivo"
-  },
-  "optionsAboutDesc": {
-    "message": "Qué versión es esta y todo lo que sale de tu dispositivo."
-  },
-  "optionsDisclosureRecipient": {
-    "message": "Quién lo recibe"
-  },
-  "optionsDisclosureBlockingName": {
-    "message": "Bloqueo y filtrado"
-  },
-  "optionsDisclosureBlockingSent": {
-    "message": "Nada. Se ejecuta completamente en tu dispositivo."
-  },
-  "optionsDisclosureUpdatesName": {
-    "message": "Actualizaciones de listas",
-    "description": "Settings > About, 'What Moat connects to': the daily download of filter fixes and security lists."
-  },
-  "optionsDisclosureUpdatesSent": {
-    "message": "Correcciones de filtros y las listas de phishing y estafas del día, descargadas cada 6 horas como archivos firmados (correcciones de YouTube cada hora aproximadamente). No se envía nada sobre ti."
-  },
-  "optionsDisclosureUpdatesRecipient": {
-    "message": "GitHub Pages, un alojamiento de archivos"
-  },
-  "optionsDisclosureCnameName": {
-    "message": "Detectar rastreadores ocultos",
-    "description": "Settings > About, 'What Moat connects to': name of the hidden-tracker row. Same words as the setting."
-  },
-  "optionsDisclosureCnameSent": {
-    "message": "Direcciones web que podrían ser un rastreador disfrazado, justo antes de cargar. Solo en Chrome.",
-    "description": "Settings > About: what the hidden-tracker check sends. Chrome only."
-  },
-  "optionsDisclosureCnameRecipient": {
-    "message": "Cloudflare",
-    "description": "Settings > About: who receives hidden-tracker lookups. Company name, do not translate."
-  },
-  "optionsDisclosureBreachName": {
-    "message": "Avisar de contraseñas filtradas",
-    "description": "Settings > About, 'What Moat connects to': the leaked-password row. Same words as the setting."
-  },
-  "optionsDisclosureBreachSent": {
-    "message": "Un breve fragmento cifrado de una contraseña, nunca la contraseña en sí"
-  },
-  "optionsDisclosureBreachRecipient": {
-    "message": "Have I Been Pwned"
-  },
-  "optionsDisclosureSyncName": {
-    "message": "Sincronización de configuración"
-  },
-  "optionsDisclosureSyncSent": {
-    "message": "Tu configuración de Moat. Sin datos de navegación."
-  },
-  "optionsDisclosureStatsName": {
-    "message": "Estadísticas"
-  },
-  "optionsDisclosureStatsSent": {
-    "message": "Nada sale de tu dispositivo. Los conteos permanecen almacenados localmente."
-  },
-  "optionsDiagnosticsLink": {
-    "message": "Diagnóstico"
-  },
-  "diagnosticsTitle": {
-    "message": "Diagnóstico"
-  },
-  "diagnosticsDesc": {
-    "message": "Lo que Moat realmente hizo en la pestaña activa, y lo que debía hacer pero no hizo."
-  },
-  "diagnosticsDetails": {
-    "message": "Detalles para un informe de error",
-    "description": "Diagnostics: disclosure holding the raw numbers and rule matches."
-  },
-  "diagnosticsSummaryNoSite": {
-    "message": "Abre un sitio web, vuelve aquí y pulsa Actualizar."
-  },
-  "diagnosticsSummaryBlocked": {
-    "message": "En $SITE$, Moat bloqueó $COUNT$ solicitudes.",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "example.com"
-      },
-      "count": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "diagnosticsSummaryNone": {
-    "message": "En $SITE$, Moat aún no ha bloqueado nada.",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    }
-  },
-  "diagnosticsSummaryChecks": {
-    "message": "Se ejecutaron $RAN$ de $OF$ comprobaciones de página.",
-    "placeholders": {
-      "ran": {
-        "content": "$1",
-        "example": "2"
-      },
-      "of": {
-        "content": "$2",
-        "example": "3"
-      }
-    }
-  },
-  "diagnosticsHeroLabel": {
-    "message": "comprobaciones aplicables que se ejecutaron en esta carga"
-  },
-  "diagnosticsSilentLabel": {
-    "message": "sin actuar en esta página"
-  },
-  "diagnosticsMatchesLabel": {
-    "message": "coincidencias de reglas"
-  },
-  "diagnosticsHeuristicsHeading": {
-    "message": "Comprobaciones de página"
-  },
-  "diagnosticsHeuristicsNote": {
-    "message": "Pequeños scripts que actúan en la propia página, como rechazar avisos de cookies. Pueden dejar de funcionar si un sitio cambia su diseño."
   },
   "diagnosticsMatchesHeading": {
     "message": "Coincidencias de reglas"
   },
   "diagnosticsUnpackedOnly": {
     "message": "Solo compilaciones sin empaquetar"
-  },
-  "diagnosticsUnavailableTitle": {
-    "message": "No disponible en esta versión"
   },
   "diagnosticsColTime": {
     "message": "Hora"
@@ -849,241 +107,26 @@
   "commonCancel": {
     "message": "Cancelar"
   },
-  "optionsImportWillChange": {
-    "message": "Este archivo cambiará lo siguiente:"
-  },
-  "optionsImportApplyButton": {
-    "message": "Aplicar esta importación"
-  },
-  "optionsImportNoChanges": {
-    "message": "Este archivo coincide con tu configuración actual. No cambiaría nada."
-  },
-  "optionsImportChangeProtections": {
-    "message": "Configuraciones de protección"
-  },
-  "optionsImportChangeRules": {
-    "message": "Reglas personalizadas"
-  },
-  "optionsImportChangeExceptions": {
-    "message": "Excepciones de sitios"
-  },
-  "optionsImportChangeFilterLists": {
-    "message": "Elecciones de listas de filtros"
-  },
-  "optionsImportChangeSync": {
-    "message": "Configuración de sincronización"
-  },
   "settingsTitle": {
     "message": "Configuración"
   },
   "settingsHelp": {
     "message": "Ayuda"
   },
-  "levelTitle": {
-    "message": "Nivel",
-    "description": "Protection page: the card where you pick Light, Balanced or Strict."
-  },
-  "levelLead": {
-    "message": "Equilibrado sirve para casi todos. Elige Estricto para más privacidad, o Ligero si los sitios fallan a menudo."
-  },
-  "levelLightDesc": {
-    "message": "Bloquea anuncios, ventanas emergentes y sitios peligrosos como estafas y malware. Los rastreadores siguen cargando, así que los sitios que dependen de ellos siguen funcionando."
-  },
-  "levelBalancedDesc": {
-    "message": "Todo lo de Ligero, más rastreadores, rastreo añadido a los enlaces y sitios de inicio de sesión falsos. Recomendado."
-  },
-  "levelStrictDesc": {
-    "message": "Todo lo de Equilibrado, más avisos de cookies y botones de redes sociales. Además hace que a los sitios les cueste más reconocer tu dispositivo y mantiene privada tu dirección IP en las videollamadas. Algunos sitios pueden fallar."
-  },
-  "levelCustomNote": {
-    "message": "Estás usando tu propia combinación de listas de filtros."
-  },
-  "levelYourMix": {
-    "message": "Tu combinación",
-    "description": "Settings > Protection: small badge on the level card a hand-picked mix of lists is closest to."
-  },
-  "featuresTitle": {
-    "message": "Molestias"
-  },
-  "featuresLead": {
-    "message": "Quita avisos de cookies, publicaciones patrocinadas y otras molestias. Activa las que quieras."
-  },
-  "pausedEmptyTitle": {
-    "message": "No hay sitios pausados"
-  },
-  "pausedEmptyHint": {
-    "message": "Pausa un sitio de confianza para que carguen sus anuncios y rastreadores."
-  },
-  "hiddenEmptyTitle": {
-    "message": "Aún no has ocultado nada"
-  },
-  "hiddenEmptyHint": {
-    "message": "Haz clic en el icono de Moat, elige Ocultar algo de esta página y haz clic en lo que quieras quitar."
-  },
-  "advShowAllLists": {
-    "message": "Mostrar todas las listas"
-  },
-  "advBudgetLine": {
-    "message": "Chrome permite que todas tus extensiones usen $LIMIT$ reglas de bloqueo en total. Moat agrupa sus $ENTRIES$ entradas de filtro en $USED$ de ellas.",
-    "placeholders": {
-      "limit": {
-        "content": "$1"
-      },
-      "used": {
-        "content": "$2"
-      },
-      "entries": {
-        "content": "$3"
-      }
-    }
-  },
-  "advPrivacyLead": {
-    "message": "Protección extra contra el seguimiento y la identificación."
-  },
-  "advRulesLead": {
-    "message": "Tus propias reglas. Siempre prevalecen sobre las listas de filtros."
-  },
-  "advPauseSite": {
-    "message": "Pausar Moat en un sitio"
-  },
-  "commonPause": {
-    "message": "Pausar"
-  },
-  "advTrackersOnTab": {
-    "message": "En la última pestaña que usaste"
-  },
-  "advLastBackup": {
-    "message": "Última copia:"
-  },
   "tourPageTitle": {
     "message": "Te damos la bienvenida a Moat"
-  },
-  "tourSeeTitle": {
-    "message": "Moat ya está activo"
-  },
-  "tourLevelSaved": {
-    "message": "Guardado. Se aplica a las páginas que abras a partir de ahora."
   },
   "tourFinish": {
     "message": "Empezar a navegar"
   },
-  "tourOpenSettings": {
-    "message": "Abrir Ajustes"
-  },
-  "popupUnsorted": {
-    "message": "Y $COUNT$ más bloqueados",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "listSearch": {
-    "message": "Buscar"
-  },
-  "listShowAll": {
-    "message": "Mostrar los $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "listShowFewer": {
-    "message": "Mostrar menos"
-  },
-  "listNoMatches": {
-    "message": "Sin resultados."
-  },
-  "optionsRuleAddedToday": {
-    "message": "Añadido hoy"
-  },
-  "optionsRuleAddedYesterday": {
-    "message": "Añadido ayer"
-  },
-  "optionsRuleAddedDaysAgo": {
-    "message": "Añadido hace $DAYS$ días",
-    "placeholders": {
-      "days": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsRuleHitsNone": {
-    "message": "aún no ha aparecido en una página"
-  },
-  "optionsRuleHitsOnce": {
-    "message": "ocultado una vez desde entonces"
-  },
-  "optionsRuleHitsCount": {
-    "message": "ocultado $COUNT$ veces desde entonces",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
   "navGroupProtection": {
     "message": "Protección"
-  },
-  "navPaused": {
-    "message": "Sitios en pausa"
-  },
-  "navHidden": {
-    "message": "Ocultado"
   },
   "pageLeadBlocking": {
     "message": "Cuánto bloquear y las funciones extra"
   },
-  "aboutRulesUnit": {
-    "message": "entradas de filtro"
-  },
-  "aboutCheckFixes": {
-    "message": "Buscar correcciones de filtros"
-  },
-  "aboutFixesLast": {
-    "message": "Última descarga: $DATE$",
-    "placeholders": {
-      "date": {
-        "content": "$1"
-      }
-    }
-  },
-  "aboutFixesNever": {
-    "message": "Aún no descargadas"
-  },
   "aboutFixesChecking": {
     "message": "Comprobando…"
-  },
-  "aboutFixesDone": {
-    "message": "Al día",
-    "description": "Shown on the button for a few seconds after a filter-fix check worked."
-  },
-  "aboutFixesFailed": {
-    "message": "No se pudo comprobar, inténtalo más tarde",
-    "description": "Shown on the button for a few seconds after a filter-fix check failed (offline, server down)."
-  },
-  "aboutFlowsTitle": {
-    "message": "Con qué se conecta Moat"
-  },
-  "aboutFlowsNothing": {
-    "message": "Con tus ajustes actuales, nada de tu navegación sale de tu dispositivo."
-  },
-  "aboutFlowChange": {
-    "message": "Cambiar",
-    "description": "Settings > About, 'What Moat connects to': link after an optional connection's state. Jumps to the switch that turns it on or off."
-  },
-  "aboutThemeTitle": {
-    "message": "Apariencia",
-    "description": "Settings > About: name of the light/dark setting."
-  },
-  "aboutThemeDesc": {
-    "message": "Claro u oscuro. Sistema sigue a tu dispositivo.",
-    "description": "Settings > About: what the Appearance setting does."
-  },
-  "aboutThemeSystem": {
-    "message": "Sistema",
-    "description": "Settings > About, Appearance: follow the device's light or dark setting."
   },
   "aboutThemeLight": {
     "message": "Claro",
@@ -1093,239 +136,18 @@
     "message": "Oscuro",
     "description": "Settings > About, Appearance: always dark."
   },
-  "aboutFlowsSome": {
-    "message": "Una función que activaste envía algunos datos. Cada una aparece abajo."
-  },
-  "aboutShortcutTitle": {
-    "message": "Atajo de teclado"
-  },
-  "aboutShortcutChange": {
-    "message": "Cambiar"
-  },
-  "aboutShortcutDesc": {
-    "message": "Activa o desactiva Moat en todos los sitios."
-  },
-  "aboutShortcutNone": {
-    "message": "Sin atajo"
-  },
-  "aboutHelpTitle": {
-    "message": "Documentos"
-  },
-  "searchPlaceholder": {
-    "message": "Buscar ajustes"
-  },
-  "searchNoResults": {
-    "message": "Ningún ajuste coincide."
-  },
   "toastSaved": {
     "message": "Guardado, recarga las páginas para verlo",
     "description": "Settings: short notice after any setting changes. Pages already open keep the old setting until reloaded."
   },
-  "navOverview": {
-    "message": "Resumen"
-  },
-  "navBlockingLevel": {
-    "message": "Nivel de bloqueo"
-  },
-  "navPrivacy": {
-    "message": "Privacidad"
-  },
-  "navRules": {
-    "message": "Permitir y bloquear"
-  },
-  "navGroupExceptions": {
-    "message": "Tus excepciones"
-  },
-  "navGroupSettings": {
-    "message": "Ajustes"
-  },
   "pageLeadOverview": {
     "message": "Lo que Moat hizo por ti esta semana"
-  },
-  "ovWeekLabel": {
-    "message": "anuncios, rastreadores y ventanas emergentes frenados esta semana"
-  },
-  "ovTodayLabel": {
-    "message": "hoy"
-  },
-  "ovWeekEmpty": {
-    "message": "Aún no se ha bloqueado nada. Visita algunos sitios y esto se llenará."
-  },
-  "ovCheckMoat": {
-    "message": "Comprobar que Moat funciona",
-    "description": "Button under an empty Overview or Sites card. Opens Help's step-through for checking that Moat blocks things."
-  },
-  "insSitesEmpty": {
-    "message": "Aún no se ha bloqueado nada. Abre un sitio que uses a menudo y vuelve."
-  },
-  "insStopsEmpty": {
-    "message": "Nada detenido esta semana. Moat comprueba cada página que abres con sus listas de peligros.",
-    "description": "Settings > Security when no page was stopped this week."
-  },
-  "ovLevelSub": {
-    "message": "Se aplica a todos los sitios"
-  },
-  "ovChangeLevel": {
-    "message": "Cambiar nivel"
-  },
-  "ovBlockElement": {
-    "message": "Ocultar algo de una página"
   },
   "ovToday": {
     "message": "Hoy"
   },
-  "ovLevelOff": {
-    "message": "Desactivado"
-  },
-  "ovLevelCustom": {
-    "message": "Tu propia combinación"
-  },
   "toastUndo": {
     "message": "Deshacer"
-  },
-  "toastResumed": {
-    "message": "Moat vuelve a estar activo en $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    }
-  },
-  "toastRemoved": {
-    "message": "Quitado $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRuleRemoved": {
-    "message": "Quitado un elemento en $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelectAll": {
-    "message": "Seleccionar todo"
-  },
-  "bulkSelectRow": {
-    "message": "Seleccionar $LABEL$",
-    "placeholders": {
-      "label": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkSelected": {
-    "message": "$COUNT$ seleccionados",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkResume": {
-    "message": "Reanudar $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "bulkRemove": {
-    "message": "Quitar $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastResumedMany": {
-    "message": "$COUNT$ sitios reanudados",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "toastRemovedMany": {
-    "message": "$COUNT$ sitios quitados",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "ovKindAds": {
-    "message": "anuncios"
-  },
-  "ovKindTrackers": {
-    "message": "rastreadores"
-  },
-  "ovKindPopups": {
-    "message": "ventanas emergentes"
-  },
-  "ovKindUnsorted": {
-    "message": "$COUNT$ otros",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "explainHowItWorks": {
-    "message": "Cómo funciona"
-  },
-  "explainLevels": {
-    "message": "Cada nivel incluye todo lo del anterior y bloquea un poco más."
-  },
-  "explainConsentReject": {
-    "message": "Cuando un sitio muestra un aviso de cookies, Moat elige la opción que comparte menos, así nunca tienes que pulsarlo."
-  },
-  "explainGrayscale": {
-    "message": "Algunos anuncios de vídeo vienen del mismo servidor que el vídeo, así que bloquearlos pararía también el vídeo. Moat los atenúa mientras se reproducen."
-  },
-  "explainFeedScan": {
-    "message": "Mientras te desplazas, Moat busca la etiqueta Patrocinado en las publicaciones y las quita de tu feed."
-  },
-  "explainLeakedPassword": {
-    "message": "Cuando escribes una contraseña, Moat compara un trozo corto y cifrado con contraseñas filtradas en brechas de datos anteriores. La contraseña nunca sale de tu ordenador."
-  },
-  "explainCookies": {
-    "message": "Un rastreador deja una cookie en un sitio para reconocerte en el siguiente. Moat impide que los sitios compartan esas cookies."
-  },
-  "explainWebrtc": {
-    "message": "Las funciones de videollamada pueden revelar a una página tu IP real, que muestra más o menos dónde estás, incluso con VPN. Moat la mantiene oculta."
-  },
-  "explainFingerprint": {
-    "message": "Los sitios pueden reconocerte por detalles como tu pantalla, tus fuentes y tu tarjeta gráfica. Moat cambia un poco esos detalles, y de forma distinta en cada sitio."
-  },
-  "explainCname": {
-    "message": "Algunos rastreadores se disfrazan con la dirección del propio sitio. Moat comprueba adónde lleva de verdad y la bloquea si es un rastreador."
-  },
-  "explainSearchSlop": {
-    "message": "Los resultados de sitios de baja calidad hechos para posicionarse en buscadores se pliegan tras un enlace Mostrar, a un clic de distancia."
-  },
-  "explainPermissionGuard": {
-    "message": "Se detienen las páginas que piden tu cámara, micrófono o ubicación nada más cargar. Permite un sitio desde la ventana de Moat cuando confíes en él."
-  },
-  "explainLists": {
-    "message": "Las listas de filtros son listas de bloqueo compartidas que sus autores mantienen al día. Moat combina las de tu nivel en un solo conjunto de reglas."
-  },
-  "explainPaused": {
-    "message": "En un sitio en pausa, los anuncios y rastreadores cargan con normalidad. Los sitios peligrosos conocidos siguen bloqueados."
-  },
-  "explainHidden": {
-    "message": "Señala cualquier cosa de una página y haz clic. Moat la oculta ahí cada vez que vuelvas."
-  },
-  "explainRules": {
-    "message": "Tus propias reglas mandan sobre las listas de filtros. Bloquea siempre un sitio, o no bloquees nunca uno que una lista bloquea por error."
-  },
-  "explainBackup": {
-    "message": "Una copia de seguridad es un archivo de texto que puedes abrir y leer. La sincronización mantiene los mismos ajustes en tus otros ordenadores."
   },
   "pickerHint": {
     "message": "Haz clic en lo que quieres quitar"
@@ -1370,15 +192,6 @@
   "pickerKindBox": {
     "message": "Bloque"
   },
-  "reportPageTitle": {
-    "message": "Informar de un problema"
-  },
-  "reportLead": {
-    "message": "Cuéntale al desarrollador de Moat qué ha fallado."
-  },
-  "reportSiteLabel": {
-    "message": "Sitio"
-  },
   "reportWhatLabel": {
     "message": "¿Qué pasa?"
   },
@@ -1406,17 +219,8 @@
   "reportPauseUntried": {
     "message": "No probado"
   },
-  "reportPauseNow": {
-    "message": "Pausar Moat aquí y recargar la página"
-  },
   "reportNoteLabel": {
     "message": "¿Algo más? (opcional)"
-  },
-  "reportNotePlaceholder": {
-    "message": "¿Qué esperabas y qué pasó en su lugar?"
-  },
-  "reportNoteHint": {
-    "message": "No incluyas contraseñas, nombres ni otros datos personales."
   },
   "reportIncludeUrl": {
     "message": "Incluir la dirección completa de la página"
@@ -1430,12 +234,6 @@
   "reportSend": {
     "message": "Enviar informe"
   },
-  "reportCopy": {
-    "message": "Copiar informe"
-  },
-  "reportGithub": {
-    "message": "Abrir en GitHub"
-  },
   "reportDoneTitle": {
     "message": "Gracias, tu informe se ha enviado"
   },
@@ -1445,22 +243,8 @@
   "reportDoneHint": {
     "message": "La mayoría de los arreglos llegan a todas las instalaciones de Moat en un día, sin actualizar."
   },
-  "reportNoService": {
-    "message": "Esta versión aún no puede enviar informes directamente. Copia el informe o ábrelo en GitHub."
-  },
-  "reportPausedHint": {
-    "message": "Moat está en pausa en $HOST$ y la página se ha recargado. Compruébala y responde arriba. Vuelve a activar Moat desde su icono cuando termines.",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    }
-  },
   "reportNeedCategory": {
     "message": "Primero elige qué pasa."
-  },
-  "reportNeedSite": {
-    "message": "Escribe la dirección del sitio, como example.com."
   },
   "reportInvalid": {
     "message": "Algo de este informe no se puede enviar. Prueba a copiarlo."
@@ -1470,222 +254,6 @@
   },
   "reportBusy": {
     "message": "Hay demasiados informes ahora mismo. Espera un minuto y vuelve a enviarlo, o copia el informe."
-  },
-  "reportSendFailed": {
-    "message": "No se pudo enviar. Tu informe sigue aquí: puedes reenviarlo, copiarlo o abrirlo en GitHub."
-  },
-  "reportCopied": {
-    "message": "Copiado. Pégalo donde quieras enviarlo."
-  },
-  "reportCopyManual": {
-    "message": "Selecciona el texto de Lo que se enviará y cópialo."
-  },
-  "reportLoadFailed": {
-    "message": "No se pudieron cargar los datos de Moat. Aún puedes describir el problema y copiarlo."
-  },
-  "reportPreviewHintPublic": {
-    "message": "Al abrirlo en GitHub se convierte en una incidencia pública. No incluyas nada que no publicarías."
-  },
-  "optionsDisclosureReportsName": {
-    "message": "Informes de problemas"
-  },
-  "optionsDisclosureReportsSent": {
-    "message": "Solo cuando pulsas Enviar: el sitio, qué falló, tu nota y la versión y ajustes de Moat. Lo ves todo antes."
-  },
-  "optionsDisclosureReportsRecipient": {
-    "message": "El desarrollador de Moat, en privado"
-  },
-  "optionsDisclosureReportsWhen": {
-    "message": "al enviar"
-  },
-  "optionsDisclosureOrgName": {
-    "message": "Eventos de seguridad de la organización",
-    "description": "Settings > About: row shown only when an organization manages Moat and set up security reporting."
-  },
-  "optionsDisclosureOrgSent": {
-    "message": "Para las amenazas que Moat bloqueó: una categoría, el nivel de riesgo, la hora y el dominio. Nunca la dirección completa ni la página.",
-    "description": "Settings > About: what the organization row sends."
-  },
-  "optionsDisclosureOrgRecipient": {
-    "message": "El servidor de tu organización",
-    "description": "Settings > About: who receives organization security events."
-  },
-  "optionsDisclosureOrgWhen": {
-    "message": "lo configura tu equipo de TI",
-    "description": "Settings > About: state of the organization row. Lower case like the other states."
-  },
-  "explainStepLevels1": {
-    "message": "Una página con un anuncio, rastreadores y un aviso de cookies"
-  },
-  "explainStepLevels2": {
-    "message": "Ligero quita el anuncio"
-  },
-  "explainStepLevels3": {
-    "message": "Equilibrado también frena los rastreadores"
-  },
-  "explainStepLevels4": {
-    "message": "Estricto también oculta el aviso de cookies"
-  },
-  "explainStepConsent1": {
-    "message": "Aparece un aviso de cookies"
-  },
-  "explainStepConsent2": {
-    "message": "Moat elige la opción que menos comparte"
-  },
-  "explainStepConsent3": {
-    "message": "El aviso desaparece"
-  },
-  "explainStepGrayscale1": {
-    "message": "Un anuncio se reproduce dentro del vídeo"
-  },
-  "explainStepGrayscale2": {
-    "message": "Moat lo atenúa hasta que termina"
-  },
-  "explainStepFeed1": {
-    "message": "Hay una publicación patrocinada en tu feed"
-  },
-  "explainStepFeed2": {
-    "message": "Moat la quita"
-  },
-  "explainStepPassword1": {
-    "message": "Escribes una contraseña"
-  },
-  "explainStepPassword2": {
-    "message": "Apareció en una filtración conocida, así que Moat te avisa"
-  },
-  "explainStepCookies1": {
-    "message": "La cookie de un rastreador intenta seguirte"
-  },
-  "explainStepCookies2": {
-    "message": "Moat la detiene en el siguiente sitio"
-  },
-  "explainStepWebrtc1": {
-    "message": "Una función de llamadas puede leer tu IP real"
-  },
-  "explainStepWebrtc2": {
-    "message": "Moat se la oculta a la página"
-  },
-  "explainStepCname1": {
-    "message": "Un rastreador se esconde bajo la dirección del propio sitio"
-  },
-  "explainStepCname2": {
-    "message": "Moat comprueba adónde apunta de verdad"
-  },
-  "explainStepCname3": {
-    "message": "Es un rastreador, así que Moat lo bloquea"
-  },
-  "explainStepSlop1": {
-    "message": "Aparece un resultado de baja calidad"
-  },
-  "explainStepSlop2": {
-    "message": "Moat lo pliega tras un enlace Mostrar"
-  },
-  "explainStepPermission1": {
-    "message": "Una página pide tu cámara al cargar"
-  },
-  "explainStepPermission2": {
-    "message": "Moat detiene la petición"
-  },
-  "explainStepPaused1": {
-    "message": "Pausas un sitio de confianza"
-  },
-  "explainStepPaused2": {
-    "message": "Sus anuncios vuelven a cargarse"
-  },
-  "explainStepPaused3": {
-    "message": "Los sitios peligrosos siguen bloqueados"
-  },
-  "explainStepHidden1": {
-    "message": "Señala algo de la página"
-  },
-  "explainStepHidden2": {
-    "message": "Haz clic"
-  },
-  "explainStepHidden3": {
-    "message": "Desaparece, en cada visita"
-  },
-  "explainStepRules1": {
-    "message": "Tus propias reglas se comprueban primero"
-  },
-  "explainStepRules2": {
-    "message": "Un sitio siempre se bloquea y el otro nunca"
-  },
-  "explainClose": {
-    "message": "Cerrar"
-  },
-  "levelCustomNoteLink": {
-    "message": "Ver listas de filtros"
-  },
-  "filtersLevelUsing": {
-    "message": "Usando $LEVEL$.",
-    "placeholders": {
-      "level": {
-        "content": "$1",
-        "example": "Balanced"
-      }
-    }
-  },
-  "filtersLevelCustom": {
-    "message": "Tu propia combinación de listas."
-  },
-  "filtersLevelMix": {
-    "message": "Tu combinación: $MIX$.",
-    "placeholders": {
-      "mix": {
-        "content": "$1",
-        "example": "Balanced + Social buttons"
-      }
-    },
-    "description": "Settings > Filter lists and Blocking level: a hand-picked mix, named as the nearest level plus what was added (+) or removed (−), e.g. 'Your mix: Balanced + Social buttons.'"
-  },
-  "filtersLevelChange": {
-    "message": "Cambiar nivel"
-  },
-  "filtersLevelReset": {
-    "message": "Volver a Equilibrado"
-  },
-  "filtersLevelResetTo": {
-    "message": "Volver a $LEVEL$",
-    "placeholders": {
-      "level": {
-        "content": "$1",
-        "example": "Balanced"
-      }
-    },
-    "description": "Settings > Filter lists: button that replaces a hand-picked mix with the nearest level."
-  },
-  "privacyGroupTracking": {
-    "message": "Rastreo"
-  },
-  "privacyGroupDevice": {
-    "message": "Tu dispositivo"
-  },
-  "privacyGroupPermissions": {
-    "message": "Permisos y contraseñas"
-  },
-  "navSites": {
-    "message": "Sitios"
-  },
-  "overridesTitle": {
-    "message": "Cambiado para un sitio"
-  },
-  "overridesLead": {
-    "message": "Ajustes que activaste o desactivaste para un solo sitio desde el icono de Moat. Restablece un sitio para volver a usar tus ajustes habituales en él."
-  },
-  "overridesEmptyTitle": {
-    "message": "Nada cambiado para un solo sitio"
-  },
-  "overridesEmptyHint": {
-    "message": "Para cambiar un ajuste solo en un sitio, haz clic en el icono de Moat allí y abre Personalizar para este sitio."
-  },
-  "overridesResetSite": {
-    "message": "Restablecer $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    }
   },
   "toastReset": {
     "message": "$HOST$ restablecido",
@@ -1717,42 +285,8 @@
       }
     }
   },
-  "popupUpdated": {
-    "message": "Moat se actualizó a la versión $VERSION$.",
-    "placeholders": {
-      "version": {
-        "content": "$1",
-        "example": "0.11.171"
-      }
-    }
-  },
-  "backupSavesFile": {
-    "message": "Guarda $FILE$, un archivo de texto que puedes abrir y leer.",
-    "placeholders": {
-      "file": {
-        "content": "$1",
-        "example": "moat-settings-2026-09-29.json"
-      }
-    }
-  },
-  "aboutManagedNote": {
-    "message": "Tu organización administra esta copia de Moat y definió las políticas que se muestran aquí. Tu administrador puede ver y cambiar esas políticas, pero no tu historial de navegación."
-  },
   "popupInternalPage": {
     "message": "Moat no funciona en páginas del navegador como esta. Abre un sitio web para ver lo que bloquea allí."
-  },
-  "ruleLabelNamed": {
-    "message": "$KIND$ «$NAME$»",
-    "placeholders": {
-      "kind": {
-        "content": "$1",
-        "example": "Box"
-      },
-      "name": {
-        "content": "$2",
-        "example": "sponsor box"
-      }
-    }
   },
   "diagnosticsBlockedOnly": {
     "message": "Solo peticiones bloqueadas"
@@ -1778,41 +312,11 @@
   "diagnosticsSilentSearchSlop": {
     "message": "Ninguno de los resultados de esta búsqueda coincidió con el filtro."
   },
-  "diagnosticsSilentLeakedPassword": {
-    "message": "Solo se activa cuando escribes una contraseña en un campo de esta página."
-  },
   "diagnosticsSilentFingerprint": {
     "message": "No hizo falta disfrazar nada al cargar esta página."
   },
   "diagnosticsSilentCname": {
     "message": "Probablemente esta página no tiene rastreadores disfrazados que atrapar."
-  },
-  "diagnosticsOffTag": {
-    "message": "Desactivado"
-  },
-  "diagnosticsFiredTimes": {
-    "message": "Veces que actuó en esta página: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagnosticsLastAt": {
-    "message": "Última: $TIME$",
-    "placeholders": {
-      "time": {
-        "content": "$1"
-      }
-    }
-  },
-  "diagnosticsScopeNote": {
-    "message": "No aparecen porque no se aplican a esta página: $NAMES$.",
-    "placeholders": {
-      "names": {
-        "content": "$1"
-      }
-    }
   },
   "diagnosticsPageTitle": {
     "message": "Diagnóstico de Moat"
@@ -1820,119 +324,8 @@
   "settingsPageTitle": {
     "message": "Ajustes de Moat"
   },
-  "warningPageTitle": {
-    "message": "Sitio bloqueado por Moat"
-  },
-  "optionsMigrationImportBlocked": {
-    "message": "Bloquear siempre: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsMigrationImportAllowed": {
-    "message": "No bloquear nunca: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsMigrationImportCosmetic": {
-    "message": "Elementos ocultos: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsMigrationImportNothingNew": {
-    "message": "Nada nuevo que añadir. Todas las reglas que Moat reconoció ya estaban guardadas."
-  },
-  "optionsMigrationImportSkipped": {
-    "message": "Líneas que Moat no pudo usar: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsMigrationImportOverLimit": {
-    "message": "Omitidas, por encima del límite de 5.000 reglas: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    },
-    "description": "Import result: rule lines not read because Moat keeps at most 5,000."
-  },
-  "optionsMigrationImportFailed": {
-    "message": "No se pudieron guardar esas reglas. Inténtalo de nuevo.",
-    "description": "Import failed in the background."
-  },
-  "optionsMigrationImporting": {
-    "message": "Importando…",
-    "description": "Shown while an import is saving."
-  },
-  "optionsMigrationImportNothingFound": {
-    "message": "Moat no reconoció ninguna regla en ese texto. Pega reglas exportadas de uBlock Origin o AdGuard."
-  },
-  "commonNever": {
-    "message": "Nunca"
-  },
-  "commonMozilla": {
-    "message": "Mozilla"
-  },
-  "commonGoogle": {
-    "message": "Google"
-  },
-  "commonFirefox": {
-    "message": "Firefox"
-  },
-  "commonChrome": {
-    "message": "Chrome"
-  },
   "pickerHintTouch": {
     "message": "Toca lo que quieres quitar"
-  },
-  "advBudgetLineFirefox": {
-    "message": "Firefox permite a cada extensión usar $LIMIT$ reglas de bloqueo. Moat reúne $ENTRIES$ entradas de filtro en $USED$ de ellas y activa las listas más importantes que caben.",
-    "placeholders": {
-      "limit": {
-        "content": "$1"
-      },
-      "used": {
-        "content": "$2"
-      },
-      "entries": {
-        "content": "$3"
-      }
-    }
-  },
-  "navCollapse": {
-    "message": "Contraer menú",
-    "description": "Settings menu button: folds the sidebar to icons."
-  },
-  "navExpand": {
-    "message": "Expandir menú",
-    "description": "Settings menu button: unfolds the icon rail to the full sidebar."
-  },
-  "navOpen": {
-    "message": "Menú",
-    "description": "Settings menu button on narrow windows: opens the menu drawer."
-  },
-  "navClose": {
-    "message": "Cerrar menú",
-    "description": "Settings menu button while the menu drawer is open."
-  },
-  "secLists": {
-    "message": "Listas",
-    "description": "Protection page: the card with the filter lists."
-  },
-  "jumpLabel": {
-    "message": "En esta página",
-    "description": "Accessible name for the row of jump links at the top of a Settings page."
   },
   "pageLeadProtection": {
     "message": "Cuánto bloquea Moat y los extras",
@@ -1953,20 +346,6 @@
   "listSectionAnnoyance": {
     "message": "Molestias",
     "description": "Filter list group heading."
-  },
-  "listSectionOnCount": {
-    "message": "$ON$ de $TOTAL$ activas",
-    "description": "How many lists in a group are switched on.",
-    "placeholders": {
-      "on": {
-        "content": "$1",
-        "example": "3"
-      },
-      "total": {
-        "content": "$2",
-        "example": "3"
-      }
-    }
   },
   "listAdsName": {
     "message": "Anuncios",
@@ -2078,281 +457,9 @@
     "message": "Recuadros de boletín y scripts que impiden copiar.",
     "description": "Filter list: what it stops."
   },
-  "navExceptions": {
-    "message": "Excepciones",
-    "description": "Settings menu item: paused sites, hidden parts of pages and your own rules."
-  },
   "pageLeadExceptions": {
     "message": "Sitios, partes de páginas y reglas en los que elegiste tú",
     "description": "Subtitle of the Exceptions page."
-  },
-  "tabPaused": {
-    "message": "En pausa",
-    "description": "Exceptions page tab: sites where Moat is paused."
-  },
-  "tabHidden": {
-    "message": "Ocultos",
-    "description": "Exceptions page tab: parts of pages you hid."
-  },
-  "tabRules": {
-    "message": "Permitir y bloquear",
-    "description": "Exceptions page tab: sites you always allow or always block."
-  },
-  "tabPerSite": {
-    "message": "Por sitio",
-    "description": "Exceptions page tab, shown once a setting was changed for a single site."
-  },
-  "ovStatusOn": {
-    "message": "La protección está activada",
-    "description": "Overview status line."
-  },
-  "ovStatusChange": {
-    "message": "Cambiar",
-    "description": "Settings > Overview status banner: link after the level name, opens Blocking level."
-  },
-  "ovStatusPausedOne": {
-    "message": "En pausa en 1 sitio",
-    "description": "Settings > Overview status banner: one site has Moat paused. Opens Exceptions › Paused."
-  },
-  "ovStatusPausedMany": {
-    "message": "En pausa en $COUNT$ sitios",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    },
-    "description": "Settings > Overview status banner: several sites have Moat paused."
-  },
-  "ovStatusOff": {
-    "message": "La protección está desactivada.",
-    "description": "Settings > Overview status banner when Moat is switched off everywhere."
-  },
-  "ovStatusOffMsg": {
-    "message": "Los anuncios y rastreadores cargan en todos los sitios.",
-    "description": "Settings > Overview status banner when off: what that means."
-  },
-  "ovStatusTurnOn": {
-    "message": "Activar",
-    "description": "Settings > Overview status banner: button that switches Moat back on."
-  },
-  "ovStatusFailed": {
-    "message": "No se pudieron actualizar las listas.",
-    "description": "Settings > Overview status banner when the daily list download failed."
-  },
-  "ovStatusFailedMsg": {
-    "message": "Moat sigue bloqueando con las listas que tiene.",
-    "description": "Settings > Overview status banner when the list download failed: reassurance."
-  },
-  "ovStatusRetry": {
-    "message": "Reintentar",
-    "description": "Settings > Overview status banner: button that tries the list download again."
-  },
-  "ovWeekTitle": {
-    "message": "Bloqueado esta semana",
-    "description": "Overview: title of the week chart card."
-  },
-  "ovUpFrom": {
-    "message": "La semana pasada: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2,190"
-      }
-    },
-    "description": "Overview, under this week's total: last week's total, shown in bold where the number goes."
-  },
-  "ovDownFrom": {
-    "message": "La semana pasada: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2,190"
-      }
-    },
-    "description": "Overview, under this week's total, when it is lower than last week."
-  },
-  "ovWeekTitleLast": {
-    "message": "Bloqueado la semana pasada",
-    "description": "Overview: title of the week card when Last week is picked."
-  },
-  "ovLastWeekNote": {
-    "message": "Los 7 días anteriores a esta semana.",
-    "description": "Overview, under last week's total: which days these are."
-  },
-  "ovPeriodGroup": {
-    "message": "Semana",
-    "description": "Overview: name of the This week / Last week switch, for screen readers."
-  },
-  "ovPeriodThis": {
-    "message": "Esta semana",
-    "description": "Overview: show this week."
-  },
-  "ovPeriodLast": {
-    "message": "Semana pasada",
-    "description": "Overview: show last week."
-  },
-  "ovHoverHint": {
-    "message": "Elige un día para ver detalles",
-    "description": "Overview: hint beside the week chart. Works with a mouse, a tap or the keyboard, so don't say 'hover'."
-  },
-  "ovSummaryCompany": {
-    "message": "$COMPANY$ intentó rastrearte en más sitios que cualquier otra empresa.",
-    "placeholders": {
-      "company": {
-        "content": "$1",
-        "example": "Google"
-      }
-    },
-    "description": "Overview subtitle, first sentence: the tracker company seen on the most sites this week."
-  },
-  "ovSummarySite": {
-    "message": "Moat bloqueó más en $SITE$.",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    },
-    "description": "Overview subtitle, second sentence: the site with the most blocked this week."
-  },
-  "ovChartGroup": {
-    "message": "Bloqueos por día. Usa las flechas para moverte entre días.",
-    "description": "Overview week chart, read by screen readers: what the chart is and how to move in it."
-  },
-  "ovChartTable": {
-    "message": "Bloqueos por día",
-    "description": "Overview: caption of the week chart's data table, read by screen readers."
-  },
-  "ovChartDay": {
-    "message": "Día",
-    "description": "Column heading in the screen-reader tables for the charts."
-  },
-  "ovKindAdsTitle": {
-    "message": "Anuncios",
-    "description": "Chart legend."
-  },
-  "ovKindTrackersTitle": {
-    "message": "Rastreadores",
-    "description": "Chart legend."
-  },
-  "ovKindPopupsTitle": {
-    "message": "Ventanas emergentes",
-    "description": "Chart legend."
-  },
-  "ovKindOtherTitle": {
-    "message": "Sin clasificar",
-    "description": "Chart legend: blocks from before Moat sorted them by kind."
-  },
-  "ovVsLastWeek": {
-    "message": "frente a la semana pasada",
-    "description": "Number card: after the change, e.g. '↑ 82% vs last week'."
-  },
-  "ovChangeUp": {
-    "message": "↑ $N$%",
-    "description": "Number card change up.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "82"
-      }
-    }
-  },
-  "ovChangeDown": {
-    "message": "↓ $N$%",
-    "description": "Number card change down.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "12"
-      }
-    }
-  },
-  "ovAcrossSites": {
-    "message": "en $N$ sitios",
-    "description": "Overview headline before there is a last week.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "58"
-      }
-    }
-  },
-  "ovKpiTrackers": {
-    "message": "Rastreadores bloqueados",
-    "description": "Number card label."
-  },
-  "ovOfSites": {
-    "message": "de $N$ sitios",
-    "description": "Under a company's site count, e.g. '41' then 'of 58 sites'.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "58"
-      }
-    }
-  },
-  "ovTopTrackersTitle": {
-    "message": "Quién te rastrea más",
-    "description": "Overview card title."
-  },
-  "ovTopTrackersSub": {
-    "message": "En cuántos sitios estaba cada empresa",
-    "description": "Overview card subtitle."
-  },
-  "ovTopTrackersEmpty": {
-    "message": "Aún no hay empresas de rastreo esta semana.",
-    "description": "Overview card empty."
-  },
-  "ovTopSitesTitle": {
-    "message": "Sitios con más bloqueos",
-    "description": "Overview card title."
-  },
-  "ovTopSitesSub": {
-    "message": "Anuncios, rastreadores y ventanas detenidos",
-    "description": "Overview card subtitle."
-  },
-  "ovTopSitesEmpty": {
-    "message": "Navega por algunos sitios y aparecerán aquí.",
-    "description": "Overview card empty."
-  },
-  "ovTopStopsTitle": {
-    "message": "Páginas que Moat detuvo",
-    "description": "Overview card title."
-  },
-  "ovTopStopsSub": {
-    "message": "Páginas enteras que no se cargaron",
-    "description": "Overview card subtitle."
-  },
-  "ovTopStopsEmpty": {
-    "message": "Ninguna esta semana.",
-    "description": "Overview card empty."
-  },
-  "ovListsUpdated": {
-    "message": "Listas actualizadas $WHEN$",
-    "description": "Overview status line; WHEN is a relative time like '3 hours ago'.",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3 hours ago"
-      }
-    }
-  },
-  "navGroupInsights": {
-    "message": "Estadísticas",
-    "description": "Settings menu group: Trackers, Sites, Security."
-  },
-  "navTrackers": {
-    "message": "Rastreadores",
-    "description": "Settings menu item."
-  },
-  "navInsightSites": {
-    "message": "Sitios",
-    "description": "Settings menu item: blocks by site."
-  },
-  "navSecurity": {
-    "message": "Seguridad",
-    "description": "Settings menu item."
   },
   "pageLeadTrackers": {
     "message": "Quién intentó seguirte esta semana y por qué",
@@ -2366,647 +473,6 @@
     "message": "Tu protección y las páginas que Moat detuvo",
     "description": "Security page subtitle."
   },
-  "insWhoTitle": {
-    "message": "Quién te rastrea",
-    "description": "Trackers page card title."
-  },
-  "insWhatTitle": {
-    "message": "Qué buscaban",
-    "description": "Trackers page card title."
-  },
-  "insWhenTitle": {
-    "message": "Cuándo estuvieron más activos",
-    "description": "Trackers page card title."
-  },
-  "insSitesTitle": {
-    "message": "Bloqueos por sitio",
-    "description": "Sites page card title."
-  },
-  "insStoppedTitle": {
-    "message": "Páginas que Moat detuvo",
-    "description": "Security page card title."
-  },
-  "insStoppedTake": {
-    "message": "Páginas enteras que Moat no dejó cargar: sitios peligrosos y direcciones conocidas de anuncios o rastreo.",
-    "description": "Security page card subtitle."
-  },
-  "insReportMistake": {
-    "message": "Informar de un error",
-    "description": "Settings > Security: button on a page Moat stopped. Opens a problem report about it."
-  },
-  "insReportMistakeFor": {
-    "message": "Informar de un error: $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    },
-    "description": "Settings > Security: the same button's name for screen readers, with the site."
-  },
-  "insKpiCompanies": {
-    "message": "Empresas",
-    "description": "Number card label."
-  },
-  "insKpiCompaniesNote": {
-    "message": "en $WITH$ de los $ALL$ sitios que visitaste",
-    "placeholders": {
-      "with": {
-        "content": "$1",
-        "example": "4"
-      },
-      "all": {
-        "content": "$2",
-        "example": "7"
-      }
-    },
-    "description": "Trackers page, under the number of tracker companies: on how many of this week's sites they were found."
-  },
-  "insKpiSecurityLists": {
-    "message": "Listas de sitios peligrosos activas",
-    "description": "Number card label."
-  },
-  "insKpiDangerous": {
-    "message": "Páginas peligrosas detenidas",
-    "description": "Security KPI: whole pages stopped by a phishing, malware or scam list this week."
-  },
-  "insKpiAdPages": {
-    "message": "Páginas de anuncios detenidas",
-    "description": "Security KPI: whole pages stopped by an ad or tracker list this week."
-  },
-  "secGroupDanger": {
-    "message": "Páginas peligrosas",
-    "description": "Security: heading over pages stopped by a danger list."
-  },
-  "secGroupAds": {
-    "message": "Páginas de anuncios que no llegaron a cargarse",
-    "description": "Security: heading over whole pages stopped by an ad or tracker list."
-  },
-  "secGroupCustom": {
-    "message": "En tu lista de bloqueo"
-  },
-  "secGroupPolicy": {
-    "message": "Bloqueadas por tu organización"
-  },
-  "secGroupEarlier": {
-    "message": "Lista desconocida",
-    "description": "Security: heading over stops Moat couldn't trace to a list (from before lists were recorded, or when Chrome's lookup was unavailable)."
-  },
-  "insWhoTake": {
-    "message": "estaba en el $PCT$% de los sitios que visitaste. Elige una empresa para ver dónde.",
-    "description": "After a company name.",
-    "placeholders": {
-      "pct": {
-        "content": "$1",
-        "example": "71"
-      }
-    }
-  },
-  "insWhatTake": {
-    "message": "eran de $WHAT$.",
-    "description": "After a percentage, e.g. '59% were for advertising.'",
-    "placeholders": {
-      "what": {
-        "content": "$1",
-        "example": "advertising"
-      }
-    }
-  },
-  "insWhatEmpty": {
-    "message": "Se completa a medida que Moat bloquea rastreadores.",
-    "description": "Empty purposes card."
-  },
-  "insSitesTake": {
-    "message": "tuvo más bloqueos esta semana: $N$.",
-    "description": "After a site name.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "316"
-      }
-    }
-  },
-  "insSitesNote": {
-    "message": "Desactivar Moat en un sitio lo pone en pausa. Aparecerá en Excepciones › En pausa.",
-    "description": "Sites page note."
-  },
-  "insColSite": {
-    "message": "Sitio",
-    "description": "Table column."
-  },
-  "insColBlocked": {
-    "message": "Bloqueado",
-    "description": "Table column."
-  },
-  "insColTotal": {
-    "message": "Total",
-    "description": "Table column."
-  },
-  "insColMoat": {
-    "message": "Protegido",
-    "description": "Table column: Moat on/off switch for the site."
-  },
-  "siteNoSplit": {
-    "message": "Moat empezó a clasificar los bloqueos de este sitio por tipo en esta versión. El reparto aparecerá mientras navegas.",
-    "description": "Sites panel: the site has blocks from before Moat kept them per site by kind."
-  },
-  "siteCompaniesSeen": {
-    "message": "Empresas de rastreo vistas aquí"
-  },
-  "siteCompaniesMore": {
-    "message": "y $N$ más",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "siteNoCompanies": {
-    "message": "Ninguna que Moat pudiera identificar."
-  },
-  "siteReport": {
-    "message": "Informar de un problema con este sitio"
-  },
-  "insSitesOf": {
-    "message": "$A$ de $B$ sitios",
-    "description": "Under a company's percentage.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "41"
-      },
-      "b": {
-        "content": "$2",
-        "example": "58"
-      }
-    }
-  },
-  "insBlockedShort": {
-    "message": "$COUNT$ bloqueados",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1,335"
-      }
-    },
-    "description": "Trackers page, a company row: how many requests from it were blocked this week."
-  },
-  "insLearnMore": {
-    "message": "Más información sobre $COMPANY$",
-    "placeholders": {
-      "company": {
-        "content": "$1",
-        "example": "Google"
-      }
-    },
-    "description": "Trackers page, an opened company row: link to the company's own website."
-  },
-  "insSeenOn": {
-    "message": "Visto en",
-    "description": "Before a list of sites."
-  },
-  "insBlockedRequests": {
-    "message": "$N$ solicitudes bloqueadas esta semana",
-    "description": "Company detail.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "1,268"
-      }
-    }
-  },
-  "insBusiestAria": {
-    "message": "Más activo: $DAY$ a las $HOUR$:00, $N$ bloqueos",
-    "description": "Screen reader text for the heatmap.",
-    "placeholders": {
-      "day": {
-        "content": "$1",
-        "example": "Wed"
-      },
-      "hour": {
-        "content": "$2",
-        "example": "21"
-      },
-      "n": {
-        "content": "$3",
-        "example": "9"
-      }
-    }
-  },
-  "insLess": {
-    "message": "Menos",
-    "description": "Heatmap key."
-  },
-  "insMore": {
-    "message": "Más",
-    "description": "Heatmap key."
-  },
-  "insHeatTable": {
-    "message": "Bloqueos por día",
-    "description": "Trackers page: caption of the busiest-hours data table, read by screen readers."
-  },
-  "insHeatTotal": {
-    "message": "Bloqueados",
-    "description": "Column heading in the busiest-hours data table: total blocked that day."
-  },
-  "insHeatBusiest": {
-    "message": "Hora con más actividad",
-    "description": "Column heading in the busiest-hours data table."
-  },
-  "insMorningsWeekday": {
-    "message": "Mañanas entre semana",
-    "description": "When trackers were busiest."
-  },
-  "insAfternoonsWeekday": {
-    "message": "Tardes entre semana",
-    "description": "When trackers were busiest."
-  },
-  "insEveningsWeekday": {
-    "message": "Noches entre semana",
-    "description": "When trackers were busiest."
-  },
-  "insNightsWeekday": {
-    "message": "Madrugadas entre semana",
-    "description": "When trackers were busiest."
-  },
-  "insMorningsWeekend": {
-    "message": "Mañanas del fin de semana",
-    "description": "When trackers were busiest."
-  },
-  "insAfternoonsWeekend": {
-    "message": "Tardes del fin de semana",
-    "description": "When trackers were busiest."
-  },
-  "insEveningsWeekend": {
-    "message": "Noches del fin de semana",
-    "description": "When trackers were busiest."
-  },
-  "insNightsWeekend": {
-    "message": "Madrugadas del fin de semana",
-    "description": "When trackers were busiest."
-  },
-  "purposeAdvertising": {
-    "message": "Publicidad",
-    "description": "Tracker purpose."
-  },
-  "purposeAdvertisingDesc": {
-    "message": "Eligen los anuncios que ves",
-    "description": "Tracker purpose."
-  },
-  "purposeAnalytics": {
-    "message": "Analítica",
-    "description": "Tracker purpose."
-  },
-  "purposeAnalyticsDesc": {
-    "message": "Registran lo que pulsas y lees",
-    "description": "Tracker purpose."
-  },
-  "purposeSocial": {
-    "message": "Redes sociales",
-    "description": "Tracker purpose."
-  },
-  "purposeSocialDesc": {
-    "message": "Cuentan a las redes sociales lo que lees",
-    "description": "Tracker purpose."
-  },
-  "purposeChat": {
-    "message": "Chat y soporte",
-    "description": "Tracker purpose."
-  },
-  "purposeChatDesc": {
-    "message": "Chats que registran las páginas que ves",
-    "description": "Tracker purpose."
-  },
-  "purposeVideo": {
-    "message": "Reproductores de vídeo",
-    "description": "Tracker purpose."
-  },
-  "purposeVideoDesc": {
-    "message": "Informa de lo que ves",
-    "description": "Tracker purpose."
-  },
-  "purposeConsent": {
-    "message": "Herramientas de consentimiento",
-    "description": "Tracker purpose."
-  },
-  "purposeConsentDesc": {
-    "message": "Banners de cookies que también rastrean",
-    "description": "Tracker purpose."
-  },
-  "purposeHosting": {
-    "message": "Alojamiento",
-    "description": "Tracker purpose."
-  },
-  "purposeHostingDesc": {
-    "message": "Servidores que llevan scripts de rastreo",
-    "description": "Tracker purpose."
-  },
-  "purposeUtilities": {
-    "message": "Utilidades",
-    "description": "Tracker purpose."
-  },
-  "purposeUtilitiesDesc": {
-    "message": "Complementos que también recogen datos",
-    "description": "Tracker purpose."
-  },
-  "purposeAdult": {
-    "message": "Publicidad para adultos",
-    "description": "Tracker purpose."
-  },
-  "purposeAdultDesc": {
-    "message": "Redes publicitarias para adultos",
-    "description": "Tracker purpose."
-  },
-  "purposeMisc": {
-    "message": "Otros",
-    "description": "Tracker purpose."
-  },
-  "purposeMiscDesc": {
-    "message": "Mixtos o desconocidos",
-    "description": "Tracker purpose."
-  },
-  "helpClose": {
-    "message": "Cerrar ayuda",
-    "description": "Settings Help panel."
-  },
-  "helpForThisPage": {
-    "message": "Para esta página",
-    "description": "Settings Help panel."
-  },
-  "helpSearch": {
-    "message": "Buscar en la ayuda"
-  },
-  "helpResults": {
-    "message": "Resultados"
-  },
-  "helpNoResults": {
-    "message": "Ningún tema de ayuda coincide. Prueba con otras palabras o informa del problema abajo."
-  },
-  "helpFixGroup": {
-    "message": "Resolver un problema",
-    "description": "Settings Help panel."
-  },
-  "helpLearnGroup": {
-    "message": "Aprender",
-    "description": "Settings Help panel."
-  },
-  "helpFullDocs": {
-    "message": "Documentación completa",
-    "description": "Settings Help panel."
-  },
-  "helpReportProblem": {
-    "message": "Informar de un problema",
-    "description": "Settings Help panel."
-  },
-  "helpAllHelp": {
-    "message": "Toda la ayuda",
-    "description": "Settings Help panel."
-  },
-  "helpBack": {
-    "message": "Atrás",
-    "description": "Settings Help panel."
-  },
-  "helpNext": {
-    "message": "Siguiente",
-    "description": "Settings Help panel."
-  },
-  "helpReplay": {
-    "message": "Repetir",
-    "description": "Settings Help panel."
-  },
-  "helpStillBroken": {
-    "message": "¿Sigue sin funcionar?",
-    "description": "Settings Help panel."
-  },
-  "helpReportSite": {
-    "message": "Informar de este sitio",
-    "description": "Settings Help panel."
-  },
-  "helpOpenTestPage": {
-    "message": "Abrir la página de prueba",
-    "description": "Settings Help panel."
-  },
-  "helpToggleLabel": {
-    "message": "Moat en este sitio",
-    "description": "Settings Help panel."
-  },
-  "helpTogglePopups": {
-    "message": "Bloquear ventanas aquí",
-    "description": "Settings Help panel."
-  },
-  "helpShowAgainButton": {
-    "message": "Mostrar de nuevo",
-    "description": "Settings Help panel."
-  },
-  "helpLoadTitle": {
-    "message": "La página no carga",
-    "description": "Settings Help panel."
-  },
-  "helpLoadSub": {
-    "message": "O carga muy despacio",
-    "description": "Settings Help panel."
-  },
-  "helpSigninTitle": {
-    "message": "No puedo iniciar sesión",
-    "description": "Settings Help panel."
-  },
-  "helpSigninSub": {
-    "message": "Ventana de acceso o CAPTCHA",
-    "description": "Settings Help panel."
-  },
-  "helpVideoTitle": {
-    "message": "El vídeo no se reproduce",
-    "description": "Settings Help panel."
-  },
-  "helpVideoSub": {
-    "message": "O el reproductor está en blanco",
-    "description": "Settings Help panel."
-  },
-  "helpMissingTitle": {
-    "message": "Falta algo",
-    "description": "Settings Help panel."
-  },
-  "helpMissingSub": {
-    "message": "Ha desaparecido un botón o una sección",
-    "description": "Settings Help panel."
-  },
-  "helpDangerTitle": {
-    "message": "Sitio real bloqueado",
-    "description": "Settings Help panel."
-  },
-  "helpDangerSub": {
-    "message": "Detenido por error",
-    "description": "Settings Help panel."
-  },
-  "helpHowTitle": {
-    "message": "Cómo funciona Moat",
-    "description": "Settings Help panel."
-  },
-  "helpHowSub": {
-    "message": "Cinco pasos cortos",
-    "description": "Settings Help panel."
-  },
-  "helpVerifyTitle": {
-    "message": "Comprueba Moat tú mismo",
-    "description": "Settings Help panel."
-  },
-  "helpVerifySub": {
-    "message": "Página de prueba y DevTools",
-    "description": "Settings Help panel."
-  },
-  "helpStepStuck": {
-    "message": "La página no termina de cargar",
-    "description": "Settings Help panel."
-  },
-  "helpStepOffHere": {
-    "message": "Pausa Moat en este sitio",
-    "description": "Settings Help panel."
-  },
-  "helpStepReload": {
-    "message": "Recarga la página",
-    "description": "Settings Help panel."
-  },
-  "helpStepWorksReport": {
-    "message": "¿Funciona? Informa del sitio",
-    "description": "Settings Help panel."
-  },
-  "helpStepNoWindow": {
-    "message": "No se abrió la ventana de acceso",
-    "description": "Settings Help panel."
-  },
-  "helpStepClickIcon": {
-    "message": "Haz clic en el icono de Moat",
-    "description": "Settings Help panel."
-  },
-  "helpStepAllowPopups": {
-    "message": "Permite ventanas aquí",
-    "description": "Settings Help panel."
-  },
-  "helpStepSignInAgain": {
-    "message": "Inicia sesión otra vez",
-    "description": "Settings Help panel."
-  },
-  "helpStepNoVideo": {
-    "message": "El vídeo no se reproduce",
-    "description": "Settings Help panel."
-  },
-  "helpStepGone": {
-    "message": "Falta una parte de la página",
-    "description": "Settings Help panel."
-  },
-  "helpStepOpenHidden": {
-    "message": "Abre Excepciones › Ocultos",
-    "description": "Settings Help panel."
-  },
-  "helpStepShowAgain": {
-    "message": "Pulsa Mostrar de nuevo",
-    "description": "Settings Help panel."
-  },
-  "helpStepBack": {
-    "message": "Ha vuelto",
-    "description": "Settings Help panel."
-  },
-  "helpStepBlocked": {
-    "message": "Un sitio real está bloqueado",
-    "description": "Settings Help panel."
-  },
-  "helpStepCheckAddress": {
-    "message": "Comprueba la dirección",
-    "description": "Settings Help panel."
-  },
-  "helpStepPause": {
-    "message": "Pausa Moat en ese sitio",
-    "description": "Settings Help panel."
-  },
-  "helpStepReportFix": {
-    "message": "Infórmalo para corregirlo",
-    "description": "Settings Help panel."
-  },
-  "helpStepOpenPage": {
-    "message": "Abres una página",
-    "description": "Settings Help panel."
-  },
-  "helpStepCalls": {
-    "message": "Llama a decenas de servidores",
-    "description": "Settings Help panel."
-  },
-  "helpStepStops": {
-    "message": "Moat detiene los rastreadores",
-    "description": "Settings Help panel."
-  },
-  "helpStepGaps": {
-    "message": "Los huecos de anuncios se cierran",
-    "description": "Settings Help panel."
-  },
-  "helpStepDevice": {
-    "message": "Todo en tu dispositivo",
-    "description": "Settings Help panel."
-  },
-  "helpStepTestPage": {
-    "message": "Abre la página de prueba",
-    "description": "Settings Help panel."
-  },
-  "helpStepScore": {
-    "message": "Mira la puntuación",
-    "description": "Settings Help panel."
-  },
-  "helpStepDevtools": {
-    "message": "Pulsa F12 y luego Red",
-    "description": "Settings Help panel."
-  },
-  "helpStepRedRows": {
-    "message": "Las filas bloqueadas lo indican",
-    "description": "Settings Help panel."
-  },
-  "helpStepN": {
-    "message": "Paso $N$",
-    "description": "Help panel: name of a step dot.",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "searchAnswerLanguage": {
-    "message": "Moat usa el idioma de tu navegador.",
-    "description": "Settings search: answer when there is no setting for what was typed."
-  },
-  "searchAnswerAccount": {
-    "message": "Moat no tiene cuenta. Todo se queda en este navegador.",
-    "description": "Settings search: answer when there is no setting for what was typed."
-  },
-  "reportFalseAlarmNote": {
-    "message": "Moat impidió que esta página cargara, pero creo que es segura.",
-    "description": "Report page: note filled in when the report was opened for a page Moat stopped. The person can edit it."
-  },
-  "pauseForHour": {
-    "message": "Durante 1 hora",
-    "description": "How long to pause Moat on a site: one hour. Settings menu and dropdown."
-  },
-  "pauseForDay": {
-    "message": "Durante 1 día",
-    "description": "How long to pause Moat on a site: one day (24 hours)."
-  },
-  "pauseUntilResumed": {
-    "message": "Hasta que lo vuelva a activar",
-    "description": "How long to pause Moat on a site: until the person switches it back on."
-  },
-  "pauseHowLong": {
-    "message": "Durante cuánto tiempo",
-    "description": "Settings > Exceptions: name of the 'how long' dropdown next to the pause field, for screen readers."
-  },
-  "pauseMenuTitle": {
-    "message": "Pausar Moat en $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    },
-    "description": "Settings > Sites: heading of the menu that asks how long to pause a site."
-  },
   "pauseUntil": {
     "message": "Hasta $WHEN$",
     "placeholders": {
@@ -3017,77 +483,9 @@
     },
     "description": "Settings: when a timed pause ends, under the site. WHEN is a time, 'tomorrow 9:00 AM' or 'Mon 9:00 AM'."
   },
-  "pausedFromPopup": {
-    "message": "Desde el icono de Moat, $WHEN$",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3 days ago"
-      }
-    },
-    "description": "Exceptions > Paused: under a site paused from Moat's toolbar icon. WHEN is relative, like '3 days ago'."
-  },
-  "pausedFromSites": {
-    "message": "Desde Sitios, $WHEN$",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3 days ago"
-      }
-    },
-    "description": "Exceptions > Paused: under a site paused from the Sites table."
-  },
-  "pausedFromExceptions": {
-    "message": "Añadido aquí, $WHEN$",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3 days ago"
-      }
-    },
-    "description": "Exceptions > Paused: under a site added with the box on this page."
-  },
-  "pausedFromReport": {
-    "message": "Al informar de un problema, $WHEN$",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3 days ago"
-      }
-    },
-    "description": "Exceptions > Paused: under a site paused while reporting a problem."
-  },
-  "pausedAt": {
-    "message": "En pausa $WHEN$",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3 days ago"
-      }
-    },
-    "description": "Exceptions > Paused: under a paused site when where it was paused isn't known."
-  },
-  "timeJustNow": {
-    "message": "ahora mismo",
-    "description": "A moment ago."
-  },
   "pauseTomorrow": {
     "message": "mañana",
     "description": "The word put before a time when a pause ends tomorrow, as in 'tomorrow 9:00 AM'. Lower case."
-  },
-  "popupPauseLasts": {
-    "message": "Volver a activarse solo en:",
-    "description": "Popup, after pausing a site: label before the '1 hour' and '1 day' buttons."
-  },
-  "popupPauseEnds": {
-    "message": "Se reactiva: $WHEN$. Cambiar a:",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3:40 PM"
-      }
-    },
-    "description": "Popup, on a site paused for a while: when it ends, then the buttons to change it."
   },
   "popupPauseHour": {
     "message": "1 hora",
@@ -3232,71 +630,6 @@
   "docSummaryLicenses": {
     "message": "Las listas y el código de código abierto en los que se basa Moat, y la licencia de cada uno."
   },
-  "checkupCardTitle": {
-    "message": "Revisa tu protección",
-    "description": "Overview card that opens the guided protection checkup."
-  },
-  "checkupCardLead": {
-    "message": "Tres preguntas rápidas sobre cuánto bloquea Moat. Nada cambia hasta que pulses Listo."
-  },
-  "checkupStart": {
-    "message": "Empezar"
-  },
-  "checkupStepLevel": {
-    "message": "Cuánto bloquear"
-  },
-  "checkupStepPrivacy": {
-    "message": "Privacidad extra"
-  },
-  "checkupStepAnnoyances": {
-    "message": "Molestias"
-  },
-  "checkupStepOf": {
-    "message": "Paso $N$ de $OF$",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "1"
-      },
-      "of": {
-        "content": "$2",
-        "example": "3"
-      }
-    }
-  },
-  "checkupKeepMix": {
-    "message": "Mantener mi combinación"
-  },
-  "checkupKeepMixDesc": {
-    "message": "Las listas y extras que elegiste se quedan como están."
-  },
-  "checkupSummaryTitle": {
-    "message": "Esto es lo que cambia"
-  },
-  "checkupWillChange": {
-    "message": "Al pulsar Listo se harán estos cambios:"
-  },
-  "checkupNoChanges": {
-    "message": "No hay nada que cambiar. Tu protección se queda como está."
-  },
-  "checkupLevelChange": {
-    "message": "Nivel: $LEVEL$",
-    "placeholders": {
-      "level": {
-        "content": "$1",
-        "example": "Strict"
-      }
-    }
-  },
-  "checkupCancel": {
-    "message": "Cancelar"
-  },
-  "checkupDone": {
-    "message": "Listo"
-  },
-  "checkupApplied": {
-    "message": "Protección actualizada. Se aplica a las páginas que abras o recargues."
-  },
   "kaiOpen": {
     "message": "Pregunta a Kai"
   },
@@ -3420,391 +753,13 @@
   "kaiAData": {
     "message": "No. El bloqueo funciona en tu dispositivo, sin cuenta y sin analíticas. Las actualizaciones diarias de las listas no llevan nada sobre ti."
   },
-  "optionsImportRisksTitle": {
-    "message": "Aplícalo solo si creaste el archivo tú."
-  },
-  "optionsImportRiskOff": {
-    "message": "Desactiva Moat."
-  },
-  "optionsImportRiskDanger": {
-    "message": "Deja de bloquear sitios peligrosos: $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsImportRiskNeverBlock": {
-    "message": "Deja pasar anuncios y rastreadores en $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsImportRiskPaused": {
-    "message": "Pausa Moat en $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "optionsImportRiskMore": {
-    "message": "$A$ y $B$ más",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      }
-    }
-  },
-  "backupRestoredOn": {
-    "message": "Restaurado desde un archivo el $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "checkTitle": {
-    "message": "Revisión de seguridad"
-  },
-  "checkTakeOk": {
-    "message": "Todo lo que te protege está activado."
-  },
-  "checkTakeWarnOne": {
-    "message": "Hay una cosa que revisar."
-  },
-  "checkTakeWarnMany": {
-    "message": "Hay $A$ cosas que revisar.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "checkOnTitle": {
-    "message": "Moat está activado"
-  },
-  "checkOnDetail": {
-    "message": "Las páginas se revisan antes de cargarse."
-  },
-  "checkOffTitle": {
-    "message": "Moat está desactivado"
-  },
-  "checkOffDetail": {
-    "message": "No se bloquea nada, ni siquiera los sitios peligrosos."
-  },
-  "checkTurnOn": {
-    "message": "Activar"
-  },
-  "checkListsOnTitle": {
-    "message": "Las listas de sitios peligrosos están activadas"
-  },
-  "checkListsOnDetail": {
-    "message": "Phishing, malware, estafas y descargas peligrosas."
-  },
-  "checkListsOffTitle": {
-    "message": "$A$ desactivado",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "checkListsOffDetail": {
-    "message": "Moat no detendrá estos sitios peligrosos."
-  },
-  "checkUpdatedTitle": {
-    "message": "Las listas están al día"
-  },
-  "checkUpdateFailedTitle": {
-    "message": "No se pudieron actualizar las listas"
-  },
-  "checkUpdateFailedDetail": {
-    "message": "Moat sigue usando las listas que tiene y lo intentará pronto."
-  },
-  "checkSafeBrowsingOnTitle": {
-    "message": "La Navegación segura de Chrome está activada"
-  },
-  "checkSafeBrowsingOffTitle": {
-    "message": "La Navegación segura de Chrome está desactivada"
-  },
-  "checkSafeBrowsingOffDetail": {
-    "message": "La comprobación de sitios peligrosos de Chrome. Solo tú puedes activarla."
-  },
-  "checkOpenChromeSettings": {
-    "message": "Abrir configuración"
-  },
-  "checkPwOnTitle": {
-    "message": "Los avisos de contraseñas filtradas están activados"
-  },
-  "checkPwOnDetail": {
-    "message": "Moat te avisa si una contraseña que escribes apareció en una filtración."
-  },
-  "checkPwOffTitle": {
-    "message": "Los avisos de contraseñas filtradas están desactivados"
-  },
-  "checkPwOffDetail": {
-    "message": "Moat puede avisarte si una contraseña que escribes apareció en una filtración. Solo sale un código corto de tu dispositivo."
-  },
-  "checkPausedOne": {
-    "message": "En pausa en 1 sitio"
-  },
-  "checkPausedTitle": {
-    "message": "En pausa en $A$ sitios",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "checkPausedDetail": {
-    "message": "Moat no bloquea anuncios ni rastreadores allí. Los sitios peligrosos se siguen deteniendo."
-  },
-  "checkAllowedOne": {
-    "message": "1 sitio en Nunca bloquear"
-  },
-  "checkAllowedTitle": {
-    "message": "$A$ sitios en Nunca bloquear",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "checkAllowedDetail": {
-    "message": "Allí se cargan anuncios y rastreadores. Los sitios peligrosos se siguen deteniendo."
-  },
-  "checkReview": {
-    "message": "Revisar"
-  },
-  "checkRestoredTitle": {
-    "message": "Ajustes restaurados desde un archivo el $A$",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "checkRestoredRisky": {
-    "message": "Ese archivo desactivó parte de la protección. Deshazlo si no lo creaste tú."
-  },
-  "checkRestoredDetail": {
-    "message": "Puedes volver a tus ajustes anteriores."
-  },
-  "checkUndo": {
-    "message": "Deshacer restauración"
-  },
-  "importUndone": {
-    "message": "Tus ajustes vuelven a estar como antes de la restauración."
-  },
-  "insWhyTitle": {
-    "message": "Por qué te rastrearon"
-  },
-  "insOnSites": {
-    "message": "En $A$ de tus $B$ sitios",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      }
-    }
-  },
-  "insBlockedWord": {
-    "message": "bloqueados"
-  },
-  "insSeenOnTitle": {
-    "message": "Dónde estaba"
-  },
-  "insOpenSite": {
-    "message": "Ver $A$ en Sitios",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "insOpenCompany": {
-    "message": "Ver $A$ en Rastreadores",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "insBusiestDay": {
-    "message": "$A$ fue el día con más actividad. Elige un día para ver dónde.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "siteKindAds": {
-    "message": "$A$ anuncios",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "siteKindTrackers": {
-    "message": "$A$ rastreadores",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "siteKindPopups": {
-    "message": "$A$ ventanas emergentes",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "siteAddresses": {
-    "message": "$A$ direcciones",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "siteAddressesTitle": {
-    "message": "Direcciones de este sitio"
-  },
-  "secStopsDangerOne": {
-    "message": "1 página peligrosa"
-  },
-  "secStopsDangerMany": {
-    "message": "$A$ páginas peligrosas",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "secStopsDangerTailOne": {
-    "message": "se detuvo esta semana."
-  },
-  "secStopsDangerTail": {
-    "message": "se detuvieron esta semana."
-  },
-  "secStopsNoDanger": {
-    "message": "Ninguna página peligrosa esta semana."
-  },
-  "secPhishTip": {
-    "message": "Si escribiste una contraseña o un número de tarjeta en una de estas páginas antes de que Moat la detuviera, cambia esa contraseña y avisa a tu banco."
-  },
-  "secAdPagesOne": {
-    "message": "1 página de anuncios o rastreo nunca se cargó"
-  },
-  "secAdPagesMany": {
-    "message": "$A$ páginas de anuncios y rastreo nunca se cargaron",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "secCustomOne": {
-    "message": "1 página en una lista de bloqueo tuya o de tu organización"
-  },
-  "secCustomMany": {
-    "message": "$A$ páginas en listas de bloqueo tuyas o de tu organización",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "secNotDangerous": {
-    "message": "¿No es peligroso?"
-  },
-  "secStopUnknown": {
-    "message": "En una lista de peligro que Moat no pudo identificar"
-  },
-  "levelChangesPlus": {
-    "message": "$A$, más $B$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      }
-    }
-  },
-  "levelChangesMinus": {
-    "message": "$A$, sin $B$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      }
-    }
-  },
-  "levelChangesBoth": {
-    "message": "$A$, más $B$, sin $C$.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      },
-      "b": {
-        "content": "$2"
-      },
-      "c": {
-        "content": "$3"
-      }
-    }
-  },
-  "levelCustomized": {
-    "message": "Personalizado"
-  },
-  "levelResetDone": {
-    "message": "De vuelta a $A$. Se quitaron tus cambios.",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "ovLevelCustomized": {
-    "message": "$A$, personalizado",
-    "placeholders": {
-      "a": {
-        "content": "$1"
-      }
-    }
-  },
-  "levelOffNote": {
-    "message": "Moat está desactivado, así que no se bloquea nada."
-  },
   "popupReportBack": {
     "message": "Atrás",
     "description": "Button that leaves the popup's report panel."
   },
-  "popupReportMore": {
-    "message": "Más opciones",
-    "description": "Opens the full report page (copy, GitHub, typed site)."
-  },
   "popupReportSupport": {
     "message": "Soporte de Moat",
     "description": "Link to the website's Support page after a report is sent."
-  },
-  "popupReportPausedHint": {
-    "message": "Moat está en pausa aquí y la página se recargó. Compruébala y responde arriba.",
-    "description": "After pausing and reloading from the popup's report panel."
   },
   "popupReportSendFailed": {
     "message": "No se pudo enviar. Inténtalo de nuevo o usa Más opciones para copiarlo.",
@@ -3819,279 +774,11 @@
       }
     }
   },
-  "checkinQuestion": {
-    "message": "¿Qué tal te funciona Moat?",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinGreat": {
-    "message": "Genial",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinOkay": {
-    "message": "Bien",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinPoor": {
-    "message": "No muy bien",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinNotePlaceholder": {
-    "message": "¿Algo que quieras contarnos? (opcional)",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinSend": {
-    "message": "Enviar",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinRate": {
-    "message": "Valorar Moat en la tienda",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinLater": {
-    "message": "Ahora no",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinNever": {
-    "message": "No volver a preguntar",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinThanks": {
-    "message": "Gracias. Nos ayuda a decidir qué arreglar primero.",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "checkinSendFailed": {
-    "message": "No se pudo enviar. Inténtalo más tarde.",
-    "description": "The popup's check-in question (checkinCard.ts)."
-  },
-  "optionsDisclosureCheckinName": {
-    "message": "Pregunta de opinión",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureCheckinSent": {
-    "message": "Solo si respondes: tu respuesta, tu nota, la versión de Moat, tu navegador y las semanas instalado. Ningún sitio.",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureCheckinRecipient": {
-    "message": "El desarrollador de Moat, en privado",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureCheckinWhen": {
-    "message": "cuando respondes",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureGoodbyeName": {
-    "message": "Página al desinstalar",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureGoodbyeSent": {
-    "message": "Al quitar Moat, una página del sitio de Moat pregunta por qué. Su dirección solo lleva la versión.",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureGoodbyeRecipient": {
-    "message": "samuelabhinav.com",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "optionsDisclosureGoodbyeWhen": {
-    "message": "al quitar Moat",
-    "description": "Settings > About, 'What leaves your device'."
-  },
-  "ovStatusProtecting": {
-    "message": "Moat te está protegiendo"
-  },
-  "ovUnitBlocked": {
-    "message": "bloqueados"
-  },
-  "ovHighlightsTitle": {
-    "message": "Destacados"
-  },
-  "checkupCardTitle2": {
-    "message": "Ajusta Moat a tu forma de navegar"
-  },
-  "checkupCardLead2": {
-    "message": "Responde 3 preguntas rápidas y mira los ajustes sugeridos."
-  },
-  "levelMenuLight": {
-    "message": "Bloquea anuncios. Menos sitios rotos."
-  },
-  "levelMenuBalanced": {
-    "message": "También bloquea rastreadores. Lo mejor para la mayoría."
-  },
-  "levelMenuStrict": {
-    "message": "También oculta avisos de cookies. Algunos sitios pueden fallar."
-  },
-  "ovMoreThanBefore": {
-    "message": "$PERCENT$ % más que la semana anterior",
-    "placeholders": {
-      "percent": {
-        "content": "$1",
-        "example": "85"
-      }
-    }
-  },
-  "ovFewerThanBefore": {
-    "message": "$PERCENT$ % menos que la semana anterior",
-    "placeholders": {
-      "percent": {
-        "content": "$1",
-        "example": "12"
-      }
-    }
-  },
-  "stopKindPhishing": {
-    "message": "Página de acceso falsa"
-  },
-  "stopKindScam": {
-    "message": "Tienda falsa"
-  },
-  "stopKindMalware": {
-    "message": "Malware"
-  },
-  "stopKindAds": {
-    "message": "Página de anuncios"
-  },
-  "stopKindCustom": {
-    "message": "En una lista de bloqueo"
-  },
-  "stopKindDanger": {
-    "message": "Sitio peligroso"
-  },
-  "hlTrackersTop": {
-    "message": "$COMPANY$ fue quien más te rastreó.",
-    "placeholders": {
-      "company": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
-  "hlSitesTop": {
-    "message": "$SITE$ tuvo más bloqueos.",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "Fandom"
-      }
-    }
-  },
-  "hlAllTrackers": {
-    "message": "Todos los rastreadores"
-  },
-  "hlAllSites": {
-    "message": "Todos los sitios"
-  },
-  "hlStopsOne": {
-    "message": "1 página peligrosa detenida."
-  },
-  "hlStopsMany": {
-    "message": "$COUNT$ páginas peligrosas detenidas.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "hlStopsNone": {
-    "message": "Ninguna página peligrosa esta semana."
-  },
-  "hlSecurityDetails": {
-    "message": "Detalles"
-  },
   "pageLeadExceptions2": {
     "message": "Sitios donde Moat actúa distinto."
   },
-  "exSearch": {
-    "message": "Buscar sitios"
-  },
-  "exFilterLabel": {
-    "message": "Mostrar"
-  },
-  "exFilterAll": {
-    "message": "Todos"
-  },
-  "exFilterPaused": {
-    "message": "En pausa"
-  },
-  "exFilterHidden": {
-    "message": "Ocultos"
-  },
-  "exFilterBlocked": {
-    "message": "Bloqueados"
-  },
-  "exFilterAllowed": {
-    "message": "Permitidos"
-  },
-  "exEmptyTitle": {
-    "message": "Aún no hay excepciones"
-  },
-  "exEmptyHint": {
-    "message": "Pausa un sitio, oculta parte de una página o bloquea un sitio, y aparecerá aquí."
-  },
-  "exAddSite": {
-    "message": "Sitio"
-  },
-  "exAddWhat": {
-    "message": "Qué hace Moat allí"
-  },
-  "exAddPause": {
-    "message": "Pausar hasta que lo reactive"
-  },
-  "exAddPauseHour": {
-    "message": "Pausar 1 hora"
-  },
-  "exAddPauseDay": {
-    "message": "Pausar 1 día"
-  },
-  "exAddBlock": {
-    "message": "Bloquear siempre"
-  },
-  "exAddAllow": {
-    "message": "No bloquear nunca"
-  },
-  "exAdd": {
-    "message": "Añadir"
-  },
-  "exAddOpen": {
-    "message": "Añadir un sitio"
-  },
-  "exHideSomething": {
-    "message": "Ocultar algo en una página"
-  },
-  "exPausedNote": {
-    "message": "Los sitios en pausa siguen bloqueando páginas peligrosas."
-  },
-  "exMenuLabel": {
-    "message": "Qué hace Moat en $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "Spotify"
-      }
-    }
-  },
-  "exStateProtected": {
-    "message": "Protegido"
-  },
-  "exStateProtectedDesc": {
-    "message": "El bloqueo habitual de Moat."
-  },
   "exStatePaused": {
     "message": "En pausa"
-  },
-  "exStatePausedDesc": {
-    "message": "Aquí se cargan anuncios y rastreadores."
-  },
-  "exStateBlock": {
-    "message": "Bloquear siempre"
-  },
-  "exStateBlockDesc": {
-    "message": "No se carga nada de este sitio."
-  },
-  "exStateAllow": {
-    "message": "No bloquear nunca"
-  },
-  "exStateAllowDesc": {
-    "message": "Se carga en todos los sitios que visitas."
   },
   "exHiddenOne": {
     "message": "1 elemento oculto"
@@ -4102,64 +789,6 @@
       "count": {
         "content": "$1",
         "example": "2"
-      }
-    }
-  },
-  "exGrayedOne": {
-    "message": "1 elemento en gris"
-  },
-  "exGrayedMany": {
-    "message": "$COUNT$ elementos en gris",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "exAllowedHere": {
-    "message": "Permitido aquí: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1",
-        "example": "cdn.example.com"
-      }
-    }
-  },
-  "exChangedOne": {
-    "message": "1 ajuste cambiado aquí"
-  },
-  "exChangedMany": {
-    "message": "$COUNT$ ajustes cambiados aquí",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "exShowAgain": {
-    "message": "Mostrar de nuevo"
-  },
-  "exStateDone": {
-    "message": "$SITE$: $STATE$",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "Spotify"
-      },
-      "state": {
-        "content": "$2",
-        "example": "Paused"
-      }
-    }
-  },
-  "exShownAgain": {
-    "message": "Se vuelve a mostrar todo en $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1",
-        "example": "Fandom"
       }
     }
   },
@@ -4175,134 +804,14 @@
   "pageLeadProtection2": {
     "message": "Cuánto bloquea Moat."
   },
-  "listsLead2": {
-    "message": "Activar o desactivar una lista crea tu propia mezcla."
-  },
-  "privacyFootPassword": {
-    "message": "Solo se comprueba un trozo corto y cifrado de la contraseña, nunca la contraseña."
-  },
   "pageLeadTrackers2": {
     "message": "Quién intentó seguirte esta semana."
-  },
-  "insTopTrackers": {
-    "message": "Principales rastreadores"
-  },
-  "insPurposeTitle": {
-    "message": "Propósito"
-  },
-  "insWhatMostly": {
-    "message": "Sobre todo $PURPOSE$.",
-    "placeholders": {
-      "purpose": {
-        "content": "$1",
-        "example": "advertising"
-      }
-    }
-  },
-  "insWhatMost": {
-    "message": "Más para $PURPOSE$ que para cualquier otra cosa.",
-    "placeholders": {
-      "purpose": {
-        "content": "$1",
-        "example": "advertising"
-      }
-    }
-  },
-  "insSeenOnLine": {
-    "message": "En $SITES$",
-    "placeholders": {
-      "sites": {
-        "content": "$1",
-        "example": "Fandom and LinkedIn"
-      }
-    }
-  },
-  "insMoreSites": {
-    "message": "$COUNT$ más",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "checkPausedDetail2": {
-    "message": "Los sitios peligrosos se siguen deteniendo allí."
-  },
-  "checkAllowedDetail2": {
-    "message": "Los sitios peligrosos se siguen deteniendo allí."
-  },
-  "secPhishTip2": {
-    "message": "¿Escribiste una contraseña o un número de tarjeta en una de estas? Cambia esa contraseña y avisa a tu banco."
-  },
-  "insSitesTitle2": {
-    "message": "Más bloqueados"
   },
   "pageLeadInsightSites2": {
     "message": "Dónde bloqueó más Moat esta semana."
   },
   "pageLeadSecurity2": {
     "message": "Lo que te protege y lo que Moat detuvo."
-  },
-  "siteSwitchTip": {
-    "message": "Desactívalo para pausar Moat en este sitio"
-  },
-  "insSitesOne": {
-    "message": "1 sitio"
-  },
-  "insSitesMany": {
-    "message": "$COUNT$ sitios",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "7"
-      }
-    }
-  },
-  "backupSave": {
-    "message": "Guardar"
-  },
-  "syncHint2": {
-    "message": "Solo ajustes. Nada de tu navegación."
-  },
-  "backupLead2": {
-    "message": "Guarda tus ajustes o llévalos a otro ordenador."
-  },
-  "importFromBlocker": {
-    "message": "Importar de otro bloqueador"
-  },
-  "importFromBlockerHint": {
-    "message": "Pega reglas de uBlock Origin, AdGuard o un bloqueador parecido."
-  },
-  "aboutSentBlocking": {
-    "message": "Funciona en tu dispositivo."
-  },
-  "aboutSentStats": {
-    "message": "Los recuentos se quedan en tu dispositivo."
-  },
-  "aboutSentUpdates": {
-    "message": "Descarga listas firmadas una vez al día. No envía nada sobre ti."
-  },
-  "aboutSentCname": {
-    "message": "Direcciones que podrían ser rastreadores ocultos, justo antes de cargarse."
-  },
-  "aboutSentBreach": {
-    "message": "Un trozo corto y cifrado de la contraseña, nunca la contraseña."
-  },
-  "aboutSentReports": {
-    "message": "Solo cuando pulsas Enviar, y antes lo ves todo."
-  },
-  "aboutSentCheckin": {
-    "message": "Solo cuando respondes. Nunca un sitio."
-  },
-  "aboutSentGoodbye": {
-    "message": "Al quitar Moat, una página pregunta por qué. Solo recibe la versión."
-  },
-  "aboutLead2": {
-    "message": "Tu versión y lo que sale de tu dispositivo."
-  },
-  "popupBlockedHere": {
-    "message": "bloqueados en esta página"
   },
   "popupHideSomething": {
     "message": "Ocultar algo en esta página"
@@ -4315,91 +824,6 @@
   },
   "popupReportShort": {
     "message": "Informar de un problema"
-  },
-  "popupSiteSettings": {
-    "message": "Ajustes del sitio"
-  },
-  "popupFromOne": {
-    "message": "De $A$.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
-  "popupFromTwo": {
-    "message": "De $A$ y $B$.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Spotify"
-      },
-      "b": {
-        "content": "$2",
-        "example": "Google"
-      }
-    }
-  },
-  "popupFromThree": {
-    "message": "De $A$, $B$ y 1 más.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Spotify"
-      },
-      "b": {
-        "content": "$2",
-        "example": "Google"
-      }
-    }
-  },
-  "popupFromMany": {
-    "message": "De $A$, $B$ y $COUNT$ más.",
-    "placeholders": {
-      "a": {
-        "content": "$1",
-        "example": "Spotify"
-      },
-      "b": {
-        "content": "$2",
-        "example": "Google"
-      },
-      "count": {
-        "content": "$3",
-        "example": "3"
-      }
-    }
-  },
-  "popupWeekLink2": {
-    "message": "$TOTAL$ bloqueados esta semana ›",
-    "placeholders": {
-      "total": {
-        "content": "$1",
-        "example": "4,049"
-      }
-    }
-  },
-  "tourAskWant": {
-    "message": "¿Qué quieres sobre todo?"
-  },
-  "tourAnswerSafe": {
-    "message": "Solo estar seguro"
-  },
-  "tourAnswerFewerAds": {
-    "message": "Menos anuncios"
-  },
-  "tourAnswerPrivacy": {
-    "message": "Más privacidad"
-  },
-  "tourAskChecks": {
-    "message": "¿Te piden a menudo verificar que eres humano?"
-  },
-  "tourYes": {
-    "message": "Sí"
-  },
-  "tourNo": {
-    "message": "No"
   },
   "blockedTitleLookalike": {
     "message": "Este sitio puede estar haciéndose pasar por otro",
@@ -4423,152 +847,11 @@
     "message": "Sitios imitadores nuevos de Moat",
     "description": "Block page details: the list behind a lookalike warning."
   },
-  "secStopLookalike": {
-    "message": "Un sitio nuevo hecho para parecerse a uno conocido",
-    "description": "Settings, stopped pages: what a lookalike stop was."
-  },
-  "tourOneLede": {
-    "message": "Bloquea anuncios y rastreadores en todos los sitios. Responde dos preguntas para ajustarlo a ti, o empieza a navegar.",
-    "description": "First-run welcome (one screen): the line under \"Moat is already on\"."
-  },
   "navDashboard": {
     "message": "Panel"
   },
-  "greetMorning": {
-    "message": "Buenos días"
-  },
-  "greetAfternoon": {
-    "message": "Buenas tardes"
-  },
-  "greetEvening": {
-    "message": "Buenas noches"
-  },
   "rangeLabel": {
     "message": "Periodo"
-  },
-  "range7": {
-    "message": "7 días"
-  },
-  "range14": {
-    "message": "14 días"
-  },
-  "range30": {
-    "message": "30 días"
-  },
-  "dbBlocked": {
-    "message": "Bloqueado"
-  },
-  "dbPopups": {
-    "message": "Ventanas emergentes"
-  },
-  "dbDanger": {
-    "message": "Páginas peligrosas"
-  },
-  "dbNothingStopped": {
-    "message": "Nada detenido"
-  },
-  "dbOpenSites": {
-    "message": "Abrir Sitios"
-  },
-  "dbOpenTrackers": {
-    "message": "Abrir Rastreadores"
-  },
-  "dbOpenSecurity": {
-    "message": "Abrir Seguridad"
-  },
-  "dbShowOnChart": {
-    "message": "$NAME$: mostrar en el gráfico",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Trackers"
-      }
-    }
-  },
-  "dbVsBefore": {
-    "message": "vs. los $DAYS$ días anteriores",
-    "placeholders": {
-      "days": {
-        "content": "$1",
-        "example": "30"
-      }
-    }
-  },
-  "dbLastDays": {
-    "message": "últimos $DAYS$ días",
-    "placeholders": {
-      "days": {
-        "content": "$1",
-        "example": "30"
-      }
-    }
-  },
-  "dbPerDay": {
-    "message": "Por día"
-  },
-  "dbBusiestDay": {
-    "message": "Día con más"
-  },
-  "dbPerDayTitle": {
-    "message": "$NAME$ por día",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Blocked"
-      }
-    }
-  },
-  "dbChartLabel": {
-    "message": "$NAME$ por día, últimos $DAYS$ días",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Blocked"
-      },
-      "days": {
-        "content": "$2",
-        "example": "30"
-      }
-    }
-  },
-  "dbShowAll": {
-    "message": "Ver todo"
-  },
-  "dbPurposeTitle": {
-    "message": "Rastreadores por propósito"
-  },
-  "dbTrackersUnit": {
-    "message": "rastreadores"
-  },
-  "dbNoTrackers": {
-    "message": "Aún no hay rastreadores"
-  },
-  "dbSitesTitle": {
-    "message": "Sitios con más bloqueos"
-  },
-  "dbNoSites": {
-    "message": "Aún no hay sitios"
-  },
-  "dbSiteMenu": {
-    "message": "Más para $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "YouTube"
-      }
-    }
-  },
-  "dbPause": {
-    "message": "Pausar en este sitio"
-  },
-  "dbResume": {
-    "message": "Volver a activar Moat"
-  },
-  "dbOpenInSites": {
-    "message": "Abrir en Sitios"
-  },
-  "popupTurnOffHere": {
-    "message": "Desactivar en este sitio"
   },
   "popupTurnBackOn": {
     "message": "Volver a activar"
@@ -4595,37 +878,6 @@
   },
   "idStoppedTitle": {
     "message": "Lo que Moat detuvo"
-  },
-  "idYourWeek": {
-    "message": "Tu semana"
-  },
-  "idYourMonth": {
-    "message": "Tu mes"
-  },
-  "idBusiestDay": {
-    "message": "El $DAY$ tuvo más anuncios",
-    "placeholders": {
-      "day": {
-        "content": "$1"
-      }
-    }
-  },
-  "idBusiestCount": {
-    "message": "Tu día con más anuncios tuvo $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "idSitesTitle": {
-    "message": "Dónde Moat bloqueó más"
-  },
-  "idNothingYet": {
-    "message": "Nada bloqueado todavía. Visita algunos sitios y esto se llenará."
-  },
-  "idBlocking": {
-    "message": "Bloqueo"
   },
   "idYoutubeAds": {
     "message": "Anuncios de YouTube"
@@ -4661,21 +913,19 @@
   "idScams": {
     "message": "Avisarme de sitios fraudulentos"
   },
-  "idAllowedTitle": {
-    "message": "Anuncios permitidos en estos sitios"
-  },
   "idChangedSites": {
     "message": "Sitios cambiados"
-  },
-  "idBlockAgain": {
-    "message": "Volver a bloquear"
   },
   "idChangedNone": {
     "message": "Ninguno"
   },
   "idSiteUsual": {
     "message": "Moat como siempre en $NAME$",
-    "placeholders": { "name": { "content": "$1" } }
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "idAlwaysBlocked": {
     "message": "Siempre bloqueado"
@@ -4698,12 +948,6 @@
   "idHowItWorks": {
     "message": "Cómo funciona Moat"
   },
-  "idReport": {
-    "message": "Informar de un problema"
-  },
-  "idAllSettings": {
-    "message": "Todos los ajustes"
-  },
   "idAds": {
     "message": "Anuncios"
   },
@@ -4712,20 +956,6 @@
   },
   "idPopups": {
     "message": "Ventanas emergentes"
-  },
-  "idWelcomeTitle": {
-    "message": "Todo listo"
-  },
-  "idWelcomeLede": {
-    "message": "Moat bloquea anuncios en todos los sitios a partir de ahora."
-  },
-  "idShowAllSites": {
-    "message": "Mostrar los $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
   },
   "idPopupTurnOff": {
     "message": "Desactivar"
@@ -4829,9 +1059,6 @@
   "idOpen": {
     "message": "Abrir"
   },
-  "idClose": {
-    "message": "Cerrar"
-  },
   "idStatToday": {
     "message": "hoy"
   },
@@ -4871,9 +1098,6 @@
   },
   "idPopupBudget": {
     "message": "Parte del bloqueo está desactivado"
-  },
-  "idBack": {
-    "message": "Atrás"
   },
   "idSearchSite": {
     "message": "Buscar un sitio"
@@ -4942,9 +1166,6 @@
   },
   "kdSkip": {
     "message": "Omitir"
-  },
-  "kdDone": {
-    "message": "Listo"
   },
   "kdPrevLook": {
     "message": "Look anterior"
@@ -5122,62 +1343,8 @@
   "kaiPageName": {
     "message": "Nombre"
   },
-  "navKai": {
-    "message": "Kai"
-  },
   "aboutVersionTitle": {
     "message": "Versión"
-  },
-  "flowBlockingName": {
-    "message": "Bloqueo"
-  },
-  "flowBlockingDesc": {
-    "message": "Ocurre en tu ordenador"
-  },
-  "flowAlways": {
-    "message": "Siempre"
-  },
-  "flowListsName": {
-    "message": "Nuevas listas de bloqueo"
-  },
-  "flowListsDesc": {
-    "message": "Se descargan una vez al día"
-  },
-  "flowBreachName": {
-    "message": "Comprobación de contraseñas filtradas"
-  },
-  "flowBreachDesc": {
-    "message": "Nunca envía tu contraseña"
-  },
-  "flowHiddenName": {
-    "message": "Comprobación de rastreadores ocultos"
-  },
-  "flowHiddenDesc": {
-    "message": "Pregunta a Cloudflare por un sitio"
-  },
-  "flowSyncName": {
-    "message": "Sincronizar ajustes"
-  },
-  "flowFeedbackName": {
-    "message": "Comentarios"
-  },
-  "flowFeedbackDesc": {
-    "message": "Solo cuando los envías"
-  },
-  "flowYouChoose": {
-    "message": "Tú decides"
-  },
-  "aboutShortcutRow": {
-    "message": "Activar o desactivar Moat"
-  },
-  "flowSyncDesc": {
-    "message": "A través de tu cuenta de $VENDOR$",
-    "placeholders": {
-      "vendor": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
   },
   "diagnosticsChecked": {
     "message": "Comprobado ahora mismo"
@@ -5190,9 +1357,6 @@
   },
   "diagnosticsWrong": {
     "message": "¿Algo va mal?"
-  },
-  "diagnosticsReport": {
-    "message": "Informar de un problema"
   },
   "diagnosticsCopy": {
     "message": "Copiar detalles para un informe de error"
@@ -5217,9 +1381,6 @@
   },
   "diagnosticsDidSearchSlop": {
     "message": "Ocultó resultados de búsqueda de baja calidad"
-  },
-  "diagnosticsDidLeakedPassword": {
-    "message": "Comprobó si una contraseña se filtró"
   },
   "diagnosticsDidFingerprint": {
     "message": "Impidió que el sitio reconociera tu dispositivo"
@@ -5373,5 +1534,67 @@
   },
   "sdUp3": {
     "message": "El lugar más silencioso de la Tierra"
+  },
+  "signInCheckTitle": {
+    "message": "¿De verdad es $BRAND$?",
+    "placeholders": {
+      "brand": {
+        "content": "$1",
+        "example": "PayPal"
+      }
+    },
+    "description": "Sign-in check card title. BRAND is the brand a page claims, like PayPal."
+  },
+  "signInCheckLine": {
+    "message": "Esta página no está en $SITE$, así que no inicies sesión aquí",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "paypal.com"
+      }
+    },
+    "description": "Sign-in check card line. SITE is the brand's real site, like paypal.com."
+  },
+  "signInCheckGo": {
+    "message": "Ir a $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1",
+        "example": "paypal.com"
+      }
+    },
+    "description": "Sign-in check button to the brand's real site."
+  },
+  "signInCheckClose": {
+    "message": "Cerrar pestaña",
+    "description": "Sign-in check button that closes the tab."
+  },
+  "signInCheckReal": {
+    "message": "Es el sitio real",
+    "description": "Sign-in check link: the person says the page is genuine; Moat will not warn on this site again."
+  },
+  "pasteGuardTitle": {
+    "message": "No lo pegues en ningún sitio",
+    "description": "Paste guard card title, shown when a page put a run command on the clipboard."
+  },
+  "pasteGuardLine": {
+    "message": "Esta página copió un comando que puede instalar software dañino. Moat lo quitó de tu portapapeles",
+    "description": "Paste guard card line."
+  },
+  "pasteGuardBack": {
+    "message": "Volver a la página",
+    "description": "Paste guard button that closes the card."
+  },
+  "scarewareTitle": {
+    "message": "Es una alerta falsa",
+    "description": "Scareware card title, shown when a page went full screen with a fake virus alert."
+  },
+  "scarewareLine": {
+    "message": "Tu ordenador está bien. Esta página ocupó la pantalla para asustarte y que llames",
+    "description": "Scareware card line."
+  },
+  "scarewareStay": {
+    "message": "Dejar la página como está",
+    "description": "Scareware link that closes the card and leaves the page."
   }
 }

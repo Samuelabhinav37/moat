@@ -107,15 +107,6 @@ function baseManifest() {
         matches: ["<all_urls>"],
       },
       {
-        // Only reachable at all when an org's Athena-pushed policy names a
-        // blocked domain (see athenaPolicyRules.ts) -- declarativeNetRequest
-        // redirects require their extensionPath target to be listed here
-        // even for a main_frame navigation, or Chrome blocks the redirect
-        // outright.
-        resources: ["warning.html"],
-        matches: ["<all_urls>"],
-      },
-      {
         // consentRejector.ts and adCollapse.ts fetch these from an
         // isolated-world content script, which Chrome treats as request
         // activity attributed to the page's own origin (not the
@@ -238,20 +229,11 @@ export function buildManifest(target: "chrome" | "firefox") {
       // the way Firefox's blocking listener can, only add a dynamic
       // declarativeNetRequest rule for next time -- see that file's own
       // comment for the full trade-off.
-      // contentSettings: kept for one release so the 0.11.386 migration can clear the
-      // camera/mic/location blocks the removed permission guard set. Remove after.
-      // It powered background/permissionGuard.ts (camera/mic/
-      // location ambush blocking). Chrome-only in this manifest: Firefox's
-      // contentSettings API doesn't cover camera/microphone/location at all
-      // (only the original small Chrome-parity surface -- cookies/images/
-      // javascript/popups/etc.), and its own manifest linter rejects the
-      // permission key outright if it's listed there regardless.
       // favicon: site icons beside the hostnames in Settings, read from
       // Chrome's own local favicon cache (src/options/siteIcon.ts). No
       // install warning (checked with management.getPermissionWarningsByManifest)
       // and no network request. Firefox has no equivalent; it shows letters.
       permissions: [...manifest.permissions, "webRequest", "favicon"],
-      optional_permissions: [...manifest.optional_permissions, "contentSettings"],
       background: {
         service_worker: "background.js",
       },

@@ -179,24 +179,18 @@ describe("runMigrations", () => {
     expect((await getSettings()).filterGroups.annoyances).toBe(false);
   });
 
-  it("hands back what the removed features set, then drops their saved values", async () => {
-    const make = () => ({ clear: vi.fn(() => Promise.resolve()) });
-    const content = { camera: make(), microphone: make(), location: make() };
-    (browser as unknown as Record<string, unknown>).contentSettings = content;
+  it("drops their saved values", async () => {
     await browser.storage.local.set({
       settings: { enabled: true, permissionGuardCamera: true, permissionGuardLocation: false, syncEnabled: true, leakedPasswordCheck: true },
       syncStatus: { ok: true, when: 1 },
     });
     await (browser.storage.sync as unknown as { set(items: Record<string, unknown>): Promise<void> }).set({ settings: { enabled: true } });
     await runMigrations();
-    expect(content.camera.clear).toHaveBeenCalledWith({});
-    expect(content.location.clear).not.toHaveBeenCalled();
     expect(await browser.storage.local.get("syncStatus")).toEqual({});
     const { settings } = (await browser.storage.local.get("settings")) as { settings: Record<string, unknown> };
     for (const key of ["permissionGuardCamera", "permissionGuardLocation", "syncEnabled", "leakedPasswordCheck"]) expect(settings).not.toHaveProperty(key);
     expect(settings.enabled).toBe(true);
     expect(await (browser.storage.sync as unknown as { get(key: string): Promise<unknown> }).get("settings")).toEqual({});
-    delete (browser as unknown as Record<string, unknown>).contentSettings;
   });
 
   it("leaves everything else alone", async () => {

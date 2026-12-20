@@ -16,7 +16,7 @@ export function scriptletSources(year = new Date().getUTCFullYear()) {
   ];
 }
 
-/** How many page bundles there are room for, at most one per scriptlet (src/background/optionalContentScripts.ts registers one each). */
+/** How many page bundles there are room for, one per scriptlet (src/background/optionalContentScripts.ts registers one each). */
 export const SCRIPTLET_BUCKETS = 64;
 
 // Left out: window.open (the pop-up guard does that), logging and debugging
@@ -149,18 +149,13 @@ export function scriptletSource(name) {
   return String(fn);
 }
 
-/** Match patterns for a rule key; `name.*` becomes the common endings
- * (a Chrome match pattern can't wildcard a TLD). */
-export function keyPatterns(key) {
-  const hosts = key.endsWith(".*") ? WILDCARD_TLDS.map((t) => `${key.slice(0, -2)}.${t}`) : [key];
-  return hosts.map((h) => `*://*.${h}/*`);
-}
-
 /* The part of each page bundle that picks the rules for this page. Runs in
-   the page, so it uses nothing from this module: it's copied in as text. A
-   rule is [function, args, excluded subdomains?], the function an index
-   into this bundle's own `fns`. */
-function pageRunner(rules, fns, names) {
+   the page, so it uses nothing from this module: it's copied in as text.
+   Every bundle is registered on every site (uBO Lite does the same): a long
+   match list is copied into every renderer by Chrome, ~27 MB each for 89,000
+   patterns. So the site check is here: `keys` sorted, binary search, and only
+   a hit's rules (`vals`, JSON text) are parsed. */
+function pageRunner(keys, vals, tlds, fn, name) {
   let host = location.hostname;
   // about:blank and srcdoc frames take their creator's site
   if (!host) {
@@ -170,13 +165,29 @@ function pageRunner(rules, fns, names) {
       return;
     }
   }
+  const find = (key) => {
+    let lo = 0;
+    let hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (keys[mid] === key) return mid;
+      if (keys[mid] < key) lo = mid + 1;
+      else hi = mid;
+    }
+    return -1;
+  };
   const labels = host.toLowerCase().split(".");
   for (let i = 0; i < labels.length - 1; i++) {
-    for (const key of [labels.slice(i).join("."), `${labels[i]}.*`]) {
-      for (const [f, args, except] of rules[key] || []) {
+    const tried = [labels.slice(i).join(".")];
+    // "name.*" covers the common endings only, as the match patterns did
+    if (i === labels.length - 2 && tlds.includes(labels[i + 1])) tried.push(`${labels[i]}.*`);
+    for (const key of tried) {
+      const at = find(key);
+      if (at < 0) continue;
+      for (const [args, except] of JSON.parse(vals[at])) {
         if (except && except.some((e) => host === e || host.endsWith(`.${e}`))) continue;
         try {
-          fns[f]({ name: names[f], args, engine: "extension", version: "", verbose: false, domainName: host }, args);
+          fn({ name, args, engine: "extension", version: "", verbose: false, domainName: host }, args);
         } catch (_) {
           // one broken rule must not stop the others
         }
@@ -185,53 +196,23 @@ function pageRunner(rules, fns, names) {
   }
 }
 
-/** The host a match pattern from keyPatterns names. */
-const patternHost = (p) => p.slice("*://*.".length, -"/*".length);
-
-/** Drop a pattern another one in the same list already covers: `*://*.b.com/*`
- * reaches every page `*://*.a.b.com/*` does, and the page runner still finds
- * a.b.com's rules there. */
-function withoutCovered(patterns) {
-  const hosts = new Set([...patterns].map(patternHost));
-  return [...patterns]
-    .filter((p) => {
-      const labels = patternHost(p).split(".");
-      for (let i = 1; i < labels.length - 1; i++) if (hosts.has(labels.slice(i).join("."))) return false;
-      return true;
-    })
-    .sort();
-}
-
-/** The page bundles. Every site is in exactly one, so its match patterns are
- * registered once: Chrome keeps a copy of every registered pattern in every
- * tab and frame process (about 270 bytes each), and the old split, one
- * bundle per scriptlet, registered a site once for each scriptlet it used
- * (89,000 patterns where 51,000 were different, ~23 MB per process measured
- * in Chrome 160). A site goes to the bundle of the biggest scriptlet it
- * uses, which carries the code of every scriptlet its sites use, so a page
- * still loads only code its site needs, mostly from one bundle. Each is its
- * code (or null when unused) and the match patterns to register it for. */
+/** The page bundles, one per scriptlet (slot i runs names[i]), the way uBO
+ * Lite splits them: a page loads only the scriptlets its site uses. Each is
+ * its code (or null when unused) and the match patterns to register it for:
+ * every site, as the bundle checks the site itself (pageRunner). */
 export function buildScriptletBundles({ names, rules }, count = SCRIPTLET_BUCKETS) {
   if (names.length > count) throw new Error(`${names.length} scriptlets but ${count} slots: raise SCRIPTLET_BUCKETS here and in optionalContentScripts.ts`);
-  const size = names.map((n) => scriptletSource(n).length);
-  const slots = Array.from({ length: count }, () => ({ rules: {}, used: new Set(), patterns: new Set() }));
+  const slots = Array.from({ length: count }, () => ({}));
   for (const [key, list] of Object.entries(rules)) {
-    // the biggest scriptlet this site uses, the first of equals
-    const home = list.reduce((best, [g]) => (size[g] > size[best] || (size[g] === size[best] && g < best) ? g : best), list[0][0]);
-    const slot = slots[home];
-    slot.rules[key] = list.map(([g, args, except]) => [g, args, ...(except ? [except] : [])]);
-    for (const [g] of list) slot.used.add(g);
-    for (const p of keyPatterns(key)) slot.patterns.add(p);
+    for (const [g, args, except] of list) (slots[g][key] ??= []).push(except ? [args, except] : [args]);
   }
   return slots.map((b, i) => {
-    if (!b.patterns.size) return { code: null, patterns: [] };
-    const used = [...b.used].sort((x, y) => (x === i ? -1 : y === i ? 1 : x - y));
-    const local = new Map(used.map((g, j) => [g, j]));
-    const bundleRules = {};
-    for (const [key, list] of Object.entries(b.rules)) bundleRules[key] = list.map(([g, ...rest]) => [local.get(g), ...rest]);
+    const keys = Object.keys(b).sort();
+    if (!keys.length) return { code: null, patterns: [] };
+    const vals = keys.map((k) => JSON.stringify(b[k]));
     const code =
-      `// Moat scriptlets ${used.map((g) => names[g]).join(", ")}: generated by scripts/build.mjs from uBlock Origin and AdGuard lists (GPL-3.0), scriptlet code from @adguard/scriptlets (GPL-3.0).\n` +
-      `(() => {\n(${pageRunner})(JSON.parse(${JSON.stringify(JSON.stringify(bundleRules))}), [${used.map((g) => scriptletSource(names[g])).join(",\n")}], ${JSON.stringify(used.map((g) => names[g]))});\n})();\n`;
-    return { code, patterns: withoutCovered(b.patterns) };
+      `// Moat scriptlet ${names[i]}: generated by scripts/build.mjs from uBlock Origin and AdGuard lists (GPL-3.0), scriptlet code from @adguard/scriptlets (GPL-3.0).\n` +
+      `(() => {\n(${pageRunner})(${JSON.stringify(keys)}, ${JSON.stringify(vals)}, ${JSON.stringify(WILDCARD_TLDS)}, ${scriptletSource(names[i])}, ${JSON.stringify(names[i])});\n})();\n`;
+    return { code, patterns: ["<all_urls>"] };
   });
 }

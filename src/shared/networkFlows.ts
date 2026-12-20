@@ -3,13 +3,11 @@
 
 import type { Settings } from "../types";
 
-export type FlowId = "blocking" | "updates" | "hidden" | "feedback" | "org";
+export type FlowId = "blocking" | "updates" | "hidden" | "feedback";
 
 export interface FlowContext {
   /** Firefox resolves hidden trackers with its own DNS; only Chrome asks Cloudflare. */
   firefox: boolean;
-  /** An organization's policy set up the Athena integration. */
-  managed: boolean;
   /** This build can send problem reports. */
   reports: boolean;
 }
@@ -41,6 +39,5 @@ export const NETWORK_FLOWS: readonly NetworkFlow[] = [
   },
   // Problem reports, and the page the browser opens after Moat is removed (background/index.ts): only what the person sends.
   { id: "feedback", optional: false, recipient: "samuelabhinav.com", applies: always, on: () => false },
-  { id: "org", optional: false, recipient: "Athena", applies: (ctx) => ctx.managed, on: (_settings, ctx) => ctx.managed },
 ];
 

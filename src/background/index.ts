@@ -17,19 +17,13 @@ import {
 } from "./settings";
 import { startCookieClobber } from "./cookieClobber";
 import { recordUpdateSeen } from "./updateNotice";
-import { recordInstallTime } from "./checkin";
 import { goodbyeUrl } from "../shared/siteUrls";
 import { maybeOpenFirstRunTour } from "./firstRunTour";
 import { initPopupGuard } from "./popupGuard";
 import { listenForPageSettingsChanges } from "./settingsBroadcast";
 import { initLiveUpdates } from "./liveUpdates";
 import { initPauseExpiry } from "./pauseExpiry";
-import { getManagedPolicy } from "./managedPolicy";
-import { initAthenaIntegration, reconcileAthenaAlarm } from "./athenaIntegration";
-import { isPolicyBlockedHostname } from "./athenaPolicySync";
-import { forgetTab as forgetBlockReasonTab, recordBlockedHostname } from "./athenaBlockReason";
-import { safeHostname } from "./redirectDomainMatch";
-import { forgetTab as forgetLoggerTab, initRuleLogger } from "./ruleLogger";
+import { forgetTab as forgetLoggerTab } from "./ruleLogger";
 import { forgetTab as forgetLastNormalTab, noteTabUrl } from "./lastNormalTab";
 import { recentMatchedRulesCalls } from "./matchStats";
 import { startLiveBlockCounting } from "./liveBlocks";
@@ -44,10 +38,6 @@ import { logTrouble, onPageCommitted, onPageCompleted, onTabRemoved as onTrouble
 initPopupGuard();
 initLiveUpdates();
 initPauseExpiry();
-initRuleLogger();
-// No-op on every normal install -- see athenaIntegration.ts. Only does
-// anything once an org's own managed policy provisions ManagedPolicy.athena.
-initAthenaIntegration(getManagedPolicy);
 // Shared by both call sites below. applyFreshInstallDefaults checks "is
 // storage.local genuinely still empty?" right before writing, so calling this
 // twice in a row (bootstrap, then onInstalled) is safe.
@@ -82,26 +72,20 @@ void Promise.resolve()
 
 browser.runtime.onInstalled.addListener((details) => {
   void recordUpdateSeen(details.reason);
-  void recordInstallTime(details.reason);
   void initializeSettings(details.reason);
   void maybeOpenFirstRunTour(details.reason);
 });
 
-// An admin can push/change managed policy at any point during a session
-// (not just at browser startup) -- reapply everything when that happens,
-// same as we already do for the user's own settings changes. Also
-// reconciles the Athena flush alarm's existence (see reconcileAthenaAlarm's
-// own comment): a policy push that newly configures or removes Athena
-// should create or clear that alarm right away, not only on the next
-// service-worker restart.
-// Open pages hear about it from here, not from storage.onChanged
+// Open pages hear about settings changes from here, not from storage.onChanged
 // (shared/settingsChanged.ts).
 listenForPageSettingsChanges();
 
+// An admin can push/change managed policy at any point during a session
+// (not just at browser startup) -- reapply everything when that happens,
+// same as we already do for the user's own settings changes.
 browser.storage.onChanged.addListener((_changes, area) => {
   if (area !== "managed") return;
   void reapplySettings();
-  void getManagedPolicy().then(reconcileAthenaAlarm);
 });
 
 browser.commands.onCommand.addListener((command) => {
@@ -121,7 +105,6 @@ browser.tabs.onRemoved.addListener((tabId) => {
   forgetTab(tabId);
   forgetLoggerTab(tabId);
   onTroubleTabRemoved(tabId);
-  forgetBlockReasonTab(tabId);
   forgetLastNormalTab(tabId);
   forgetHeuristicTab(tabId);
   forgetFrameCspTab(tabId);
@@ -184,18 +167,6 @@ browser.webNavigation.onCommitted.addListener((details) => {
 browser.webNavigation.onHistoryStateUpdated.addListener((details) => {
   if (details.frameId !== 0) return;
   onSamePageNavigation(details.tabId, details.url, details.timeStamp);
-});
-
-// Fires with the ORIGINAL requested URL, before declarativeNetRequest's
-// redirect (see athenaPolicyRules.ts) ever resolves -- the one point where
-// the extension can still see what a tab was actually trying to reach.
-// isPolicyBlockedHostname is a plain in-memory Set lookup (see
-// athenaPolicySync.ts), so this is cheap on every normal install too, where
-// the set is always empty and this always no-ops.
-browser.webNavigation.onBeforeNavigate.addListener((details) => {
-  if (details.frameId !== 0) return;
-  const hostname = safeHostname(details.url);
-  if (hostname && isPolicyBlockedHostname(hostname)) recordBlockedHostname(details.tabId, hostname);
 });
 
 // Static ads/trackers/popups counts come from declarativeNetRequest's own

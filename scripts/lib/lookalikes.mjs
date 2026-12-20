@@ -19,15 +19,15 @@
  * enough; "word" needs a disguise or phishing word; "short" needs to be a
  * whole word plus a phishing word. */
 export const BRANDS = [
-  ["PayPal", ["paypal"], ["paypal.com", "paypal.me"], "distinct"],
-  ["Apple", ["apple", "icloud", "appleid"], ["apple.com", "icloud.com"], "word", ["appleton", "pineapple", "applesauce", "applebee"]],
+  ["PayPal", ["paypal"], ["paypal.com", "paypal.me", "paypalobjects.com"], "distinct"],
+  ["Apple", ["apple", "icloud", "appleid"], ["apple.com", "icloud.com", "apple.com.cn", "icloud.com.cn"], "word", ["appleton", "pineapple", "applesauce", "applebee"]],
   ["Microsoft", ["microsoft", "office365"], ["microsoft.com", "office.com", "outlook.com", "live.com", "hotmail.com", "onedrive.com", "microsoftonline.com"], "distinct"],
   ["Hotmail", ["hotmail"], ["hotmail.com", "live.com", "microsoft.com"], "word"],
   ["OneDrive", ["onedrive"], ["onedrive.com", "live.com", "microsoft.com"], "word"],
   ["Outlook", ["outlook"], ["outlook.com", "live.com", "microsoft.com"], "word"],
   ["Google", ["google"], ["google.com", "gmail.com"], "word"],
   ["Gmail", ["gmail"], ["google.com", "gmail.com"], "word"],
-  ["Amazon", ["amazon"], ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.in", "amazon.ca", "amazon.fr", "amazon.co.jp", "aws.amazon.com"], "word"],
+  ["Amazon", ["amazon"], ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.in", "amazon.ca", "amazon.fr", "amazon.co.jp", "aws.amazon.com"], "word", ["amazonas"]],
   ["Facebook", ["facebook"], ["facebook.com"], "distinct"],
   ["Instagram", ["instagram"], ["instagram.com"], "distinct"],
   ["WhatsApp", ["whatsapp"], ["whatsapp.com"], "distinct"],

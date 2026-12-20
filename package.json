@@ -1,6 +1,6 @@
 {
   "name": "moat",
-  "version": "0.11.396",
+  "version": "0.11.404",
   "private": true,
   "license": "GPL-3.0",
   "description": "Free ad blocker for Chrome and Firefox. Stops ads, trackers and pop-ups before they load. No account, no telemetry.",
@@ -35,7 +35,11 @@
     "smoke": "node scripts/live-smoke.mjs",
     "release:check": "node scripts/release-check.mjs",
     "smoke:firefox": "node scripts/firefox-smoke.mjs",
-    "canary": "node scripts/canary.mjs"
+    "canary": "node scripts/canary.mjs",
+    "perf:budget": "node scripts/benchmark/perf-budget.mjs",
+    "phish:scorecard": "node scripts/benchmark/phish-scorecard.mjs",
+    "breakage:bisect": "node scripts/benchmark/breakage-bisect.mjs",
+    "perf:soak": "node scripts/benchmark/perf-budget.mjs --soak=240 --tabs=30"
   },
   "dependencies": {
     "webextension-polyfill": "^0.12.0"

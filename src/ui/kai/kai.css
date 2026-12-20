@@ -95,6 +95,7 @@
 .kai-fig.is-off .kai-fig-stand { filter: grayscale(1) brightness(.62); }
 .kai-fig.is-off .kai-fig-glow { display: none; }
 @media (prefers-reduced-motion: reduce) { .kai-fig-hover, .kai-fig-shadow { animation: none; } }
+.kai-fig.is-still .kai-fig-hover, .kai-fig.is-still .kai-fig-shadow, .kai-fig.is-still .kai-actor, .kai-fig.is-still .kai-actor * { animation-play-state: paused; }
 .kai-actor { position: absolute; left: 0; top: 0; pointer-events: none; will-change: translate, rotate, scale, opacity; }
 .kai-bfly { width: 18px; height: 15px; }
 .kai-bfly i { position: absolute; top: 0; width: 9px; height: 13px; border-radius: 60% 40% 50% 50%; background: var(--c, #f6c453); animation: kaiFlap .32s ease-in-out infinite alternate; }

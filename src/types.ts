@@ -362,6 +362,16 @@ export interface DismissOnboardingMessage {
   type: "dismiss-onboarding";
 }
 
+/** content/signInCheck.ts's "Close tab": closes the tab that sent it. */
+export interface CloseSenderTabMessage {
+  type: "close-sender-tab";
+}
+
+/** content/signInCheck.ts's scareware card: mutes the tab that sent it. */
+export interface MuteSenderTabMessage {
+  type: "mute-sender-tab";
+}
+
 /** Deliberately hostname-only, not the full URL -- avoids leaking a page's
  * tracking/session query-string params into a public GitHub issue body. */
 export interface ReportContextResponse {
@@ -403,30 +413,11 @@ export interface LogEntriesResponse {
   heuristics: DiagnosticsHeuristicRow[];
 }
 
-/** Sent by warning.ts on load -- only ever reachable at all when an org's
- * Athena-pushed policy named the domain that redirected here, so this is
- * never exercised on a normal install. */
-export interface GetAthenaBlockReasonMessage {
-  type: "get-athena-block-reason";
-}
-
-export interface AthenaBlockReasonResponse {
-  /** Null if the sending tab has no recorded reason -- e.g. warning.html
-   * opened directly rather than via an actual policy redirect. The page
-   * shows a generic message rather than guessing a hostname in that case. */
-  hostname: string | null;
-}
-
 /** Sent by Moat's block page: "Open anyway" for the site this tab was
  * stopped on (see background/proceedRules.ts). Carries no address: the
  * worker uses the one it recorded. */
 export interface OpenBlockedPageMessage {
   type: "open-blocked-page";
-}
-
-export interface ReportAthenaOverrideMessage {
-  type: "report-athena-override";
-  reason: string;
 }
 
 /** What background/cosmeticIndex.ts's cosmeticSliceFor() returns for one
@@ -767,6 +758,8 @@ export interface CustomRuleStat {
 }
 
 export type RuntimeMessage =
+  | CloseSenderTabMessage
+  | MuteSenderTabMessage
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage
@@ -784,8 +777,6 @@ export type RuntimeMessage =
   | GetUiNoticesMessage
   | DismissUpdateNoticeMessage
   | DismissOnboardingMessage
-  | GetAthenaBlockReasonMessage
-  | ReportAthenaOverrideMessage
   | OpenBlockedPageMessage
   | GetCosmeticGenericsMessage
   | GetProceduralRulesMessage
@@ -858,133 +849,4 @@ export interface ManagedPolicy {
   managedFilterGroups?: Record<string, boolean>;
   /** Merged in ADDITION to the user's own customBlockedDomains, not replacing it. */
   managedCustomBlockedDomains?: string[];
-  /**
-   * Present only when an org has deployed Moat alongside a self-hosted
-   * Athena instance (see background/athenaIntegration.ts) -- absent for
-   * every normal/open-source install, since it can only ever arrive via
-   * chrome.storage.managed, which nothing but an org's own MDM/Group
-   * Policy can populate. Nothing in this object is ever read, written, or
-   * offered as a Settings toggle outside of that -- there's no user-facing
-   * path that could turn this on by accident.
-   */
-  athena?: AthenaConfig;
-}
-
-/** See ManagedPolicy.athena. Every field is required -- a partially-set
- * object is treated as "not configured" by isAthenaConfigured() rather
- * than attempted with missing pieces. */
-export interface AthenaConfig {
-  /** Identifies this org's data to a multi-tenant Athena instance; never
-   * used to look anything up locally. */
-  tenantId: string;
-  /** Immutable Athena security_agents identifier returned during enrollment. */
-  agentId: string;
-  /** POSTed to once (or again after the returned token expires) with
-   * { tenant_id, agent_id, enrollment_secret } -- Athena's real
-   * /v1/security/agent-token request shape -- to exchange bootstrapSecret
-   * for a short-lived session token. See athenaIntegration.ts. Never
-   * Moat's own domain. */
-  bootstrapUrl: string;
-  /** A shared secret provisioned by the org's Athena deployment, scoped to
-   * this org only. Only ever held in browser.storage.managed (read-only,
-   * OS-policy-populated) and briefly in memory during the exchange above --
-   * never written to storage.local/sync, which aren't encrypted at rest. */
-  bootstrapSecret: string;
-  /** Where minimized security events (see AthenaSecurityEvent) are POSTed,
-   * batched, using the session token from the exchange above. */
-  eventsUrl: string;
-  /**
-   * Optional -- policy distribution (org-pushed blocked domains beyond the
-   * bundled filter lists) only runs when BOTH this and policyPublicKey are
-   * set; event reporting above works independently of these two. Fetched
-   * on the same interval as the event flush -- see athenaPolicySync.ts.
-   */
-  policyUrl?: string;
-  /**
-   * Optional, paired with policyUrl. An Ed25519 public key (JWK) used
-   * to verify every fetched policy artifact's signature before it's ever
-   * trusted -- see shared/athenaPolicySignature.ts. A fetch that fails
-   * signature verification is discarded outright; whatever policy was
-   * last successfully verified stays active, the same fail-safe posture
-   * liveUpdates.ts already has for an unreachable/malformed daily fetch.
-   */
-  policyPublicKey?: JsonWebKey;
-}
-
-/**
- * What policyUrl serves, once its envelope's signature verifies. Kept
- * intentionally narrow -- block-only, domain-shaped -- for the same reason
- * quickFixRules.ts's remote channel is narrow: this is fetched content an
- * org's own Athena deployment controls, not Moat's, and a payload shape
- * that could redirect traffic to an arbitrary target is not a risk worth
- * taking for what this channel is for.
- */
-export interface AthenaPolicyArtifact {
-  version: number;
-  issuedAt: number;
-  blockedDomains: string[];
-}
-
-/** The envelope actually fetched from policyUrl: `payload` is the exact,
- * verbatim JSON-stringified AthenaPolicyArtifact the signature was computed
- * over -- reconstructed client-side via canonicalPolicyPayload(), since
- * Athena's real response returns `policy` as a parsed object, not a
- * pre-serialized string -- and `signature` is that Ed25519 signature,
- * base64. */
-export interface SignedAthenaPolicy {
-  payload: string;
-  signature: string;
-}
-
-/**
- * The wire format for a single batched event sent to eventsUrl. Deliberately
- * minimal -- no URLs, page content, or browsing history, matching the same
- * k-anonymity-style minimization already used for the leaked-password check.
- * See docs/research (Moat repo) / planning docs (cross-project) for the
- * "Athena Security Event v1" schema this implements.
- */
-export interface AthenaSecurityEvent {
-  eventId: string;
-  timestamp: number;
-  /** What kind of local decision produced this event. "security-rule" is a
-   * declarativeNetRequest match against the malicious-urls/phishing-urls/
-   * scam/badware filter groups specifically -- not ordinary ad/tracker
-   * blocking, which never generates an event. "popup-redirect" is the
-   * background tab-safety-net closing a hijacked tab -- the one source that
-   * also works on Firefox, where getMatchedRules doesn't exist. "override"
-   * is a user clicking through the warning interstitial (see warning.ts)
-   * for a domain blocked by an Athena-pushed policy specifically -- never
-   * generated for the bundled consumer filter lists, which don't show that
-   * page at all. */
-  category: "security-rule" | "popup-redirect" | "override";
-  /** "high" for malicious-urls/phishing-urls/scam, "medium" for badware
-   * (see shared/securityRuleCategories.ts) or popup-redirect, "low" for an
-   * override (a human decision, not a detection). */
-  riskTier: "high" | "medium" | "low";
-  /** Identifiers into the bundled ruleset that matched -- kept even now that
-   * `domain` below is populated for this category too, since rulesetId/
-   * ruleId pin the exact rule (useful for triage) in a way a bare domain
-   * string doesn't. */
-  rulesetId?: string;
-  ruleId?: number;
-  /**
-   * The one place free text can reach this event -- only ever set by a
-   * user's own typed reason on the warning interstitial's "Report mistake"
-   * override, length-capped there. Absent on every other category.
-   */
-  note?: string;
-  /**
-   * Set for every category except "security-rule" being an opaque-reference
-   * holdout no longer applies -- see securityRuleDomain.ts for how it's
-   * resolved for that category specifically, and why: the domain is always
-   * already public (it's on Moat's own openly-published filter lists), and
-   * this only ever runs under enterprise-managed, consented monitoring, so
-   * keeping it opaque only withheld something Athena could trivially look
-   * up anyway, at the cost of making cross-product correlation (matching a
-   * domain Moat blocked against one Clutter separately flagged) not work
-   * for Moat's primary detection path. "popup-redirect" resolves it
-   * directly from the message that already carried it; "override" carries
-   * the domain Athena's own policy artifact already named.
-   */
-  domain?: string;
 }
