@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-13T02:30:12.435Z",
+  "generatedAt": "2026-12-21T15:42:48.083Z",
   "sources": {
     "hageziFake": {
       "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/fake-onlydomains.txt",
-      "sha256": "2628a418fdb6c296bd90bdf001f3df6b8c863e9ba0e9a46727ab65c67f3ca6f4",
-      "byteLength": 176328,
-      "itemCount": 9961
+      "sha256": "dac827f130c7cb274c08c6cc583ee568058fb6699ac1dfd6ce28c1a99523102d",
+      "byteLength": 171046,
+      "itemCount": 9672
     },
     "peterLowe": {
       "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=nohtml&showintro=0&mimetype=plaintext",
-      "sha256": "8011962b7ecc95e0411d7e3e4da7c084c5c90da0d64b550712008d6d94dbed20",
-      "byteLength": 59205,
-      "itemCount": 3574
+      "sha256": "09b90b2b2028153901d697ca39a9434ef70df0222e8001cc7c13440bfed2c36f",
+      "byteLength": 59311,
+      "itemCount": 3579
     },
     "oisd": {
       "url": "https://small.oisd.nl/",
-      "sha256": "9e22135f128f7c3fab8f9af7c0974cf80b27ebcb7ca8e0bbd97f5b738fe61370",
-      "byteLength": 1442745,
-      "itemCount": 64602
+      "sha256": "187b62aeb9cb5f5a49726e3be00670a79ce73d94b4f843043574129b2fdb19b9",
+      "byteLength": 1555677,
+      "itemCount": 69234
     }
   }
 }
