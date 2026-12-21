@@ -1,5 +1,5 @@
 // First-run welcome, shown once in a tab background/firstRunTour.ts opens on a
-// fresh install (docs/mockups/kai-designer, approved 2026-12-09). Moat already
+// fresh install (approved 2026-12-09). Moat already
 // blocks before this page loads. First the visitor makes Kai theirs (look,
 // mood, name: saved by ui/kai/kaiStyle.ts and worn in the popup and on Home),
 // then three tour stops: pin, see the difference, if a site breaks.

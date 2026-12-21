@@ -1,4 +1,4 @@
-// Kai's figurine stand (docs/mockups/kai-stand): Kai floats over a small
+// Kai's figurine stand: Kai floats over a small
 // round world and lives in it. Each stand has its own slow scene (butterflies,
 // leaves, a fish, fireflies, snow, a glint) and Kai reacts to it, at random
 // times from a weighted pool so it never reads as a loop. Off here: the

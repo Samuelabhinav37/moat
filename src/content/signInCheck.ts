@@ -3,8 +3,8 @@
 // that set their title late. Almost every page leaves at the first test:
 // no brand in its title or address that isn't its own site.
 // When it warns: a card over the page, the page itself inert behind it
-// (docs/mockups/phish-warning, option C, wording 1).
-// The same card warns about the Phase 1 page guards (docs/mockups/page-guards):
+// Option C, wording 1.
+// The same card warns about the Phase 1 page guards:
 // a ClickFix command put on the clipboard, and a full-screen scareware page.
 import browser from "webextension-polyfill";
 import { isClickFixCommand, isScarewareText, PASTE_GUARD_EVENT } from "../shared/pageGuards";

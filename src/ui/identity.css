@@ -1,4 +1,4 @@
-/* Moat's visual identity (docs/mockups/editorial/index.html, chosen 2026-12-09).
+/* Moat's visual identity (chosen 2026-12-09).
    The system font for text (the user preferred it); Marcellus only for the wordmark.
    Loaded last on every page, so it wins over theme.css, components.css and
    each page's own styles. Calm grey page, true-black ink, one light sans,
@@ -203,7 +203,7 @@ main.wrap > .head { display: none; }
 
 /* Home: the old dashboard parts stay in the page, hidden. */
 .overview:not(.dash-off) { display: block !important; }
-/* Home (docs/mockups/editorial-v3): two screens that snap. The top bar is frosted glass. */
+/* Home: two screens that snap. The top bar is frosted glass. */
 :root[data-page="overview"] { scroll-snap-type: y proximity; scroll-padding-top: 72px; }
 .topbar.moat-header { position: sticky; top: 0; z-index: 20; display: grid !important; grid-template-columns: 1fr minmax(0, 420px) 1fr; gap: 24px; max-width: none; padding: 14px 32px; background: color-mix(in srgb, var(--id-page) 66%, transparent); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); }
 :root.id-scrolled[data-page="overview"] .topbar.moat-header { background: color-mix(in srgb, var(--id-paper) 66%, transparent); }
@@ -395,7 +395,7 @@ main.wrap > .head { display: none; }
 @media (prefers-reduced-motion: reduce) { .kai-x, .kai-face .glowing { transition: none; } }
 
 /* ------------------------------------------------- popup: other moments
-   (docs/mockups/editorial-v3/popup-states.html). No grey boxes: a quiet
+   No grey boxes: a quiet
    centred line, outlined pills, at most two buttons. */
 .popup-page #internal-page-notice { display: none !important; }
 .popup-page #site-card.is-internal .site-action, .popup-page #site-card.is-internal #site-favicon { display: none; }
@@ -483,7 +483,7 @@ main.wrap > .head { display: none; }
 .popup-page .rp-back:hover { background: var(--s1); }
 .popup-page .rp-head h2 { font: 300 20px/1.2 var(--id-sans); margin-top: 4px; letter-spacing: -.02em; color: var(--id-ink); }
 .popup-page .rp-host { margin-top: 2px; font: 400 12px/1.3 var(--id-sans); letter-spacing: 0; color: var(--id-quiet); }
-/* Report a problem (mockup A, docs/mockups/report-exceptions): Gentle
+/* Report a problem (mockup A): Gentle
    Monster's form. Square-cornered boxes, a filled note with its label inside,
    a switch, one black button; What will be sent is a quiet line under it. */
 .popup-page .rp-q, .popup-page .rp-pause legend { margin: 14px 0 8px; padding: 0; color: var(--id-quiet); font: 400 12px/1.3 var(--id-sans); }
@@ -535,7 +535,7 @@ main.wrap > .head { display: none; }
 body.id-blocked, body.id-warning { display: grid; place-items: center; min-height: 100vh; }
 .id-blocked main, .id-warning main { width: 100%; padding: 96px 24px; }
 .id-warning #hostname[hidden] { display: none; }
-/* Exceptions (mockup docs/mockups/report-exceptions): Gentle Monster's
+/* Exceptions: Gentle Monster's
    account pages. A narrow centred column, small tabs, an underlined search,
    plain lined rows with grey Edit and Remove buttons, full-width outlined
    buttons to add, and a white-field form with Cancel beside a black Add. */
@@ -553,7 +553,7 @@ body.id-blocked, body.id-warning { display: grid; place-items: center; min-heigh
 @media (max-width: 760px) {
   :root.id-more .sec[data-page="settings"]:not(.id-settings) { grid-template-columns: 1fr; gap: 16px; }
 }
-/* Version, What Moat connects to, Shortcut, Documents, Backup: plain rows (mockup docs/mockups/old-pages) */
+/* Version, What Moat connects to, Shortcut, Documents, Backup: plain rows */
 /* Colours already sits in Settings' Look */
 
 /* Privacy: group labels, rows and the footnote share one left edge */
@@ -562,7 +562,7 @@ body.id-blocked, body.id-warning { display: grid; place-items: center; min-heigh
 .popup-page .rp-back:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 .popup-page #rp-title:focus { outline: none; }
 
-/* Settings toast (mockup docs/mockups/toast, option A): black pill, bottom centre */
+/* Settings toast (option A): black pill, bottom centre */
 .toast { left: 50%; right: auto; bottom: 24px; gap: 14px; height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--id-ink); box-shadow: none; color: var(--id-on-ink); font: 400 13px/1 var(--id-sans); white-space: nowrap; transform: translateX(-50%); }
 .toast svg { display: none; }
 .toast .toast-action { margin: 0; padding: 0; border: 0; background: none; color: var(--id-on-ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; opacity: .75; }
@@ -576,7 +576,7 @@ body.id-blocked, body.id-warning { display: grid; place-items: center; min-heigh
 .id-warning .badge { color: var(--id-quiet); font-weight: 400; }
 
 .gm-row[hidden], .gm-sec[hidden] { display: none; }
-/* Standalone pages (Licenses, Diagnostics): Settings layout, mockup docs/mockups/old-pages */
+/* Standalone pages (Licenses, Diagnostics): Settings layout */
 .gm-top { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 32px; }
 .gm-brand { display: flex; align-items: center; gap: 10px; color: var(--id-ink); font: 400 18px/1 var(--id-sans); text-decoration: none; }
 .gm-brand img { width: 32px; height: 32px; border-radius: 7px; }
@@ -621,7 +621,7 @@ body.id-logger #diag-more { margin-top: 12px; }
 
 /* Report page: matches the popup Report (mockup A) - square choices, filled fields with the label inside */
 
-/* Kai themes (mockup docs/mockups/kai-themes). The stand tints the page about 7%,
+/* Kai themes. The stand tints the page about 7%,
    the outfit colours one detail: switches when on, the solid buttons and Turn off.
    Plain stand and no outfit look exactly like before. theme.ts sets the attributes. */
 html { background: var(--id-page); }
@@ -668,7 +668,7 @@ html { background: var(--id-page); }
   #kai-set-fig.kai-fig { --fig-w: min(260px, calc(100vw - 48px)); }
 }
 
-/* Popup: "Hide something" as a quiet link under Turn off (the picker, docs/mockups/picker). */
+/* Popup: "Hide something" as a quiet link under Turn off. */
 .popup-page .hide-link { display: block; margin: 6px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--id-quiet); font: 400 13px/1 var(--id-sans); cursor: pointer; }
 .popup-page .hide-link:hover { color: var(--id-ink); }
 .popup-page .hide-link[hidden], .popup-page #site-card.is-paused .hide-link, .popup-page #site-card.is-internal .hide-link { display: none; }

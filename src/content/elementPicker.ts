@@ -3,7 +3,7 @@
 // and hide it on this site for good (reapplied on later visits through
 // customCosmeticRules) or just until the page reloads.
 //
-// Same quiet look as the pop-up notice (docs/mockups/picker, 0.11.381): a
+// Same quiet look as the pop-up notice (0.11.381): a
 // small pill at the top while pointing, a small card beside what was picked,
 // then "Hidden on site" with one Undo. A closed shadow root, so the page
 // can't read or restyle it, and only real (isTrusted) clicks act. Enter hides,

@@ -1,5 +1,5 @@
 // Home and the short Settings screen of the new look
-// (docs/mockups/editorial/index.html). Both only fill markup that
+// Both only fill markup that
 // options.html already holds; the full settings stay underneath.
 import type { BlockKinds } from "../types";
 import type { Translate } from "./overviewView";
@@ -67,7 +67,7 @@ function barDays(data: HomeData, i: number): number[] {
   return data.period === "today" ? periodDays(data) : [Math.max(7, days(data)) - days(data) + i];
 }
 
-/** Home (docs/mockups/editorial-v3): screen one is the headline and Kai,
+/** Home: screen one is the headline and Kai,
  * screen two the chart, the sites behind the picked bar and the four kinds. */
 export function renderHome(doc: Document, data: HomeData, t: Translate, today = new Date()): void {
   last = { data, t, today };

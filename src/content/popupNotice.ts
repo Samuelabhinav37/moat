@@ -1,5 +1,5 @@
 // "Pop-up blocked" with one Allow button, a small pill at the top centre of
-// the page (docs/mockups/popup-prompt, approved 2026-12-11). Shown in the top
+// the page (approved 2026-12-11). Shown in the top
 // frame when the pop-up guard stops a window right after a real click.
 // Allow turns on "Fix this site" step 1 here and opens the stopped window.
 //
