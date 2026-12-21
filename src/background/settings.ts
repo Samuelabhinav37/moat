@@ -196,7 +196,7 @@ export async function runMigrations(previousVersion?: string): Promise<void> {
   const done: Partial<Record<MigrationName, boolean>> = { ...stored };
   // No record at all: this copy has never been through an update since
   // migrations began (0.11.277), so it was installed on previousVersion
-  // itself, before 0.11.397 recorded them at install. Whatever that version
+  // itself, before 0.11.409 recorded them at install. Whatever that version
   // already did on install isn't redone, so the first update keeps the
   // choices the owner made since.
   if (stored === undefined && previousVersion && versionAtLeast(previousVersion, MIGRATION_VERSIONS.browserWideCookies)) {

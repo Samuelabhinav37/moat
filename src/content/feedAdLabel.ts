@@ -59,3 +59,15 @@ const AD_CONTAINER_SELECTOR = [
 export function findAdContainer(labelHost: Element): Element | null {
   return labelHost.closest(AD_CONTAINER_SELECTOR);
 }
+
+/** The rules that hide a marked post. Instagram only draws the posts near the
+ * screen and works out which ones from each post's measured size. With
+ * display:none the size is 0 and the feed goes blank a few posts later
+ * (2026-12-21), so its posts (article) shrink to 1px instead. Reddit marks its
+ * promoted posts by element name: no label needed. */
+export function feedAdHideCss(hideClass: string): string {
+  return (
+    `.${hideClass}:not(article),shreddit-ad-post,shreddit-comments-page-ad{display:none!important}` +
+    `article.${hideClass}{height:1px!important;min-height:0!important;overflow:hidden!important;visibility:hidden!important}`
+  );
+}

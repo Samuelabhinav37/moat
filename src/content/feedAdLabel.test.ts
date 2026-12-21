@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { findAdContainer, isAdLabel } from "./feedAdLabel";
+import { feedAdHideCss, findAdContainer, isAdLabel } from "./feedAdLabel";
 
 beforeEach(() => {
   document.body.innerHTML = "";
@@ -97,5 +97,15 @@ describe("findAdContainer", () => {
     document.body.innerHTML = `<div><span id="label">Sponsored</span></div>`;
     const label = document.getElementById("label")!;
     expect(findAdContainer(label)).toBeNull();
+  });
+});
+
+describe("feedAdHideCss", () => {
+  it("keeps a hidden Instagram post in the layout, and removes other cards", () => {
+    document.body.innerHTML = `<style>${feedAdHideCss("x")}</style><article class="x"></article><div class="x"></div><article></article>`;
+    const [hidden, organic] = [...document.querySelectorAll("article")].map((el) => getComputedStyle(el));
+    expect([hidden!.display, hidden!.height, hidden!.visibility]).toEqual(["block", "1px", "hidden"]);
+    expect(getComputedStyle(document.querySelector("div.x")!).display).toBe("none");
+    expect(organic!.visibility).toBe("visible");
   });
 });

@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.409
+
+### Fixed
+- **The Instagram feed no longer goes blank.** When Moat hid a sponsored post, Instagram lost track of which posts to draw, and the feed turned empty after a few more. Hidden posts now shrink to one pixel instead, which Instagram handles.
+- **The first update keeps your choices.** Moat's first update after a new install used to turn "Hide sponsored posts" and every filter list back on, and "Block cross-site cookies" off, whatever you had picked. This also covers copies already installed on an older version.
+- The German Undo button reads "Rückgängig" again.
+- The website FAQ says Moat isn't on Firefox yet.
+
 ## 0.11.408
 
 ### Changed

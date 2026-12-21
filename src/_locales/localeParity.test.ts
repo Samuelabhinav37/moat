@@ -76,7 +76,7 @@ describe("locale parity against en", () => {
 
 // UTF-8 text read once as Latin-1 and saved again turns "ü" into "Ã¼" and
 // "é" into "Ã©"; German Settings showed "RÃ¼ckgÃ¤ngig" on its Undo button
-// until 0.11.397. None of these pairs occurs in real English, French,
+// until 0.11.409. None of these pairs occurs in real English, French,
 // German or Spanish text.
 const MOJIBAKE = /Ã[\u0080-\u00bf]|â€|Â[\u00a0-\u00bf]/;
 
