@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.406
+
+### Changed
+- **Mood in Settings is a proper switch.** Quiet, Chatty and Cheeky sit in the same pill control as Light, Dark and Auto, instead of words with a half-drawn line under the one you picked.
+- **A tidier goodbye page.** Everything is centred, the reasons are pills in two short rows, the note box asks about the reason you picked (like "Which site broke?"), and Get Moat again is a button.
+
 ## 0.11.405
 
 ### Changed

@@ -17,18 +17,18 @@
   .bye { max-width: 560px; margin: 0 auto; padding: 56px 24px 96px; text-align: center; }
   .bye h1 { margin: 0; color: var(--gb-ink); font: 300 clamp(40px, 6vw, 52px)/1.05 var(--gb-sans); letter-spacing: -.025em; }
   .bye > p { margin: 12px 0 0; color: var(--gb-quiet); font: 400 15px/1.45 var(--gb-sans); }
-  .bye form { margin-top: 40px; text-align: left; }
+  .bye form { margin-top: 40px; }
   .bye fieldset { margin: 0; padding: 0; border: 0; }
-  .bye legend { margin: 0 0 8px; padding: 0; color: var(--gb-quiet); font: 400 12px/1.3 var(--gb-sans); }
-  .reasons { display: grid; gap: 6px; }
-  .reasons button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--gb-paper); box-shadow: inset 0 0 0 1px var(--gb-line); color: var(--gb-ink); font: 400 14px/1.25 var(--gb-sans); cursor: pointer; }
-  .reasons button:hover { box-shadow: inset 0 0 0 1px var(--gb-quiet); }
+  .bye legend { width: 100%; margin: 0 0 16px; padding: 0; color: var(--gb-ink); font: 400 17px/1.3 var(--gb-sans); }
+  .reasons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .reasons button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--gb-paper); box-shadow: inset 0 0 0 1px var(--gb-line); color: var(--gb-ink); font: 400 14px/1.25 var(--gb-sans); cursor: pointer; }
+  .reasons button:hover:not(:disabled) { background: var(--gb-ink); color: var(--gb-on-ink); box-shadow: none; }
   .reasons button:focus-visible { outline: 2px solid var(--gb-ink); outline-offset: 2px; }
   .reasons button:disabled { opacity: .45; cursor: default; }
-  .bye .fine { margin: 14px 0 0; color: var(--gb-quiet); font: 400 12px/1.45 var(--gb-sans); }
+  .bye .fine { margin: 20px 0 0; color: var(--gb-quiet); font: 400 12px/1.45 var(--gb-sans); }
   .bye .status { margin-top: 12px; color: var(--gb-quiet); font-size: 14px; }
   .bye .status:empty { display: none; }
-  .thanks { margin-top: 40px; text-align: left; }
+  .thanks { margin-top: 40px; }
   .thanks h2 { margin: 0; color: var(--gb-ink); font: 300 24px/1.2 var(--gb-sans); text-align: center; }
   .thanks > p { margin: 8px 0 0; color: var(--gb-quiet); font-size: 14px; text-align: center; }
   .bye .thanks form { margin-top: 24px; }
@@ -36,15 +36,16 @@
   .bye textarea:focus { box-shadow: inset 0 0 0 1px var(--gb-ink); }
   .gb-send { display: block; width: 100%; height: 48px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--gb-ink); color: var(--gb-on-ink); font: 400 15px/1 var(--gb-sans); cursor: pointer; }
   .gb-send:disabled { opacity: .45; cursor: default; }
-  .back { margin-top: 32px; color: var(--gb-quiet); font-size: 14px; }
-  .back a { color: var(--gb-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .bye .back { margin-top: 40px; color: var(--gb-quiet); font-size: 14px; }
+  .back a { display: inline-flex; align-items: center; height: 40px; margin-left: 8px; padding: 0 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--gb-line); color: var(--gb-ink); text-decoration: none; }
+  .back a:hover { box-shadow: inset 0 0 0 1px var(--gb-quiet); }
 </style>
 </head>
 <body>
 <header class="gb-top"><a class="gb-brand" href="/moat/"><img src="/moat/icons/logo.svg" alt="">Moat</a></header>
 <main id="main" class="bye">
   <h1>Moat is removed</h1>
-  <p>Thanks for trying it. One tap tells us why</p>
+  <p>Thanks for trying it</p>
 
   <form id="bye-form" novalidate>
     <fieldset>

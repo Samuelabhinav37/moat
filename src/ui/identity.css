@@ -340,10 +340,11 @@ main.wrap > .head { display: none; }
 .id-swatch.none::before { content: ""; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--id-quiet); background: linear-gradient(135deg, transparent 47%, var(--id-quiet) 47%, var(--id-quiet) 53%, transparent 53%); }
 .id-swatch[aria-checked="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -3px; height: 1.5px; background: var(--id-ink); }
 .id-swatch:focus-visible { outline-offset: 2px; }
-.id-kai-picks .id-words { display: flex; gap: 24px; }
-.id-kai-picks .id-words button { padding: 0 0 4px; border: 0; border-bottom: 1.5px solid transparent; background: none; color: var(--id-quiet); font: 400 15px/1.4 var(--id-sans); cursor: pointer; }
+/* Mood: the same pill control as Colours. */
+.id-kai-picks .id-words { display: inline-flex; padding: 3px; border-radius: 99px; background: var(--id-fill); }
+.id-kai-picks .id-words button { padding: 6px 16px; border: 0; border-radius: 99px; background: none; color: var(--id-quiet); font: 400 13px/1.4 var(--id-sans); cursor: pointer; transition: color .3s; }
 .id-kai-picks .id-words button:hover, .id-kai-picks .id-words button[aria-checked="true"] { color: var(--id-ink); }
-.id-kai-picks .id-words button[aria-checked="true"] { border-bottom-color: var(--id-ink); }
+.id-kai-picks .id-words button[aria-checked="true"] { background: var(--id-paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 /* The rest of Settings: a plain title on the left, a white panel on the right. */
 .id-grp { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; margin-top: 88px; }
 .id-settings .id-grp > h2 { align-self: start; margin: 14px 0 0; padding: 0; border: 0; color: var(--id-ink); font: 300 24px/1.2 var(--id-sans); letter-spacing: -.01em; text-transform: none; }

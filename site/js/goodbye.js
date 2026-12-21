@@ -13,6 +13,8 @@
   const moreSend = document.getElementById("more-send");
   const moreStatus = document.getElementById("more-status");
   let reason = "";
+  // The note box asks about the reason picked.
+  const ASK = { "broke-sites": "Which site broke?", "missed-ads": "Where did ads get through?", slow: "What felt slow?", prompts: "Which prompts?", other: "Want to say more?" };
 
   const post = async (body) => {
     const response = await fetch(ENDPOINT, {
@@ -30,6 +32,8 @@
       try {
         await post({ reason: button.dataset.reason, note: "" });
         reason = button.dataset.reason;
+        note.placeholder = `${ASK[reason] ?? ASK.other} (optional)`;
+        note.setAttribute("aria-label", note.placeholder);
         document.getElementById("bye-form").hidden = true;
         document.getElementById("bye-thanks").hidden = false;
       } catch {
