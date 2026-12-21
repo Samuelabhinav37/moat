@@ -2,9 +2,7 @@
 // background/blockedPage.ts for how a tab gets here.
 import browser from "webextension-polyfill";
 import { applyStaticI18n } from "../shared/i18n";
-import { SITE_URLS } from "../shared/siteUrls";
-import { CUSTOM_LIST, LOOKALIKE_LIST, POLICY_LIST, UNKNOWN_LIST, destinationIn, parseBlockedPageQuery, type BlockKind } from "../shared/blockedPage";
-import { LIST_LABELS } from "../options/filterListLabels";
+import { destinationIn, parseBlockedPageQuery, type BlockKind } from "../shared/blockedPage";
 import type { OpenBlockedPageMessage } from "../types";
 import { LIVE_LOOKALIKES_KEY } from "../shared/liveLookalikes";
 
@@ -13,35 +11,9 @@ import { LIVE_LOOKALIKES_KEY } from "../shared/liveLookalikes";
 const msg = (key: string, fallback: string, subs?: string | string[]): string => browser.i18n.getMessage(key, subs) || fallback;
 applyStaticI18n(document, (key, subs) => browser.i18n.getMessage(key, subs));
 
-/** What each danger list means for you, in a sentence. */
-function dangerReason(list: string): string {
-  switch (list) {
-    case "phishing-urls":
-      return msg("blockedWhyPhishing", "Moat's Phishing list says this fake sign-in page may steal your passwords or card details.");
-    case "scam":
-      return msg("blockedWhyScam", "Moat's Scams list says this is a scam site, like a fake shop or giveaway.");
-    case "malicious-urls":
-      return msg("blockedWhyMalware", "Moat's Malware list says this site spreads viruses.");
-    case "badware":
-      return msg("blockedWhyBadware", "Moat's Risky downloads list says this site offers bundled or fake software.");
-    default:
-      return msg("blockedWhyDanger", "It's on one of Moat's lists of dangerous sites.");
-  }
-}
-
-function listName(list: string): string {
-  if (list === CUSTOM_LIST) return msg("blockedListCustom", "Your block list");
-  if (list === POLICY_LIST) return msg("blockedListPolicy", "Your organization's policy");
-  if (list === LOOKALIKE_LIST) return msg("blockedListLookalike", "Moat's new lookalike sites");
-  const label = LIST_LABELS[list];
-  if (label) return msg("blockedListNamed", `Moat's ${label.name} list`, msg(label.nameKey, label.name));
-  return msg("blockedListUnknown", "One of Moat's lists");
-}
-
 function render(): void {
   const params = parseBlockedPageQuery(location.search);
   const kind: BlockKind = params?.kind ?? "ads";
-  const list = params?.list ?? UNKNOWN_LIST;
   let host: string;
   try {
     host = params ? new URL(params.url).hostname : "";
@@ -58,15 +30,6 @@ function render(): void {
     unknown: msg("blockedTitleAds", "Moat stopped this page"),
     lookalike: msg("blockedTitleLookalike", "This site may be pretending to be another"),
   };
-  const reasons: Record<BlockKind, string> = {
-    danger: dangerReason(list),
-    // The address says it all; the list's name is under Details.
-    ads: "",
-    custom: msg("blockedWhyCustom", "It's on your own block list in Moat's settings."),
-    policy: msg("blockedWhyPolicy", "Your organization's policy blocks it."),
-    unknown: msg("blockedWhyUnknown", "It's on one of Moat's lists and may be dangerous."),
-    lookalike: msg("blockedWhyLookalike", "It was set up in the last few weeks with a name made to look like a well-known site. Don't sign in or pay here unless you're sure."),
-  };
   // An email or social click-link that was blocked as a tracker usually
   // carries the real address. Going there skips only the tracking hop, and
   // the destination still goes through Moat's lists.
@@ -74,30 +37,13 @@ function render(): void {
   const title = destination ? msg("blockedTitleTrackingLink", "This link tracks you") : titles[kind];
   document.getElementById("title")!.textContent = title;
   document.title = host ? `${title}: ${host}` : title;
-  const why = document.getElementById("why")!;
-  if (destination) why.hidden = true;
-  else {
-    if (host) why.append(Object.assign(document.createElement("span"), { className: "host", textContent: host }), document.createTextNode(reasons[kind] ? ". " : ""));
-    why.append(document.createTextNode(reasons[kind]));
-  }
-
-  document.getElementById("address")!.textContent = params?.url ?? "";
-  document.getElementById("list-name")!.textContent = listName(list);
-
-  const settingsLink = document.getElementById("settings-link") as HTMLAnchorElement;
-  settingsLink.hidden = kind === "policy";
-  settingsLink.textContent = kind === "custom" ? msg("blockedEditBlockList", "Edit your block list") : msg("blockedSeeLists", "See Moat's lists");
-  settingsLink.href = browser.runtime.getURL("options.html#settings");
-  const helpLink = document.getElementById("help-link") as HTMLAnchorElement;
-  helpLink.hidden = kind !== "danger";
-  helpLink.href = SITE_URLS.support;
-
-  // "Open anyway": plain for ads and your own blocks, behind Details for a
+  // "Open anyway": plain for ads and your own blocks, a quiet line for a
   // stop Moat couldn't trace to a list, and not at all for a known dangerous
   // site or an organization's block (proceedRules.ts refuses those too).
   // A tracking link has Continue instead: it skips the tracker, Open anyway wouldn't.
   document.getElementById("open-anyway")!.hidden = !params || !!destination || (kind !== "ads" && kind !== "custom" && kind !== "lookalike");
   document.getElementById("danger-proceed")!.hidden = !params || kind !== "unknown";
+  document.getElementById("more")!.hidden = !params || kind !== "unknown";
 
   const goTo = document.getElementById("go-to") as HTMLButtonElement;
   goTo.hidden = !destination;
@@ -128,7 +74,7 @@ async function openAnyway(): Promise<void> {
   const message: OpenBlockedPageMessage = { type: "open-blocked-page" };
   const opened = await browser.runtime.sendMessage(message).catch(() => false);
   if (opened !== true) {
-    document.getElementById("details")!.hidden = false;
+    document.getElementById("more")!.hidden = false;
     document.getElementById("open-failed")!.hidden = false;
   }
 }
@@ -149,13 +95,6 @@ goBack.addEventListener("click", () => {
     return;
   }
   void browser.tabs.getCurrent().then((tab) => (tab?.id !== undefined ? browser.tabs.remove(tab.id) : window.close()));
-});
-
-const details = document.getElementById("details")!;
-const toggle = document.getElementById("show-details")!;
-toggle.addEventListener("click", () => {
-  details.hidden = !details.hidden;
-  toggle.setAttribute("aria-expanded", String(!details.hidden));
 });
 
 render();

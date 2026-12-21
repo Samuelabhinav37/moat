@@ -37,9 +37,6 @@
   "popupReloadPage": {
     "message": "Reload page"
   },
-  "popupFixSite": {
-    "message": "Fix this site"
-  },
   "popupFixUndo": {
     "message": "Undo"
   },
@@ -55,17 +52,14 @@
   "popupLoadError": {
     "message": "Couldn't load this page's details. Click Moat's icon again."
   },
-  "popupReportError": {
-    "message": "Couldn't open the report page. Try again."
-  },
   "optionsCookiesToggleLabel": {
-    "message": "Block all cross-site cookies"
+    "message": "Block cross-site cookies"
   },
   "optionsWebrtcToggleLabel": {
-    "message": "Keep your IP address private"
+    "message": "Hide IP address"
   },
   "optionsFingerprintToggleLabel": {
-    "message": "Stop sites recognizing your device"
+    "message": "Block fingerprinting"
   },
   "optionsGrayscaleToggleLabel": {
     "message": "Block YouTube ads"
@@ -204,90 +198,6 @@
     "message": "Box",
     "description": "What was picked: a box or section of the page."
   },
-  "reportWhatLabel": {
-    "message": "What's wrong?",
-    "description": "Question above the four problem categories."
-  },
-  "reportCategoryAds": {
-    "message": "Ads still showing",
-    "description": "Problem category."
-  },
-  "reportCategoryBroken": {
-    "message": "Site broken or won't load",
-    "description": "Problem category."
-  },
-  "reportCategoryCookie": {
-    "message": "Cookie banner still showing",
-    "description": "Problem category."
-  },
-  "reportCategoryOther": {
-    "message": "Something else",
-    "description": "Problem category."
-  },
-  "reportPauseLabel": {
-    "message": "Did turning Moat off here fix it?",
-    "description": "Question: does pausing Moat fix the problem."
-  },
-  "reportPauseYes": {
-    "message": "Yes",
-    "description": "Answer to the pause question."
-  },
-  "reportPauseNo": {
-    "message": "No",
-    "description": "Answer to the pause question."
-  },
-  "reportPauseUntried": {
-    "message": "Not tried",
-    "description": "Answer to the pause question."
-  },
-  "reportNoteLabel": {
-    "message": "Anything else? (optional)",
-    "description": "Label of the free-text note."
-  },
-  "reportIncludeUrl": {
-    "message": "Include the full page address",
-    "description": "Checkbox, off by default: send the full URL, not just the site name."
-  },
-  "reportPreview": {
-    "message": "What will be sent",
-    "description": "Expander showing the exact report text."
-  },
-  "reportPreviewHint": {
-    "message": "It goes to Moat's developer as a private report, never to the site. The report service doesn't store your IP address.",
-    "description": "Where the report goes, under the preview."
-  },
-  "reportSend": {
-    "message": "Send report",
-    "description": "Primary button."
-  },
-  "reportDoneTitle": {
-    "message": "Thanks, your report was sent",
-    "description": "Heading after a successful send."
-  },
-  "reportDoneRef": {
-    "message": "Reference:",
-    "description": "Label before the report's reference number."
-  },
-  "reportDoneHint": {
-    "message": "Most site fixes reach every Moat install within a day, without an update.",
-    "description": "Note after a successful send."
-  },
-  "reportNeedCategory": {
-    "message": "Choose what's wrong first.",
-    "description": "Validation message."
-  },
-  "reportInvalid": {
-    "message": "Something in this report can't be sent. Try copying it instead.",
-    "description": "Validation message."
-  },
-  "reportSending": {
-    "message": "Sending…",
-    "description": "While sending."
-  },
-  "reportBusy": {
-    "message": "Too many reports right now. Wait a minute and send again, or copy the report.",
-    "description": "Rate-limited."
-  },
   "toastReset": {
     "message": "Reset $HOST$",
     "placeholders": {
@@ -323,7 +233,7 @@
     "description": "Popup banner on a site that was already paused when the popup opened. $HOST$ is the site's address."
   },
   "popupInternalPage": {
-    "message": "Moat doesn't run on browser pages like this one. Open a website to see what it blocks there.",
+    "message": "Open a website to see what Moat blocks",
     "description": "Popup on a new tab, browser settings or extension store page, where Moat can't run."
   },
   "diagnosticsBlockedOnly": {
@@ -563,10 +473,6 @@
   "blockedContinue": {
     "message": "Continue"
   },
-  "blockedBy": {
-    "message": "Blocked by Moat",
-    "description": "Block page: small line above the heading."
-  },
   "blockedTitleDanger": {
     "message": "This site may be dangerous",
     "description": "Block page heading for phishing, malware and scam lists."
@@ -583,36 +489,6 @@
     "message": "Your organization blocked this site",
     "description": "Block page heading for a site blocked by an organization's policy."
   },
-  "blockedWhyPhishing": {
-    "message": "Moat's Phishing list says this fake sign-in page may steal your passwords or card details."
-  },
-  "blockedWhyScam": {
-    "message": "Moat's Scams list says this is a scam site, like a fake shop or giveaway."
-  },
-  "blockedWhyMalware": {
-    "message": "Moat's Malware list says this site spreads viruses."
-  },
-  "blockedWhyBadware": {
-    "message": "Moat's Risky downloads list says this site offers bundled or fake software."
-  },
-  "blockedWhyDanger": {
-    "message": "It's on one of Moat's lists of dangerous sites."
-  },
-  "blockedWhyUnknown": {
-    "message": "It's on one of Moat's lists and may be dangerous."
-  },
-  "blockedWhyCustom": {
-    "message": "It's on your own block list in Moat's settings."
-  },
-  "blockedWhyPolicy": {
-    "message": "Your organization's policy blocks it."
-  },
-  "blockedListCustom": {
-    "message": "Your block list"
-  },
-  "blockedListPolicy": {
-    "message": "Your organization's policy"
-  },
   "blockedListNamed": {
     "message": "Moat's $NAME$ list",
     "placeholders": {
@@ -622,9 +498,6 @@
       }
     },
     "description": "A list's name in a sentence. NAME is like 'Pop-up ads'."
-  },
-  "blockedListUnknown": {
-    "message": "One of Moat's lists"
   },
   "blockedGoBack": {
     "message": "Go back"
@@ -638,35 +511,20 @@
     "description": "Block page: opens an ad or tracker site for this visit only."
   },
   "blockedRiskNote": {
-    "message": "If you understand the risk, you can open this site for this visit.",
+    "message": "Open only if you trust it",
     "description": "Block page Details, for a dangerous site."
   },
   "blockedOpenDangerous": {
-    "message": "Open it (not recommended)"
+    "message": "Open anyway"
   },
   "blockedOpenFailed": {
     "message": "Moat couldn't open this site. Try again from the address bar."
   },
-  "blockedDetails": {
-    "message": "Details"
-  },
   "blockedAddress": {
     "message": "Address"
   },
-  "blockedStoppedBy": {
-    "message": "Stopped by"
-  },
   "blockedReport": {
     "message": "Report a mistake"
-  },
-  "blockedEditBlockList": {
-    "message": "Edit your block list"
-  },
-  "blockedSeeLists": {
-    "message": "See Moat's lists"
-  },
-  "blockedHelpLink": {
-    "message": "What to do if a real site is blocked"
   },
   "docInEnglish": {
     "message": "This page is in English. The short version:",
@@ -804,18 +662,6 @@
   "kaiAData": {
     "message": "No. Blocking runs on your device, with no account and no analytics. The daily list updates carry nothing about you."
   },
-  "popupReportBack": {
-    "message": "Back",
-    "description": "Button that leaves the popup's report panel."
-  },
-  "popupReportSupport": {
-    "message": "Moat Support",
-    "description": "Link to the website's Support page after a report is sent."
-  },
-  "popupReportSendFailed": {
-    "message": "Couldn't send. Try again, or use More options to copy it.",
-    "description": "Sending from the popup's report panel failed."
-  },
   "reportIncludeBlocked": {
     "message": "Include the addresses Moat blocked here ($COUNT$)",
     "description": "Checkbox in the report. $COUNT$ is how many host names.",
@@ -875,28 +721,12 @@
     "message": "What keeps you safe, and what Moat stopped.",
     "description": "Security: the page's one-line subtitle."
   },
-  "popupHideSomething": {
-    "message": "Hide something on this page",
-    "description": "Popup row: starts the element picker."
-  },
-  "popupHideHint": {
-    "message": "Pick an ad or box and it's gone",
-    "description": "Popup row: under Hide something on this page."
-  },
-  "popupReportHint": {
-    "message": "Tell us what's wrong here",
-    "description": "Popup row: under Report a problem."
-  },
-  "popupReportShort": {
-    "message": "Report a problem",
-    "description": "Popup row: opens the report form."
-  },
   "blockedTitleLookalike": {
-    "message": "This site may be pretending to be another",
+    "message": "Possible fake site",
     "description": "Block page heading for a new site whose name imitates a brand, before the brand is known."
   },
   "blockedTitleLookalikeBrand": {
-    "message": "This site may be pretending to be $BRAND$",
+    "message": "Possible fake $BRAND$",
     "placeholders": {
       "brand": {
         "content": "$1",
@@ -904,14 +734,6 @@
       }
     },
     "description": "Block page heading for a new site whose name imitates a brand. $BRAND$ is a brand like PayPal."
-  },
-  "blockedWhyLookalike": {
-    "message": "It was set up in the last few weeks with a name made to look like a well-known site. Don't sign in or pay here unless you're sure.",
-    "description": "Block page: why a new lookalike site was stopped."
-  },
-  "blockedListLookalike": {
-    "message": "Moat's new lookalike sites",
-    "description": "Block page details: the list behind a lookalike warning."
   },
   "navDashboard": {
     "message": "Dashboard",
@@ -922,10 +744,7 @@
     "description": "Accessible name of the 7/14/30 days switch in the Dashboard header."
   },
   "popupTurnBackOn": {
-    "message": "Turn back on"
-  },
-  "popupSomethingWrong": {
-    "message": "Something not right?"
+    "message": "Turn on"
   },
   "idDone": {
     "message": "Done"
@@ -972,7 +791,7 @@
     "description": "Settings > Help/About."
   },
   "idBudgetWarning": {
-    "message": "Some of Moat's lists couldn't turn on. Another ad blocker may be using your browser's rule limit.",
+    "message": "Some lists couldn't turn on. Another ad blocker may be using the space.",
     "description": "Settings > Help/About."
   },
   "idBlockAds": {
@@ -985,7 +804,7 @@
     "message": "Stop sites opening new tabs"
   },
   "idScams": {
-    "message": "Warn me about scam sites"
+    "message": "Warn about scam sites"
   },
   "idChangedSites": {
     "message": "Changed sites",
@@ -1042,13 +861,13 @@
     "description": "Popup headline when Moat is turned off for every site."
   },
   "idPopupOffHere": {
-    "message": "Moat is off here"
+    "message": "Off here"
   },
   "idPopupNothing": {
     "message": "Nothing to block"
   },
   "idPopupBlocked": {
-    "message": "Blocked $COUNT$",
+    "message": "$COUNT$ blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1057,7 +876,7 @@
     }
   },
   "idPopupBlockedAd": {
-    "message": "Blocked $COUNT$ Ad",
+    "message": "$COUNT$ ad blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1066,7 +885,7 @@
     }
   },
   "idPopupBlockedAds": {
-    "message": "Blocked $COUNT$ Ads",
+    "message": "$COUNT$ ads blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1075,7 +894,7 @@
     }
   },
   "idPopupBlockedTracker": {
-    "message": "Blocked $COUNT$ Tracker",
+    "message": "$COUNT$ tracker blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1084,7 +903,7 @@
     }
   },
   "idPopupBlockedTrackers": {
-    "message": "Blocked $COUNT$ Trackers",
+    "message": "$COUNT$ trackers blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1093,7 +912,7 @@
     }
   },
   "idPopupBlockedPopup": {
-    "message": "Blocked $COUNT$ Pop-up",
+    "message": "$COUNT$ pop-up blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1102,7 +921,7 @@
     }
   },
   "idPopupBlockedPopups": {
-    "message": "Blocked $COUNT$ Pop-ups",
+    "message": "$COUNT$ pop-ups blocked",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1190,50 +1009,11 @@
   "kdHelloTitle": {
     "message": "Hi, I'm Kai"
   },
-  "kdHelloLead": {
-    "message": "Let's take on ads together."
-  },
   "kdStart": {
     "message": "Let's start"
   },
   "kdLookTitle": {
-    "message": "Pick my look"
-  },
-  "kdLookLead": {
-    "message": "You can change it later."
-  },
-  "kdMoodTitle": {
-    "message": "Pick my mood"
-  },
-  "kdMoodQuiet": {
-    "message": "Quiet"
-  },
-  "kdMoodQuietSub": {
-    "message": "Stays still"
-  },
-  "kdMoodChatty": {
-    "message": "Chatty"
-  },
-  "kdMoodChattySub": {
-    "message": "Waves and hops"
-  },
-  "kdMoodCheeky": {
-    "message": "Cheeky"
-  },
-  "kdMoodCheekySub": {
-    "message": "Winks and wiggles"
-  },
-  "kdNameTitle": {
-    "message": "Name me"
-  },
-  "kdNameLead": {
-    "message": "Or keep Kai."
-  },
-  "kdNameLabel": {
-    "message": "Name"
-  },
-  "kdDice": {
-    "message": "Dice"
+    "message": "What should I wear?"
   },
   "kdNext": {
     "message": "Next"
@@ -1262,18 +1042,6 @@
   "kdSayFlip": {
     "message": "So many outfits. Take your time.|Can't decide? Neither can I."
   },
-  "kdSayQuiet": {
-    "message": "Got it. I'll keep it low."
-  },
-  "kdSayChatty": {
-    "message": "Yay! Let's have fun."
-  },
-  "kdSayCheeky": {
-    "message": "Heh. The ads won't like this."
-  },
-  "kdSayName": {
-    "message": "Names are hard. Try Dice.|Something short is nice."
-  },
   "kdSayNamed": {
     "message": "$NAME$? I love it.|$NAME$. Has a nice ring.",
     "placeholders": {
@@ -1291,10 +1059,7 @@
     }
   },
   "tourPinTitle": {
-    "message": "Pin me"
-  },
-  "tourPinLead": {
-    "message": "Click the puzzle piece at the top, then the pin."
+    "message": "Pin me so I'm always close"
   },
   "tourPinMenu": {
     "message": "Extensions"
@@ -1306,10 +1071,7 @@
     "message": "There I am, up top!"
   },
   "tourWatchTitle": {
-    "message": "See the difference"
-  },
-  "tourWatchLead": {
-    "message": "Same page, before and after me."
+    "message": "Watch me clear the ads"
   },
   "tourAdsBlocked": {
     "message": "$COUNT$ ads blocked",
@@ -1319,20 +1081,8 @@
       }
     }
   },
-  "tourBreakTitle": {
-    "message": "If a site breaks"
-  },
-  "tourBreakLead": {
-    "message": "Turn me off for that site. Everything else stays protected."
-  },
-  "tourSitOut": {
-    "message": "Okay, I'll sit this one out."
-  },
-  "tourBackOn": {
-    "message": "Back on. Good as new."
-  },
   "tourSetTitle": {
-    "message": "You're all set"
+    "message": "Ready when you are"
   },
   "tourSetLead": {
     "message": "$NAME$ is ready. Let's go.",
@@ -1379,10 +1129,7 @@
     "message": "Viking|Raids the pop-ups|Horns on. Ads off.|Ha! Bold move.|Pin me up there, by the shields.|Raided. Four ads gone.|If a page breaks, I stand down here.|To the web!"
   },
   "kdStandTitle": {
-    "message": "Pick my stand"
-  },
-  "kdStandLead": {
-    "message": "Where I wait for you. You can change it later."
+    "message": "Where should I wait for you?"
   },
   "kdSayStand": {
     "message": "Comfy up here.|Nice spot.|I like it here."
@@ -1413,12 +1160,6 @@
   },
   "kaiPageStand": {
     "message": "Stand"
-  },
-  "kaiPageMood": {
-    "message": "Mood"
-  },
-  "kaiPageName": {
-    "message": "Name"
   },
   "aboutVersionTitle": {
     "message": "Version"
@@ -1509,12 +1250,6 @@
   },
   "tourSayNewsClean": {
     "message": "All gone! Just the story now"
-  },
-  "tourSayVideoAds": {
-    "message": "An ad before your video?"
-  },
-  "tourSayVideoClean": {
-    "message": "Skipped! Straight to the video"
   },
   "sdNav1": {
     "message": "World"
@@ -1655,7 +1390,7 @@
     "description": "Paste guard card title, shown when a page put a run command on the clipboard."
   },
   "pasteGuardLine": {
-    "message": "This page copied a command that can install harmful software. Moat removed it from your clipboard",
+    "message": "This page copied a harmful command. Moat removed it",
     "description": "Paste guard card line."
   },
   "pasteGuardBack": {
@@ -1667,11 +1402,11 @@
     "description": "Scareware card title, shown when a page went full screen with a fake virus alert."
   },
   "scarewareLine": {
-    "message": "Your computer is fine. This page took over the screen to scare you into calling",
+    "message": "Your computer is fine. Don't call any number here",
     "description": "Scareware card line."
   },
   "scarewareStay": {
-    "message": "Leave the page as it is",
+    "message": "Stay on page",
     "description": "Scareware link that closes the card and leaves the page."
   }
 }

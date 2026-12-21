@@ -116,6 +116,9 @@ function tFallback(key: string, fallback: string, substitutions?: string | strin
 
 applyStaticI18n(document, (key, subs) => browser.i18n.getMessage(key, subs));
 initDashboard(window);
+// Done on Kai's page goes back to Settings, not Home.
+const syncDone = () => document.querySelector<HTMLAnchorElement>(".id-done")?.setAttribute("href", location.hash === "#kai" ? "#settings" : "#overview");
+addEventListener("hashchange", syncDone); syncDone();
 // ---------- Search settings and the "Saved" toast ----------
 
 const savedToast = createSavedToast(

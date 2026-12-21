@@ -8,166 +8,63 @@
     <link rel="stylesheet" href="components.css" />
     <script src="theme-boot.js"></script>
     <!-- Shown in place of Chrome's "blocked by an extension" error when one of
-         Moat's lists stops a whole page (background/blockedPage.ts). Laid out
-         like Chrome's Safe Browsing page: what happened in plain words, "Go
-         back" first, the rest under Details. -->
+         Moat's lists stops a whole page (background/blockedPage.ts). One line
+         and the way out, on the same card as the page warnings. -->
     <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background: var(--bg);
-      }
-      main {
-        box-sizing: border-box;
-        max-width: 600px;
-        margin: 0 auto;
-        padding: 16vh 24px 48px;
-      }
-      .mark {
-        width: 56px;
-        height: 56px;
-        color: var(--muted);
-      }
-      body[data-kind="danger"] .mark,
-      body[data-kind="lookalike"] .mark {
-        color: var(--danger);
-      }
-      .by {
-        margin: 22px 0 6px;
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 600;
-      }
-      h1 {
-        margin: 0 0 14px;
-        font-size: 26px;
-        line-height: 1.25;
-        font-weight: 700;
-      }
-      .why {
-        margin: 0 0 8px;
-        font-size: 15px;
-        line-height: 1.6;
-        color: var(--fg);
-      }
-      .host {
-        font-weight: 600;
-        overflow-wrap: anywhere;
-      }
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
-        margin-top: 28px;
-      }
-      .actions button {
-        min-height: 36px;
-        padding: 0 16px;
-        font-size: 14px;
-      }
-      button.link {
-        border: 0;
-        background: none;
-        padding: 0 4px;
-        color: var(--accent);
-        font-weight: 600;
-      }
-      button.link:hover {
-        text-decoration: underline;
-      }
-      #details {
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid var(--border);
-        font-size: 14px;
-        line-height: 1.6;
-        color: var(--muted);
-      }
-      #details dl {
-        display: grid;
-        grid-template-columns: max-content minmax(0, 1fr);
-        gap: 6px 16px;
-        margin: 0 0 14px;
-      }
-      #details dt {
-        color: var(--muted);
-      }
-      #details dd {
-        margin: 0;
-        color: var(--fg);
-        overflow-wrap: anywhere;
-      }
-      #details a {
-        color: var(--accent);
-      }
-      .risk {
-        margin: 0 0 14px;
-        color: var(--fg);
-      }
-      .risk .link {
-        padding: 0;
-        font-size: inherit;
-      }
-      .detail-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 18px;
-      }
-      @media (max-width: 480px) {
-        main {
-          padding-top: 10vh;
-        }
-        h1 {
-          font-size: 22px;
-        }
-        #details dl {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 2px;
-        }
-        #details dd {
-          margin-bottom: 8px;
-        }
-      }
+      body { margin: 0; min-height: 100vh; background: var(--bg); }
+      h1 { margin: 0; font-weight: 300; }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+      .actions button { min-height: 36px; padding: 0 16px; font-size: 14px; }
+      button.link { border: 0; background: none; padding: 0; color: inherit; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      #more { margin-top: 20px; font-size: 14px; line-height: 1.6; opacity: .8; }
+      .risk { margin: 0; }
+      @media (max-width: 480px) { h1 { font-size: 22px !important; } }
     </style>
     <link rel="stylesheet" href="identity.css" />
+    <!-- The same card as the page warnings (content/signInCheck.ts). The site
+         never loaded, so the blur behind is a drawn page shape, not the site. -->
+    <style>
+      /* A soft, heavily blurred page shape behind the card, then the warnings' veil. */
+      body.id-blocked { position: relative; z-index: 0; overflow: hidden; background: #f4f5f7; }
+      body.id-blocked::before { content: ""; position: fixed; inset: -60px; z-index: -2; filter: blur(22px); background:
+        linear-gradient(#ffffff, #ffffff) 0 0 / 100% 90px no-repeat,
+        linear-gradient(#cfd4dc, #cfd4dc) 12% 150px / 46% 260px no-repeat,
+        linear-gradient(#bcd3ee, #bcd3ee) 86% 150px / 24% 340px no-repeat,
+        linear-gradient(#e2e4e8, #e2e4e8) 12% 450px / 46% 22px no-repeat,
+        linear-gradient(#e2e4e8, #e2e4e8) 12% 490px / 40% 22px no-repeat,
+        linear-gradient(#f1d9c6, #f1d9c6) 12% 560px / 46% 120px no-repeat,
+        #f4f5f7; }
+      body.id-blocked::after { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(10, 12, 14, .45); }
+      :root[data-theme="dark"] body.id-blocked { background: #16191b; }
+      :root[data-theme="dark"] body.id-blocked::before { filter: blur(22px) brightness(.5); }
+      .id-blocked main { width: min(480px, calc(100vw - 32px)); box-sizing: border-box; padding: 36px; border-radius: 22px; background: #fff; color: #0b0c0e; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+      :root[data-theme="dark"] .id-blocked main { background: #202722; color: #eeeff1; }
+      .id-blocked h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.5px; }
+      .id-blocked .actions { margin-top: 28px; }
+      .id-blocked main { position: relative; padding-top: 48px; }
+      .kai-peek { position: absolute; left: 50%; top: -38px; width: 68px; height: 68px; margin-left: -34px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+    </style>
   </head>
   <body class="id-blocked" data-kind="ads">
-    <header class="id-pagebar"><span class="moat-brand moat-brand--sm"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#030307" /><line x1="24" y1="8" x2="16" y2="16" stroke="rgba(255,255,255,.55)" stroke-width="2" /><line x1="16" y1="16" x2="9" y2="25" stroke="rgba(255,255,255,.55)" stroke-width="2" /><line x1="16" y1="16" x2="5.5" y2="11" stroke="rgba(255,255,255,.55)" stroke-width="2" /><circle cx="24" cy="8" r="4" fill="#fff" /><circle cx="16" cy="16" r="2.8" fill="rgba(255,255,255,.85)" /><circle cx="9" cy="25" r="2.2" fill="rgba(255,255,255,.7)" /><circle cx="5.5" cy="11" r="2" fill="rgba(255,255,255,.62)" /></svg><span>Moat</span></span></header>
     <main>
-      <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3l7.5 3v5.5c0 4.7-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.8-7.5-9.5V6z" />
-        <path d="M12 8.5v4M12 15.5v.2" />
-      </svg>
-      <p class="by" data-i18n="blockedBy">Blocked by Moat</p>
+      <!-- Kai peeks over the card, worried: Moat's mark here, a still drawing (no motion, no image files). Same drawing as content/signInCheck.ts. -->
+      <svg class="kai-peek" viewBox="0 0 64 64" aria-hidden="true"><line x1="32" y1="4" x2="32" y2="13" stroke="#8a8d93" stroke-width="2.5" stroke-linecap="round" /><circle cx="32" cy="4" r="3.5" fill="#d9dbe0" /><rect x="5" y="12" width="54" height="48" rx="15" fill="#3a3d42" /><rect x="9" y="16" width="46" height="40" rx="12" fill="#050506" /><rect x="19" y="29" width="10" height="10" rx="3.5" fill="#fff" /><rect x="35" y="29" width="10" height="10" rx="3.5" fill="#fff" /><path d="M18 25l10-3.5M46 25l-10-3.5M26 49q6-4.5 12 0" fill="none" stroke="#c9ccd1" stroke-width="2.2" stroke-linecap="round" /></svg>
       <h1 id="title"></h1>
-      <p class="why" id="why"></p>
       <div class="actions">
         <!-- A click-link with its destination in it: go straight there. -->
         <button type="button" class="primary" id="go-to" hidden></button>
         <button type="button" class="primary" id="go-back" data-i18n="blockedGoBack">Go back</button>
         <!-- Ad, tracker and your own blocks: a plain way through, for this visit. -->
         <button type="button" id="open-anyway" hidden data-i18n="blockedOpenAnyway">Open anyway</button>
-        <button type="button" class="link" id="show-details" aria-expanded="false" aria-controls="details" data-i18n="blockedDetails">Details</button>
       </div>
-      <section id="details" hidden>
-        <dl>
-          <dt data-i18n="blockedAddress">Address</dt>
-          <dd id="address"></dd>
-          <dt data-i18n="blockedStoppedBy">Stopped by</dt>
-          <dd id="list-name"></dd>
-        </dl>
-        <!-- Dangerous sites: the way through sits here, behind Details, with
-             Chrome's "not recommended" wording (Safe Browsing does the same). -->
+      <section id="more" hidden>
+        <!-- A stop Moat can't trace to a list: a quiet way through, with Chrome's
+             "not recommended" wording (Safe Browsing does the same). -->
         <p class="risk" id="danger-proceed" hidden>
-          <span data-i18n="blockedRiskNote">If you understand the risk, you can open this site for this visit.</span>
-          <button type="button" class="link" id="open-dangerous" data-i18n="blockedOpenDangerous">Open it (not recommended)</button>
+          <span data-i18n="blockedRiskNote">Open only if you trust it</span>
+          <button type="button" class="link" id="open-dangerous" data-i18n="blockedOpenDangerous">Open anyway</button>
         </p>
         <p class="risk" id="open-failed" role="status" hidden data-i18n="blockedOpenFailed">Moat couldn't open this site. Try again from the address bar.</p>
-        <div class="detail-links">
-          <a href="#" id="settings-link" target="_blank" rel="noopener"></a>
-          <a href="#" id="help-link" target="_blank" rel="noopener" hidden data-i18n="blockedHelpLink">What to do if a real site is blocked</a>
-        </div>
       </section>
     </main>
     <script src="blocked.js"></script>

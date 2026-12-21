@@ -35,9 +35,6 @@
   "popupReloadPage": {
     "message": "Seite neu laden"
   },
-  "popupFixSite": {
-    "message": "Diese Seite reparieren"
-  },
   "popupFixUndo": {
     "message": "Rückgängig"
   },
@@ -53,17 +50,14 @@
   "popupLoadError": {
     "message": "Die Details dieser Seite konnten nicht geladen werden. Klicke noch einmal auf das Moat-Symbol."
   },
-  "popupReportError": {
-    "message": "Die Meldeseite konnte nicht geöffnet werden. Versuche es erneut."
-  },
   "optionsCookiesToggleLabel": {
-    "message": "Alle websiteübergreifenden Cookies blockieren"
+    "message": "Websiteübergreifende Cookies blockieren"
   },
   "optionsWebrtcToggleLabel": {
-    "message": "Deine IP-Adresse privat halten"
+    "message": "IP-Adresse verbergen"
   },
   "optionsFingerprintToggleLabel": {
-    "message": "Verhindern, dass Websites dein Gerät erkennen"
+    "message": "Fingerprinting blockieren"
   },
   "optionsGrayscaleToggleLabel": {
     "message": "YouTube-Werbung blockieren"
@@ -192,69 +186,6 @@
   "pickerKindBox": {
     "message": "Block"
   },
-  "reportWhatLabel": {
-    "message": "Was ist los?"
-  },
-  "reportCategoryAds": {
-    "message": "Werbung wird noch angezeigt"
-  },
-  "reportCategoryBroken": {
-    "message": "Website kaputt oder lädt nicht"
-  },
-  "reportCategoryCookie": {
-    "message": "Cookie-Banner wird noch angezeigt"
-  },
-  "reportCategoryOther": {
-    "message": "Etwas anderes"
-  },
-  "reportPauseLabel": {
-    "message": "Hat es geholfen, Moat hier auszuschalten?"
-  },
-  "reportPauseYes": {
-    "message": "Ja"
-  },
-  "reportPauseNo": {
-    "message": "Nein"
-  },
-  "reportPauseUntried": {
-    "message": "Nicht probiert"
-  },
-  "reportNoteLabel": {
-    "message": "Sonst noch etwas? (optional)"
-  },
-  "reportIncludeUrl": {
-    "message": "Vollständige Seitenadresse mitsenden"
-  },
-  "reportPreview": {
-    "message": "Was gesendet wird"
-  },
-  "reportPreviewHint": {
-    "message": "Die Meldung geht privat an den Entwickler von Moat, nie an die Website. Der Meldedienst speichert deine IP-Adresse nicht."
-  },
-  "reportSend": {
-    "message": "Meldung senden"
-  },
-  "reportDoneTitle": {
-    "message": "Danke, deine Meldung wurde gesendet"
-  },
-  "reportDoneRef": {
-    "message": "Referenz:"
-  },
-  "reportDoneHint": {
-    "message": "Die meisten Korrekturen erreichen jede Moat-Installation innerhalb eines Tages, ohne Update."
-  },
-  "reportNeedCategory": {
-    "message": "Wähle zuerst aus, was los ist."
-  },
-  "reportInvalid": {
-    "message": "Etwas in dieser Meldung kann nicht gesendet werden. Kopiere sie stattdessen."
-  },
-  "reportSending": {
-    "message": "Wird gesendet …"
-  },
-  "reportBusy": {
-    "message": "Gerade kommen zu viele Meldungen. Warte eine Minute und sende erneut, oder kopiere die Meldung."
-  },
   "toastReset": {
     "message": "$HOST$ zurückgesetzt",
     "placeholders": {
@@ -286,7 +217,7 @@
     }
   },
   "popupInternalPage": {
-    "message": "Moat läuft nicht auf Browserseiten wie dieser. Öffne eine Website, um zu sehen, was Moat dort blockiert."
+    "message": "Öffne eine Website, um zu sehen, was Moat blockiert"
   },
   "diagnosticsBlockedOnly": {
     "message": "Nur blockierte Anfragen"
@@ -512,10 +443,6 @@
   "blockedContinue": {
     "message": "Weiter"
   },
-  "blockedBy": {
-    "message": "Von Moat blockiert",
-    "description": "Block page: small line above the heading."
-  },
   "blockedTitleDanger": {
     "message": "Diese Website ist möglicherweise gefährlich",
     "description": "Block page heading for phishing, malware and scam lists."
@@ -532,36 +459,6 @@
     "message": "Deine Organisation hat diese Website blockiert",
     "description": "Block page heading for a site blocked by an organization's policy."
   },
-  "blockedWhyPhishing": {
-    "message": "Laut Moats Phishing-Liste ist das eine gefälschte Anmeldeseite, die deine Passwörter oder Kartendaten stehlen könnte."
-  },
-  "blockedWhyScam": {
-    "message": "Laut Moats Betrugs-Liste ist das eine Betrugsseite, etwa ein falscher Shop oder ein falsches Gewinnspiel."
-  },
-  "blockedWhyMalware": {
-    "message": "Laut Moats Malware-Liste verbreitet diese Website Viren."
-  },
-  "blockedWhyBadware": {
-    "message": "Laut Moats Liste für riskante Downloads bietet diese Website gebündelte oder gefälschte Software an."
-  },
-  "blockedWhyDanger": {
-    "message": "Sie steht auf einer von Moats Listen gefährlicher Websites."
-  },
-  "blockedWhyUnknown": {
-    "message": "Sie steht auf einer von Moats Listen und könnte gefährlich sein."
-  },
-  "blockedWhyCustom": {
-    "message": "Sie steht auf deiner eigenen Sperrliste in Moats Einstellungen."
-  },
-  "blockedWhyPolicy": {
-    "message": "Die Richtlinie deiner Organisation blockiert sie."
-  },
-  "blockedListCustom": {
-    "message": "Deine Sperrliste"
-  },
-  "blockedListPolicy": {
-    "message": "Die Richtlinie deiner Organisation"
-  },
   "blockedListNamed": {
     "message": "Moats Liste „$NAME$“",
     "placeholders": {
@@ -571,9 +468,6 @@
       }
     },
     "description": "A list's name in a sentence. NAME is like 'Pop-up ads'."
-  },
-  "blockedListUnknown": {
-    "message": "Eine von Moats Listen"
   },
   "blockedGoBack": {
     "message": "Zurück"
@@ -587,35 +481,20 @@
     "description": "Block page: opens an ad or tracker site for this visit only."
   },
   "blockedRiskNote": {
-    "message": "Wenn du das Risiko verstehst, kannst du diese Website für diesen Besuch öffnen.",
+    "message": "Nur öffnen, wenn du ihr vertraust",
     "description": "Block page Details, for a dangerous site."
   },
   "blockedOpenDangerous": {
-    "message": "Öffnen (nicht empfohlen)"
+    "message": "Trotzdem öffnen"
   },
   "blockedOpenFailed": {
     "message": "Moat konnte diese Website nicht öffnen. Versuch es erneut über die Adressleiste."
   },
-  "blockedDetails": {
-    "message": "Details"
-  },
   "blockedAddress": {
     "message": "Adresse"
   },
-  "blockedStoppedBy": {
-    "message": "Gestoppt von"
-  },
   "blockedReport": {
     "message": "Fehler melden"
-  },
-  "blockedEditBlockList": {
-    "message": "Sperrliste bearbeiten"
-  },
-  "blockedSeeLists": {
-    "message": "Moats Listen ansehen"
-  },
-  "blockedHelpLink": {
-    "message": "Was tun, wenn eine echte Website blockiert ist"
   },
   "docInEnglish": {
     "message": "Diese Seite ist auf Englisch. Kurz gesagt:",
@@ -753,18 +632,6 @@
   "kaiAData": {
     "message": "Nein. Das Blockieren läuft auf deinem Gerät, ohne Konto und ohne Analysen. Die täglichen Listen-Updates enthalten nichts über dich."
   },
-  "popupReportBack": {
-    "message": "Zurück",
-    "description": "Button that leaves the popup's report panel."
-  },
-  "popupReportSupport": {
-    "message": "Moat-Hilfe",
-    "description": "Link to the website's Support page after a report is sent."
-  },
-  "popupReportSendFailed": {
-    "message": "Senden fehlgeschlagen. Versuche es erneut oder kopiere den Bericht über Weitere Optionen.",
-    "description": "Sending from the popup's report panel failed."
-  },
   "reportIncludeBlocked": {
     "message": "Von Moat hier blockierte Adressen mitsenden ($COUNT$)",
     "description": "Checkbox in the report. $COUNT$ is how many host names.",
@@ -813,24 +680,12 @@
   "pageLeadSecurity2": {
     "message": "Was dich schützt und was Moat gestoppt hat."
   },
-  "popupHideSomething": {
-    "message": "Etwas auf dieser Seite ausblenden"
-  },
-  "popupHideHint": {
-    "message": "Wähle eine Anzeige oder Box, und sie ist weg"
-  },
-  "popupReportHint": {
-    "message": "Sag uns, was hier nicht stimmt"
-  },
-  "popupReportShort": {
-    "message": "Problem melden"
-  },
   "blockedTitleLookalike": {
-    "message": "Diese Website gibt sich vielleicht als eine andere aus",
+    "message": "Möglicherweise gefälschte Website",
     "description": "Block page heading for a new site whose name imitates a brand, before the brand is known."
   },
   "blockedTitleLookalikeBrand": {
-    "message": "Diese Website gibt sich vielleicht als $BRAND$ aus",
+    "message": "Möglicherweise gefälschtes $BRAND$",
     "placeholders": {
       "brand": {
         "content": "$1",
@@ -839,14 +694,6 @@
     },
     "description": "Block page heading for a new site whose name imitates a brand. $BRAND$ is a brand like PayPal."
   },
-  "blockedWhyLookalike": {
-    "message": "Sie wurde in den letzten Wochen eingerichtet, mit einem Namen, der wie eine bekannte Website aussieht. Melde dich hier nicht an und bezahle nichts, wenn du nicht sicher bist.",
-    "description": "Block page: why a new lookalike site was stopped."
-  },
-  "blockedListLookalike": {
-    "message": "Moats neue Nachahmer-Websites",
-    "description": "Block page details: the list behind a lookalike warning."
-  },
   "navDashboard": {
     "message": "Dashboard"
   },
@@ -854,10 +701,7 @@
     "message": "Zeitraum"
   },
   "popupTurnBackOn": {
-    "message": "Wieder einschalten"
-  },
-  "popupSomethingWrong": {
-    "message": "Stimmt etwas nicht?"
+    "message": "Einschalten"
   },
   "idDone": {
     "message": "Fertig"
@@ -899,7 +743,7 @@
     "message": "Lizenzen"
   },
   "idBudgetWarning": {
-    "message": "Einige Listen von Moat konnten nicht aktiviert werden. Ein anderer Werbeblocker nutzt vielleicht das Regellimit deines Browsers."
+    "message": "Einige Listen konnten nicht aktiviert werden. Ein anderer Werbeblocker nutzt vielleicht den Platz."
   },
   "idBlockAds": {
     "message": "Werbung blockieren"
@@ -965,7 +809,7 @@
     "description": "Popup headline when Moat is turned off for every site."
   },
   "idPopupOffHere": {
-    "message": "Moat ist hier aus"
+    "message": "Hier aus"
   },
   "idPopupNothing": {
     "message": "Nichts zu blockieren"
@@ -1113,50 +957,11 @@
   "kdHelloTitle": {
     "message": "Hallo, ich bin Kai"
   },
-  "kdHelloLead": {
-    "message": "Lass uns gemeinsam gegen Werbung antreten."
-  },
   "kdStart": {
     "message": "Los geht's"
   },
   "kdLookTitle": {
-    "message": "Wähl meinen Look"
-  },
-  "kdLookLead": {
-    "message": "Du kannst ihn später ändern."
-  },
-  "kdMoodTitle": {
-    "message": "Wähl meine Laune"
-  },
-  "kdMoodQuiet": {
-    "message": "Ruhig"
-  },
-  "kdMoodQuietSub": {
-    "message": "Bleibt still"
-  },
-  "kdMoodChatty": {
-    "message": "Gesprächig"
-  },
-  "kdMoodChattySub": {
-    "message": "Winkt und hüpft"
-  },
-  "kdMoodCheeky": {
-    "message": "Frech"
-  },
-  "kdMoodCheekySub": {
-    "message": "Zwinkert und wackelt"
-  },
-  "kdNameTitle": {
-    "message": "Gib mir einen Namen"
-  },
-  "kdNameLead": {
-    "message": "Oder bleib bei Kai."
-  },
-  "kdNameLabel": {
-    "message": "Name"
-  },
-  "kdDice": {
-    "message": "Würfeln"
+    "message": "Was soll ich anziehen?"
   },
   "kdNext": {
     "message": "Weiter"
@@ -1185,18 +990,6 @@
   "kdSayFlip": {
     "message": "So viele Outfits. Lass dir Zeit.|Unentschlossen? Ich auch."
   },
-  "kdSayQuiet": {
-    "message": "Verstanden. Ich bleib leise."
-  },
-  "kdSayChatty": {
-    "message": "Juhu! Lass uns Spaß haben."
-  },
-  "kdSayCheeky": {
-    "message": "Hehe. Das wird der Werbung nicht gefallen."
-  },
-  "kdSayName": {
-    "message": "Namen sind schwer. Versuch's mit Würfeln.|Etwas Kurzes ist schön."
-  },
   "kdSayNamed": {
     "message": "$NAME$? Gefällt mir.|$NAME$. Klingt gut.",
     "placeholders": {
@@ -1214,10 +1007,7 @@
     }
   },
   "tourPinTitle": {
-    "message": "Heft mich an"
-  },
-  "tourPinLead": {
-    "message": "Klick oben auf das Puzzleteil, dann auf die Nadel."
+    "message": "Heft mich an, dann bin ich immer da"
   },
   "tourPinMenu": {
     "message": "Erweiterungen"
@@ -1229,10 +1019,7 @@
     "message": "Da bin ich, ganz oben!"
   },
   "tourWatchTitle": {
-    "message": "Sieh den Unterschied"
-  },
-  "tourWatchLead": {
-    "message": "Dieselbe Seite, vor und nach mir."
+    "message": "Sieh zu, wie ich die Werbung entferne"
   },
   "tourAdsBlocked": {
     "message": "$COUNT$ Anzeigen blockiert",
@@ -1242,20 +1029,8 @@
       }
     }
   },
-  "tourBreakTitle": {
-    "message": "Wenn eine Seite hakt"
-  },
-  "tourBreakLead": {
-    "message": "Schalte mich für diese Seite aus. Alles andere bleibt geschützt."
-  },
-  "tourSitOut": {
-    "message": "Okay, hier setze ich aus."
-  },
-  "tourBackOn": {
-    "message": "Wieder an. Wie neu."
-  },
   "tourSetTitle": {
-    "message": "Alles bereit"
+    "message": "Bereit, wenn du es bist"
   },
   "tourSetLead": {
     "message": "$NAME$ ist bereit. Los geht's.",
@@ -1302,10 +1077,7 @@
     "message": "Wikinger|Überfällt die Pop-ups|Hörner auf. Werbung aus.|Ha! Mutig.|Heft mich da oben an, bei den Schilden.|Geplündert. Vier Anzeigen weg.|Wenn eine Seite hakt, ziehe ich mich hier zurück.|Auf ins Netz!"
   },
   "kdStandTitle": {
-    "message": "Wähl meinen Sockel"
-  },
-  "kdStandLead": {
-    "message": "Hier warte ich auf dich. Du kannst es später ändern."
+    "message": "Wo soll ich auf dich warten?"
   },
   "kdSayStand": {
     "message": "Gemütlich hier oben.|Schöner Platz.|Hier gefällt es mir."
@@ -1336,12 +1108,6 @@
   },
   "kaiPageStand": {
     "message": "Sockel"
-  },
-  "kaiPageMood": {
-    "message": "Laune"
-  },
-  "kaiPageName": {
-    "message": "Name"
   },
   "aboutVersionTitle": {
     "message": "Version"
@@ -1432,12 +1198,6 @@
   },
   "tourSayNewsClean": {
     "message": "Alles weg! Nur noch der Artikel"
-  },
-  "tourSayVideoAds": {
-    "message": "Werbung vor deinem Video?"
-  },
-  "tourSayVideoClean": {
-    "message": "Übersprungen! Direkt zum Video"
   },
   "sdNav1": {
     "message": "Welt"
@@ -1578,7 +1338,7 @@
     "description": "Paste guard card title, shown when a page put a run command on the clipboard."
   },
   "pasteGuardLine": {
-    "message": "Diese Seite hat einen Befehl kopiert, der schädliche Software installieren kann. Moat hat ihn aus deiner Zwischenablage entfernt",
+    "message": "Diese Seite hat einen schädlichen Befehl kopiert. Moat hat ihn entfernt",
     "description": "Paste guard card line."
   },
   "pasteGuardBack": {
@@ -1590,11 +1350,11 @@
     "description": "Scareware card title, shown when a page went full screen with a fake virus alert."
   },
   "scarewareLine": {
-    "message": "Mit deinem Computer ist alles in Ordnung. Diese Seite hat den Bildschirm übernommen, damit du aus Angst anrufst",
+    "message": "Mit deinem Computer ist alles in Ordnung. Ruf hier keine Nummer an",
     "description": "Scareware card line."
   },
   "scarewareStay": {
-    "message": "Seite so lassen",
+    "message": "Auf der Seite bleiben",
     "description": "Scareware link that closes the card and leaves the page."
   }
 }

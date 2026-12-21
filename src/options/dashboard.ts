@@ -2,7 +2,7 @@
 // bookmarks work. Both sections stay in the page; this marks the one shown
 // and the CSS hides the other.
 
-export const PAGE_KEYS = ["overview", "settings"] as const;
+export const PAGE_KEYS = ["overview", "settings", "kai"] as const;
 export type PageKey = (typeof PAGE_KEYS)[number];
 export const DEFAULT_PAGE: PageKey = "overview";
 

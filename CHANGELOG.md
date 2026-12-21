@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.407
+
+### Changed
+- **Kai is Moat's face on warnings.** The blocked site page and the page warnings (fake sign-in, harmful paste, fake alert) share one card over a blurred page, with a worried Kai peeking over the top. No Moat logo, one line each. The reason for a warning is still read out to screen readers.
+- **The blocked site page says one thing.** The title and the button. The address, the list name, Details and the help links are gone. Open anyway is still there for pages that are not dangerous.
+- **The Moat window is simpler.** Turn off is a filled pill. When Moat is off on a site, Reload page and Turn on sit side by side. Fix this site, Hide an item and Report are gone.
+- **Kai has its own page in Settings.** Look > Kai opens it, and Done goes back to Settings. The name field and Mood are gone, and every Kai is quiet.
+- **A shorter set-up told by Kai.** Six steps with no progress bar: hello, look, stand, pin, watch, done. Kai's headings are in its own voice and sit at one height on every step. Pin me sits on a lighter card. The ad demo is a plain page where Kai marks each ad in red before clearing it. The mood, name and site-breaks steps are gone, and with them the two photos.
+- **The goodbye page asks one question.** Why did you remove Moat, with one reason per row. Picking one shows a note box and Send, and Thank you shows only once the answer is sent.
+- **Plainer words.** For example "Block cross-site cookies", "Hide IP address", "Warn about scam sites", "Off here" and "Turn on", in all four languages.
+
+### Removed
+- 78 text strings nothing shows any more, in every language.
+
 ## 0.11.406
 
 ### Changed

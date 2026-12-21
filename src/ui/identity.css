@@ -168,7 +168,9 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page .reload { display: flex; align-items: center; width: auto; height: 40px; margin: 22px auto 0; padding: 0 20px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; font-size: 14px; }
 .popup-page .reload:hover { background: var(--id-ink); opacity: .85; }
 .popup-page .reload[hidden] { display: none; }
-.popup-page .reload:not([hidden]) + .site-action { height: 30px; margin-top: 8px; background: none; box-shadow: none; color: var(--id-quiet); font-size: 13px; }
+/* Off here: Reload page and Turn on side by side, the same size: one filled, one outlined. */
+.popup-page .pop-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+.popup-page .pop-actions > * { margin: 0; }
 /* Off everywhere the button stays live: it turns Moat back on */
 .popup-page .site-action:disabled { opacity: 1; }
 .popup-page .reload:not([hidden]) + .site-action:hover { color: var(--id-ink); }
@@ -658,7 +660,6 @@ html { background: var(--id-page); }
 :root[data-kai-look]:not([data-kai-look="plain"]) .switch input:checked + .track { background: var(--kai-acc-on); }
 :root[data-kai-look]:not([data-kai-look="plain"]) :is(.id-pill.solid, .gm-pill) { background: var(--kai-acc-on); color: #fff; }
 :root[data-theme="dark"][data-kai-look]:not([data-kai-look="plain"]) :is(.id-pill.solid, .gm-pill) { color: #121314; }
-:root[data-kai-look]:not([data-kai-look="plain"]) #site-action { color: var(--kai-acc-on); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kai-acc-on) 45%, transparent); }
 
 /* Narrow windows and high zoom: nothing sticks out sideways. */
 @media (max-width: 520px) {
@@ -688,3 +689,6 @@ html { background: var(--id-page); }
 .id-rowlink[aria-expanded="true"]::after { transform: rotate(90deg); }
 .id-warn { margin: 0 0 12px; padding: 14px 22px; border-radius: 14px; background: var(--id-paper); color: var(--id-ink); font-size: 14px; }
 .id-warn[hidden] { display: none; }
+/* Kai's own page: Done goes back to Settings. */
+:root[data-page="kai"] .id-done { display: inline-flex; }
+:root[data-page="kai"] .top-settings { display: none; }
