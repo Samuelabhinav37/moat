@@ -3,6 +3,11 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.408
+
+### Changed
+- **Kai is lighter on the CPU.** Kai now glances at the butterfly once instead of following it twice a second, its scene holds still after 6 seconds without input instead of 20, and its face only redraws the parts that moved. With Kai on screen, a page now uses about 4% of one CPU core for the first 10 seconds instead of about 10%. At rest it uses 0.5 to 0.6% instead of up to 2.2%. With reduced motion turned on, Kai stays still as before.
+
 ## 0.11.407
 
 ### Changed
