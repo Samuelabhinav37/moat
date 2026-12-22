@@ -20,40 +20,41 @@ export interface FilterListInfo {
 }
 
 /** Which lists matter most when the browser can't hold every list the
- * user turned on (Firefox allows 30,000 static rules per extension; Moat's
- * default lists need about 68,000). Most important first:
- *  - Ads first: it's an ad blocker.
- *  - Scam and badware: small, and no daily list covers them.
- *  - Trackers, pop-ups, link tracking, oisd.
- *  - The bundled malware and phishing lists next. Their domains are also
- *    delivered by the daily security lists as dynamic rules, which don't use
- *    this budget (liveSecurityRules.ts keeps those on for any list the user
- *    turned on, even when its bundled ruleset doesn't fit).
+ * user turned on (Chrome lends each extension rules from a pool every
+ * extension shares, and guarantees only 30,000; Firefox allows 30,000).
+ * Most important first:
+ *  - Scam and badware first: small, and Moat is there to keep people off
+ *    dangerous sites as much as to hide ads. Until 0.11.410 ads came first,
+ *    so turning a list back on with the pool full dropped the security
+ *    lists instead (user test finding 2).
+ *  - The bundled malware and phishing lists next, ahead of ads, unless the
+ *    daily security lists already hold the same kind of domains
+ *    (`coveredByDailyLists`). Those arrive as dynamic rules, which don't use
+ *    this budget (liveSecurityRules.ts keeps them on for any list the user
+ *    turned on, even when its bundled ruleset doesn't fit), so dropping the
+ *    bundled copy then drops no protection, and it waits until after oisd.
+ *  - Ads, trackers, pop-ups, link tracking, oisd.
  *  - Annoyance lists last.
  * Groups not named here follow, security before ads before annoyance. */
-const IMPORTANCE = [
-  "privacy-headers",
-  "ads",
-  "scam",
-  "badware",
-  "trackers",
-  "tracker-cookies",
-  "popups",
-  "url-tracking",
-  "oisd",
-  "malicious-urls",
-  "phishing-urls",
-  "cookie-notices",
-  "annoyances",
-  "social-widgets",
-];
+const ALWAYS_FIRST = ["privacy-headers", "scam", "badware"];
+/** Bundled security lists the daily lists can stand in for (shared/liveSecurity.ts). */
+export const DEFERRABLE_SECURITY = ["malicious-urls", "phishing-urls"] as const;
+const AFTER_ADS = ["ads", "trackers", "tracker-cookies", "popups", "url-tracking", "oisd"];
+const LAST = ["cookie-notices", "annoyances", "social-widgets"];
 const CATEGORY_RANK: Record<string, number> = { security: 0, ads: 1, annoyance: 2 };
 
+function importance(coveredByDailyLists: ReadonlySet<string>): string[] {
+  const deferred = DEFERRABLE_SECURITY.filter((group) => coveredByDailyLists.has(group));
+  const first = DEFERRABLE_SECURITY.filter((group) => !coveredByDailyLists.has(group));
+  return [...ALWAYS_FIRST, ...first, ...AFTER_ADS, ...deferred, ...LAST];
+}
+
 /** The groups a user wants on, most important first. Only reorders. */
-export function orderGroupsByImportance(wantOn: FilterListInfo[]): string[] {
+export function orderGroupsByImportance(wantOn: FilterListInfo[], coveredByDailyLists: ReadonlySet<string> = new Set()): string[] {
+  const order = importance(coveredByDailyLists);
   const rank = (list: FilterListInfo): number => {
-    const i = IMPORTANCE.indexOf(list.group);
-    return i !== -1 ? i : IMPORTANCE.length + (CATEGORY_RANK[list.category] ?? 1);
+    const i = order.indexOf(list.group);
+    return i !== -1 ? i : order.length + (CATEGORY_RANK[list.category] ?? 1);
   };
   return [...wantOn].sort((a, b) => rank(a) - rank(b)).map((list) => list.group);
 }
@@ -62,12 +63,16 @@ export function orderGroupsByImportance(wantOn: FilterListInfo[]): string[] {
  * any that doesn't fit, so one big list can't push out several smaller
  * ones. The same choice filterGroups.ts makes against the real browser;
  * scripts/validate-rules.mjs uses this to check the Firefox default. */
-export function fillByImportance(wantOn: FilterListInfo[], limit: number): { kept: string[]; dropped: string[] } {
+export function fillByImportance(
+  wantOn: FilterListInfo[],
+  limit: number,
+  coveredByDailyLists: ReadonlySet<string> = new Set()
+): { kept: string[]; dropped: string[] } {
   const byGroup = new Map(wantOn.map((list) => [list.group, list]));
   const kept: string[] = [];
   const dropped: string[] = [];
   let used = 0;
-  for (const group of orderGroupsByImportance(wantOn)) {
+  for (const group of orderGroupsByImportance(wantOn, coveredByDailyLists)) {
     const rules = byGroup.get(group)!.ruleCount;
     if (used + rules <= limit) {
       kept.push(group);

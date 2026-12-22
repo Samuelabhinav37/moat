@@ -943,6 +943,15 @@
   "idPopupBudget": {
     "message": "Parte del bloqueo está desactivado"
   },
+  "popupBlockingOff": {
+    "message": "Parte del bloqueo está desactivada: $LISTS$.",
+    "placeholders": {
+      "lists": {
+        "content": "$1",
+        "example": "Phishing, Malware"
+      }
+    }
+  },
   "idSearchSite": {
     "message": "Buscar un sitio"
   },

@@ -37,8 +37,8 @@ afterEach(() => {
 
 let sentMessages: Record<string, unknown>[] = [];
 
-async function renderPopup(hostname = "nytimes.com", siteDisabled = false): Promise<void> {
-  const mock = createMockBrowser({ hostname, siteDisabled });
+async function renderPopup(hostname = "nytimes.com", siteDisabled = false, droppedFilterGroups: string[] = []): Promise<void> {
+  const mock = createMockBrowser({ hostname, siteDisabled, droppedFilterGroups });
   const { browser } = mock;
   sentMessages = mock.sentMessages;
   vi.doMock("webextension-polyfill", () => ({ default: browser }));
@@ -121,6 +121,17 @@ describe("popup.html render", () => {
   });
 
 
+
+  it("names the lists Chrome had no room for, for ads, trackers and dangerous sites only", async () => {
+    await renderPopup("www.nytimes.com", false, ["phishing-urls", "ads", "annoyances"]);
+    expect(document.getElementById("budget-notice")!.hidden).toBe(false);
+    expect(document.getElementById("budget-text")!.textContent).toBe("Some blocking is off: Phishing, Ads.");
+  });
+
+  it("says nothing when only an annoyance list is off", async () => {
+    await renderPopup("www.nytimes.com", false, ["annoyances", "social-widgets"]);
+    expect(document.getElementById("budget-notice")!.hidden).toBe(true);
+  });
 
   it("renders without throwing or an unhandled rejection", async () => {
     await renderPopup();

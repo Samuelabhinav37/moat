@@ -86,17 +86,50 @@ describe("applyFilterGroupState under a tight rule budget", () => {
     expect(final.disableRulesetIds).toContain("ruleset_annoyances");
   });
 
-  it("keeps the ads list when just 1 of 3 fits", async () => {
-    // Ads first: it's an ad blocker. The security list's domains still apply
-    // through the daily lists, which are dynamic rules and use no budget.
+  it("keeps the malware list over ads when just 1 of 3 fits and no daily list stands in for it", async () => {
+    // Finding 2 of the Dec 21 user test: with the pool full, the security
+    // lists used to go first. Before any daily security list is stored, the
+    // bundled one is the only protection, so it stays.
+    updateCalls = [];
+    acceptedCalls = [];
+    sessionStore = {};
+    delete store.liveSecurityDomains;
+    maxFittableRulesets = 1;
+    await applyFilterGroupState(DEFAULT_SETTINGS);
+
+    const status = await getFilterGroupStatus();
+    expect(status?.droppedGroups).toEqual(["ads", "annoyances"]);
+    expect(status?.stillCovered).toBeUndefined();
+    expect(acceptedCalls.at(-1)!.enableRulesetIds).toEqual(["ruleset_malicious-urls"]);
+  });
+
+  it("keeps ads when the daily malware list already blocks the same sites, and says nothing was lost there", async () => {
+    // The daily lists are dynamic rules and use no static budget, so the
+    // bundled copy can wait without losing protection.
+    updateCalls = [];
+    acceptedCalls = [];
+    sessionStore = {};
+    store.liveSecurityDomains = { "malicious-urls": ["bad.example"] };
+    maxFittableRulesets = 1;
+    await applyFilterGroupState(DEFAULT_SETTINGS);
+    delete store.liveSecurityDomains;
+
+    const status = await getFilterGroupStatus();
+    expect(status?.droppedGroups).toEqual(["malicious-urls", "annoyances"]);
+    expect(status?.stillCovered).toEqual(["malicious-urls"]);
+    expect(acceptedCalls.at(-1)!.enableRulesetIds).toEqual(["ruleset_ads"]);
+  });
+
+  it("re-orders when a daily list arrives, even without force", async () => {
     updateCalls = [];
     acceptedCalls = [];
     sessionStore = {};
     maxFittableRulesets = 1;
     await applyFilterGroupState(DEFAULT_SETTINGS);
-
-    const status = await getFilterGroupStatus();
-    expect(status?.droppedGroups).toEqual(["malicious-urls", "annoyances"]);
+    expect(acceptedCalls.at(-1)!.enableRulesetIds).toEqual(["ruleset_malicious-urls"]);
+    store.liveSecurityDomains = { "malicious-urls": ["bad.example"] };
+    await applyFilterGroupState(DEFAULT_SETTINGS);
+    delete store.liveSecurityDomains;
     expect(acceptedCalls.at(-1)!.enableRulesetIds).toEqual(["ruleset_ads"]);
   });
 

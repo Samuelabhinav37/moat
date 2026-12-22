@@ -995,6 +995,16 @@
   "idPopupBudget": {
     "message": "Some blocking is off"
   },
+  "popupBlockingOff": {
+    "message": "Some blocking is off: $LISTS$.",
+    "placeholders": {
+      "lists": {
+        "content": "$1",
+        "example": "Phishing, Malware"
+      }
+    },
+    "description": "Popup notice when Chrome had no room for some filter lists. $LISTS$ names them, like 'Phishing, Malware'."
+  },
   "idSearchSite": {
     "message": "Search a site"
   },

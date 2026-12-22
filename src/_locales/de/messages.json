@@ -943,6 +943,15 @@
   "idPopupBudget": {
     "message": "Ein Teil der Blockierung ist aus"
   },
+  "popupBlockingOff": {
+    "message": "Ein Teil der Blockierung ist aus: $LISTS$.",
+    "placeholders": {
+      "lists": {
+        "content": "$1",
+        "example": "Phishing, Malware"
+      }
+    }
+  },
   "idSearchSite": {
     "message": "Website suchen"
   },

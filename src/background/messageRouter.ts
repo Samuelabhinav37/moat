@@ -217,7 +217,8 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
           unsorted: tab?.id !== undefined ? unsortedCount(tab.id) : 0,
           breakdown: tab?.id !== undefined ? combinedBreakdown(tab.id) : { ads: 0, trackers: 0, popups: 0 },
           companyBreakdown: tab?.id !== undefined ? combinedCompanyBreakdown(tab.id) : {},
-          droppedFilterGroups: filterStatus?.droppedGroups ?? [],
+          // A bundled security list the daily lists still cover lost nothing.
+          droppedFilterGroups: (filterStatus?.droppedGroups ?? []).filter((group) => !filterStatus?.stillCovered?.includes(group)),
         };
       })();
     }

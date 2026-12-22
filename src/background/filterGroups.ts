@@ -9,7 +9,8 @@ import { applyLiveSecurityRules } from "./liveSecurityRules";
 import { applyLiveAdRules } from "./liveAdRules";
 import { applyLookalikeRules } from "./liveLookalikeRules";
 import { groupChunkIds, summarizeFilterLists, type RulesetManifestEntry } from "../shared/rulesetManifest";
-import { effectiveFilterGroupState, orderGroupsByImportance } from "./filterGroupState";
+import { DEFERRABLE_SECURITY, effectiveFilterGroupState, orderGroupsByImportance } from "./filterGroupState";
+import { LIVE_SECURITY_KEY } from "./liveSecurityRules";
 import { loadRulesetManifest } from "./rulesetManifestLoader";
 import type { Settings } from "../types";
 
@@ -28,6 +29,10 @@ export interface FilterGroupStatus {
    * Present (possibly empty) whenever the underlying call succeeded at all;
    * absent only when even the single highest-priority group didn't fit. */
   droppedGroups?: string[];
+  /** Of droppedGroups, the bundled security lists whose domains the daily
+   * security lists still block as dynamic rules, so nothing is lost there
+   * (filterGroupState.ts). The popup's "Some blocking is off" leaves them out. */
+  stillCovered?: string[];
   /** Chrome's own count of static rules still available across every
    * installed extension (declarativeNetRequest.getAvailableStaticRuleCount),
    * captured only when nothing could be enabled at all -- lets the options
@@ -49,13 +54,30 @@ export async function getFilterGroupStatus(): Promise<FilterGroupStatus | null> 
  * id/enabled-by-default list (changes only on an extension update). Sorted
  * so key order in the stored object can't produce a spurious "changed"
  * result. */
-function computeFingerprint(settings: Settings, manifest: RulesetManifestEntry[]): string {
+function computeFingerprint(settings: Settings, manifest: RulesetManifestEntry[], covered: ReadonlySet<string>): string {
   const groupsKey = Object.entries(settings.filterGroups)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([group, on]) => `${group}=${on}`)
     .join(",");
   const manifestKey = manifest.map((entry) => `${entry.id}:${entry.enabled}`).join(",");
-  return `${settings.enabled}|${groupsKey}|${manifestKey}`;
+  return `${settings.enabled}|${groupsKey}|${manifestKey}|${[...covered].sort().join(",")}`;
+}
+
+/** The bundled security lists the daily lists can stand in for right now:
+ * those with a stored daily list (liveSecurityRules.ts). Before the first
+ * daily download, none, so the bundled copies go ahead of the ad lists.
+ * Firefox's build counts both as covered: its fixed 30,000 rules can't hold
+ * either one next to the ad lists, so it keeps the order it always had
+ * (scripts/validate-rules.mjs checks it keeps ads and trackers). */
+export async function dailyListCoverage(): Promise<Set<string>> {
+  const firefox = !!(browser.runtime.getManifest?.() as { browser_specific_settings?: unknown } | undefined)?.browser_specific_settings;
+  if (firefox) return new Set(DEFERRABLE_SECURITY);
+  try {
+    const stored = (await browser.storage.local.get(LIVE_SECURITY_KEY))[LIVE_SECURITY_KEY] as Record<string, unknown> | undefined;
+    return new Set(DEFERRABLE_SECURITY.filter((group) => Array.isArray(stored?.[group]) && (stored[group] as unknown[]).length > 0));
+  } catch {
+    return new Set();
+  }
 }
 
 export interface ApplyFilterGroupOptions {
@@ -78,7 +100,8 @@ export async function applyFilterGroupState(settings: Settings, options: ApplyFi
     lists.map((list) => list.group)
   );
 
-  const fingerprint = computeFingerprint(settings, manifest);
+  const covered = await dailyListCoverage();
+  const fingerprint = computeFingerprint(settings, manifest, covered);
   if (!options.force) {
     // MV3 service workers re-run their whole top-level module (including
     // the reapplySettings() call that reaches here) on every cold start --
@@ -96,7 +119,7 @@ export async function applyFilterGroupState(settings: Settings, options: ApplyFi
   }
 
   const wantOff = lists.filter((list) => !state[list.group]).map((list) => list.group);
-  const wantOn = orderGroupsByImportance(lists.filter((list) => state[list.group]));
+  const wantOn = orderGroupsByImportance(lists.filter((list) => state[list.group]), covered);
   const idsFor = (groups: string[]): string[] => groups.flatMap((group) => groupChunkIds(manifest, group));
 
   // updateEnabledRulesets is atomic: it applies the whole request or none
@@ -131,11 +154,13 @@ export async function applyFilterGroupState(settings: Settings, options: ApplyFi
 
   if (kept.length > 0 || wantOn.length === 0) {
     const droppedGroups = wantOn.filter((group) => !kept.includes(group));
+    const stillCovered = droppedGroups.filter((group) => covered.has(group));
     await browser.storage.local.set({
       [STATUS_KEY]: {
         ok: droppedGroups.length === 0,
         timestamp: Date.now(),
         droppedGroups: droppedGroups.length > 0 ? droppedGroups : undefined,
+        stillCovered: stillCovered.length > 0 ? stillCovered : undefined,
       } satisfies FilterGroupStatus,
     });
     // After the status, which it reads: the daily security lists stay on
