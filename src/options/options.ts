@@ -8,6 +8,7 @@ import { initKaiSettings } from "./kaiSettings";
 import { getEffectiveSettings } from "../background/settings";
 import { getFilterGroupStatus } from "../background/filterGroups";
 import { isGroupOn } from "../shared/filterPresets";
+import { detectLevel, levelPatch, nearestLevel, type ProtectionLevel } from "../shared/protectionLevels";
 import { getUsageSummary } from "../background/usageStats";
 import { buildSiteIcon, faviconUrl } from "./siteIcon";
 import { exceptionSites, siteNote, type SiteState } from "./exceptionsList";
@@ -257,6 +258,7 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
 // The short Settings: each switch is one or more lists (and a setting) at once.
 const ID_SWITCHES: Record<string, { groups: string[]; key?: "cookieBannerAutoReject" }> = {
   ads: { groups: ["ads"] },
+  trackers: { groups: ["trackers", "url-tracking"] },
   cookies: { groups: ["cookie-notices"], key: "cookieBannerAutoReject" },
   tabs: { groups: ["popups"] },
   scams: { groups: ["malicious-urls", "phishing-urls", "scam"] },
@@ -276,6 +278,7 @@ function renderIdSettings(settings: Settings): void {
   for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) sw.setAttribute("aria-checked", String(idSwitchOn(settings, sw.dataset.idSwitch!)));
   for (const sw of document.querySelectorAll<HTMLElement>("[data-id-key]")) sw.setAttribute("aria-checked", String(settings[sw.dataset.idKey as IdKey] === true));
   for (const b of document.querySelectorAll<HTMLElement>("[data-id-theme]")) b.setAttribute("aria-checked", String(b.dataset.idTheme === settings.theme));
+  renderLevel(settings);
   renderAllowedSites(
     document,
     exceptionSites(settings, () => null).map((site) => ({ hostname: site.hostname, note: siteNote(site, noteLabels) })),
@@ -294,6 +297,49 @@ function setIdSwitch(settings: Settings, name: string, on: boolean): void {
   const def = ID_SWITCHES[name]!;
   void setSettings({ filterGroups: { ...settings.filterGroups, ...Object.fromEntries(def.groups.map((g) => [g, on])) }, ...(def.key ? { [def.key]: on } : {}) }).then(() => render());
 }
+// ---------- Protection level ----------
+
+const LEVEL_NAMES: Record<ProtectionLevel, [string, string]> = {
+  light: ["levelLight", "Light"],
+  balanced: ["levelBalanced", "Balanced"],
+  strict: ["levelStrict", "Strict"],
+};
+const LEVEL_DESCS: Record<ProtectionLevel, [string, string]> = {
+  light: ["levelLightDesc", "Blocks ads and dangerous sites. The fewest sites break."],
+  balanced: ["levelBalancedDesc", "Also blocks trackers, cookie pop-ups and pop-up tabs. Right for most people."],
+  strict: ["levelStrictDesc", "Also blocks fingerprinting and hidden trackers, and hides your IP address. A few sites may break."],
+};
+/** Light, Balanced or Strict marked, or none and a Custom line when a switch
+ * under Advanced was changed (shared/protectionLevels.ts). */
+function renderLevel(settings: Settings): void {
+  const level = detectLevel(settings);
+  for (const b of document.querySelectorAll<HTMLElement>("[data-id-level]")) b.setAttribute("aria-checked", String(b.dataset.idLevel === level));
+  const desc = document.getElementById("id-level-desc");
+  if (!desc) return;
+  if (level === "custom") {
+    const near = tFallback(...LEVEL_NAMES[nearestLevel(settings)]);
+    desc.textContent = tFallback("levelCustomDesc", `Custom: closest to ${near}, with your own changes under Advanced. Pick a level to go back to it.`, near);
+  } else {
+    desc.textContent = tFallback(...LEVEL_DESCS[level]);
+  }
+}
+for (const b of document.querySelectorAll<HTMLElement>("[data-id-level]")) {
+  b.addEventListener("click", () => {
+    if (!idSettings) return;
+    const level = b.dataset.idLevel as ProtectionLevel;
+    for (const other of document.querySelectorAll<HTMLElement>("[data-id-level]")) other.setAttribute("aria-checked", String(other === b));
+    // Strict turns on Hide IP address, which asks for Chrome's privacy
+    // permission first (setSettings); declined, it stays off and reads Custom.
+    void setSettings(levelPatch(level, idSettings)).then(() => render());
+  });
+}
+const advancedToggle = document.getElementById("id-advanced-toggle");
+advancedToggle?.addEventListener("click", () => {
+  const panel = document.getElementById("id-advanced")!;
+  panel.hidden = !panel.hidden;
+  advancedToggle.setAttribute("aria-expanded", String(!panel.hidden));
+});
+
 /** The Settings switch each Home kind page shows (Trackers has none of its own). */
 const KIND_SWITCH: Record<HomeKind, "ads" | "tabs" | "scams" | null> = { ads: "ads", trackers: null, popups: "tabs", scams: "scams" };
 for (const sw of document.querySelectorAll<HTMLElement>("[data-id-switch]")) {

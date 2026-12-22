@@ -806,6 +806,94 @@
   "idBlockAds": {
     "message": "Block ads"
   },
+  "levelTitle": {
+    "message": "Level",
+    "description": "Settings > Protection: label for the Light, Balanced, Strict picker."
+  },
+  "levelLight": {
+    "message": "Light",
+    "description": "Protection level. Not the colour theme."
+  },
+  "levelBalanced": {
+    "message": "Balanced",
+    "description": "Protection level, the default."
+  },
+  "levelStrict": {
+    "message": "Strict",
+    "description": "Protection level."
+  },
+  "levelLightDesc": {
+    "message": "Blocks ads and dangerous sites. The fewest sites break."
+  },
+  "levelBalancedDesc": {
+    "message": "Also blocks trackers, cookie pop-ups and pop-up tabs. Right for most people."
+  },
+  "levelStrictDesc": {
+    "message": "Also blocks fingerprinting and hidden trackers, and hides your IP address. A few sites may break."
+  },
+  "levelCustomDesc": {
+    "message": "Custom: closest to $LEVEL$, with your own changes under Advanced. Pick a level to go back to it.",
+    "placeholders": {
+      "level": {
+        "content": "$1",
+        "example": "Balanced"
+      }
+    }
+  },
+  "idExtras": {
+    "message": "Extras",
+    "description": "Settings: heading over YouTube, Twitch, sponsored posts and search results."
+  },
+  "idAdvanced": {
+    "message": "Advanced",
+    "description": "Settings: heading over the single protection switches."
+  },
+  "idAdvancedShow": {
+    "message": "Choose each kind of blocking yourself",
+    "description": "Settings > Advanced: opens the single switches. Changing one makes the level Custom."
+  },
+  "idTrackersSwitch": {
+    "message": "Block trackers"
+  },
+  "descScams": {
+    "message": "On in every level. Stops you before a known scam, phishing or malware site opens."
+  },
+  "descYoutubeAds": {
+    "message": "Dims video ads that can't be blocked."
+  },
+  "descTwitchAds": {
+    "message": "Takes the ads out of live streams."
+  },
+  "descFeedAds": {
+    "message": "Hides posts marked Sponsored or Ad on YouTube and Instagram."
+  },
+  "descSearchSlop": {
+    "message": "Hides sites built to rank in search, behind a Show link."
+  },
+  "descBlockAds": {
+    "message": "Banners, video ads and ad scripts."
+  },
+  "descCookies": {
+    "message": "Answers cookie banners with Reject, and hides the rest."
+  },
+  "descNewTabs": {
+    "message": "Closes pop-up tabs and pop-unders."
+  },
+  "descTrackers": {
+    "message": "Analytics and ad-tech scripts that follow you between sites."
+  },
+  "descCname": {
+    "message": "Finds trackers that pose as part of the site you're on."
+  },
+  "descFingerprint": {
+    "message": "Makes your device harder to recognise from its details. A few sites may break."
+  },
+  "descWebrtc": {
+    "message": "Hides your real IP address, which shows roughly where you are, from video calls in the browser."
+  },
+  "descThirdPartyCookies": {
+    "message": "Blocks cookies from other sites everywhere in Chrome. Can break sign-ins."
+  },
   "idCookies": {
     "message": "Hide cookie pop-ups"
   },

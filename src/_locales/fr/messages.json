@@ -756,6 +756,87 @@
   "idBlockAds": {
     "message": "Bloquer les publicités"
   },
+  "levelTitle": {
+    "message": "Niveau"
+  },
+  "levelLight": {
+    "message": "Léger"
+  },
+  "levelBalanced": {
+    "message": "Équilibré"
+  },
+  "levelStrict": {
+    "message": "Strict"
+  },
+  "levelLightDesc": {
+    "message": "Bloque les pubs et les sites dangereux. Le moins de sites cassés."
+  },
+  "levelBalancedDesc": {
+    "message": "Bloque aussi les traceurs, les pop-ups de cookies et les onglets pop-up. Convient à la plupart des gens."
+  },
+  "levelStrictDesc": {
+    "message": "Bloque aussi l'empreinte numérique et les traceurs cachés, et masque votre adresse IP. Quelques sites peuvent casser."
+  },
+  "levelCustomDesc": {
+    "message": "Personnalisé : proche de $LEVEL$, avec vos changements dans Avancé. Choisissez un niveau pour y revenir.",
+    "placeholders": {
+      "level": {
+        "content": "$1",
+        "example": "Équilibré"
+      }
+    }
+  },
+  "idExtras": {
+    "message": "Extras"
+  },
+  "idAdvanced": {
+    "message": "Avancé"
+  },
+  "idAdvancedShow": {
+    "message": "Choisir chaque type de blocage vous-même"
+  },
+  "idTrackersSwitch": {
+    "message": "Bloquer les traceurs"
+  },
+  "descScams": {
+    "message": "Actif à tous les niveaux. Vous arrête avant qu'un site connu d'arnaque, d'hameçonnage ou de malware s'ouvre."
+  },
+  "descYoutubeAds": {
+    "message": "Atténue les pubs vidéo impossibles à bloquer."
+  },
+  "descTwitchAds": {
+    "message": "Retire les pubs des diffusions en direct."
+  },
+  "descFeedAds": {
+    "message": "Masque les publications marquées Sponsorisé ou Pub sur YouTube et Instagram."
+  },
+  "descSearchSlop": {
+    "message": "Masque les sites faits pour remonter dans la recherche, derrière un lien Afficher."
+  },
+  "descBlockAds": {
+    "message": "Bannières, pubs vidéo et scripts publicitaires."
+  },
+  "descCookies": {
+    "message": "Répond Refuser aux bannières de cookies et masque le reste."
+  },
+  "descNewTabs": {
+    "message": "Ferme les onglets pop-up et les pop-unders."
+  },
+  "descTrackers": {
+    "message": "Scripts d'analyse et de publicité qui vous suivent d'un site à l'autre."
+  },
+  "descCname": {
+    "message": "Repère les traceurs qui se font passer pour le site visité."
+  },
+  "descFingerprint": {
+    "message": "Rend votre appareil plus difficile à reconnaître à partir de ses détails. Quelques sites peuvent casser."
+  },
+  "descWebrtc": {
+    "message": "Cache votre vraie adresse IP, qui indique à peu près où vous êtes, aux appels vidéo dans le navigateur."
+  },
+  "descThirdPartyCookies": {
+    "message": "Bloque partout dans Chrome les cookies des autres sites. Peut gêner les connexions."
+  },
   "idCookies": {
     "message": "Masquer les fenêtres de cookies"
   },

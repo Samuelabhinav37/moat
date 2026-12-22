@@ -14,6 +14,9 @@ import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
 import { DEFERRABLE_SECURITY, effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
 import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
 
+// Settings' protection levels (Light, Balanced, Strict).
+import { LEVELS } from "../src/shared/protectionLevels.ts";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rulesDir = join(__dirname, "..", "rules", "dnr");
 const ALLOWED_KEYS = new Set(["id", "priority", "action", "condition"]);
@@ -125,6 +128,11 @@ for (const entry of manifest) {
 const FRESH_INSTALL_RULE_CEILING = 320_000;
 for (const [name, preset] of Object.entries(PRESETS)) {
   console.log(`preset ${name}: ${enabledRuleCount(manifest, preset.filterGroups)} rules`);
+}
+// Settings' levels (Light, Balanced, Strict). Balanced and Strict have every
+// list on, the same as a fresh install, so the check below covers them.
+for (const [name, level] of Object.entries(LEVELS)) {
+  console.log(`level ${name}: ${enabledRuleCount(manifest, level.filterGroups)} rules`);
 }
 const freshInstallRules = enabledRuleCount(manifest, STRICT_LISTS);
 if (freshInstallRules > FRESH_INSTALL_RULE_CEILING) {

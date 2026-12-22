@@ -756,6 +756,87 @@
   "idBlockAds": {
     "message": "Werbung blockieren"
   },
+  "levelTitle": {
+    "message": "Stufe"
+  },
+  "levelLight": {
+    "message": "Leicht"
+  },
+  "levelBalanced": {
+    "message": "Ausgewogen"
+  },
+  "levelStrict": {
+    "message": "Streng"
+  },
+  "levelLightDesc": {
+    "message": "Blockiert Werbung und gefährliche Seiten. Am wenigsten Seiten gehen kaputt."
+  },
+  "levelBalancedDesc": {
+    "message": "Blockiert auch Tracker, Cookie-Pop-ups und Pop-up-Tabs. Richtig für die meisten."
+  },
+  "levelStrictDesc": {
+    "message": "Blockiert auch Fingerprinting und versteckte Tracker und verbirgt deine IP-Adresse. Einige Seiten können kaputtgehen."
+  },
+  "levelCustomDesc": {
+    "message": "Eigene Auswahl: am nächsten an $LEVEL$, mit deinen Änderungen unter Erweitert. Wähle eine Stufe, um zurückzukehren.",
+    "placeholders": {
+      "level": {
+        "content": "$1",
+        "example": "Ausgewogen"
+      }
+    }
+  },
+  "idExtras": {
+    "message": "Extras"
+  },
+  "idAdvanced": {
+    "message": "Erweitert"
+  },
+  "idAdvancedShow": {
+    "message": "Jede Art von Blockierung selbst wählen"
+  },
+  "idTrackersSwitch": {
+    "message": "Tracker blockieren"
+  },
+  "descScams": {
+    "message": "In jeder Stufe an. Hält dich auf, bevor sich eine bekannte Betrugs-, Phishing- oder Malware-Seite öffnet."
+  },
+  "descYoutubeAds": {
+    "message": "Dimmt Videowerbung, die sich nicht blockieren lässt."
+  },
+  "descTwitchAds": {
+    "message": "Nimmt die Werbung aus Livestreams."
+  },
+  "descFeedAds": {
+    "message": "Blendet als Gesponsert oder Werbung markierte Beiträge auf YouTube und Instagram aus."
+  },
+  "descSearchSlop": {
+    "message": "Blendet Seiten aus, die nur für die Suche gebaut sind, hinter einem Anzeigen-Link."
+  },
+  "descBlockAds": {
+    "message": "Banner, Videowerbung und Werbeskripte."
+  },
+  "descCookies": {
+    "message": "Beantwortet Cookie-Banner mit Ablehnen und blendet den Rest aus."
+  },
+  "descNewTabs": {
+    "message": "Schließt Pop-up-Tabs und Pop-unders."
+  },
+  "descTrackers": {
+    "message": "Analyse- und Werbeskripte, die dir von Seite zu Seite folgen."
+  },
+  "descCname": {
+    "message": "Findet Tracker, die sich als Teil der Seite ausgeben."
+  },
+  "descFingerprint": {
+    "message": "Macht dein Gerät anhand seiner Details schwerer erkennbar. Einige Seiten können kaputtgehen."
+  },
+  "descWebrtc": {
+    "message": "Verbirgt deine echte IP-Adresse, die ungefähr zeigt, wo du bist, vor Videoanrufen im Browser."
+  },
+  "descThirdPartyCookies": {
+    "message": "Blockiert Cookies fremder Seiten überall in Chrome. Kann Anmeldungen stören."
+  },
   "idCookies": {
     "message": "Cookie-Fenster ausblenden"
   },

@@ -689,3 +689,13 @@ html { background: var(--id-page); }
 /* Kai's own page: Done goes back to Settings. */
 :root[data-page="kai"] .id-done { display: inline-flex; }
 :root[data-page="kai"] .top-settings { display: none; }
+/* Settings > Protection: the level picker, its one-line explanation, and
+   rows whose switch says what it does under its name (protectionLevels.ts). */
+.id-lab.id-lab2 { flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px 0; }
+.id-lab2 small { color: var(--id-quiet); font-size: 13px; line-height: 1.4; }
+.id-level-desc { margin: 0; padding: 14px 0; color: var(--id-quiet); font-size: 13px; line-height: 1.45; }
+.id-settings .id-panel .id-level-desc { border-top: 0; margin-top: -8px; padding-top: 0; }
+.id-disclose::after { transition: transform .2s; }
+.id-disclose[aria-expanded="true"]::after { transform: rotate(90deg); }
+#id-advanced > * + * { border-top: 1px solid var(--id-line); }
+#id-advanced:not([hidden]) { border-top: 1px solid var(--id-line); }
