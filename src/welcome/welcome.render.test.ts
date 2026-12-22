@@ -68,21 +68,21 @@ describe("welcome.html (make Kai yours, then the tour)", () => {
     expect(document.querySelectorAll("#stands .opt")).toHaveLength(6);
   });
 
-  it("walks every step and saves the look, stand, mood and name", async () => {
+  it("walks the six steps, Kai's story, and saves the look and stand", async () => {
     const storage = await renderWelcome();
     const seen: (string | undefined)[] = [visibleStep()];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 5; i++) {
       if (visibleStep() === "look") click('#looks [data-k="pirate"]');
       if (visibleStep() === "stand") click('#stands [data-k="snow"]');
-      if (visibleStep() === "mood") click('#moods [data-k="cheeky"]');
-      if (visibleStep() === "name") click('#names [data-k="Mochi"]');
       click("#next");
       await settle();
       await new Promise((r) => setTimeout(r, 250));
       seen.push(visibleStep());
     }
-    expect(seen).toEqual(["hello", "look", "stand", "mood", "name", "pin", "watch", "break", "done"]);
-    expect(storage.kaiStyle).toEqual({ look: "pirate", temper: "cheeky", name: "Mochi", stand: "snow" });
+    expect(seen).toEqual(["hello", "look", "stand", "pin", "watch", "done"]);
+    // No mood to pick any more: every Kai is quiet.
+    expect(storage.kaiStyle).toEqual({ look: "pirate", temper: "quiet", name: "", stand: "snow" });
+    for (const id of ["moods", "names", "progress", "popup"]) expect(document.getElementById(id), id).toBeNull();
     expect(caughtErrors).toEqual([]);
   });
 

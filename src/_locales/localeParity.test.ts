@@ -74,6 +74,20 @@ describe("locale parity against en", () => {
   });
 });
 
+// UTF-8 text read once as Latin-1 and saved again turns "ü" into "Ã¼" and
+// "é" into "Ã©"; German Settings showed "RÃ¼ckgÃ¤ngig" on its Undo button
+// until 0.11.409. None of these pairs occurs in real English, French,
+// German or Spanish text.
+const MOJIBAKE = /Ã[\u0080-\u00bf]|â€|Â[\u00a0-\u00bf]/;
+
+describe("no garbled characters", () => {
+  it.each(["en", ...otherLocales])("%s has no doubly encoded text", (locale) => {
+    for (const [key, entry] of Object.entries(loadMessages(locale))) {
+      expect(MOJIBAKE.test(entry.message), `${locale}.${key}: ${entry.message}`).toBe(false);
+    }
+  });
+});
+
 // Regression: this test file only ever compares locale files against each
 // other, so it could never catch a key that's referenced in real markup but
 // was never added to en/messages.json at all -- applyStaticI18n's own

@@ -352,6 +352,10 @@
   };
 
   /* One frame. */
+  /* Write an attribute only when it changed: each SVG write makes the browser redo
+     style and layout, and a blink moves the eyes but not the mouth. */
+  function attr(el, name, v) { var c = el._attr || (el._attr = {}); if (c[name] !== v) { c[name] = v; el.setAttribute(name, v); } }
+
   Kai.prototype.render = function (now, snap) {
     var t = (now - this.t0) / 1000;
     if (this.moodUntil && now > this.moodUntil) { this.mood = this.base; this.moodUntil = 0; }
@@ -428,8 +432,8 @@
     this._motion = Math.abs(gt.x - this.gaze.x) + Math.abs(gt.y - this.gaze.y) + moodGap * 20 + Math.abs(this.lean - this.leanTarget) * 4 + Math.abs(this.antA) + Math.abs(this.antV) * 10 + this.squash * 40;
 
     // glare slides opposite the lean, like light on curved glass
-    this.glare.setAttribute('x', (-200 - rot * 14 - gx * .5).toFixed(1));
-    this.glare.setAttribute('y', (-200 + dyW * 500).toFixed(1));
+    attr(this.glare, 'x', (-200 - rot * 14 - gx * .5).toFixed(1));
+    attr(this.glare, 'y', (-200 + dyW * 500).toFixed(1));
 
     // eyes
     var winkR = o.winkR || 0;
@@ -444,9 +448,9 @@
       var close = blink;     // a wink closes into a ^ (bottom lid), not a flat line
       var ex = EYE.cx[i] + gx, ey = EYE.cy + gy;
       var x0 = ex - w / 2, y0 = ey - h / 2;
-      e.rect.setAttribute('x', x0.toFixed(1)); e.rect.setAttribute('y', y0.toFixed(1));
-      e.rect.setAttribute('width', w.toFixed(1)); e.rect.setAttribute('height', h.toFixed(1));
-      e.rect.setAttribute('rx', Math.min(EYE.r * c.scale, w / 2, h / 2).toFixed(1));
+      attr(e.rect, 'x', x0.toFixed(1)); attr(e.rect, 'y', y0.toFixed(1));
+      attr(e.rect, 'width', w.toFixed(1)); attr(e.rect, 'height', h.toFixed(1));
+      attr(e.rect, 'rx', Math.min(EYE.r * c.scale, w / 2, h / 2).toFixed(1));
       // top lid: a slanted edge coming down; a blink brings it to the bottom lid
       var cover = clamp(top + (1 - top) * close * .97, 0, 1);
       var edge = y0 + h * cover - 2;
@@ -454,13 +458,13 @@
       var d = Math.tan(slant * PI / 180) * (w / 2 + 40);
       var L = x0 - 40, R = x0 + w + 40;
       var edgeL = side < 0 ? edge - d : edge + d, edgeR = side < 0 ? edge + d : edge - d;
-      e.top.setAttribute('points', L + ',' + (y0 - 160) + ' ' + R + ',' + (y0 - 160) + ' ' + R + ',' + edgeR.toFixed(1) + ' ' + L + ',' + edgeL.toFixed(1));
+      attr(e.top, 'points', L + ',' + (y0 - 160) + ' ' + R + ',' + (y0 - 160) + ' ' + R + ',' + edgeR.toFixed(1) + ' ' + L + ',' + edgeL.toFixed(1));
       // bottom lid: an ellipse rising from below makes the happy ^
       var bottom = clamp(c.bottom + (o.bottom || 0), 0, 1);
       if (side > 0 && winkR) bottom = lerp(bottom, .84, winkR);
       var ry = h * .78, rx = w * .8;
-      e.bot.setAttribute('cx', ex.toFixed(1)); e.bot.setAttribute('rx', rx.toFixed(1)); e.bot.setAttribute('ry', ry.toFixed(1));
-      e.bot.setAttribute('cy', (y0 + h + ry + 6 - bottom * h * .92).toFixed(1));
+      attr(e.bot, 'cx', ex.toFixed(1)); attr(e.bot, 'rx', rx.toFixed(1)); attr(e.bot, 'ry', ry.toFixed(1));
+      attr(e.bot, 'cy', (y0 + h + ry + 6 - bottom * h * .92).toFixed(1));
     }
     if (o.faceAlpha != null) this.face.style.opacity = o.faceAlpha; else if (this.face.style.opacity) this.face.style.opacity = '';
 
@@ -478,9 +482,9 @@
         var amt = o.mouthO != null ? o.mouthO : 1;
         if (j !== 1) { op = 1 - amt; } else { bw = lerp(MOUTH.w, 74, amt); bh = lerp(MOUTH.h, 74, amt); bx = mx + MOUTH.step + (MOUTH.w - bw) / 2; by = my - (bh - MOUTH.h) / 2; }
       }
-      bar.setAttribute('x', bx.toFixed(1)); bar.setAttribute('y', by.toFixed(1));
-      bar.setAttribute('width', bw.toFixed(1)); bar.setAttribute('height', bh.toFixed(1));
-      bar.setAttribute('rx', (Math.min(bw, bh) / 2).toFixed(1));
+      attr(bar, 'x', bx.toFixed(1)); attr(bar, 'y', by.toFixed(1));
+      attr(bar, 'width', bw.toFixed(1)); attr(bar, 'height', bh.toFixed(1));
+      attr(bar, 'rx', (Math.min(bw, bh) / 2).toFixed(1));
       bar.style.opacity = op;
     }
   };

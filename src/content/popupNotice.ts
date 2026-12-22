@@ -1,5 +1,5 @@
 // "Pop-up blocked" with one Allow button, a small pill at the top centre of
-// the page (docs/mockups/popup-prompt, approved 2026-12-11). Shown in the top
+// the page (approved 2026-12-11). Shown in the top
 // frame when the pop-up guard stops a window right after a real click.
 // Allow turns on "Fix this site" step 1 here and opens the stopped window.
 //
@@ -14,7 +14,7 @@ const DONE_MS = 2200;
 const CSS = `
 :host { all: initial; }
 .n { position: fixed; top: 12px; left: 50%; z-index: 2147483647; display: flex; align-items: center; gap: 10px;
-  height: 34px; padding: 0 5px 0 12px; border-radius: 999px; box-sizing: border-box; white-space: nowrap;
+  height: 34px; padding: 0 14px 0 12px; border-radius: 999px; box-sizing: border-box; white-space: nowrap;
   background: rgba(255,255,255,.94); color: #1f1f1f; font: 400 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 20px -6px rgba(0,0,0,.22); backdrop-filter: blur(12px);
   opacity: 0; transform: translate(-50%, -6px); transition: opacity .22s cubic-bezier(.66,0,.2,1), transform .22s cubic-bezier(.66,0,.2,1); }
@@ -22,13 +22,12 @@ const CSS = `
 .n.done { padding-right: 14px; }
 .n.done button { display: none; }
 svg { width: 16px; height: 16px; flex: none; opacity: .7; }
-button { all: unset; height: 24px; padding: 0 12px; border-radius: 999px; background: #1f1f1f; color: #fff;
-  font: 500 12px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; cursor: pointer; }
-button:hover { opacity: .85; }
+button { all: unset; height: 24px; padding: 0 0 0 10px; border-left: 1px solid rgba(127,127,127,.35); color: inherit;
+  font: 600 13px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+button:hover { text-decoration: underline; text-underline-offset: 3px; }
 button:focus-visible { outline: 2px solid #1f1f1f; outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
   .n { background: rgba(48,49,52,.94); color: #ececee; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 6px 20px -6px rgba(0,0,0,.5); }
-  button { background: #ececee; color: #1f1f1f; }
   button:focus-visible { outline-color: #ececee; }
 }
 @media (prefers-reduced-motion: reduce) { .n { transition: none; } }

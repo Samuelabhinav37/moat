@@ -107,3 +107,44 @@ describe("uBO aliases", () => {
     expect(Object.keys(rules)).toEqual(["a.com"]);
   });
 });
+
+describe("replaced requests keep their headers", () => {
+  it.each(["json-prune-xhr-response", "ubo-xml-prune", "ubo-m3u-prune"])("%s copies them", (name) => {
+    expect(scriptletSource(name)).toContain("forgedRequest.getAllResponseHeaders()");
+  });
+
+  it("a page reads the content type of a pruned reply", async () => {
+    class XMLHttpRequest extends EventTarget {
+      responseType = "";
+      open() {}
+      setRequestHeader() {}
+      getResponseHeader(header) {
+        return this.sent ? { "content-type": "application/json" }[header] : null;
+      }
+      getAllResponseHeaders() {
+        return this.sent ? "content-type: application/json" : "";
+      }
+      send() {
+        this.sent = true;
+        Object.assign(this, { readyState: 4, status: 200, statusText: "OK", responseURL: "https://x.com/Home", responseXML: null });
+        this.response = this.responseText = '{"ad":1,"post":2}';
+        this.dispatchEvent(new Event("readystatechange"));
+        this.dispatchEvent(new Event("load"));
+      }
+    }
+    const { runInNewContext } = await import("node:vm");
+    const win = { XMLHttpRequest, Event, Response, Request, Headers, setTimeout, console, location: { hostname: "x.com", href: "https://x.com/" }, document: {}, fetch() {} };
+    win.window = win;
+    const args = ["ad", "", "url:/Home"];
+    runInNewContext(`(${scriptletSource("json-prune-xhr-response")})({ name: "t", args: ${JSON.stringify(args)}, engine: "extension", version: "", verbose: false }, ${JSON.stringify(args)})`, win);
+    const xhr = new XMLHttpRequest();
+    const loaded = new Promise((done) => xhr.addEventListener("load", done));
+    xhr.open("GET", "https://x.com/Home");
+    xhr.send();
+    await loaded;
+    expect(xhr.sent).toBeUndefined(); // the scriptlet's own request was sent instead
+    expect(xhr.getResponseHeader("content-type")).toBe("application/json");
+    expect(xhr.getAllResponseHeaders()).toContain("application/json");
+    expect(JSON.parse(xhr.responseText)).toEqual({ post: 2 });
+  });
+});

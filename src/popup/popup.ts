@@ -21,7 +21,6 @@ import { buildSiteIcon, faviconUrl } from "../options/siteIcon";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
 import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDuration";
 import { whatsNewUrl } from "../shared/siteUrls";
-import { initReportPanel } from "./reportPanel";
 import { siteFixLevel } from "../shared/siteFixes";
 
 // Firefox for Android opens the action popup as a full-width panel with no
@@ -121,7 +120,6 @@ async function render(): Promise<void> {
   const siteState = document.getElementById("site-state")!;
   const siteStateText = document.getElementById("site-state-text")!;
   const reloadButton = document.getElementById("reload-page") as HTMLButtonElement;
-  const reportButton = document.getElementById("report-problem") as HTMLButtonElement;
 
   if (!status.hostname) {
     // A browser page (new tab, settings, an extension store): nothing to
@@ -135,12 +133,9 @@ async function render(): Promise<void> {
     // Nothing is protected on a browser page, so don't say "Protected".
     siteState.hidden = true;
     kai?.setMood("curious");
-    document.getElementById("start-picker")!.hidden = true;
-    document.getElementById("more-open")!.hidden = true;
     return;
   }
 
-  reportButton.hidden = false;
   // The card names the site the way people say it ("Spotify" for
   // open.spotify.com), with its own icon from the browser's cache (Chrome)
   // or its letter. The address is the tooltip.
@@ -194,7 +189,7 @@ async function render(): Promise<void> {
     // On the stand: Kai lands and sleeps, its little world goes still.
     standOff = paused;
     stand?.setOff(paused);
-    siteAction.classList.toggle("solid", paused && !justPaused);
+    siteAction.classList.toggle("solid", !justPaused); // a filled pill, so it never fades into the window
     siteAction.textContent = getMessageOrFallback(
       (key) => browser.i18n.getMessage(key),
       paused ? "popupTurnBackOn" : "idPopupTurnOff",
@@ -266,7 +261,6 @@ async function render(): Promise<void> {
 
   // "Fix this site": each press relaxes one more thing here and reloads the
   // page; past the last step it pauses (shared/siteFixes.ts).
-  const fixButton = document.getElementById("fix-site") as HTMLButtonElement;
   const fixNote = document.getElementById("fix-note")!;
   const fixText = document.getElementById("fix-text")!;
   const FIX_TEXT: Record<1 | 2 | 3, [string, string]> = {
@@ -291,7 +285,6 @@ async function render(): Promise<void> {
   }
   // One way out since 0.11.356: Kai's "Turn off here". Fixes made before stay
   // listed here with Undo, and under Settings > Exceptions.
-  fixButton.hidden = true;
   let fixLevel: 0 | 1 | 2 | 3 = 0;
   void getEffectiveSettings().then((settings) => showFix((fixLevel = siteFixLevel(settings, status.hostname))));
   toggle.addEventListener("change", () => {
@@ -321,49 +314,7 @@ for (const id of ["open-options", "budget-open-options"]) {
   });
 }
 
-document.getElementById("start-picker")?.addEventListener("click", async () => {
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id !== undefined) {
-    const tabId = tab.id;
-    try {
-      // Only the picker answers true; anything else means it isn't loaded.
-      if ((await browser.tabs.sendMessage(tabId, { type: "start-picker" })) !== true) throw new Error("no picker");
-    } catch {
-      // No content script listening yet -- element-picker.js only
-      // auto-injects on page load, so a tab left open since before the
-      // extension was last installed/reloaded has no receiver. Inject it on
-      // demand and retry once. This still no-ops on pages content scripts
-      // can never run on (chrome://, the Web Store), which reject the
-      // injection the same way.
-      try {
-        await browser.scripting.executeScript({ target: { tabId }, files: ["element-picker.js"] });
-        await browser.tabs.sendMessage(tabId, { type: "start-picker" });
-      } catch {
-        // Nothing more we can do here.
-      }
-    }
-  }
-  window.close();
-});
 
-// "Something not right?" opens its own screen with Hide something and Report a problem.
-{
-  const main = document.querySelector("main")!;
-  const panel = document.getElementById("more-panel")!;
-  const opener = document.getElementById("more-open") as HTMLButtonElement;
-  opener.addEventListener("click", () => {
-    document.getElementById("mp-host")!.textContent = document.getElementById("hostname")!.textContent;
-    main.hidden = true;
-    panel.hidden = false;
-    document.getElementById("mp-title")!.focus();
-  });
-  document.getElementById("mp-back")!.addEventListener("click", () => {
-    panel.hidden = true;
-    main.hidden = false;
-    opener.focus();
-  });
-}
-initReportPanel(document);
 
 // The real Kai (kaiLife.js), fully alive: floats, breathes, follows the pointer.
 const kai = window.Kai?.(document.getElementById("kai-pop") as HTMLElement, { src: "characters/", imgWidth: 160, auto: true, calm: true });

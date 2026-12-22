@@ -1,4 +1,4 @@
-// Kai's figurine stand (docs/mockups/kai-stand): Kai floats over a small
+// Kai's figurine stand: Kai floats over a small
 // round world and lives in it. Each stand has its own slow scene (butterflies,
 // leaves, a fish, fireflies, snow, a glint) and Kai reacts to it, at random
 // times from a weighted pool so it never reads as a loop. Off here: the
@@ -26,10 +26,10 @@ const POOL: Record<KaiStand, Pool> = {
   snow: [["event", 3], ["lookAround", 1], ["tilt", 1], ["nodSmall", 1]],
   plain: [["event", 2], ["tilt", 2], ["nodSmall", 2], ["lookAround", 1]],
 };
-/** How long Kai watches the moving thing after each scene beat. */
+/** How long Kai keeps its eyes on a glanced-at spot before looking ahead again. */
 const FOLLOW_MS = 3000;
 /** How long without pointer, key or scroll input before ambient motion holds still. */
-const HUSH_AFTER_MS = 20000;
+const HUSH_AFTER_MS = 6000;
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 function pick<T>(pool: [T, number][]): T {
   let r = Math.random() * pool.reduce((t, [, w]) => t + w, 0);
@@ -59,7 +59,6 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
   let current = stand;
   let off = false;
   let timers: number[] = [];
-  let looker = 0;
   let anims: Animation[] = [];
   let actors: HTMLElement[] = [];
 
@@ -67,7 +66,6 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
   function stopScene(): void {
     for (const t of timers) clearTimeout(t);
     timers = [];
-    clearInterval(looker);
     for (const a of anims) a.cancel?.();
     anims = [];
     for (const a of actors) a.remove();
@@ -163,11 +161,11 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
         const p = antenna();
         const land = b.animate([{ translate: `${p.x - 6}px ${p.y - 8}px`, rotate: "0deg" }], { duration: 1200, fill: "forwards", easing: "ease-out" });
         anims.push(land);
-        kai.lookAt(b);
+        glance(b);
         kai.setMood("happy", 4500);
         later(() => { resting = false; b.classList.remove("rest"); land.cancel?.(); flight?.play?.(); act("wiggle"); }, 4500);
       },
-      bonsai: () => { if (watch) kai.lookAt(watch); later(() => act("catch"), 700); },
+      bonsai: () => { if (watch) glance(watch); later(() => act("catch"), 700); },
       island: () => {
         const a = actor("kai-fish");
         const x = rnd(0.1, 0.25) * W;
@@ -187,19 +185,18 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
       },
       night: () => { kai.lightAntenna(2200); later(() => act("stretch"), 2600); },
       snow: () => { act("shake"); later(() => kai.setMood("happy", 2000), 1300); },
-      plain: () => { const g = actor("kai-glint"); place(g, rnd(0.25, 0.75) * W, top + 4); later(() => g.remove(), 1800); kai.lookAt(g); },
+      plain: () => { const g = actor("kai-glint"); place(g, rnd(0.25, 0.75) * W, top + 4); later(() => g.remove(), 1800); glance(g); },
     };
     const pool = POOL[current];
-    // Eyes follow the moving thing a couple of times a second, in short spells.
-    // Following it nonstop kept Kai drawing every frame for as long as the page
-    // was visible: about a third of a CPU core on the welcome page.
-    const follow = (): void => {
-      if (!watch) return;
-      const w = watch;
-      clearInterval(looker);
-      looker = window.setInterval(() => { if (!resting) kai.lookAt(w); }, 500);
-      later(() => clearInterval(looker), FOLLOW_MS);
-    };
+    // Kai glances at where the thing is now, once, then looks ahead again. Looking at
+    // the moving element itself kept Kai's face redrawing (and the page laying out)
+    // every frame for as long as the thing moved.
+    function glance(el: Element): void {
+      const r = el.getBoundingClientRect();
+      kai!.lookAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      later(() => kai!.lookAt(null), FOLLOW_MS);
+    }
+    const follow = (): void => { if (watch && !resting) glance(watch); };
     const next = (): void => later(() => {
       const a = pick(pool);
       if (a === "event") events[current]();
@@ -227,7 +224,6 @@ export function mountKaiStand(host: HTMLElement, kaiEl: HTMLElement, kai: KaiIns
   function hush(): void {
     for (const t of timers) clearTimeout(t);
     timers = [];
-    clearInterval(looker);
     for (const a of anims) a.pause?.();
     host.classList.add("is-still");
   }

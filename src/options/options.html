@@ -103,22 +103,11 @@
         <!-- The short Settings (identityView.ts). "All settings" opens the full set below. -->
         <section class="sec id-settings" data-page="settings">
           <header><h1 class="id-title" data-i18n="settingsTitle">Settings</h1></header>
-          <!-- Kai big on the left, its outfit, stand and mood on the right, like a
-               Gentle Monster product page (kaiSettings.ts). -->
-          <div class="id-kai-set">
-            <div id="kai-set-fig"><div id="kai-set"></div></div>
-            <div class="id-kai-picks">
-              <input id="kai-set-name" class="id-name" maxlength="16" placeholder="Kai" autocomplete="off" aria-label="Name" data-i18n-aria-label="kaiPageName" />
-              <div class="id-pick"><div class="id-pick-h"><span id="kai-l-look" data-i18n="kaiPageLook">Outfit</span><b id="kai-v-look"></b></div><div class="id-swatches" role="radiogroup" aria-labelledby="kai-l-look" id="kai-set-looks"></div></div>
-              <div class="id-pick"><div class="id-pick-h"><span id="kai-l-stand" data-i18n="kaiPageStand">Stand</span><b id="kai-v-stand"></b></div><div class="id-swatches" role="radiogroup" aria-labelledby="kai-l-stand" id="kai-set-stands"></div></div>
-              <div class="id-pick"><div class="id-pick-h"><span id="kai-l-mood" data-i18n="kaiPageMood">Mood</span><b id="kai-v-mood"></b></div><div class="id-words" role="radiogroup" aria-labelledby="kai-l-mood" id="kai-set-moods"></div></div>
-            </div>
-          </div>
           <!-- The rest: a plain title on the left, a white panel on the right. -->
           <div class="id-grp">
             <h2 data-i18n="navGroupProtection">Protection</h2>
             <div>
-            <p class="id-warn" id="filter-budget-warning" hidden data-i18n="idBudgetWarning">Some of Moat's lists couldn't turn on. Another ad blocker may be using your browser's rule limit.</p>
+            <p class="id-warn" id="filter-budget-warning" hidden data-i18n="idBudgetWarning">Some lists couldn't turn on. Another ad blocker may be using the space.</p>
             <div class="id-panel">
               <div class="id-row"><span id="id-l-ads" data-i18n="idBlockAds">Block ads</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-ads" data-id-switch="ads"></button></div>
               <div class="id-row"><span class="id-lab" id="id-l-yt"><span class="id-logos" data-brands="youtube"></span><span data-i18n="idYoutubeAds">YouTube ads</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-yt" data-id-key="grayscaleUnblockableAds"></button></div>
@@ -126,12 +115,12 @@
               <div class="id-row"><span class="id-lab" id="id-l-feed"><span class="id-logos" data-brands="youtube instagram"></span><span data-i18n="optionsFeedScanToggleLabel">Hide sponsored posts</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-feed" data-id-key="aggressiveFeedAdRemoval"></button></div>
               <div class="id-row"><span id="id-l-cookies" data-i18n="idCookies">Hide cookie pop-ups</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-cookies" data-id-switch="cookies"></button></div>
               <div class="id-row"><span id="id-l-tabs" data-i18n="idNewTabs">Stop sites opening new tabs</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-tabs" data-id-switch="tabs"></button></div>
-              <div class="id-row"><span id="id-l-scams" data-i18n="idScams">Warn me about scam sites</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-scams" data-id-switch="scams"></button></div>
+              <div class="id-row"><span id="id-l-scams" data-i18n="idScams">Warn about scam sites</span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-scams" data-id-switch="scams"></button></div>
               <div class="id-row"><span class="id-lab" id="id-l-slop"><span data-i18n="optionsSearchSlopToggleLabel">Hide low-quality search results</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-slop" data-id-key="hideSeoSpamResults"></button></div>
-              <div class="id-row"><span class="id-lab" id="id-l-3pc"><span data-i18n="optionsCookiesToggleLabel">Block all cross-site cookies</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-3pc" data-id-key="blockThirdPartyCookies"></button></div>
+              <div class="id-row"><span class="id-lab" id="id-l-3pc"><span data-i18n="optionsCookiesToggleLabel">Block cross-site cookies</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-3pc" data-id-key="blockThirdPartyCookies"></button></div>
               <div class="id-row"><span class="id-lab" id="id-l-cname"><span data-i18n="optionsCnameToggleLabel">Catch hidden trackers</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-cname" data-id-key="cnameUncloaking"></button></div>
-              <div class="id-row"><span class="id-lab" id="id-l-fp"><span data-i18n="optionsFingerprintToggleLabel">Stop sites recognizing your device</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-fp" data-id-key="fingerprintResistance"></button></div>
-              <div class="id-row"><span class="id-lab" id="id-l-ip"><span data-i18n="optionsWebrtcToggleLabel">Keep your IP address private</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-ip" data-id-key="webrtcLeakProtection"></button></div>
+              <div class="id-row"><span class="id-lab" id="id-l-fp"><span data-i18n="optionsFingerprintToggleLabel">Block fingerprinting</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-fp" data-id-key="fingerprintResistance"></button></div>
+              <div class="id-row"><span class="id-lab" id="id-l-ip"><span data-i18n="optionsWebrtcToggleLabel">Hide IP address</span></span><button type="button" class="id-sw" role="switch" aria-checked="false" aria-labelledby="id-l-ip" data-id-key="webrtcLeakProtection"></button></div>
             </div>
             </div>
           </div>
@@ -149,6 +138,7 @@
                   <button type="button" role="radio" aria-checked="false" data-id-theme="system" data-i18n="idAuto">Auto</button>
                 </span>
               </div>
+              <a class="id-row id-rowlink" href="#kai" data-i18n="kaiPageTitle">Kai</a>
             </div>
           </div>
           <div class="id-grp">
@@ -166,6 +156,18 @@
               <a class="id-row id-rowlink" href="https://samuelabhinav.com/moat/privacy/" target="_blank" rel="noopener" data-i18n="idPrivacyPolicy">Privacy policy</a>
               <a class="id-row id-rowlink" href="https://github.com/Samuelabhinav37/moat" target="_blank" rel="noopener" data-i18n="optionsSourceCodeLink">Source code</a>
               <a class="id-row id-rowlink" href="licenses.html" target="_blank" data-i18n="idLicenses">Licenses</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kai's own page: outfit, stand and mood (kaiSettings.ts). Opens from Settings, Look. -->
+        <section class="sec id-settings id-kai-page" data-page="kai">
+          <header><h1 class="id-title" data-i18n="kaiPageTitle">Kai</h1></header>
+          <div class="id-kai-set">
+            <div id="kai-set-fig"><div id="kai-set"></div></div>
+            <div class="id-kai-picks">
+              <div class="id-pick"><div class="id-pick-h"><span id="kai-l-look" data-i18n="kaiPageLook">Outfit</span><b id="kai-v-look"></b></div><div class="id-swatches" role="radiogroup" aria-labelledby="kai-l-look" id="kai-set-looks"></div></div>
+              <div class="id-pick"><div class="id-pick-h"><span id="kai-l-stand" data-i18n="kaiPageStand">Stand</span><b id="kai-v-stand"></b></div><div class="id-swatches" role="radiogroup" aria-labelledby="kai-l-stand" id="kai-set-stands"></div></div>
             </div>
           </div>
         </section>

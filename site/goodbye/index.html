@@ -4,7 +4,7 @@
 <!--@head-->
 <meta name="robots" content="noindex">
 <style>
-  /* The extension's Settings look (src/ui/identity.css), mockup docs/mockups/old-pages */
+  /* The extension's Settings look (src/ui/identity.css) */
   :root { --gb-page: #f2f3f5; --gb-paper: #fff; --gb-ink: #000; --gb-quiet: #64666c; --gb-line: #dadde2; --gb-on-ink: #fff;
     --gb-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif; }
   @media (prefers-color-scheme: dark) {
@@ -14,64 +14,54 @@
   .gb-top { display: flex; align-items: center; height: 72px; padding: 0 32px; }
   .gb-brand { display: flex; align-items: center; gap: 10px; color: var(--gb-ink); font: 400 18px/1 var(--gb-sans); text-decoration: none; }
   .gb-brand img { width: 32px; height: 32px; border-radius: 7px; }
-  .bye { max-width: 560px; margin: 0 auto; padding: 56px 24px 96px; text-align: center; }
-  .bye h1 { margin: 0; color: var(--gb-ink); font: 300 clamp(40px, 6vw, 52px)/1.05 var(--gb-sans); letter-spacing: -.025em; }
-  .bye > p { margin: 12px 0 0; color: var(--gb-quiet); font: 400 15px/1.45 var(--gb-sans); }
-  .bye form { margin-top: 40px; text-align: left; }
+  /* One question in the middle of the screen. */
+  .bye { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; max-width: 560px; min-height: calc(100vh - 72px); margin: 0 auto; padding: 0 24px 72px; text-align: center; }
+  .bye h1:focus { outline: none; }
+  .bye h1 { margin: 0; color: var(--gb-ink); font: 300 clamp(32px, 5vw, 44px)/1.05 var(--gb-sans); letter-spacing: -.025em; }
+  .bye form { margin-top: 40px; }
   .bye fieldset { margin: 0; padding: 0; border: 0; }
-  .bye legend { margin: 0 0 8px; padding: 0; color: var(--gb-quiet); font: 400 12px/1.3 var(--gb-sans); }
-  .reasons { display: grid; gap: 6px; }
-  .reasons button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--gb-paper); box-shadow: inset 0 0 0 1px var(--gb-line); color: var(--gb-ink); font: 400 14px/1.25 var(--gb-sans); cursor: pointer; }
-  .reasons button:hover { box-shadow: inset 0 0 0 1px var(--gb-quiet); }
-  .reasons button:focus-visible { outline: 2px solid var(--gb-ink); outline-offset: 2px; }
+  /* One plain list, like Settings: a row per reason, a tap sends it. */
+  .reasons { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: var(--gb-paper); text-align: left; }
+  .reasons button { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; border: 0; border-top: 1px solid var(--gb-line); background: none; color: var(--gb-ink); font: 400 15px/1.3 var(--gb-sans); text-align: left; cursor: pointer; }
+  .reasons button:first-child { border-top: 0; }
+  .reasons button::after { content: "\203A"; color: var(--gb-quiet); font-size: 18px; }
+  .reasons button:hover:not(:disabled) { background: color-mix(in srgb, var(--gb-ink) 5%, var(--gb-paper)); }
+  .reasons button:focus-visible { outline: 2px solid var(--gb-ink); outline-offset: -2px; }
+  .reasons button[aria-pressed="true"] { background: color-mix(in srgb, var(--gb-ink) 8%, var(--gb-paper)); }
+  .reasons button[aria-pressed="true"]::after { content: ""; }
   .reasons button:disabled { opacity: .45; cursor: default; }
-  .bye .fine { margin: 14px 0 0; color: var(--gb-quiet); font: 400 12px/1.45 var(--gb-sans); }
   .bye .status { margin-top: 12px; color: var(--gb-quiet); font-size: 14px; }
   .bye .status:empty { display: none; }
-  .thanks { margin-top: 40px; text-align: left; }
-  .thanks h2 { margin: 0; color: var(--gb-ink); font: 300 24px/1.2 var(--gb-sans); text-align: center; }
-  .thanks > p { margin: 8px 0 0; color: var(--gb-quiet); font-size: 14px; text-align: center; }
-  .bye .thanks form { margin-top: 24px; }
-  .bye textarea { display: block; width: 100%; padding: 12px 14px; border: 0; border-radius: 8px; background: var(--gb-paper); color: var(--gb-ink); font: 400 14px/1.45 var(--gb-sans); resize: vertical; outline: none; }
+  .bye .bye-more { margin-top: 16px; }
+  .bye textarea { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--gb-paper); color: var(--gb-ink); font: 400 15px/1.45 var(--gb-sans); resize: vertical; outline: none; }
   .bye textarea:focus { box-shadow: inset 0 0 0 1px var(--gb-ink); }
-  .gb-send { display: block; width: 100%; height: 48px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--gb-ink); color: var(--gb-on-ink); font: 400 15px/1 var(--gb-sans); cursor: pointer; }
+  .gb-send { display: inline-flex; align-items: center; height: 44px; margin-top: 16px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--gb-ink); color: var(--gb-on-ink); font: 400 15px/1 var(--gb-sans); cursor: pointer; }
   .gb-send:disabled { opacity: .45; cursor: default; }
-  .back { margin-top: 32px; color: var(--gb-quiet); font-size: 14px; }
-  .back a { color: var(--gb-ink); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
 <header class="gb-top"><a class="gb-brand" href="/moat/"><img src="/moat/icons/logo.svg" alt="">Moat</a></header>
 <main id="main" class="bye">
-  <h1>Moat is removed</h1>
-  <p>Thanks for trying it. One tap tells us why</p>
+  <h1 id="bye-title">Why did you remove Moat?</h1>
 
   <form id="bye-form" novalidate>
-    <fieldset>
-      <legend>What made you remove Moat?</legend>
+    <fieldset aria-labelledby="bye-title">
       <div class="reasons">
-        <button type="button" data-reason="broke-sites">It broke a site</button>
-        <button type="button" data-reason="missed-ads">It didn't block enough</button>
-        <button type="button" data-reason="slow">It slowed things down</button>
-        <button type="button" data-reason="prompts">Too many prompts</button>
-        <button type="button" data-reason="other">Something else</button>
+        <button type="button" aria-pressed="false" data-reason="broke-sites">It broke a site</button>
+        <button type="button" aria-pressed="false" data-reason="missed-ads">It didn't block enough</button>
+        <button type="button" aria-pressed="false" data-reason="slow">It slowed things down</button>
+        <button type="button" aria-pressed="false" data-reason="prompts">Too many prompts</button>
+        <button type="button" aria-pressed="false" data-reason="other">Something else</button>
       </div>
     </fieldset>
-    <p class="fine">We get your answer, any note you add and the Moat version. Nothing else</p>
+    <div class="bye-more" id="bye-more" hidden>
+      <textarea id="bye-note" rows="3" maxlength="1000" placeholder="Want to say more? (optional)" aria-label="Want to say more? (optional)"></textarea>
+      <button class="gb-send" id="bye-send" type="submit">Send</button>
+    </div>
     <p class="status" id="bye-status" role="status"></p>
   </form>
 
-  <div class="thanks" id="bye-thanks" hidden>
-    <h2>Thank you</h2>
-    <p>Every answer is read. It helps decide what to fix next</p>
-    <form id="more-form" novalidate>
-      <textarea id="bye-note" rows="3" maxlength="1000" placeholder="Want to say more? (optional)" aria-label="Want to say more? (optional)"></textarea>
-      <button class="gb-send" id="more-send" type="submit">Send</button>
-      <p class="status" id="more-status" role="status"></p>
-    </form>
-  </div>
-
-  <p class="back">Changed your mind? <a href="/moat/">Get Moat again</a></p>
+  <h1 id="bye-thanks" tabindex="-1" hidden>Thank you</h1>
 </main>
 <script src="/moat/js/goodbye.js" defer></script>
 </body>

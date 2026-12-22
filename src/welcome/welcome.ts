@@ -1,5 +1,5 @@
 // First-run welcome, shown once in a tab background/firstRunTour.ts opens on a
-// fresh install (docs/mockups/kai-designer, approved 2026-12-09). Moat already
+// fresh install (approved 2026-12-09). Moat already
 // blocks before this page loads. First the visitor makes Kai theirs (look,
 // mood, name: saved by ui/kai/kaiStyle.ts and worn in the popup and on Home),
 // then three tour stops: pin, see the difference, if a site breaks.
@@ -10,7 +10,7 @@ import "../ui/kai/kaiLife.js";
 import type { KaiAction } from "../ui/kai/kaiLife";
 import "../ui/kai/kaiCostumes.js";
 import "../ui/kai/kaiExtras.js";
-import { KAI_LOOKS, KAI_NAME_MAX, applyKaiStyle, loadKaiStyle, saveKaiStyle, type KaiLook, type KaiStyle, type KaiTemper } from "../ui/kai/kaiStyle";
+import { KAI_LOOKS, applyKaiStyle, loadKaiStyle, saveKaiStyle, type KaiLook, type KaiStyle } from "../ui/kai/kaiStyle";
 import { KAI_STANDS, mountKaiStand, type KaiStand } from "../ui/kai/kaiStand";
 
 const msg = (key: string, subs?: string | string[]) => browser.i18n.getMessage(key, subs);
@@ -21,7 +21,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const reduced = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
 const kai = window.Kai?.($("kai"), { src: "characters/", imgWidth: 640, auto: true, calm: true });
-const style: KaiStyle = { look: "plain", temper: "chatty", name: "", stand: "meadow" };
+const style: KaiStyle = { look: "plain", temper: "quiet", name: "", stand: "meadow" };
 const save = () => void saveKaiStyle(style).catch(() => {});
 
 // Each look's voice, one message per look: name|tag|hi|poke|pin|watch|break|bye.
@@ -29,7 +29,6 @@ const voice = (look: KaiLook) => {
   const [name, tag, hi, poke, pin, watch, brk, bye] = msg(`kaiLook${look[0]!.toUpperCase()}${look.slice(1)}`).split("|");
   return { name, tag, hi, poke, pin, watch, brk, bye };
 };
-const kaiName = () => style.name || "Kai";
 const pool = (key: string, subs?: string) => msg(key, subs).split("|");
 
 // ---------- Kai speaks ----------
@@ -57,19 +56,16 @@ function say(lines: (string | undefined)[], act?: KaiAction): void {
 
 // ---------- The steps ----------
 
-const STEPS = ["hello", "look", "stand", "mood", "name", "pin", "watch", "break", "done"] as const;
+const STEPS = ["hello", "look", "stand", "pin", "watch", "done"] as const;
 type Step = (typeof STEPS)[number];
-const TOUR: Step[] = ["pin", "watch", "break"];
-const BUTTON: Record<Step, string> = { hello: "kdStart", look: "kdNext", stand: "kdNext", mood: "kdNext", name: "kdNext", pin: "kdNext", watch: "kdNext", break: "kdNext", done: "tourFinish" };
+const TOUR: Step[] = ["pin", "watch"];
+const BUTTON: Record<Step, string> = { hello: "kdStart", look: "kdNext", stand: "kdNext", pin: "kdNext", watch: "kdNext", done: "tourFinish" };
 const ENTER: Record<Step, () => void> = {
   hello: () => say(pool("kdSayHello"), "wave"),
   look: () => say(pool("kdSayLook"), "tilt"),
   stand: () => say(pool("kdSayStand"), "nod"),
-  mood: () => say([voice(style.look).hi], "nod"),
-  name: () => say(pool("kdSayName"), "shy"),
   pin: () => { say([voice(style.look).pin], "tilt"); void watchPin(); },
   watch: () => playSite(0),
-  break: () => say([voice(style.look).brk], "nod"),
   done: () => { kai?.setMood("joyful", 2000); say([voice(style.look).bye], "celebrate"); confetti(); },
 };
 
@@ -85,16 +81,15 @@ function show(i: number): void {
     for (const el of document.querySelectorAll<HTMLElement>("[data-step]")) el.hidden = el.dataset.step !== step;
     for (const el of document.querySelectorAll<HTMLElement>("[data-panel]")) el.hidden = el.dataset.panel !== step;
     const tourAt = TOUR.indexOf(step);
-    $("progress").querySelectorAll("i").forEach((d, j) => { d.classList.toggle("on", j === at); d.classList.toggle("done", j < at); });
     $("show").classList.toggle("touring", tourAt >= 0);
     $("show").classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-look", step === "look");
     document.body.classList.toggle("at-done", step === "done");
     document.body.classList.toggle("at-watch", step === "watch");
+    document.body.classList.toggle("at-pin", step === "pin");
     document.body.classList.toggle("tour", at >= STEPS.indexOf("pin"));
     $("next").textContent = msg(BUTTON[step]);
     $("back").hidden = at === 0 || step === "done";
-    if (step === "done") $("done-lead").textContent = msg("tourSetLead", kaiName());
     caption();
     $("stage").classList.remove("swap");
     ENTER[step]();
@@ -105,7 +100,7 @@ function caption(): void {
   const v = voice(style.look);
   const i = KAI_LOOKS.indexOf(style.look);
   $("look-dashes").querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i));
-  $("cap-name").textContent = STEPS[at] === "hello" ? "Kai" : style.name && at >= STEPS.indexOf("name") ? style.name : v.name!;
+  $("cap-name").textContent = STEPS[at] === "hello" ? "Kai" : style.name || v.name!;
   $("cap-tag").textContent = v.tag ?? "";
 }
 
@@ -144,7 +139,6 @@ function setLook(look: KaiLook): void {
   if (style.look === look) { say(pool("kdSaySame"), "nod"); return; }
   style.look = look;
   applyKaiStyle(kai, style);
-  applyKaiStyle(popKai, style);
   mark($("looks"), look);
   caption();
   save();
@@ -181,53 +175,6 @@ $("stands").addEventListener("click", (e) => {
   say(pool("kdSayStand"), "hop");
 });
 
-// ---------- Mood ----------
-
-const MOOD_ACT: Record<KaiTemper, () => void> = {
-  quiet: () => kai?.do("nodSmall"),
-  chatty: () => { kai?.do("wave"); setTimeout(() => kai?.do("hop"), 1400); },
-  cheeky: () => { kai?.do("wink"); setTimeout(() => kai?.do("wiggle"), 700); },
-};
-$("moods").addEventListener("click", (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>(".opt");
-  if (!b) return;
-  const temper = b.dataset.k as KaiTemper;
-  style.temper = temper;
-  applyKaiStyle(kai, style);
-  mark($("moods"), temper);
-  save();
-  MOOD_ACT[temper]();
-  say([msg(`kdSay${temper[0]!.toUpperCase()}${temper.slice(1)}`)]);
-});
-
-// ---------- Name ----------
-
-const NAMES = ["Kai", "Pixel", "Mochi", "Bolt"];
-const SYLLABLES = ["mo", "ki", "pi", "zu", "bo", "la", "ne", "to", "ru", "chi", "pa", "fu"];
-const nameInput = $<HTMLInputElement>("name");
-nameInput.maxLength = KAI_NAME_MAX;
-$("names").append(...NAMES.map((n) => radio(n, n)));
-function setName(name: string, typed = false): void {
-  style.name = name === "Kai" ? "" : name;
-  if (!typed) nameInput.value = style.name;
-  mark($("names"), kaiName());
-  caption();
-  save();
-}
-$("names").addEventListener("click", (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>(".opt");
-  if (!b) return;
-  setName(b.dataset.k!);
-  say(pool("kdSayNamed", b.dataset.k), "celebrate");
-});
-nameInput.addEventListener("input", () => setName(nameInput.value.trim(), true));
-$("dice").addEventListener("click", () => {
-  const pick = () => SYLLABLES[Math.floor(Math.random() * SYLLABLES.length)]!;
-  const n = pick() + pick();
-  setName(n[0]!.toUpperCase() + n.slice(1));
-  say(pool("kdSayDice", kaiName()), "hop");
-});
-
 // ---------- Tour stop 1: pin ----------
 
 function pinned(): void {
@@ -252,7 +199,6 @@ async function watchPin(): Promise<void> {
 // and each ad folds away as the line passes it. Kai talks through it.
 const SITES = [
   { k: "news", say: ["tourSayNewsAds", "tourSayNewsClean"] },
-  { k: "video", say: ["tourSayVideoAds", "tourSayVideoClean"] },
 ] as const;
 let siteTimers: number[] = [];
 function stopSites(): void {
@@ -267,7 +213,6 @@ function playSite(i: number): void {
   const s = SITES[i]!;
   const view = $("sd-view");
   let page: HTMLElement | undefined;
-  for (const t of document.querySelectorAll<HTMLElement>("#sd .tab")) t.setAttribute("aria-selected", String(t.dataset.site === s.k));
   for (const el of view.querySelectorAll<HTMLElement>(".site")) {
     el.hidden = el.dataset.site !== s.k;
     if (!el.hidden) page = el;
@@ -276,10 +221,12 @@ function playSite(i: number): void {
   ads.forEach((ad) => ad.classList.remove("gone"));
   $("sd-url").textContent = page!.dataset.url ?? "";
   $("tally").textContent = msg("tourAdsBlocked", String(ads.length));
-  view.classList.remove("clear", "done");
+  view.classList.remove("spot", "clear", "done");
   kai?.setMood("curious");
   say([msg(s.say[0])], "tilt");
-  later(1600, () => {
+  // First Kai marks every ad in red, then they go one by one, so the change is easy to see.
+  later(1400, () => view.classList.add("spot"));
+  later(2800, () => {
     kai?.setMood("focused");
     say([msg("tourSayWatchThis")], "scan");
     void view.offsetWidth;
@@ -288,33 +235,17 @@ function playSite(i: number): void {
     // the line takes 1.2 s top to bottom; each ad goes as it passes
     for (const ad of ads) {
       const y = Math.max(0, Math.min(1, (ad.getBoundingClientRect().top - top) / view.clientHeight));
-      later(y * 1100, () => ad.classList.add("gone"));
+      later(y * 1600, () => ad.classList.add("gone"));
     }
   });
-  later(3200, () => {
+  later(5000, () => {
     view.classList.add("done");
     kai?.setMood("happy");
     say([msg(s.say[1])], "hop");
   });
-  // then the other tab, until Next; with reduced motion it stays put
-  if (!reduced) later(6400, () => playSite((i + 1) % SITES.length));
+  // again, until Next; with reduced motion it stays put
+  if (!reduced) later(9000, () => playSite(i));
 }
-document.querySelectorAll<HTMLElement>("#sd .tab").forEach((t, i) => t.addEventListener("click", () => playSite(i)));
-
-// ---------- Tour stop 3: if a site breaks ----------
-
-// The real popup's look (popup.html): its Kai, wearing the picked costume, gets the red cross when off.
-const popKai = window.Kai?.($("pop-kai"), { src: "characters/", imgWidth: 160, lite: true, calm: true });
-const blocked = () => msg("idPopupBlocked", "4");
-$("state").textContent = blocked();
-$("toggle").addEventListener("click", () => {
-  const off = !$("popup").classList.contains("off");
-  $("popup").classList.toggle("off", off);
-  popKai?.setOff?.(off);
-  $("state").textContent = off ? msg("idPopupOffHere") : blocked();
-  $("toggle").textContent = msg(off ? "popupTurnBackOn" : "idPopupTurnOff");
-  say([msg(off ? "tourSitOut" : "tourBackOn")], off ? "nodSmall" : "hop");
-});
 
 // ---------- Moving through ----------
 
@@ -336,11 +267,7 @@ void loadKaiStyle()
   .then((saved) => {
     Object.assign(style, saved);
     applyKaiStyle(kai, style);
-    applyKaiStyle(popKai, style);
     mark($("looks"), style.look);
-    mark($("moods"), style.temper);
-    nameInput.value = style.name;
-    mark($("names"), kaiName());
     mark($("stands"), style.stand);
     fig.setStand(style.stand);
     caption();

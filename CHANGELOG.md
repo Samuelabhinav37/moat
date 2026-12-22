@@ -3,6 +3,41 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.409
+
+### Fixed
+- **The Instagram feed no longer goes blank.** When Moat hid a sponsored post, Instagram lost track of which posts to draw, and the feed turned empty after a few more. Hidden posts now shrink to one pixel instead, which Instagram handles.
+- **X's feed loads again.** To take ads out of the feed, Moat replaces X's reply with a cleaned copy, and that copy was missing its headers. X then showed "Something went wrong. Try reloading." The same fix covers every site where Moat cleans a reply this way, such as Facebook, ESPN, CNN and Pinterest.
+- **weather.com and Home Depot stop retrying blocked trackers.** They re-sent the same blocked request dozens of times a page. Moat now gives an empty reply, and nothing reaches the tracker.
+- **The first update keeps your choices.** Moat's first update after a new install used to turn "Hide sponsored posts" and every filter list back on, and "Block cross-site cookies" off, whatever you had picked. This also covers copies already installed on an older version.
+- The German Undo button reads "Rückgängig" again.
+- The website FAQ says Moat isn't on Firefox yet.
+
+## 0.11.408
+
+### Changed
+- **Kai is lighter on the CPU.** Kai now glances at the butterfly once instead of following it twice a second, its scene holds still after 6 seconds without input instead of 20, and its face only redraws the parts that moved. With Kai on screen, a page now uses about 4% of one CPU core for the first 10 seconds instead of about 10%. At rest it uses 0.5 to 0.6% instead of up to 2.2%. With reduced motion turned on, Kai stays still as before.
+
+## 0.11.407
+
+### Changed
+- **Kai is Moat's face on warnings.** The blocked site page and the page warnings (fake sign-in, harmful paste, fake alert) share one card over a blurred page, with a worried Kai peeking over the top. No Moat logo, one line each. The reason for a warning is still read out to screen readers.
+- **The blocked site page says one thing.** The title and the button. The address, the list name, Details and the help links are gone. Open anyway is still there for pages that are not dangerous.
+- **The Moat window is simpler.** Turn off is a filled pill. When Moat is off on a site, Reload page and Turn on sit side by side. Fix this site, Hide an item and Report are gone.
+- **Kai has its own page in Settings.** Look > Kai opens it, and Done goes back to Settings. The name field and Mood are gone, and every Kai is quiet.
+- **A shorter set-up told by Kai.** Six steps with no progress bar: hello, look, stand, pin, watch, done. Kai's headings are in its own voice and sit at one height on every step. Pin me sits on a lighter card. The ad demo is a plain page where Kai marks each ad in red before clearing it. The mood, name and site-breaks steps are gone, and with them the two photos.
+- **The goodbye page asks one question.** Why did you remove Moat, with one reason per row. Picking one shows a note box and Send, and Thank you shows only once the answer is sent.
+- **Plainer words.** For example "Block cross-site cookies", "Hide IP address", "Warn about scam sites", "Off here" and "Turn on", in all four languages.
+
+### Removed
+- 78 text strings nothing shows any more, in every language.
+
+## 0.11.406
+
+### Changed
+- **Mood in Settings is a proper switch.** Quiet, Chatty and Cheeky sit in the same pill control as Light, Dark and Auto, instead of words with a half-drawn line under the one you picked.
+- **A tidier goodbye page.** Everything is centred, the reasons are pills in two short rows, the note box asks about the reason you picked (like "Which site broke?"), and Get Moat again is a button.
+
 ## 0.11.405
 
 ### Changed

@@ -3,8 +3,8 @@
 // that set their title late. Almost every page leaves at the first test:
 // no brand in its title or address that isn't its own site.
 // When it warns: a card over the page, the page itself inert behind it
-// (docs/mockups/phish-warning, option C, wording 1).
-// The same card warns about the Phase 1 page guards (docs/mockups/page-guards):
+// Option C, wording 1.
+// The same card warns about the Phase 1 page guards:
 // a ClickFix command put on the clipboard, and a full-screen scareware page.
 import browser from "webextension-polyfill";
 import { isClickFixCommand, isScarewareText, PASTE_GUARD_EVENT } from "../shared/pageGuards";
@@ -44,7 +44,6 @@ function warnSignIn([name, , sites]: Brand): void {
   const realSite = sites[0] ?? "";
   showCard(msg("signInCheckTitle", `Is this really ${name}?`, [name]), msg("signInCheckLine", `This page isn't on ${realSite}, so don't sign in here`, [realSite]), [
     ["go", msg("signInCheckGo", `Go to ${realSite}`, [realSite]), () => location.assign(`https://${realSite}/`)],
-    ["close", msg("signInCheckClose", "Close tab"), closeTab],
     [
       "real",
       msg("signInCheckReal", "It's the real site"),
@@ -94,21 +93,21 @@ function showCard(titleText: string, lineText: string, buttons: CardButton[]): v
     .veil { position: fixed; inset: 0; z-index: 2147483646; background: rgba(10, 12, 14, .45); backdrop-filter: blur(6px) }
     .card { position: fixed; z-index: 2147483647; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100vw - 32px)); box-sizing: border-box;
       background: #fff; color: #0b0c0e; border-radius: 22px; padding: 36px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
-      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", sans-serif }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; margin-bottom: 26px }
-    h1 { font-size: 30px; font-weight: 300; letter-spacing: -.6px; line-height: 1.15; margin: 0 0 12px }
-    p { margin: 0; color: #5f636b }
-    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 28px }
+      font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", sans-serif; text-align: center }
+    .kai-peek { position: absolute; left: 50%; top: -38px; width: 68px; height: 68px; margin-left: -34px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)) }
+    .card { padding-top: 48px !important }
+    h1 { font-size: 28px; font-weight: 300; letter-spacing: -.5px; line-height: 1.2; margin: 0 }
+    p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* one line on screen; screen readers still hear why */
+    .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; margin-top: 28px }
     button { font: inherit; font-size: 14px; height: 44px; padding: 0 24px; border-radius: 99px; border: 0; cursor: pointer }
     .go { background: #0b0c0e; color: #fff }
-    .close { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1) }
+    .close { background: none; color: #5f636b; padding: 0 4px }
     .real { background: none; color: #5f636b; padding: 0 4px }
     button:focus-visible { outline: 2px solid #4c8bf5; outline-offset: 2px }
     @media (prefers-color-scheme: dark) {
       .card { background: #202722; color: #eeeff1 }
-      p, .real { color: #9a9ca2 }
+      .close, .real { color: #9a9ca2 }
       .go { background: #eeeff1; color: #0b0c0e }
-      .close { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12) }
     }
   `;
   const el = (tag: string, cls = "", text = ""): HTMLElement => {
@@ -122,14 +121,12 @@ function showCard(titleText: string, lineText: string, buttons: CardButton[]): v
   card.setAttribute("aria-modal", "true");
   card.setAttribute("aria-labelledby", "t");
   card.setAttribute("aria-describedby", "d");
-  const logo = el("span", "brand");
-  logo.append(moatMark(), "Moat");
   const title = el("h1", "", titleText);
   title.id = "t";
   const line = el("p", "", lineText);
   line.id = "d";
   const row = el("div", "row");
-  card.append(logo, title, line, row);
+  card.append(kaiPeek(), title, line, row);
   root.append(style, el("div", "veil"), card);
   // The page behind can't be clicked or typed into while the card is up.
   const body = document.body;
@@ -149,31 +146,6 @@ function showCard(titleText: string, lineText: string, buttons: CardButton[]): v
   (row.firstElementChild as HTMLElement | null)?.focus();
 }
 
-/** Moat's mark, the same drawing as the block page's. */
-function moatMark(): SVGSVGElement {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("width", "26");
-  svg.setAttribute("height", "26");
-  svg.setAttribute("viewBox", "0 0 32 32");
-  svg.setAttribute("aria-hidden", "true");
-  const parts: [string, Record<string, string>][] = [
-    ["rect", { width: "32", height: "32", rx: "7", fill: "#030307" }],
-    ["line", { x1: "24", y1: "8", x2: "16", y2: "16", stroke: "rgba(255,255,255,.55)", "stroke-width": "2" }],
-    ["line", { x1: "16", y1: "16", x2: "9", y2: "25", stroke: "rgba(255,255,255,.55)", "stroke-width": "2" }],
-    ["line", { x1: "16", y1: "16", x2: "5.5", y2: "11", stroke: "rgba(255,255,255,.55)", "stroke-width": "2" }],
-    ["circle", { cx: "24", cy: "8", r: "4", fill: "#fff" }],
-    ["circle", { cx: "16", cy: "16", r: "2.8", fill: "rgba(255,255,255,.85)" }],
-    ["circle", { cx: "9", cy: "25", r: "2.2", fill: "rgba(255,255,255,.7)" }],
-    ["circle", { cx: "5.5", cy: "11", r: "2", fill: "rgba(255,255,255,.62)" }],
-  ];
-  for (const [tag, attrs] of parts) {
-    const node = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-    svg.append(node);
-  }
-  return svg;
-}
 
 /** Text a copy event will leave on the clipboard: what the page set, or the selection. */
 function copiedText(e: ClipboardEvent): string {
@@ -203,3 +175,28 @@ if (window.top === window) {
 void check();
 // Some pages set their title from script after load.
 setTimeout(() => void check(), 2500);
+
+/** Kai peeking over the card, worried: Moat's mark on the warning. A still drawing, so no motion,
+ * and no image files a page could load to tell Moat is installed. Same drawing as blocked.html. */
+function kaiPeek(): SVGSVGElement {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "kai-peek");
+  svg.setAttribute("viewBox", "0 0 64 64");
+  svg.setAttribute("aria-hidden", "true");
+  const parts: [string, Record<string, string>][] = [
+    ["line", { x1: "32", y1: "4", x2: "32", y2: "13", stroke: "#8a8d93", "stroke-width": "2.5", "stroke-linecap": "round" }],
+    ["circle", { cx: "32", cy: "4", r: "3.5", fill: "#d9dbe0" }],
+    ["rect", { x: "5", y: "12", width: "54", height: "48", rx: "15", fill: "#3a3d42" }],
+    ["rect", { x: "9", y: "16", width: "46", height: "40", rx: "12", fill: "#050506" }],
+    ["rect", { x: "19", y: "29", width: "10", height: "10", rx: "3.5", fill: "#fff" }],
+    ["rect", { x: "35", y: "29", width: "10", height: "10", rx: "3.5", fill: "#fff" }],
+    ["path", { d: "M18 25l10-3.5M46 25l-10-3.5M26 49q6-4.5 12 0", fill: "none", stroke: "#c9ccd1", "stroke-width": "2.2", "stroke-linecap": "round" }],
+  ];
+  for (const [tag, attrs] of parts) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    svg.append(node);
+  }
+  return svg;
+}

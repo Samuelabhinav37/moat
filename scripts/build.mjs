@@ -256,8 +256,6 @@ function copyStaticAssets() {
   cpSync(resolve(root, "src/logger/logger.html"), resolve(outDir, "logger.html"));
   cpSync(resolve(root, "src/blocked/blocked.html"), resolve(outDir, "blocked.html"));
   cpSync(resolve(root, "src/welcome/welcome.html"), resolve(outDir, "welcome.html"));
-  // The two NASA photos (public domain) in the set-up's "See the difference" sites.
-  cpSync(resolve(root, "src/welcome/img"), resolve(outDir, "img"), { recursive: true });
   // Kai and the cookies, for the settings pages (small copies of the site's art).
   cpSync(resolve(root, "src/ui/characters"), resolve(outDir, "characters"), { recursive: true });
   cpSync(resolve(root, "src/managed_schema.json"), resolve(outDir, "managed_schema.json"));

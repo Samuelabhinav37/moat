@@ -22,7 +22,7 @@
 // mutation-heavy. Settings -> "Aggressively remove sponsored posts".
 import browser from "webextension-polyfill";
 import { getEffectiveSettingsHere, isDisabled } from "./siteDisabled";
-import { findAdContainer, isAdLabel } from "./feedAdLabel";
+import { feedAdHideCss, findAdContainer, isAdLabel } from "./feedAdLabel";
 import { effectiveValue } from "../shared/perSiteOverrides";
 import type { RecordUsageSignalMessage } from "../types";
 import { onSettingsChanged } from "../shared/settingsChanged";
@@ -52,8 +52,7 @@ function ensureStyle(): void {
   if (document.getElementById(STYLE_ELEMENT_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ELEMENT_ID;
-  // Reddit marks its promoted posts by element name: no label needed.
-  style.textContent = `.${HIDE_CLASS},shreddit-ad-post,shreddit-comments-page-ad{display:none!important}`;
+  style.textContent = feedAdHideCss(HIDE_CLASS);
   document.documentElement.append(style);
 }
 

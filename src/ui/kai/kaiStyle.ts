@@ -11,7 +11,7 @@ export type KaiLook = (typeof KAI_LOOKS)[number];
 export type KaiTemper = (typeof KAI_TEMPERS)[number];
 export interface KaiStyle { look: KaiLook; temper: KaiTemper; name: string; stand: KaiStand }
 
-export const DEFAULT_KAI_STYLE: KaiStyle = { look: "plain", temper: "chatty", name: "", stand: "meadow" };
+export const DEFAULT_KAI_STYLE: KaiStyle = { look: "plain", temper: "quiet", name: "", stand: "meadow" };
 export const KAI_NAME_MAX = 16;
 const KEY = "kaiStyle";
 
@@ -19,7 +19,8 @@ const KEY = "kaiStyle";
 export function cleanKaiStyle(raw: unknown): KaiStyle {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const look = KAI_LOOKS.includes(r.look as KaiLook) ? (r.look as KaiLook) : DEFAULT_KAI_STYLE.look;
-  const temper = KAI_TEMPERS.includes(r.temper as KaiTemper) ? (r.temper as KaiTemper) : DEFAULT_KAI_STYLE.temper;
+  // Mood was taken out of set-up and Settings (0.11.407): every Kai is quiet, the lightest on the CPU.
+  const temper: KaiTemper = "quiet";
   const name = typeof r.name === "string" ? r.name.trim().slice(0, KAI_NAME_MAX) : "";
   const stand = KAI_STANDS.includes(r.stand as KaiStand) ? (r.stand as KaiStand) : DEFAULT_KAI_STYLE.stand;
   return { look, temper, name, stand };

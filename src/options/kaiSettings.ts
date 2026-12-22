@@ -1,10 +1,10 @@
-// Settings > Kai: change the outfit, stand, mood and name picked on the
-// welcome page. Kai sits big on its stand on the left; on the right each
+// Kai's own page (Settings > Look > Kai): change the outfit and stand picked
+// on the welcome page. Kai sits big on its stand on the left; on the right each
 // outfit is shown on its own (the hat, not Kai wearing it) and each stand as
 // a small picture, like the colour swatches on a Gentle Monster product page.
 import browser from "webextension-polyfill";
 import type { KaiInstance } from "../ui/kai/kaiLife";
-import { KAI_LOOKS, KAI_NAME_MAX, KAI_TEMPERS, applyKaiStyle, loadKaiStyle, saveKaiStyle, type KaiStyle } from "../ui/kai/kaiStyle";
+import { DEFAULT_KAI_STYLE, KAI_LOOKS, applyKaiStyle, loadKaiStyle, saveKaiStyle, type KaiStyle } from "../ui/kai/kaiStyle";
 import { KAI_STANDS, KAI_STAND_SVG, mountKaiStand } from "../ui/kai/kaiStand";
 
 const cap = (k: string): string => k[0]!.toUpperCase() + k.slice(1);
@@ -12,7 +12,6 @@ const msg = (key: string, fallback: string): string => browser.i18n.getMessage(k
 const LABEL = {
   look: (k: string) => msg(`kaiLook${cap(k)}`, cap(k)).split("|")[0]!,
   stand: (k: string) => msg(`kaiStand${cap(k)}`, cap(k)),
-  temper: (k: string) => msg(`kdMood${cap(k)}`, cap(k)),
 };
 
 /** One costume on its own: dress a bare head, keep only the costume's picture. */
@@ -58,16 +57,7 @@ function swatch(doc: Document, k: string, label: string, art: Node | null): HTML
   return b;
 }
 
-function fill(doc: Document, box: HTMLElement, field: "look" | "stand" | "temper"): void {
-  if (field === "temper") {
-    box.replaceChildren(...KAI_TEMPERS.map((k) => {
-      const b = Object.assign(doc.createElement("button"), { type: "button", textContent: LABEL.temper(k) });
-      b.setAttribute("role", "radio");
-      b.dataset.k = k;
-      return b;
-    }));
-    return;
-  }
+function fill(doc: Document, box: HTMLElement, field: "look" | "stand"): void {
   if (field === "stand") {
     box.replaceChildren(...KAI_STANDS.map((k) => {
       const art = doc.createElement("span");
@@ -88,14 +78,13 @@ export async function initKaiSettings(doc: Document): Promise<void> {
   const $ = (id: string) => doc.getElementById(id)!;
   if (!doc.getElementById("kai-set")) return;
   const kai: KaiInstance | undefined = window.Kai?.($("kai-set"), { src: "characters/", imgWidth: 320, auto: true, calm: true });
-  const style: KaiStyle = await loadKaiStyle().catch(() => ({ look: "plain", temper: "chatty", name: "", stand: "meadow" }) as KaiStyle);
+  const style: KaiStyle = await loadKaiStyle().catch(() => ({ ...DEFAULT_KAI_STYLE }));
   applyKaiStyle(kai, style);
   const fig = mountKaiStand($("kai-set-fig"), $("kai-set"), kai, style.stand);
 
   const groups = [
     ["kai-set-looks", "kai-v-look", "look"],
     ["kai-set-stands", "kai-v-stand", "stand"],
-    ["kai-set-moods", "kai-v-mood", "temper"],
   ] as const;
   for (const [id, valueId, field] of groups) {
     const box = $(id);
@@ -112,16 +101,8 @@ export async function initKaiSettings(doc: Document): Promise<void> {
       show();
       if (field === "stand") fig.setStand(style.stand);
       else applyKaiStyle(kai, style);
-      kai?.do(field === "temper" ? "nod" : "hop");
+      kai?.do("hop");
       void saveKaiStyle(style);
     });
   }
-  const name = $("kai-set-name") as HTMLInputElement;
-  name.maxLength = KAI_NAME_MAX;
-  name.value = style.name;
-  name.addEventListener("change", () => {
-    style.name = name.value.trim().slice(0, KAI_NAME_MAX);
-    void saveKaiStyle(style);
-    kai?.do("nod");
-  });
 }
