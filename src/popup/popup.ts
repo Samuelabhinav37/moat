@@ -23,6 +23,7 @@ import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDurati
 import { pauseEndFor, pauseEntriesFor, pauseSiteFor } from "../shared/pauseScope";
 import { whatsNewUrl } from "../shared/siteUrls";
 import { siteFixLevel } from "../shared/siteFixes";
+import { LIST_LABELS } from "../options/filterListLabels";
 
 // Firefox for Android opens the action popup as a full-width panel with no
 // toolbar anchor, so Moat's fixed 260px column reads as a narrow strip. Give
@@ -92,12 +93,22 @@ async function render(): Promise<void> {
 
   // Filter lists the browser's shared DNR budget forced off (another rule-
   // heavy extension is usually the cause) -- the options page already shows
-  // the full detail + per-list badges; this is the one-line heads-up so it's
-  // visible without opening Settings.
-  // Only when ads or trackers had to go. On Firefox some lists never fit
-  // its 30,000-rule limit by design (Settings > Filter lists says which),
-  // and a notice on every page would be noise.
-  if (status.droppedFilterGroups.some((group) => group === "ads" || group === "trackers")) {
+  // the full detail; this is the one-line heads-up, naming what's off, so
+  // it's visible without opening Settings.
+  // Only for ads, trackers and the dangerous-site lists. On Firefox some
+  // lists never fit its 30,000-rule limit by design, and a security list the
+  // daily lists still cover isn't counted here (background/filterGroups.ts),
+  // so a notice on every page would be noise.
+  const offNow = status.droppedFilterGroups.filter((group) => group === "ads" || group === "trackers" || LIST_LABELS[group]?.section === "security");
+  if (offNow.length) {
+    const names = offNow.map((group) => getMessageOrFallback((key) => browser.i18n.getMessage(key), LIST_LABELS[group]!.nameKey, LIST_LABELS[group]!.name));
+    const list = names.join(", ");
+    document.getElementById("budget-text")!.textContent = getMessageOrFallback(
+      (key, subs) => browser.i18n.getMessage(key, subs),
+      "popupBlockingOff",
+      `Some blocking is off: ${list}.`,
+      list
+    );
     document.getElementById("budget-notice")!.hidden = false;
   }
 

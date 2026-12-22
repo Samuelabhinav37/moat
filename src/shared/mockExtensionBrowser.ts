@@ -23,6 +23,8 @@ export interface MockBrowserOptions {
   hostname?: string;
   /** Whether Moat is paused on `hostname` when the popup opens. */
   siteDisabled?: boolean;
+  /** Lists the browser had no room for, as get-status reports them. */
+  droppedFilterGroups?: string[];
   /** Extra storage.local entries, e.g. a failed liveUpdateStatus. */
   storage?: Record<string, unknown>;
 }
@@ -89,7 +91,7 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
       unsorted: 4,
       breakdown: { ads: 5, trackers: 2, popups: 1 },
       companyBreakdown: { "Google LLC": 5 },
-      droppedFilterGroups: [],
+      droppedFilterGroups: options.droppedFilterGroups ?? [],
     }),
     "get-ui-notices": () => ({ showOnboarding: false, updateAvailable: false, updateVersion: "" }),
     "get-report-context": () => ({ hostname }),

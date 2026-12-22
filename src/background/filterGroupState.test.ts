@@ -46,10 +46,27 @@ describe("orderGroupsByImportance and fillByImportance", () => {
     list("annoyances", "annoyance", 537),
   ];
 
-  it("puts ads first and annoyance lists last, whatever the input order", () => {
+  it("puts the security lists ahead of ads and annoyance lists last, whatever the input order", () => {
     const order = orderGroupsByImportance(REAL);
-    expect(order.slice(0, 3)).toEqual(["privacy-headers", "ads", "scam"]);
+    expect(order.slice(0, 6)).toEqual(["privacy-headers", "scam", "badware", "malicious-urls", "phishing-urls", "ads"]);
     expect(order.slice(-3)).toEqual(["cookie-notices", "annoyances", "social-widgets"]);
+  });
+
+  it("lets malware and phishing wait behind the ad lists only when the daily lists cover them", () => {
+    const order = orderGroupsByImportance(REAL, new Set(["malicious-urls", "phishing-urls"]));
+    expect(order.slice(0, 4)).toEqual(["privacy-headers", "scam", "badware", "ads"]);
+    expect(order.indexOf("malicious-urls")).toBeGreaterThan(order.indexOf("oisd"));
+    // Scam and badware stay first either way: they're small.
+    const partly = orderGroupsByImportance(REAL, new Set(["phishing-urls", "scam"]));
+    expect(partly.slice(0, 5)).toEqual(["privacy-headers", "scam", "badware", "malicious-urls", "ads"]);
+  });
+
+  it("never drops a security list to make room for ads when nothing covers it", () => {
+    // Chrome's guaranteed 30,000 with the shared pool used up by others.
+    const { kept, dropped } = fillByImportance(REAL, 30_000);
+    expect(kept).toEqual(expect.arrayContaining(["scam", "badware", "malicious-urls", "ads"]));
+    // Phishing was in line before ads; it alone was too big to fit after malware.
+    expect(dropped).toContain("phishing-urls");
   });
 
   it("places an unknown group by its category, security before ads before annoyance", () => {
@@ -70,7 +87,9 @@ describe("orderGroupsByImportance and fillByImportance", () => {
   it("on Firefox's 30,000 rules keeps ads and trackers and skips only what doesn't fit", () => {
     // The Balanced preset (no annoyance lists).
     const balanced = REAL.filter((l) => l.category !== "annoyance");
-    const { kept, dropped } = fillByImportance(balanced, 30_000);
+    // Firefox's build counts the bundled malware and phishing lists as covered
+    // by the daily lists (filterGroups.ts dailyListCoverage).
+    const { kept, dropped } = fillByImportance(balanced, 30_000, new Set(["malicious-urls", "phishing-urls"]));
     expect(kept).toEqual(expect.arrayContaining(["ads", "trackers", "popups", "scam", "badware", "oisd", "privacy-headers"]));
     expect(dropped).toEqual(["url-tracking", "malicious-urls", "phishing-urls"]);
     const used = balanced.filter((l) => kept.includes(l.group)).reduce((sum, l) => sum + l.ruleCount, 0);

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { LIVE_MANIFEST_PUBLIC_KEY } from "../src/shared/liveSigningKey.ts";
 import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
-import { effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
+import { DEFERRABLE_SECURITY, effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
 import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -151,9 +151,17 @@ const FIREFOX_STATIC_RULE_LIMIT = 30_000;
   }
   const state = effectiveFilterGroupState(true, STRICT_LISTS, [...groupRules.keys()]);
   const wantOn = [...groupRules.values()].filter((g) => state[g.group]);
-  const { kept, dropped } = fillByImportance(wantOn, FIREFOX_STATIC_RULE_LIMIT);
+  // Firefox's build counts the bundled malware and phishing lists as covered
+  // by the daily security lists (background/filterGroups.ts), as they never
+  // fit next to the ad lists there.
+  const { kept, dropped } = fillByImportance(wantOn, FIREFOX_STATIC_RULE_LIMIT, new Set(DEFERRABLE_SECURITY));
   const used = wantOn.filter((g) => kept.includes(g.group)).reduce((sum, g) => sum + g.ruleCount, 0);
   console.log(`Firefox default (${FIREFOX_STATIC_RULE_LIMIT} rules): ${used} rules; kept ${kept.join(", ")}; left out ${dropped.join(", ") || "nothing"}`);
+  // Chrome guarantees an extension the same 30,000; past that it borrows from
+  // a pool other extensions share. With the pool used up and no daily list
+  // stored yet, the dangerous-site lists go first. Reported, not checked.
+  const chrome = fillByImportance(wantOn, FIREFOX_STATIC_RULE_LIMIT);
+  console.log(`Chrome at its guaranteed ${FIREFOX_STATIC_RULE_LIMIT} rules, before the first daily lists: kept ${chrome.kept.join(", ")}; left out ${chrome.dropped.join(", ") || "nothing"}`);
   for (const essential of ["ads", "trackers"]) {
     if (!kept.includes(essential)) {
       console.error(`On Firefox the default preset would leave out "${essential}": it doesn't fit in ${FIREFOX_STATIC_RULE_LIMIT} rules. Trim or pack the lists.`);
