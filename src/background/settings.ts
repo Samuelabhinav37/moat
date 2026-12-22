@@ -24,6 +24,7 @@ import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { isLoopbackHost } from "../shared/loopback";
 import { MAX_SITE_FIX_LEVEL, siteFixLevel } from "../shared/siteFixes";
 import { recordRuleCreated, recordRuleRemoved } from "./customRuleStats";
+import { sitePausePatch } from "../shared/pauseScope";
 
 
 export async function getSettings(): Promise<Settings> {
@@ -319,6 +320,12 @@ export function setSiteDisabled(hostname: string, disabled: boolean, until?: num
     else if (!wasPaused || !pauseInfo[hostname]) pauseInfo[hostname] = { at: Date.now(), ...(from ? { from } : {}) };
     return { disabledSites: [...set], pausedUntil, pauseInfo };
   });
+}
+
+/** The popup's "Pause on this site": pauses or resumes the whole site
+ * hostname belongs to, not only that address (shared/pauseScope.ts). */
+export function setWholeSiteDisabled(hostname: string, disabled: boolean, until?: number, from?: PauseSource): Promise<Settings> {
+  return mutateSettings((current) => sitePausePatch(current, hostname, disabled, { until, from, now: Date.now() }));
 }
 
 /** "Fix this site": one more step on hostname (shared/siteFixes.ts), or a

@@ -35,6 +35,8 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
   const createdTabs: string[] = [];
   /** Every runtime.sendMessage, oldest first. */
   const sentMessages: Record<string, unknown>[] = [];
+  /** Tab ids passed to tabs.reload, oldest first. */
+  const reloadedTabs: number[] = [];
   const hostname = options.hostname ?? "example.com";
   const settings: Settings = {
     ...DEFAULT_SETTINGS,
@@ -172,6 +174,10 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
         createdTabs.push(opts.url);
         return Promise.resolve({ id: 2, url: opts.url });
       },
+      reload: (tabId: number) => {
+        reloadedTabs.push(tabId);
+        return Promise.resolve();
+      },
     },
     alarms: {
       create() {},
@@ -209,5 +215,5 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
     i18n: { getMessage: () => "", getUILanguage: () => "en" },
   };
 
-  return { browser, storageLocalData, createdTabs, sentMessages };
+  return { browser, storageLocalData, createdTabs, sentMessages, reloadedTabs };
 }

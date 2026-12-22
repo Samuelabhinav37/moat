@@ -10,7 +10,7 @@
 // automated coverage. See findInvisibleText.ts's own header for why.
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createMockBrowser } from "../shared/mockExtensionBrowser";
+import { createMockBrowser, type MockBrowserOptions } from "../shared/mockExtensionBrowser";
 import { loadPageFixture } from "../shared/loadPageFixture";
 import { findInvisibleText } from "../shared/findInvisibleText";
 
@@ -36,11 +36,13 @@ afterEach(() => {
 });
 
 let sentMessages: Record<string, unknown>[] = [];
+let reloadedTabs: number[] = [];
 
-async function renderPopup(hostname = "nytimes.com", siteDisabled = false): Promise<void> {
-  const mock = createMockBrowser({ hostname, siteDisabled });
+async function renderPopup(hostname = "nytimes.com", siteDisabled = false, settings: MockBrowserOptions["settings"] = {}): Promise<void> {
+  const mock = createMockBrowser({ hostname, siteDisabled, settings });
   const { browser } = mock;
   sentMessages = mock.sentMessages;
+  reloadedTabs = mock.reloadedTabs;
   vi.doMock("webextension-polyfill", () => ({ default: browser }));
   loadPageFixture(POPUP_HTML, [THEME_CSS]);
   await import("./popup");
@@ -69,58 +71,76 @@ describe("popup.html render", () => {
     expect(caughtErrors).toEqual([]);
   });
 
-  it("offers one button, Turn off, and no hide or report panel", async () => {
+  it("offers one button, Pause on this site, and no hide or report panel", async () => {
     await renderPopup("www.nytimes.com");
-    for (const id of ["more-open", "more-panel", "start-picker", "report-problem", "report-panel"]) expect(document.getElementById(id), id).toBeNull();
-    expect(document.getElementById("site-action")!.textContent).toBe("Turn off");
+    for (const id of ["more-open", "more-panel", "start-picker", "report-problem", "report-panel", "reload-page"]) expect(document.getElementById(id), id).toBeNull();
+    expect(document.getElementById("site-action")!.textContent).toBe("Pause on this site");
     expect(document.getElementById("site-action")!.classList.contains("solid")).toBe(true);
+    expect(document.getElementById("pause-length")!.hidden).toBe(true);
   });
 
-  it("on an already-paused site, says so without asking for a reload", async () => {
-    await renderPopup("www.nytimes.com", true);
+  it("one press pauses the whole site for an hour and reloads the page", async () => {
+    await renderPopup("www.nytimes.com");
+    const before = Date.now();
+    document.getElementById("site-action")!.click();
+    // The popup says so at once, before the save settles.
+    expect(document.getElementById("paused-text")!.textContent).toBe("Moat is paused on nytimes.com.");
+    expect(document.getElementById("site-action")!.textContent).toBe("Turn on");
+    expect(document.getElementById("pause-length")!.hidden).toBe(false);
+    expect(document.getElementById("pause-length-text")!.textContent).toMatch(/^Back on .+\.$/);
+    expect(document.querySelector('#pause-length [aria-pressed="true"]')?.getAttribute("data-length")).toBe("hour");
+    await new Promise((r) => setTimeout(r, 0));
+    const pause = sentMessages.find((m) => m.type === "toggle-site")!;
+    expect(pause).toMatchObject({ hostname: "www.nytimes.com", disabled: true, site: true, from: "popup" });
+    expect(pause.until as number).toBeGreaterThanOrEqual(before + 3_600_000);
+    expect(pause.until as number).toBeLessThan(before + 3_600_000 + 60_000);
+    expect(reloadedTabs).toEqual([1]);
+  });
+
+  it("turning Moat back on reloads the page too", async () => {
+    await renderPopup("www.nytimes.com", true, { disabledSites: ["nytimes.com"], pausedUntil: { "nytimes.com": Date.now() + 60_000 } });
+    document.getElementById("site-action")!.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sentMessages.filter((m) => m.type === "toggle-site").at(-1)).toMatchObject({ hostname: "www.nytimes.com", disabled: false, site: true });
+    expect(document.getElementById("pause-length")!.hidden).toBe(true);
+    expect(document.getElementById("site-action")!.textContent).toBe("Pause on this site");
+    expect(reloadedTabs).toEqual([1]);
+  });
+
+  it("on an already-paused site, says until when and names what's paused", async () => {
+    await renderPopup("www.nytimes.com", true, { disabledSites: ["nytimes.com"], pausedUntil: { "nytimes.com": Date.now() + 30 * 60_000 } });
+    await new Promise((r) => setTimeout(r, 0));
     expect(document.getElementById("paused-banner")!.hidden).toBe(false);
     expect(document.getElementById("paused-text")!.textContent).toBe("Moat is paused on nytimes.com.");
-    expect(document.getElementById("reload-page")!.hidden).toBe(true);
-  });
-
-  it("right after pausing, asks for a reload and offers the button", async () => {
-    await renderPopup("www.nytimes.com");
-    const toggle = document.getElementById("site-toggle") as HTMLInputElement;
-    toggle.checked = false;
-    toggle.dispatchEvent(new Event("change"));
-    expect(document.getElementById("paused-text")!.textContent).toBe("Moat is paused on nytimes.com. Reload the page to apply it.");
-    expect(document.getElementById("reload-page")!.hidden).toBe(false);
-  });
-
-  it("right after pausing shows only Reload page and Turn back on", async () => {
-    await renderPopup("www.nytimes.com");
-    const toggle = document.getElementById("site-toggle") as HTMLInputElement;
-    toggle.checked = false;
-    toggle.dispatchEvent(new Event("change"));
-    expect(document.getElementById("reload-page")!.hidden).toBe(false);
-    expect(document.getElementById("pause-length")!.hidden).toBe(true);
-  });
-
-  it("on a paused site, offers to turn back on by itself in an hour or a day", async () => {
-    await renderPopup("www.nytimes.com", true);
-    await new Promise((r) => setTimeout(r, 0));
-    const toggle = document.getElementById("site-toggle") as HTMLInputElement;
     expect(document.getElementById("pause-length")!.hidden).toBe(false);
-    expect(document.getElementById("pause-length-text")!.textContent).toBe("Back on in");
-
-    const before = Date.now();
-    document.querySelector<HTMLButtonElement>('#pause-length button[data-length="hour"]')!.click();
-    const last = sentMessages.at(-1)!;
-    expect(last).toMatchObject({ type: "toggle-site", hostname: "www.nytimes.com", disabled: true });
-    expect(last.until as number).toBeGreaterThanOrEqual(before + 3_600_000);
-    expect(document.getElementById("pause-length-text")!.textContent).toMatch(/^Back on .+, or in$/);
-
-    toggle.checked = true;
-    toggle.dispatchEvent(new Event("change"));
-    expect(document.getElementById("pause-length")!.hidden).toBe(true);
+    expect(document.getElementById("pause-length-text")!.textContent).toMatch(/^Back on .+\.$/);
+    expect(reloadedTabs).toEqual([]);
   });
 
+  it("a pause with no end says so, with Always marked", async () => {
+    await renderPopup("www.nytimes.com", true, { disabledSites: ["www.nytimes.com"] });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.getElementById("pause-length-text")!.textContent).toBe("Paused until you turn it on.");
+    expect(document.querySelector('#pause-length [aria-pressed="true"]')?.getAttribute("data-length")).toBe("always");
+  });
 
+  it("changing how long the pause lasts saves it without reloading the page", async () => {
+    await renderPopup("www.nytimes.com", true, { disabledSites: ["nytimes.com"], pausedUntil: { "nytimes.com": Date.now() + 60_000 } });
+    await new Promise((r) => setTimeout(r, 0));
+    const before = Date.now();
+    document.querySelector<HTMLButtonElement>('#pause-length button[data-length="day"]')!.click();
+    let last = sentMessages.at(-1)!;
+    expect(last).toMatchObject({ type: "toggle-site", hostname: "www.nytimes.com", disabled: true, site: true });
+    expect(last.until as number).toBeGreaterThanOrEqual(before + 24 * 3_600_000);
+    expect(document.querySelector('#pause-length [aria-pressed="true"]')?.getAttribute("data-length")).toBe("day");
+
+    document.querySelector<HTMLButtonElement>('#pause-length button[data-length="always"]')!.click();
+    last = sentMessages.at(-1)!;
+    expect(last).toMatchObject({ type: "toggle-site", disabled: true, site: true });
+    expect(last.until).toBeUndefined();
+    expect(document.getElementById("pause-length-text")!.textContent).toBe("Paused until you turn it on.");
+    expect(reloadedTabs).toEqual([]);
+  });
 
   it("renders without throwing or an unhandled rejection", async () => {
     await renderPopup();

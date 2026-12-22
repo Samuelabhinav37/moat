@@ -30,7 +30,7 @@
   var HOWTO = [
     { start: "1a", url: "wired.com/story/best-password-managers", steps: [
       { li: 0, say: "Site acting up? Click my icon.", go: [".tb-moat", .5, .55], then: "1b" },
-      { li: 1, say: "Click Turn off. Only this site.", go: ['img[data-s="1b 2b"]', .5, .772], then: "1c" },
+      { li: 1, say: "Click Pause on this site. Only this site.", go: ['img[data-s="1b 2b"]', .5, .772], then: "1c" },
       { li: 2, say: "The page reloads without me. Other sites stay safe.", reload: true, happy: true }
     ] },
     { start: "2a", url: "recipes.example/tomato-soup", steps: [

@@ -162,22 +162,19 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page #company-details summary::-webkit-details-marker { display: none; }
 .popup-page #company-details summary:hover { color: var(--id-ink); }
 .popup-page .site-action { width: auto; min-width: 0; margin: 22px auto 0; padding: 0 20px; height: 40px; }
-/* Off here: Reload (when the open page still has Moat), Turn back on, and a quiet
-   "Back on in 1 hour / 1 day" line. No box, no second sentence. */
+/* Paused here: Turn on, and a quiet "Back on 4:20 PM." line over
+   1 hour / 1 day / Always, the length in effect in bold. No box, no second sentence. */
 .popup-page #paused-banner { display: none; }
-.popup-page .reload { display: flex; align-items: center; width: auto; height: 40px; margin: 22px auto 0; padding: 0 20px; border-radius: 99px; background: var(--id-ink); color: var(--id-on-ink); font-weight: 400; font-size: 14px; }
-.popup-page .reload:hover { background: var(--id-ink); opacity: .85; }
-.popup-page .reload[hidden] { display: none; }
-/* Off here: Reload page and Turn on side by side, the same size: one filled, one outlined. */
 .popup-page .pop-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
 .popup-page .pop-actions > * { margin: 0; }
 /* Off everywhere the button stays live: it turns Moat back on */
 .popup-page .site-action:disabled { opacity: 1; }
-.popup-page .reload:not([hidden]) + .site-action:hover { color: var(--id-ink); }
-.popup-page #pause-length { justify-content: center; gap: 2px; margin-top: 14px; color: var(--id-quiet); font-size: 12px; }
+.popup-page #pause-length { flex-direction: column; justify-content: center; gap: 2px; margin-top: 14px; color: var(--id-quiet); font-size: 12px; }
+.popup-page #pause-length[hidden] { display: none; }
 .popup-page .pause-length-buttons { margin: 0; gap: 0; }
 .popup-page #pause-length button { padding: 4px 8px; background: none; color: var(--id-ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--id-line); text-underline-offset: 3px; }
 .popup-page #pause-length button:hover { background: none; text-decoration-color: currentColor; }
+.popup-page #pause-length button[aria-pressed="true"] { font-weight: 600; text-decoration: none; cursor: default; }
 
 .popup-page .actions .tile { background: none !important; color: var(--id-ink); }
 
