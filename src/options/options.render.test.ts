@@ -14,6 +14,7 @@ import { createMockBrowser } from "../shared/mockExtensionBrowser";
 import { loadPageFixture } from "../shared/loadPageFixture";
 import { findInvisibleText } from "../shared/findInvisibleText";
 import type { Settings } from "../types";
+import { STRICT_LISTS } from "../shared/filterPresets";
 
 const OPTIONS_HTML = join(__dirname, "options.html");
 const OPTIONS_CSS = join(__dirname, "options.css");
@@ -199,6 +200,79 @@ describe("About › Appearance", () => {
     seg("light").click();
     expect(localStorage.getItem("moat-theme")).toBe("light");
     expect(document.documentElement.dataset.theme).toBe("light");
+  });
+});
+
+describe("Settings > Protection level", () => {
+  // What a fresh install saves: every list on, the browser-wide settings off.
+  const fresh: Partial<Settings> = { filterGroups: { ...STRICT_LISTS }, fingerprintResistance: false, blockThirdPartyCookies: false, cookieBannerAutoReject: true };
+  const level = (v: string) => document.querySelector<HTMLElement>(`[data-id-level="${v}"]`)!;
+
+  it("shows a fresh install as Balanced, with what that means", async () => {
+    await renderOptions(fresh);
+    expect(level("balanced").getAttribute("aria-checked")).toBe("true");
+    expect(level("light").getAttribute("aria-checked")).toBe("false");
+    expect(document.getElementById("id-level-desc")!.textContent).toBe("Also blocks trackers, cookie pop-ups and pop-up tabs. Right for most people.");
+  });
+
+  it("picking Light saves its lists and settings, and shows Light", async () => {
+    await renderOptions(fresh);
+    level("light").click();
+    await settle();
+    const patch = sentMessages.filter((m) => m.type === "set-settings-patch").at(-1)!.patch as Partial<Settings>;
+    expect(patch.filterGroups).toMatchObject({ ads: true, scam: true, trackers: false, popups: false, "cookie-notices": false });
+    expect(patch.cookieBannerAutoReject).toBe(false);
+    expect(level("light").getAttribute("aria-checked")).toBe("true");
+    expect(document.getElementById("id-level-desc")!.textContent).toBe("Blocks ads and dangerous sites. The fewest sites break.");
+  });
+
+  it("a switch changed under Advanced reads as Custom, naming the closest level", async () => {
+    await renderOptions({ ...fresh, filterGroups: { ...STRICT_LISTS, ads: false } });
+    for (const v of ["light", "balanced", "strict"]) expect(level(v).getAttribute("aria-checked")).toBe("false");
+    expect(document.getElementById("id-level-desc")!.textContent).toBe("Custom: closest to Balanced, with your own changes under Advanced. Pick a level to go back to it.");
+    expect(document.querySelector('[data-id-switch="ads"]')!.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("keeps the single switches behind Advanced, and the scam warning and extras in view", async () => {
+    await renderOptions(fresh);
+    const toggle = document.getElementById("id-advanced-toggle")!;
+    expect(document.getElementById("id-advanced")!.hidden).toBe(true);
+    expect(document.getElementById("id-advanced")!.contains(document.querySelector('[data-id-switch="ads"]'))).toBe(true);
+    expect(document.getElementById("id-advanced")!.contains(document.querySelector('[data-id-switch="scams"]'))).toBe(false);
+    expect(document.getElementById("id-advanced")!.contains(document.querySelector('[data-id-key="blockTwitchAds"]'))).toBe(false);
+    toggle.click();
+    expect(document.getElementById("id-advanced")!.hidden).toBe(false);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("Strict asks for Chrome's permission to hide the IP address; declined, it reads Custom, closest to Strict", async () => {
+    const { browser, sentMessages: sent } = createMockBrowser({ hostname: "example.com", settings: fresh });
+    let answer = false;
+    browser.permissions.request = (() => Promise.resolve(answer)) as never;
+    vi.doMock("webextension-polyfill", () => ({ default: browser }));
+    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
+    await import("./options");
+    await settle();
+    level("strict").click();
+    await settle();
+    let patch = sent.filter((m) => m.type === "set-settings-patch").at(-1)!.patch as Partial<Settings>;
+    expect(patch).toMatchObject({ fingerprintResistance: true, cnameUncloaking: true });
+    expect(patch).not.toHaveProperty("webrtcLeakProtection");
+    expect(document.getElementById("id-level-desc")!.textContent).toContain("closest to Strict");
+    answer = true;
+    level("strict").click();
+    await settle();
+    patch = sent.filter((m) => m.type === "set-settings-patch").at(-1)!.patch as Partial<Settings>;
+    expect(patch).toMatchObject({ webrtcLeakProtection: true });
+    expect(level("strict").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("every switch says what it does under its name", async () => {
+    await renderOptions(fresh);
+    for (const sw of document.querySelectorAll<HTMLElement>("#main [data-id-switch], #main [data-id-key]")) {
+      const desc = document.getElementById(sw.getAttribute("aria-describedby") ?? "");
+      expect(desc?.textContent?.length, sw.outerHTML).toBeGreaterThan(10);
+    }
   });
 });
 

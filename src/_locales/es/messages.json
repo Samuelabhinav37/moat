@@ -748,6 +748,87 @@
   "idBlockAds": {
     "message": "Bloquear anuncios"
   },
+  "levelTitle": {
+    "message": "Nivel"
+  },
+  "levelLight": {
+    "message": "Ligero"
+  },
+  "levelBalanced": {
+    "message": "Equilibrado"
+  },
+  "levelStrict": {
+    "message": "Estricto"
+  },
+  "levelLightDesc": {
+    "message": "Bloquea anuncios y sitios peligrosos. Se rompen menos sitios."
+  },
+  "levelBalancedDesc": {
+    "message": "También bloquea rastreadores, ventanas de cookies y pestañas emergentes. Lo adecuado para la mayoría."
+  },
+  "levelStrictDesc": {
+    "message": "También bloquea la huella digital y los rastreadores ocultos, y oculta tu dirección IP. Algunos sitios pueden romperse."
+  },
+  "levelCustomDesc": {
+    "message": "Personalizado: cerca de $LEVEL$, con tus cambios en Avanzado. Elige un nivel para volver a él.",
+    "placeholders": {
+      "level": {
+        "content": "$1",
+        "example": "Equilibrado"
+      }
+    }
+  },
+  "idExtras": {
+    "message": "Extras"
+  },
+  "idAdvanced": {
+    "message": "Avanzado"
+  },
+  "idAdvancedShow": {
+    "message": "Elegir tú cada tipo de bloqueo"
+  },
+  "idTrackersSwitch": {
+    "message": "Bloquear rastreadores"
+  },
+  "descScams": {
+    "message": "Activado en todos los niveles. Te avisa antes de que se abra un sitio conocido de estafa, phishing o malware."
+  },
+  "descYoutubeAds": {
+    "message": "Atenúa los anuncios de vídeo que no se pueden bloquear."
+  },
+  "descTwitchAds": {
+    "message": "Quita los anuncios de las emisiones en directo."
+  },
+  "descFeedAds": {
+    "message": "Oculta las publicaciones marcadas como Patrocinado o Anuncio en YouTube e Instagram."
+  },
+  "descSearchSlop": {
+    "message": "Oculta los sitios hechos para salir en las búsquedas, tras un enlace Mostrar."
+  },
+  "descBlockAds": {
+    "message": "Banners, anuncios de vídeo y scripts de anuncios."
+  },
+  "descCookies": {
+    "message": "Responde Rechazar a los avisos de cookies y oculta el resto."
+  },
+  "descNewTabs": {
+    "message": "Cierra las pestañas emergentes y los pop-unders."
+  },
+  "descTrackers": {
+    "message": "Scripts de analítica y publicidad que te siguen de un sitio a otro."
+  },
+  "descCname": {
+    "message": "Encuentra rastreadores que se hacen pasar por el sitio que visitas."
+  },
+  "descFingerprint": {
+    "message": "Hace que tu dispositivo sea más difícil de reconocer por sus detalles. Algunos sitios pueden romperse."
+  },
+  "descWebrtc": {
+    "message": "Oculta tu dirección IP real, que muestra más o menos dónde estás, a las videollamadas del navegador."
+  },
+  "descThirdPartyCookies": {
+    "message": "Bloquea en todo Chrome las cookies de otros sitios. Puede impedir iniciar sesión."
+  },
   "idCookies": {
     "message": "Ocultar avisos de cookies"
   },

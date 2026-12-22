@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { LIVE_MANIFEST_PUBLIC_KEY } from "../src/shared/liveSigningKey.ts";
 import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
+import { LEVELS } from "../src/shared/protectionLevels.ts";
 import { effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
 import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
 
@@ -125,6 +126,11 @@ for (const entry of manifest) {
 const FRESH_INSTALL_RULE_CEILING = 320_000;
 for (const [name, preset] of Object.entries(PRESETS)) {
   console.log(`preset ${name}: ${enabledRuleCount(manifest, preset.filterGroups)} rules`);
+}
+// Settings' levels (Light, Balanced, Strict). Balanced and Strict have every
+// list on, the same as a fresh install, so the check below covers them.
+for (const [name, level] of Object.entries(LEVELS)) {
+  console.log(`level ${name}: ${enabledRuleCount(manifest, level.filterGroups)} rules`);
 }
 const freshInstallRules = enabledRuleCount(manifest, STRICT_LISTS);
 if (freshInstallRules > FRESH_INSTALL_RULE_CEILING) {

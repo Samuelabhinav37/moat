@@ -30,13 +30,17 @@ The technical detail behind Moat: what each part does, why it needs each permiss
 - **Uncloak disguised trackers** (opt-in). Resolves CNAME-cloaked subdomains and blocks the ones
   that lead to a tracker: anything on AdGuard's CNAME list or already blocked by Moat's own tracker
   and ad lists (Firefox via its DNS API; Chrome via a public DoH lookup). Skipped on paused sites.
-- **Privacy switches** (opt-in, on in Strict). Fingerprint resistance, cross-site cookie blocking,
-  WebRTC leak protection.
+- **Privacy switches** (opt-in, on in Strict). Fingerprint resistance, uncloaking disguised trackers
+  and WebRTC leak protection. Cross-site cookie blocking is in no level: it broke sign-ins.
 - **Global Privacy Control.** Sends `Sec-GPC`, a legally binding opt-out signal in a dozen US states.
 - **Warn about leaked passwords** (opt-in). HaveIBeenPwned k-anonymity: only a 5-character hash
   prefix leaves the device.
-- **Levels and your own rules.** Light / Balanced / Strict (Balanced by default), per-list switches,
-  and your own Always block / Never block lists. Dangerous-site lists outrank Never block and pausing.
+- **Levels and your own rules.** Settings › Protection offers one level: Light (ads and dangerous
+  sites), Balanced (the default: every list, cookie pop-ups answered) or Strict (Balanced plus the
+  privacy switches). Extras (YouTube, Twitch, sponsored posts, search results) sit outside the
+  levels, and Advanced keeps each switch, with a change there shown as Custom. The level is read
+  off the settings, never stored, so an update changes nobody's blocking
+  (`src/shared/protectionLevels.ts`). Your own Always block / Never block lists sit alongside. Dangerous-site lists outrank Never block and pausing.
 - **Per-site pause, a keyboard shortcut, backup and restore with a preview and Undo, opt-in sync,
   and Report a problem.**
 - **Enterprise-managed policy** via Chrome's `ExtensionSettings` or Firefox's `policies.json`. See
