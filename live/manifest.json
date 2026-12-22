@@ -1,13 +1,13 @@
 {
-  "sequence": 1797949625,
-  "generated": "2026-12-22T14:27:05.000Z",
+  "sequence": 1797981910,
+  "generated": "2026-12-22T23:25:10.000Z",
   "files": {
     "redirect-domains.json": "5c422eaad8ce151cf688f9b889f14401e304ece8748e228ba5245912f27bcce7",
     "quick-fixes.json": "60dee7ff786038e577c9f6dc4473d11950e24e41295818b91947802a5f7acd0e",
     "cosmetic-fixes.json": "5aae36a9e81f5397fa3bcf64b0c3a671cbe61d30322f3136cecb2370d2f8afae",
     "youtube-quick-fixes.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "security-domains.json": "936b4b40258d5dfdaf7edf781dc675c5b908f8d88c2b17adfdc9e9ce46df7845",
-    "ad-domains.json": "0d99ca561724fff0b7f0ef82678526d3e84c8f1966b34cf98adf1d6cee92ca2c",
+    "security-domains.json": "acdc5348bc7646bedd3668381b7ecf39fdd28fbe2a3031848c6c9efed15586ea",
+    "ad-domains.json": "ea2bd04e3548054dc1a7d014ac120634df4e81311baf5499a6e492e0bea32383",
     "lookalike-domains.json": "7600182806cd0c166b9f02315f1a7fa8f6ee203552ff0b41d17be6fa53fbadf3",
     "search-slop-domains.json": "fcd56337d8d7b2e7c7f158c51fe79078cfa6de8dad0f75289594afab6eba54b6"
   }
