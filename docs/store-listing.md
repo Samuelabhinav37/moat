@@ -28,7 +28,7 @@ Moat blocks ads, trackers and pop-ups, so the web is quieter and pages load fast
 
 Pages load without ads, including on YouTube and Twitch, and sponsored posts disappear from your feeds. Companies hide trackers in pages to follow you from site to site. Moat blocks them and answers cookie banners for you. Pop-up tabs and sneaky redirects stay shut, and if you are about to open a known scam or dangerous site, Moat stops you first and tells you why.
 
-If a site ever looks wrong, open Moat and press Turn off. That site loads as normal, and every other site stays protected.
+If a site ever looks wrong, open Moat and press Pause on this site. That site reloads as normal, every other site stays protected, and Moat comes back on there after an hour.
 
 Moat has no account and doesn't collect what you do online. No advertiser can pay to get through. Its lists update every day, and the code is open for anyone to read.
 

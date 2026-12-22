@@ -254,6 +254,9 @@ export interface ToggleSiteMessage {
   until?: number;
   /** Where the pause came from, recorded in Settings.pauseInfo. */
   from?: PauseSource;
+  /** Pause or resume the whole site hostname belongs to (www. and every
+   * other subdomain), as the popup does; see shared/pauseScope.ts. */
+  site?: boolean;
 }
 
 /** "Fix this site" in the popup (shared/siteFixes.ts). Answers with the

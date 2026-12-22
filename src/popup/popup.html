@@ -355,8 +355,6 @@
       .count-row { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 12px; padding: 11px 0 0; border: 0; border-top: 1px solid var(--hairline); background: none; color: var(--t1); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
       .count-row b { font-weight: 650; font-variant-numeric: tabular-nums; }
       #company-details { margin: 8px 0 0; }
-      .reload { width: 100%; margin-top: 10px; padding: 9px 10px; border: 0; border-radius: 10px; background: #3f6fd1; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-      .reload:hover { background: #2f57ad; }
 </style>
     <link rel="stylesheet" href="kai.css" />
     <link rel="stylesheet" href="identity.css" />
@@ -424,14 +422,15 @@
 
 
       <div class="pop-actions">
-        <button id="reload-page" class="reload id-pill" hidden data-i18n="popupReloadPage">Reload page</button>
-        <button type="button" class="id-pill site-action" id="site-action" data-i18n="idPopupTurnOff">Turn off</button>
+        <button type="button" class="id-pill site-action solid" id="site-action" data-i18n="popupPauseSite">Pause on this site</button>
       </div>
+      <!-- Paused: until when, and how long (shared/pauseDuration.ts). -->
       <div class="pause-length" id="pause-length" hidden>
-          <span id="pause-length-text"></span>
+          <span id="pause-length-text" role="status"></span>
           <span class="pause-length-buttons">
-            <button type="button" data-length="hour" data-i18n="popupPauseHour">1 hour</button>
-            <button type="button" data-length="day" data-i18n="popupPauseDay">1 day</button>
+            <button type="button" data-length="hour" aria-pressed="false" data-i18n="popupPauseHour">1 hour</button>
+            <button type="button" data-length="day" aria-pressed="false" data-i18n="popupPauseDay">1 day</button>
+            <button type="button" data-length="always" aria-pressed="false" data-i18n="popupPauseAlways">Always</button>
           </span>
         </div>
     </div>

@@ -32,9 +32,6 @@
   "popupPaused": {
     "message": "En pause"
   },
-  "popupReloadPage": {
-    "message": "Recharger la page"
-  },
   "popupFixUndo": {
     "message": "Annuler"
   },
@@ -197,15 +194,6 @@
   },
   "pageLeadSites": {
     "message": "Les sites où Moat est en pause, et les réglages modifiés pour un seul site"
-  },
-  "popupPausedOn": {
-    "message": "Moat est en pause sur $HOST$. Recharge la page pour l’appliquer.",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    }
   },
   "popupPausedHere": {
     "message": "Moat est en pause sur $HOST$.",
@@ -425,6 +413,26 @@
   "popupPauseDay": {
     "message": "1 jour",
     "description": "Popup: button, pause this site for one day."
+  },
+  "popupPauseAlways": {
+    "message": "Toujours",
+    "description": "Popup: button, keep this site paused until it's turned back on."
+  },
+  "popupPauseSite": {
+    "message": "Mettre en pause sur ce site",
+    "description": "Popup: main button. Pauses Moat on the whole site for an hour and reloads the page."
+  },
+  "popupBackOn": {
+    "message": "Réactivé $WHEN$.",
+    "placeholders": {
+      "when": {
+        "content": "$1",
+        "example": "16:20"
+      }
+    }
+  },
+  "popupPausedUntilOn": {
+    "message": "En pause jusqu'à ce que vous le réactiviez."
   },
   "skipToContent": {
     "message": "Aller au contenu",
@@ -801,9 +809,6 @@
   "idPopups": {
     "message": "Pop-ups"
   },
-  "idPopupTurnOff": {
-    "message": "Désactiver"
-  },
   "idPopupOff": {
     "message": "Moat est désactivé",
     "description": "Popup headline when Moat is turned off for every site."
@@ -888,17 +893,6 @@
   },
   "idNone": {
     "message": "Aucun"
-  },
-  "idPopupBackIn": {
-    "message": "Réactivé dans"
-  },
-  "idPopupBackAt": {
-    "message": "Réactivé $WHEN$, ou dans",
-    "placeholders": {
-      "when": {
-        "content": "$1"
-      }
-    }
   },
   "idOpen": {
     "message": "Ouvrir"

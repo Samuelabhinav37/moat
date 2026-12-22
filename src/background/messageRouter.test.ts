@@ -41,6 +41,7 @@ vi.mock("./settings", () => ({
   setPerSiteOverride: vi.fn(async () => undefined),
   setSettings: vi.fn(async () => undefined),
   setSiteDisabled: vi.fn(async () => undefined),
+  setWholeSiteDisabled: vi.fn(async () => undefined),
 }));
 vi.mock("./blockStats", () => ({
   combinedBreakdown: vi.fn(() => ({ ads: 3, trackers: 2, popups: 1 })),
@@ -206,6 +207,11 @@ describe("handleMessage: settings writes", () => {
     expect(send({ type: "toggle-site", hostname: "a.example", disabled: true, until: Date.now() - 1 })).toBeUndefined();
     expect(send({ type: "toggle-site", hostname: "a.example", disabled: true, until: Date.now() + 400 * 864e5 })).toBeUndefined();
     expect(send({ type: "toggle-site", hostname: "a.example", disabled: true, until: "soon" })).toBeUndefined();
+    // The popup's whole-site pause goes to its own function, with the same checks.
+    await send({ type: "toggle-site", hostname: "www.a.example", disabled: true, until: inAnHour, from: "popup", site: true });
+    expect(settingsModule.setWholeSiteDisabled).toHaveBeenCalledWith("www.a.example", true, inAnHour, "popup");
+    expect(send({ type: "toggle-site", hostname: "not a site", disabled: true, site: true })).toBeUndefined();
+    expect(settingsModule.setWholeSiteDisabled).toHaveBeenCalledTimes(1);
 
     await expect(send({ type: "add-custom-domain", field: "customAllowedDomains", hostname: "a.example" })).resolves.toEqual({ ok: true });
     expect(settingsModule.addCustomAllowedDomain).toHaveBeenCalledWith("a.example");

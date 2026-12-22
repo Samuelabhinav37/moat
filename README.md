@@ -70,8 +70,9 @@ Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** 
 
 ## If a site breaks
 
-Click the Moat icon on that site, then **Turn off**. The page reloads without Moat, and every other
-site stays protected.
+Click the Moat icon on that site, then **Pause on this site**. The page reloads without Moat, and
+every other site stays protected. Moat comes back on there after an hour, or pick **1 day** or
+**Always** instead.
 
 To tell us about it, click the Moat icon, then **Something not right?** and **Report a problem**.
 You see what gets sent before it goes. Or

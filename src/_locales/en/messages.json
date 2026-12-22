@@ -34,9 +34,6 @@
   "popupPaused": {
     "message": "Paused"
   },
-  "popupReloadPage": {
-    "message": "Reload page"
-  },
   "popupFixUndo": {
     "message": "Undo"
   },
@@ -211,16 +208,6 @@
   "pageLeadSites": {
     "message": "Sites where Moat is paused, and settings you changed for one site",
     "description": "Settings > Sites: subtitle under the screen title."
-  },
-  "popupPausedOn": {
-    "message": "Moat is paused on $HOST$. Reload the page to apply it.",
-    "placeholders": {
-      "host": {
-        "content": "$1",
-        "example": "example.com"
-      }
-    },
-    "description": "Popup banner on a paused site. $HOST$ is the site's address."
   },
   "popupPausedHere": {
     "message": "Moat is paused on $HOST$.",
@@ -455,6 +442,28 @@
   "popupPauseDay": {
     "message": "1 day",
     "description": "Popup: button, pause this site for one day."
+  },
+  "popupPauseAlways": {
+    "message": "Always",
+    "description": "Popup: button, keep this site paused until it's turned back on."
+  },
+  "popupPauseSite": {
+    "message": "Pause on this site",
+    "description": "Popup: main button. Pauses Moat on the whole site for an hour and reloads the page."
+  },
+  "popupBackOn": {
+    "message": "Back on $WHEN$.",
+    "placeholders": {
+      "when": {
+        "content": "$1",
+        "example": "4:20 PM"
+      }
+    },
+    "description": "Popup, on a paused site: when Moat comes back on. $WHEN$ is a time, like '4:20 PM' or 'tomorrow 9:00 AM'."
+  },
+  "popupPausedUntilOn": {
+    "message": "Paused until you turn it on.",
+    "description": "Popup, on a site paused with no end time."
   },
   "skipToContent": {
     "message": "Skip to content",
@@ -853,9 +862,6 @@
   "idPopups": {
     "message": "Pop-ups"
   },
-  "idPopupTurnOff": {
-    "message": "Turn off"
-  },
   "idPopupOff": {
     "message": "Moat is off",
     "description": "Popup headline when Moat is turned off for every site."
@@ -940,17 +946,6 @@
   },
   "idNone": {
     "message": "None"
-  },
-  "idPopupBackIn": {
-    "message": "Back on in"
-  },
-  "idPopupBackAt": {
-    "message": "Back on $WHEN$, or in",
-    "placeholders": {
-      "when": {
-        "content": "$1"
-      }
-    }
   },
   "idOpen": {
     "message": "Open"

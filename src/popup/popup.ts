@@ -20,6 +20,7 @@ import { setBreakableHostname } from "./hostnameBreaks";
 import { buildSiteIcon, faviconUrl } from "../options/siteIcon";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
 import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDuration";
+import { pauseEndFor, pauseEntriesFor, pauseSiteFor } from "../shared/pauseScope";
 import { whatsNewUrl } from "../shared/siteUrls";
 import { siteFixLevel } from "../shared/siteFixes";
 
@@ -75,18 +76,10 @@ async function renderUiNotices(): Promise<void> {
 
 /** "Moat is paused on example.com." as one message, with the site dropped
  * in where the translation puts $HOST$ and still breakable at its dots.
- * Right after the switch is flipped the page still runs as it loaded, so
- * that sentence also asks for a reload. */
-function renderPausedSentence(el: HTMLElement, hostname: string, justPaused: boolean): void {
+ * The popup reloads the page itself, so nothing here asks for a reload. */
+function renderPausedSentence(el: HTMLElement, hostname: string): void {
   const MARK = "\u0001";
-  const sentence = justPaused
-    ? getMessageOrFallback(
-        (key, subs) => browser.i18n.getMessage(key, subs),
-        "popupPausedOn",
-        `Moat is paused on ${MARK}. Reload the page to apply it.`,
-        MARK
-      )
-    : getMessageOrFallback((key, subs) => browser.i18n.getMessage(key, subs), "popupPausedHere", `Moat is paused on ${MARK}.`, MARK);
+  const sentence = getMessageOrFallback((key, subs) => browser.i18n.getMessage(key, subs), "popupPausedHere", `Moat is paused on ${MARK}.`, MARK);
   const [before = "", after = ""] = sentence.split(MARK);
   const host = document.createElement("span");
   host.className = "paused-host";
@@ -119,7 +112,6 @@ async function render(): Promise<void> {
   const pausedText = document.getElementById("paused-text")!;
   const siteState = document.getElementById("site-state")!;
   const siteStateText = document.getElementById("site-state-text")!;
-  const reloadButton = document.getElementById("reload-page") as HTMLButtonElement;
 
   if (!status.hostname) {
     // A browser page (new tab, settings, an extension store): nothing to
@@ -167,20 +159,23 @@ async function render(): Promise<void> {
     toggle.click();
   });
 
-  // justPaused: paused from this popup just now, so the open page still has
-  // Moat running until it reloads. Opened on an already-paused site, the
-  // page loaded without Moat and there's nothing to reload.
+  // "Pause on this site" pauses the whole site (www. and every other
+  // subdomain, shared/pauseScope.ts) for an hour and reloads the page, so
+  // the fix shows at once and Moat comes back by itself. The popup stays
+  // open on how long the pause lasts: 1 hour, 1 day or Always.
   const pauseLength = document.getElementById("pause-length")!;
   const pauseLengthText = document.getElementById("pause-length-text")!;
-  function setPaused(paused: boolean, justPaused = false): void {
+  const lengthButtons = [...pauseLength.querySelectorAll<HTMLButtonElement>("button[data-length]")];
+  const msg = (key: string, fallback: string, sub?: string) => getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback, sub);
+  // The site a new pause covers, and what the sentence names.
+  let pausedSite = pauseSiteFor(status.hostname);
+  function setPaused(paused: boolean): void {
     renderHeadline(status.blockedOnTab, status.breakdown, paused, !status.enabled);
     countToggle.hidden = false;
     pausedBanner.hidden = !paused;
-    // Just turned off: Reload page, with Turn back on as a quiet second.
-    reloadButton.hidden = !justPaused;
-    if (justPaused) pauseLength.hidden = true;
-    pausedText.classList.toggle("just", justPaused);
-    if (paused) renderPausedSentence(pausedText, shownHost, justPaused);
+    if (paused) renderPausedSentence(pausedText, pausedSite.replace(/^www\./i, ""));
+    // How long: only while Moat itself is on (off everywhere has no length).
+    pauseLength.hidden = !paused || !status.enabled;
     siteState.classList.toggle("paused", paused);
     siteCard.classList.toggle("is-paused", paused);
     // Off on this site: a red cross on Kai's screen. Moat off everywhere: Kai sleeps.
@@ -189,17 +184,23 @@ async function render(): Promise<void> {
     // On the stand: Kai lands and sleeps, its little world goes still.
     standOff = paused;
     stand?.setOff(paused);
-    siteAction.classList.toggle("solid", !justPaused); // a filled pill, so it never fades into the window
-    siteAction.textContent = getMessageOrFallback(
-      (key) => browser.i18n.getMessage(key),
-      paused ? "popupTurnBackOn" : "idPopupTurnOff",
-      paused ? "Turn back on" : "Turn off"
-    );
-    siteStateText.textContent = getMessageOrFallback(
-      (key) => browser.i18n.getMessage(key),
-      paused ? "popupPaused" : "popupProtected",
-      paused ? "paused" : "protected"
-    );
+    siteAction.classList.add("solid"); // a filled pill, so it never fades into the window
+    siteAction.textContent = paused
+      ? msg("popupTurnBackOn", "Turn on")
+      : msg("popupPauseSite", "Pause on this site");
+    siteStateText.textContent = paused ? msg("popupPaused", "paused") : msg("popupProtected", "protected");
+  }
+
+  /** "Back on 4:20 PM." for a timed pause, or "Paused until you turn it on."
+   * for one that lasts, with the length that's in effect marked. */
+  function showPauseLength(until: number | undefined, length?: PauseLength): void {
+    if (until === undefined) pauseLengthText.textContent = msg("popupPausedUntilOn", "Paused until you turn it on.");
+    else {
+      const when = pauseEndLabel(until, Date.now(), msg("pauseTomorrow", "tomorrow"));
+      pauseLengthText.textContent = msg("popupBackOn", `Back on ${when}.`, when);
+    }
+    const current = length ?? (until === undefined ? "always" : undefined);
+    for (const button of lengthButtons) button.setAttribute("aria-pressed", String(button.dataset.length === current));
   }
 
   setPaused(status.siteDisabled || !status.enabled);
@@ -210,53 +211,62 @@ async function render(): Promise<void> {
       else kai?.react("hello");
     }, 450);
   }
-
-  // A paused site can turn itself back on in an hour or a day.
-  const msg = (key: string, fallback: string, sub?: string) => getMessageOrFallback((k, s) => browser.i18n.getMessage(k, s), key, fallback, sub);
-  function showPauseLength(until: number | undefined): void {
-    pauseLength.hidden = false;
-    if (until === undefined) {
-      pauseLengthText.textContent = msg("idPopupBackIn", "Back on in");
-    } else {
-      const when = pauseEndLabel(until, Date.now(), msg("pauseTomorrow", "tomorrow"));
-      pauseLengthText.textContent = msg("idPopupBackAt", `Back on ${when}, or in`, when);
-    }
-  }
+  // Opened on a site that's already paused: say until when, and name what's
+  // paused (a pause made in Settings may cover only one address).
   if (status.siteDisabled && status.enabled) {
-    void getEffectiveSettings().then((settings) => showPauseLength(settings.pausedUntil[status.hostname]));
+    void getEffectiveSettings().then((settings) => {
+      const entries = pauseEntriesFor(status.hostname, settings.disabledSites);
+      if (entries[0]) pausedSite = entries[0];
+      if (!toggle.checked) setPaused(true);
+      const end = pauseEndFor(status.hostname, settings);
+      showPauseLength(end ?? undefined);
+    });
   }
-  for (const button of pauseLength.querySelectorAll<HTMLButtonElement>("button[data-length]")) {
+
+  async function sendSiteState(disabled: boolean, until?: number): Promise<void> {
+    const message: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled, from: "popup", site: true, ...(until !== undefined ? { until } : {}) };
+    await browser.runtime.sendMessage(message).catch(() => {});
+  }
+  for (const button of lengthButtons) {
     button.addEventListener("click", () => {
-      const until = pauseEnd(button.dataset.length as PauseLength, Date.now());
-      const message: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled: true, from: "popup", ...(until !== undefined ? { until } : {}) };
-      void browser.runtime.sendMessage(message);
-      showPauseLength(until);
+      const length = button.dataset.length as PauseLength;
+      const until = pauseEnd(length, Date.now());
+      showPauseLength(until, length);
+      // The page already loaded without Moat: changing the length needs no reload.
+      void sendSiteState(true, until);
     });
   }
 
   // One save in flight at a time, then only the latest choice: quick
   // repeated clicks settle at once instead of queueing a write per click.
+  // Once the saves settle the page reloads, so it matches what the popup says.
   let sentDisabled = status.siteDisabled;
   let inFlight = false;
   async function syncSiteState(): Promise<void> {
     if (inFlight) return;
     inFlight = true;
     try {
+      let changed = false;
       while (!toggle.checked !== sentDisabled) {
         const disabled = !toggle.checked;
-        const message: ToggleSiteMessage = { type: "toggle-site", hostname: status.hostname, disabled, from: "popup" };
-        await browser.runtime.sendMessage(message).catch(() => {});
+        if (disabled) pausedSite = pauseSiteFor(status.hostname);
+        await sendSiteState(disabled, disabled ? pauseEnd("hour", Date.now()) : undefined);
         sentDisabled = disabled;
+        changed = true;
       }
+      if (changed) await reloadTab().catch(() => {});
     } finally {
       inFlight = false;
     }
   }
   toggle.addEventListener("change", () => {
     const disabled = !toggle.checked;
+    if (disabled) {
+      pausedSite = pauseSiteFor(status.hostname);
+      showPauseLength(pauseEnd("hour", Date.now()), "hour");
+    }
+    setPaused(disabled || !status.enabled);
     void syncSiteState();
-    setPaused(disabled || !status.enabled, disabled);
-    if (!disabled) pauseLength.hidden = true;
   });
 
   // "Fix this site": each press relaxes one more thing here and reloads the
@@ -298,13 +308,6 @@ async function render(): Promise<void> {
   });
 
 
-  // "6 blocked on this page" opens to the split and the companies.
-
-  reloadButton.addEventListener("click", async () => {
-    const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id !== undefined) await browser.tabs.reload(tab.id);
-    window.close();
-  });
 }
 
 for (const id of ["open-options", "budget-open-options"]) {

@@ -313,21 +313,39 @@ try {
   check("a single-page app's new page counts from zero", afterRoute === 1, `${afterRoute} blocked on the new page`);
   await spa.close();
 
-  // 7. Pause on the site, from the popup's own switch.
+  // 7. "Pause on this site" from the popup: one press pauses the whole site
+  // for an hour and reloads the page by itself (0.11.410), and the popup
+  // stays open on how long the pause lasts.
   await news.bringToFront();
   popup = await openPopup(sw);
-  await popup.evaluate(() => document.getElementById("site-toggle").click());
-  await sleep(1500);
-  if (!popup.isClosed()) await popup.close();
   adHits.length = 0;
-  await news.reload({ waitUntil: "load" });
-  await sleep(3000);
-  check("paused site: ads load again", adHits.length > 0, `${adHits.length} ad requests reached the server`);
+  await popup.evaluate(() => document.getElementById("site-action").click());
+  await sleep(4000);
+  check("pause reloads the page by itself: ads load again", adHits.length > 0, `${adHits.length} ad requests reached the server`);
   check("paused site: element hiding off", await visible(news, "#ad_banner"));
+  if (!popup.isClosed()) {
+    const shown = await popup.evaluate(() => ({
+      text: document.getElementById("pause-length-text").textContent,
+      hidden: document.getElementById("pause-length").hidden,
+      pressed: document.querySelector('#pause-length [aria-pressed="true"]')?.dataset.length,
+      button: document.getElementById("site-action").textContent,
+    }));
+    check("after a pause the popup says when Moat comes back", !shown.hidden && /^Back on .+\.$/.test(shown.text) && shown.pressed === "hour", JSON.stringify(shown));
+    await popup.close();
+  } else {
+    check("after a pause the popup stays open", false, "the popup closed when the page reloaded");
+  }
+  // The whole site is paused, not just news.: another subdomain loads ads too.
+  adHits.length = 0;
+  const sibling = await load("http://shop.moat-smoke.test/", 2500);
+  check("pause covers the whole site, not one address", adHits.length > 0, `${adHits.length} ad requests on shop.moat-smoke.test`);
+  await sibling.close();
   await news.bringToFront();
   popup = await openPopup(sw);
-  await popup.evaluate(() => document.getElementById("site-toggle").click());
-  await sleep(1500);
+  adHits.length = 0;
+  await popup.evaluate(() => document.getElementById("site-action").click());
+  await sleep(4000);
+  check("turning Moat back on reloads the page: ads blocked again", adHits.length === 0 && !(await visible(news, "#ad_banner")), `${adHits.length} ad requests reached the server`);
   if (!popup.isClosed()) await popup.close();
   await news.close();
   await pageChecks("after unpausing");

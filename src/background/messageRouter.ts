@@ -33,6 +33,7 @@ import {
   setPerSiteOverride,
   setSettings,
   setSiteDisabled,
+  setWholeSiteDisabled,
   fixSite,
   allowPopupsHere,
   clearSiteFix,
@@ -244,6 +245,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       if (until !== undefined && (typeof until !== "number" || !Number.isFinite(until) || until <= Date.now() || until > Date.now() + 366 * 864e5)) return undefined;
       const from = PAUSE_SOURCES.includes(message.from as PauseSource) ? message.from : undefined;
       if (message.disabled === true && from === "popup") void activeTabFor(message.hostname).then((tabId) => logTrouble("pause", { tabId, hostname: message.hostname }));
+      if (message.site === true) return setWholeSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
     }
 
