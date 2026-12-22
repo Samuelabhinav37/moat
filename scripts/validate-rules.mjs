@@ -11,9 +11,11 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { LIVE_MANIFEST_PUBLIC_KEY } from "../src/shared/liveSigningKey.ts";
 import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
-import { LEVELS } from "../src/shared/protectionLevels.ts";
 import { effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
 import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
+
+// Settings' protection levels (Light, Balanced, Strict).
+import { LEVELS } from "../src/shared/protectionLevels.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rulesDir = join(__dirname, "..", "rules", "dnr");
