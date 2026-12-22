@@ -7,6 +7,8 @@ All notable changes to this project are documented here. Format loosely follows
 
 ### Fixed
 - **The Instagram feed no longer goes blank.** When Moat hid a sponsored post, Instagram lost track of which posts to draw, and the feed turned empty after a few more. Hidden posts now shrink to one pixel instead, which Instagram handles.
+- **X's feed loads again.** To take ads out of the feed, Moat replaces X's reply with a cleaned copy, and that copy was missing its headers. X then showed "Something went wrong. Try reloading." The same fix covers every site where Moat cleans a reply this way, such as Facebook, ESPN, CNN and Pinterest.
+- **weather.com and Home Depot stop retrying blocked trackers.** They re-sent the same blocked request dozens of times a page. Moat now gives an empty reply, and nothing reaches the tracker.
 - **The first update keeps your choices.** Moat's first update after a new install used to turn "Hide sponsored posts" and every filter list back on, and "Block cross-site cookies" off, whatever you had picked. This also covers copies already installed on an older version.
 - The German Undo button reads "Rückgängig" again.
 - The website FAQ says Moat isn't on Firefox yet.

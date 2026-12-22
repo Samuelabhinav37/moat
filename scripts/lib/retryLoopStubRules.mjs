@@ -66,6 +66,23 @@ export const RETRY_LOOP_STUBS = [
     initiatorDomains: ["weather.com"],
     resource: "noopjson.json",
   },
+  // Probe of 34 major sites, 21 Dec 2026 (25 s per page). Abercrombie's,
+  // TikTok's and Crunchyroll's telemetry retried just as often when answered,
+  // so those stay blocked.
+  {
+    // weather.com: 45 tries, 9 when answered.
+    urlFilter: "||us-east-1.hightouch-events.com/v1/",
+    resourceTypes: ["xmlhttprequest"],
+    initiatorDomains: ["weather.com"],
+    resource: "noopjson.json",
+  },
+  {
+    // homedepot.com: 22 tries, 2 when answered.
+    urlFilter: "||mr.homedepot.com/v1/",
+    resourceTypes: ["xmlhttprequest"],
+    initiatorDomains: ["homedepot.com"],
+    resource: "noopjson.json",
+  },
   // Google's two ad loaders, every site (strict blocking, 0.11.352). Blocked
   // outright, sites that check for them show "you're using an ad blocker"
   // (thesun.co.uk, 10 Dec 2026). The empty stand-in passes that check and

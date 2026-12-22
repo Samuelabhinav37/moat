@@ -146,7 +146,18 @@ export function parseScriptletRules(texts) {
 export function scriptletSource(name) {
   const fn = scriptletFunction(name);
   if (!fn) throw new Error(`Unknown scriptlet ${name}`);
-  return String(fn);
+  const source = String(fn);
+  // The scriptlets that swap a page's XHR for their own (json, xml and m3u
+  // prune) copy the body and status back but not the headers. X reads the
+  // content type before the body, so its feed said "Something went wrong"
+  // (2026-12-21).
+  if (!source.includes("forgedRequest") || source.includes("getAllResponseHeaders")) return source;
+  const copied = "Object.defineProperties(thisArg, {";
+  if (source.split(copied).length !== 2) throw new Error(`${name}: @adguard/scriptlets changed how it replaces an XHR; check the headers still reach the page`);
+  return source.replace(
+    copied,
+    `${copied} getResponseHeader: { value: (header) => forgedRequest.getResponseHeader(header) }, getAllResponseHeaders: { value: () => forgedRequest.getAllResponseHeaders() },`
+  );
 }
 
 /* The part of each page bundle that picks the rules for this page. Runs in
