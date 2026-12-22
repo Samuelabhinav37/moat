@@ -77,7 +77,8 @@ One codebase builds for Chrome and Firefox. The Firefox build also targets **Fir
   changes its markup. Both are switchable; the feed scanner is off by default and English only.
 - **Browsers cap how many blocking rules an extension can use.** Moat's lists pack ~314,000 filter
   entries into ~72,000 rules; the default level (Balanced) needs ~68,000. When they don't all fit,
-  `filterGroups.ts` turns on the most important lists that do (ads first, annoyance lists last),
+  `filterGroups.ts` turns on the most important lists that do (scam, badware, then the bundled
+  malware and phishing lists unless the daily lists already cover them, then ads; annoyance lists last),
   and Settings › Protection › Lists shows which were left out.
   - **Chrome** shares a pool of about 330,000 rules between all extensions (~30,000 guaranteed
     each). Balanced fits on its own; other rule-heavy extensions can crowd it.
