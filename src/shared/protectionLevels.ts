@@ -20,8 +20,15 @@ export const PROTECTION_LEVELS: readonly ProtectionLevel[] = ["light", "balanced
 export const LEVEL_KEYS = ["cookieBannerAutoReject", "cnameUncloaking", "fingerprintResistance", "webrtcLeakProtection", "blockThirdPartyCookies"] as const;
 type LevelKey = (typeof LEVEL_KEYS)[number];
 
+/** The lists behind "Warn about scam sites", the switch that sits beside the
+ * levels in Settings. No level decides them: picking a level leaves that
+ * switch as it is, and turning it off doesn't make the level Custom (it
+ * used to, and the Custom line then pointed at Advanced, where the switch
+ * isn't). */
+export const SCAM_SWITCH_GROUPS: readonly string[] = ["malicious-urls", "phishing-urls", "scam"];
+
 /** Every list a level decides, including the opt-in whole-page list. */
-export const LEVEL_GROUPS: readonly string[] = [...ALL_TOGGLEABLE_GROUPS, ...OFF_UNTIL_ASKED];
+export const LEVEL_GROUPS: readonly string[] = [...ALL_TOGGLEABLE_GROUPS, ...OFF_UNTIL_ASKED].filter((group) => !SCAM_SWITCH_GROUPS.includes(group));
 
 export interface LevelDefinition {
   filterGroups: Record<string, boolean>;
@@ -29,7 +36,7 @@ export interface LevelDefinition {
 }
 
 /** Light: ads and dangerous sites, for people who meet broken sites often. */
-const LIGHT_GROUPS = ["ads", "oisd", "malicious-urls", "phishing-urls", "scam", "badware", "tracker-cookies"];
+const LIGHT_GROUPS = ["ads", "oisd", "badware", "tracker-cookies"];
 
 function groups(on: readonly string[]): Record<string, boolean> {
   return Object.fromEntries(LEVEL_GROUPS.map((group) => [group, on.includes(group)]));

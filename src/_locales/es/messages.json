@@ -799,7 +799,7 @@
     "message": "Bloquear rastreadores"
   },
   "descScams": {
-    "message": "Activado en todos los niveles. Te avisa antes de que se abra un sitio conocido de estafa, phishing o malware."
+    "message": "Funciona con cualquier nivel. Te avisa antes de que se abra un sitio conocido de estafa, phishing o malware."
   },
   "descYoutubeAds": {
     "message": "Atenúa los anuncios de vídeo que no se pueden bloquear."

@@ -799,7 +799,7 @@
     "message": "Bloquer les traceurs"
   },
   "descScams": {
-    "message": "Actif à tous les niveaux. Vous arrête avant qu'un site connu d'arnaque, d'hameçonnage ou de malware s'ouvre."
+    "message": "Fonctionne avec chaque niveau. Vous arrête avant qu'un site connu d'arnaque, d'hameçonnage ou de malware s'ouvre."
   },
   "descYoutubeAds": {
     "message": "Atténue les pubs vidéo impossibles à bloquer."

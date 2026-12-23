@@ -8,7 +8,7 @@ import { initKaiSettings } from "./kaiSettings";
 import { getEffectiveSettings } from "../background/settings";
 import { getFilterGroupStatus } from "../background/filterGroups";
 import { isGroupOn } from "../shared/filterPresets";
-import { detectLevel, levelPatch, nearestLevel, type ProtectionLevel } from "../shared/protectionLevels";
+import { SCAM_SWITCH_GROUPS, detectLevel, levelPatch, nearestLevel, type ProtectionLevel } from "../shared/protectionLevels";
 import { getUsageSummary } from "../background/usageStats";
 import { buildSiteIcon, faviconUrl } from "./siteIcon";
 import { exceptionSites, siteNote, type SiteState } from "./exceptionsList";
@@ -261,7 +261,7 @@ const ID_SWITCHES: Record<string, { groups: string[]; key?: "cookieBannerAutoRej
   trackers: { groups: ["trackers", "url-tracking"] },
   cookies: { groups: ["cookie-notices"], key: "cookieBannerAutoReject" },
   tabs: { groups: ["popups"] },
-  scams: { groups: ["malicious-urls", "phishing-urls", "scam"] },
+  scams: { groups: [...SCAM_SWITCH_GROUPS] },
 };
 let idSettings: Settings | null = null;
 const noteLabels = {

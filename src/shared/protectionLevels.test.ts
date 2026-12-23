@@ -43,6 +43,14 @@ describe("protection levels", () => {
     expect(patch).not.toHaveProperty("blockTwitchAds");
   });
 
+  it("Warn about scam sites sits beside the levels: off, the level stays, and picking a level leaves it off", () => {
+    const off = withPatch(freshInstall, { filterGroups: { ...STRICT_LISTS, "malicious-urls": false, "phishing-urls": false, scam: false } });
+    expect(detectLevel(off)).toBe("balanced");
+    const light = withPatch(off, levelPatch("light", off));
+    expect(detectLevel(light)).toBe("light");
+    for (const group of ["malicious-urls", "phishing-urls", "scam"]) expect(light.filterGroups[group], group).toBe(false);
+  });
+
   it("an extra (YouTube, Twitch, sponsored posts, search) doesn't change the level", () => {
     expect(detectLevel(withPatch(freshInstall, { aggressiveFeedAdRemoval: false, blockTwitchAds: false, grayscaleUnblockableAds: false, hideSeoSpamResults: true }))).toBe("balanced");
   });
