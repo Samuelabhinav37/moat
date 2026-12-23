@@ -56,11 +56,15 @@ const NEEDS_PERMISSION: Partial<Record<keyof Settings, "privacy">> = {
   webrtcLeakProtection: "privacy",
 };
 
-async function setSettings(patch: Partial<Settings>): Promise<void> {
+/** `stillWanted`, when given, is asked again after Chrome's permission
+ * prompt closes: a change the person has since replaced (another level
+ * picked while the prompt was open) isn't saved over the newer one. */
+async function setSettings(patch: Partial<Settings>, stillWanted?: () => boolean): Promise<void> {
   const turningOn = (Object.keys(patch) as (keyof Settings)[]).filter((key) => patch[key] === true && NEEDS_PERMISSION[key]);
   if (turningOn.length) {
     const permissions = [...new Set(turningOn.map((key) => NEEDS_PERMISSION[key]!))];
     const granted = await browser.permissions.request({ permissions: permissions as Manifest.OptionalPermission[] }).catch(() => false);
+    if (stillWanted && !stillWanted()) return;
     // Declined: the rest of the change still saves, those switches stay off.
     if (!granted) patch = Object.fromEntries(Object.entries(patch).filter(([key]) => !turningOn.includes(key as keyof Settings)));
   }
@@ -323,14 +327,22 @@ function renderLevel(settings: Settings): void {
     desc.textContent = tFallback(...LEVEL_DESCS[level]);
   }
 }
+// The latest level picked; an older pick still waiting on Chrome's
+// permission prompt doesn't save over it.
+let levelPick = 0;
 for (const b of document.querySelectorAll<HTMLElement>("[data-id-level]")) {
   b.addEventListener("click", () => {
     if (!idSettings) return;
     const level = b.dataset.idLevel as ProtectionLevel;
+    const pick = ++levelPick;
     for (const other of document.querySelectorAll<HTMLElement>("[data-id-level]")) other.setAttribute("aria-checked", String(other === b));
+    // The line under the levels follows the pick at once, so it doesn't
+    // describe the old level while Chrome's permission prompt is open.
+    const desc = document.getElementById("id-level-desc");
+    if (desc) desc.textContent = tFallback(...LEVEL_DESCS[level]);
     // Strict turns on Hide IP address, which asks for Chrome's privacy
     // permission first (setSettings); declined, it stays off and reads Custom.
-    void setSettings(levelPatch(level, idSettings)).then(() => render());
+    void setSettings(levelPatch(level, idSettings), () => pick === levelPick).then(() => render());
   });
 }
 const advancedToggle = document.getElementById("id-advanced-toggle");
