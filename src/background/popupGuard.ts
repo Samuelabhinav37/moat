@@ -86,6 +86,30 @@ async function closeSilently(tabId: number, openerTabId: number | undefined): Pr
   await recordDynamicCatch(openerTabId, safeHostname(openerTab?.url ?? "") ?? "");
 }
 
+/** Whether "Fix this site" allowed pop-ups on the site in the opener tab. */
+async function popupsAllowedFor(openerTabId: number | undefined): Promise<boolean> {
+  if (openerTabId === undefined) return false;
+  const opener = await browser.tabs.get(openerTabId).catch(() => undefined);
+  const openerHost = safeHostname(opener?.url ?? "");
+  return !!openerHost && siteFixLevel(await getEffectiveSettings(), openerHost) >= 1;
+}
+
+/** A tab another page opened a moment ago whose first page Moat stopped as
+ * an ad site (kind "ads": the ad, ad-page and pop-up lists) is a pop-up or
+ * pop-under: close it, as for a known redirect domain, instead of leaving
+ * Moat's block page open in a tab nobody asked for (user test, Dec 21 and
+ * Dec 23). Danger, look-alike and custom stops keep their page: those
+ * explain something the person should see. True when it closed the tab. */
+export async function closeIfAdPopup(tabId: number, kind: string): Promise<boolean> {
+  if (kind !== "ads") return false;
+  const watch = pendingWatch.get(tabId);
+  if (!watch) return false;
+  if (await popupsAllowedFor(watch.openerTabId)) return false;
+  pendingWatch.delete(tabId);
+  await closeSilently(tabId, watch.openerTabId);
+  return true;
+}
+
 interface PendingWatch {
   openerTabId: number | undefined;
   expires: number;
@@ -101,10 +125,15 @@ export function initPopupGuard(): void {
 
   browser.webNavigation.onCreatedNavigationTarget.addListener(async (details) => {
     onPopupOpened(details.tabId, details.sourceTabId, details.url, details.timeStamp);
+    // Watched from the first moment, before anything below waits: an ad
+    // tab's blocked navigation can reach closeIfAdPopup before this
+    // listener gets past its first await.
+    pendingWatch.set(details.tabId, { openerTabId: details.sourceTabId, expires: Date.now() + WATCH_WINDOW_MS });
     // "Fix this site" allowed pop-ups on the opener's site (shared/siteFixes.ts).
-    const opener = await browser.tabs.get(details.sourceTabId).catch(() => undefined);
-    const openerHost = safeHostname(opener?.url ?? "");
-    if (openerHost && siteFixLevel(await getEffectiveSettings(), openerHost) >= 1) return;
+    if (await popupsAllowedFor(details.sourceTabId)) {
+      pendingWatch.delete(details.tabId);
+      return;
+    }
     const domains = await loadRedirectDomains();
     const hostname = safeHostname(details.url);
     if (hostname && matchesKnownRedirectDomain(hostname, domains)) {
@@ -113,10 +142,6 @@ export function initPopupGuard(): void {
     }
     // Initial URL may just be about:blank (window.open("") then a later
     // script-driven navigation); keep watching this tab briefly.
-    pendingWatch.set(details.tabId, {
-      openerTabId: details.sourceTabId,
-      expires: Date.now() + WATCH_WINDOW_MS,
-    });
     watchTabUpdates();
     // Past the window the first address change is still checked (see onTabUpdated), for a while.
     setTimeout(() => {

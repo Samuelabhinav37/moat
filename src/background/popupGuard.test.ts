@@ -85,6 +85,25 @@ describe("popupGuard", () => {
     vi.useRealTimers();
   });
 
+  it("closes a just-opened tab whose first page Moat stopped as an ad site, instead of leaving the block page", async () => {
+    const { closeIfAdPopup } = await import("./popupGuard");
+    const opened = listeners.onCreatedNavigationTarget!({ tabId: 21, sourceTabId: 42, url: "https://popads.example/c" });
+    // The block can arrive before the listener above has finished waiting.
+    expect(await closeIfAdPopup(21, "ads")).toBe(true);
+    await opened;
+    expect(tabsRemove).toHaveBeenCalledWith(21);
+    expect(recordDynamicCatch).toHaveBeenCalledWith(42, "opener.example.com");
+  });
+
+  it("keeps the block page for dangerous sites and for tabs no page opened", async () => {
+    const { closeIfAdPopup } = await import("./popupGuard");
+    await listeners.onCreatedNavigationTarget!({ tabId: 22, sourceTabId: 9, url: "https://phish.example/" });
+    await flush();
+    expect(await closeIfAdPopup(22, "danger")).toBe(false);
+    expect(await closeIfAdPopup(23, "ads")).toBe(false);
+    expect(tabsRemove).not.toHaveBeenCalled();
+  });
+
   it("closes a tab immediately if its very first URL is a known redirect domain", async () => {
     await listeners.onCreatedNavigationTarget!({ tabId: 1, sourceTabId: 9, url: `https://${KNOWN_REDIRECT_DOMAIN}/` });
     await flush();
