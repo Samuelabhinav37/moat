@@ -142,3 +142,32 @@ describe("runAdCollapsePass", () => {
     expect(document.getElementById(STYLE_ID)).toBeNull();
   });
 });
+
+describe("empty ad-named placeholders", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("finds an empty .advertisement box and a slot that only keeps its label", () => {
+    document.body.innerHTML = `<div class="advertisement" id="a"></div><div class="ad-banner" id="b">Advertisement</div><p>Story</p>`;
+    withRect(document.getElementById("b")!, 300, 250);
+    const ids = findAdElements(document, NETWORKS).map((el) => el.id);
+    expect(ids).toEqual(["a", "b"]);
+  });
+
+  it("counts frames from ad networks as empty, but not other images", () => {
+    document.body.innerHTML = `<div class="ad-slot" id="a"><iframe src="https://googleads.g.doubleclick.net/x"></iframe></div>
+      <div class="ad-slot" id="b"><img src="https://cdn.shop.example/logo.png"></div>`;
+    const ids = findAdElements(document, NETWORKS).map((el) => el.id);
+    expect(ids).toContain("a");
+    expect(ids).not.toContain("b");
+  });
+
+  it("leaves a sponsored post, its label and short label boxes alone", () => {
+    document.body.innerHTML = `<div class="sponsored-content" id="post"><h2>Partner story</h2><p>Text</p><a href="/x">Read</a></div>
+      <article><span class="sponsored" id="label">Sponsored</span><p>Ad copy</p></article>
+      <div class="sponsored" id="short">Sponsored</div>`;
+    withRect(document.getElementById("short")!, 300, 18);
+    expect(findAdElements(document, NETWORKS)).toEqual([]);
+  });
+});

@@ -114,12 +114,21 @@ describe("popup.html render", () => {
     expect(document.getElementById("paused-text")!.textContent).toBe("Moat is paused on nytimes.com.");
     expect(document.getElementById("pause-length")!.hidden).toBe(false);
     expect(document.getElementById("pause-length-text")!.textContent).toMatch(/^Back on .+\.$/);
+    expect(document.querySelector('#pause-length [aria-pressed="true"]')?.getAttribute("data-length")).toBe("hour");
     expect(reloadedTabs).toEqual([]);
+  });
+
+  it("opened again on a day's pause, marks 1 day", async () => {
+    await renderPopup("www.nytimes.com", true, { disabledSites: ["nytimes.com"], pausedUntil: { "nytimes.com": Date.now() + 20 * 60 * 60_000 } });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector('#pause-length [aria-pressed="true"]')?.getAttribute("data-length")).toBe("day");
   });
 
   it("a pause with no end says so, with Always marked", async () => {
     await renderPopup("www.nytimes.com", true, { disabledSites: ["www.nytimes.com"] });
     await new Promise((r) => setTimeout(r, 0));
+    // Paused in Settings for this one address: the sentence doesn't claim the whole site.
+    expect(document.getElementById("paused-text")!.textContent).toBe("Moat is paused on www.nytimes.com.");
     expect(document.getElementById("pause-length-text")!.textContent).toBe("Paused until you turn it on.");
     expect(document.querySelector('#pause-length [aria-pressed="true"]')?.getAttribute("data-length")).toBe("always");
   });

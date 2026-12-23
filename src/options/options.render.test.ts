@@ -267,6 +267,26 @@ describe("Settings > Protection level", () => {
     expect(level("strict").getAttribute("aria-checked")).toBe("true");
   });
 
+  it("while Chrome's prompt for Strict is open, the line says Strict, and a newer pick wins when the prompt closes", async () => {
+    const { browser, sentMessages: sent } = createMockBrowser({ hostname: "example.com", settings: fresh });
+    let answer: (granted: boolean) => void = () => {};
+    browser.permissions.request = (() => new Promise<boolean>((resolve) => (answer = resolve))) as never;
+    vi.doMock("webextension-polyfill", () => ({ default: browser }));
+    loadPageFixture(OPTIONS_HTML, [THEME_CSS, OPTIONS_CSS]);
+    await import("./options");
+    await settle();
+    level("strict").click();
+    await settle();
+    expect(document.getElementById("id-level-desc")!.textContent).toContain("hides your IP address");
+    level("light").click();
+    await settle();
+    const before = sent.filter((m) => m.type === "set-settings-patch").length;
+    answer(true);
+    await settle();
+    expect(sent.filter((m) => m.type === "set-settings-patch").length).toBe(before);
+    expect((sent.filter((m) => m.type === "set-settings-patch").at(-1)!.patch as Partial<Settings>).filterGroups).toMatchObject({ trackers: false });
+  });
+
   it("every switch says what it does under its name", async () => {
     await renderOptions(fresh);
     for (const sw of document.querySelectorAll<HTMLElement>("#main [data-id-switch], #main [data-id-key]")) {

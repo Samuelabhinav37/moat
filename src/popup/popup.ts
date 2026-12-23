@@ -19,7 +19,7 @@ import { getEffectiveSettings } from "../background/settings";
 import { setBreakableHostname } from "./hostnameBreaks";
 import { buildSiteIcon, faviconUrl } from "../options/siteIcon";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
-import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDuration";
+import { pauseEnd, pauseEndLabel, pauseLengthFor, type PauseLength } from "../shared/pauseDuration";
 import { pauseEndFor, pauseEntriesFor, pauseSiteFor } from "../shared/pauseScope";
 import { whatsNewUrl } from "../shared/siteUrls";
 import { siteFixLevel } from "../shared/siteFixes";
@@ -184,7 +184,9 @@ async function render(): Promise<void> {
     renderHeadline(status.blockedOnTab, status.breakdown, paused, !status.enabled);
     countToggle.hidden = false;
     pausedBanner.hidden = !paused;
-    if (paused) renderPausedSentence(pausedText, pausedSite.replace(/^www\./i, ""));
+    // The entry as saved: a pause made in Settings for www.example.com covers
+    // only that address, and saying "example.com" would claim more.
+    if (paused) renderPausedSentence(pausedText, pausedSite);
     // How long: only while Moat itself is on (off everywhere has no length).
     pauseLength.hidden = !paused || !status.enabled;
     siteState.classList.toggle("paused", paused);
@@ -227,10 +229,12 @@ async function render(): Promise<void> {
   if (status.siteDisabled && status.enabled) {
     void getEffectiveSettings().then((settings) => {
       const entries = pauseEntriesFor(status.hostname, settings.disabledSites);
-      if (entries[0]) pausedSite = entries[0];
+      // The widest entry, when a site and one of its addresses are both paused.
+      const widest = [...entries].sort((a, b) => a.split(".").length - b.split(".").length)[0];
+      if (widest) pausedSite = widest;
       if (!toggle.checked) setPaused(true);
-      const end = pauseEndFor(status.hostname, settings);
-      showPauseLength(end ?? undefined);
+      const end = pauseEndFor(status.hostname, settings) ?? undefined;
+      showPauseLength(end, pauseLengthFor(end, Date.now()));
     });
   }
 

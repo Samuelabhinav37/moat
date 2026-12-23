@@ -28,6 +28,25 @@ const FREE_HOST =
 const CHEAP_ENDING = /\.(top|xyz|shop|click|icu|cfd|sbs|cyou|buzz|rest|bond|lol|live|online|site|store|vip|life|info|cc|tk|pw|link|support|help)$/;
 const SIGN_IN_TITLE = /webmail|e-?mail|document access|verification|verify|sign ?in|log ?in|account|wallet|secure|update|validate|restore|recover|unlock|suspend/i;
 
+// Words that dress an address up as a sign-in or account page, when they
+// sit next to a brand as whole words: paypal-account-restore-login.com.
+// Phishing kits use ordinary .com and .net addresses like this as often as
+// cheap endings, and no real company puts its sign-in on such a name.
+const LURE_WORDS = new Set([
+  "login", "signin", "logon", "verify", "verification", "secure", "security", "account", "accounts",
+  "support", "helpdesk", "wallet", "update", "billing", "auth", "recover", "recovery", "restore",
+  "unlock", "confirm", "validate", "suspended", "limited", "password", "reset",
+]);
+
+/** The address names the brand and a lure word, each as a whole word
+ * between dots or hyphens (shared with update-live-lookalikes' idea of a
+ * phishing word, but whole words only, so "accountant" or "authority"
+ * don't count). */
+export function brandAndLureInHost(host: string, brand: Brand): boolean {
+  const words = host.toLowerCase().split(/[-.]/);
+  return brand[1].some((w) => w.length >= 4 && words.includes(w)) && words.some((w) => LURE_WORDS.has(w));
+}
+
 const owns = (sites: string[], host: string): boolean => sites.some((s) => host === s || host.endsWith(`.${s}`));
 
 /** The brand a page claims but whose site it isn't on, or null. Only the
@@ -63,7 +82,7 @@ export function signInWarning(page: PageFacts, brands: readonly Brand[]): Brand 
   const host = page.host.toLowerCase();
   const brand = claimedBrand(host, page.title, brands);
   if (!brand) return null;
-  const risky = FREE_HOST.test(host) || CHEAP_ENDING.test(host) || linksGoElsewhere(host, page.linkHosts);
+  const risky = FREE_HOST.test(host) || CHEAP_ENDING.test(host) || linksGoElsewhere(host, page.linkHosts) || brandAndLureInHost(host, brand);
   if (!risky) return null;
   const asks = page.hasPassword || page.asksSeed || SIGN_IN_TITLE.test(page.title);
   if (asks) return brand;

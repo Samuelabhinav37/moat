@@ -13,7 +13,7 @@
 // Firefox has no getMatchedRules and reports a refused load differently, so
 // it keeps its own error page for now.
 import browser from "webextension-polyfill";
-import { isKnownRedirectHost } from "./popupGuard";
+import { closeIfAdPopup, isKnownRedirectHost } from "./popupGuard";
 import { LIVE_SECURITY_ID_START, LIVE_SECURITY_KEY, MAX_LIVE_SECURITY_RULES } from "./liveSecurityRules";
 import { storedLookalikes } from "./liveLookalikeRules";
 import type { PageBlocked } from "./liveBlocks";
@@ -133,6 +133,8 @@ export async function explainBlockedPage(block: PageBlocked): Promise<void> {
   if (!hostname) return;
   const { list, kind } = await resolveBlock(block);
   await recordPageStop(hostname, { list, kind });
+  // An ad tab another page just opened: closed, not explained (popupGuard.ts).
+  if (await closeIfAdPopup(block.tabId, kind).catch(() => false)) return;
   let tab: browser.Tabs.Tab;
   try {
     tab = await browser.tabs.get(block.tabId);

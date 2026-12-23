@@ -13,6 +13,17 @@ export function pauseEnd(length: PauseLength, now: number): number | undefined {
   return undefined;
 }
 
+/** The length button to mark for a pause that's already on, when the popup
+ * opens again: the length itself isn't saved (older Moat versions refuse a
+ * backup whose pause entries carry extra fields), but its end tells it
+ * apart. More than an hour left can only be a day's pause; an hour or less
+ * reads as the hour one, which is also what's left of a day's pause in its
+ * last hour. */
+export function pauseLengthFor(until: number | undefined, now: number): PauseLength {
+  if (until === undefined) return "always";
+  return until - now > 60 * 60_000 ? "day" : "hour";
+}
+
 /** "3:40 PM" today, "tomorrow 9:00 AM", or "Fri 9:00 AM" later in the week. */
 export function pauseEndLabel(until: number, now: number, tomorrow: string, locale?: string): string {
   const end = new Date(until);
