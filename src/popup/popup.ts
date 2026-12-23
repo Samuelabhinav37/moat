@@ -19,7 +19,7 @@ import { getEffectiveSettings } from "../background/settings";
 import { setBreakableHostname } from "./hostnameBreaks";
 import { buildSiteIcon, faviconUrl } from "../options/siteIcon";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
-import { pauseEnd, pauseEndLabel, type PauseLength } from "../shared/pauseDuration";
+import { pauseEnd, pauseEndLabel, pauseLengthFor, type PauseLength } from "../shared/pauseDuration";
 import { pauseEndFor, pauseEntriesFor, pauseSiteFor } from "../shared/pauseScope";
 import { whatsNewUrl } from "../shared/siteUrls";
 import { siteFixLevel } from "../shared/siteFixes";
@@ -229,8 +229,8 @@ async function render(): Promise<void> {
       const entries = pauseEntriesFor(status.hostname, settings.disabledSites);
       if (entries[0]) pausedSite = entries[0];
       if (!toggle.checked) setPaused(true);
-      const end = pauseEndFor(status.hostname, settings);
-      showPauseLength(end ?? undefined);
+      const end = pauseEndFor(status.hostname, settings) ?? undefined;
+      showPauseLength(end, pauseLengthFor(end, Date.now()));
     });
   }
 

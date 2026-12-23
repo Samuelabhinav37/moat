@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pauseEnd, pauseEndLabel } from "./pauseDuration";
+import { pauseEnd, pauseEndLabel, pauseLengthFor } from "./pauseDuration";
 
 const at = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min).getTime();
 
@@ -21,5 +21,17 @@ describe("pauseEndLabel", () => {
   });
   it("names the day when it's further off", () => {
     expect(pauseEndLabel(at(2026, 10, 5, 9, 0), now, "tomorrow", "en-US")).toBe("Mon 9:00 AM");
+  });
+});
+
+describe("pauseLengthFor", () => {
+  const now = 1_800_000_000_000;
+  it("marks Always for a pause with no end", () => {
+    expect(pauseLengthFor(undefined, now)).toBe("always");
+  });
+  it("marks 1 day when more than an hour is left, 1 hour otherwise", () => {
+    expect(pauseLengthFor(pauseEnd("day", now), now + 5 * 60_000)).toBe("day");
+    expect(pauseLengthFor(pauseEnd("hour", now), now)).toBe("hour");
+    expect(pauseLengthFor(pauseEnd("hour", now), now + 40 * 60_000)).toBe("hour");
   });
 });
