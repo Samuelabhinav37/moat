@@ -12,6 +12,9 @@ vi.mock("webextension-polyfill", () => ({
 }));
 
 import {
+  FRESH_INSTALL_DELAY_MIN,
+  FRESH_INSTALL_JITTER_MIN,
+  firstFetchDelayMinutes,
   MIN_REFETCH_INTERVAL_MS,
   YT_MIN_REFETCH_INTERVAL_MS,
   getYoutubeQuickFixesStatus,
@@ -98,5 +101,17 @@ describe("manifestSequenceAllowed", () => {
 
   it("refuses an unsequenced manifest once a sequenced one was applied", () => {
     expect(manifestSequenceAllowed(null, 1_791_000_000)).toBe(false);
+  });
+});
+
+describe("firstFetchDelayMinutes", () => {
+  it("fetches a fresh install's daily lists within a few minutes", () => {
+    expect(firstFetchDelayMinutes(false, 0)).toBe(FRESH_INSTALL_DELAY_MIN);
+    expect(firstFetchDelayMinutes(false, 0.999)).toBeLessThan(FRESH_INSTALL_DELAY_MIN + FRESH_INSTALL_JITTER_MIN);
+    expect(FRESH_INSTALL_DELAY_MIN + FRESH_INSTALL_JITTER_MIN).toBeLessThanOrEqual(5);
+  });
+  it("spreads a copy that already has lists over 30 to 180 minutes", () => {
+    expect(firstFetchDelayMinutes(true, 0)).toBe(30);
+    expect(firstFetchDelayMinutes(true, 1)).toBe(180);
   });
 });

@@ -85,11 +85,25 @@ const STATUS_KEY = "liveUpdateStatus";
 // this window; the periodic alarm still guarantees at least a daily refresh.
 export const MIN_REFETCH_INTERVAL_MS = 4 * 60 * 60 * 1000;
 
-// First-ever fetch delay, jittered, so freshly-installed copies don't land on
-// the update host in a synchronized burst. (The periodic interval itself
-// naturally de-syncs over time; this only spreads the very first fire.)
+// When the alarm is (re)created and lists are already stored -- an update
+// that lost the alarm, say -- the next fetch is spread over 30-180 minutes,
+// so every updated copy doesn't hit the update host in the same minute.
 const INITIAL_DELAY_MIN = 30;
 const INITIAL_DELAY_JITTER_MIN = 150;
+// A fresh install has no daily lists yet: until the first fetch it blocks
+// only the bundled security lists (weeks old by the time a store copy is
+// installed; on Dec 23 they missed 15 of 15 sites from that day's phishing
+// list) and, with Chrome's shared rule pool full, keeps the bundled malware
+// and phishing lists ahead of ads and trackers (filterGroupState.ts). New
+// installs aren't synchronized the way updates are, so the first fetch comes
+// within a few minutes, still jittered.
+export const FRESH_INSTALL_DELAY_MIN = 0.5;
+export const FRESH_INSTALL_JITTER_MIN = 2;
+
+/** Minutes until the first fetch when the alarm is created. Pure, for tests. */
+export function firstFetchDelayMinutes(hasStoredLists: boolean, random: number = Math.random()): number {
+  return hasStoredLists ? INITIAL_DELAY_MIN + random * INITIAL_DELAY_JITTER_MIN : FRESH_INSTALL_DELAY_MIN + random * FRESH_INSTALL_JITTER_MIN;
+}
 
 /** Pure so it's testable without the alarms/storage APIs. */
 export function shouldSkipRefetch(
@@ -361,8 +375,9 @@ async function ensureAlarm(): Promise<void> {
   const existing = await browser.alarms.get(ALARM_NAME);
   // Kept as is, unless an older version set it to a different period.
   if (existing && existing.periodInMinutes === PERIOD_MINUTES) return;
+  const hasStoredLists = existing ? true : (await getLiveUpdateStatus())?.ok === true;
   await browser.alarms.create(ALARM_NAME, {
-    delayInMinutes: existing ? PERIOD_MINUTES : INITIAL_DELAY_MIN + Math.random() * INITIAL_DELAY_JITTER_MIN,
+    delayInMinutes: existing ? PERIOD_MINUTES : firstFetchDelayMinutes(hasStoredLists),
     periodInMinutes: PERIOD_MINUTES,
   });
 }
