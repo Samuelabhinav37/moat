@@ -53,9 +53,53 @@ function isUnfilledAdsbygoogle(el: Element): boolean {
   );
 }
 
+// Ad slots named for what they are. EasyList and uBO's generic hiding leave
+// these names alone on purpose (".advertisement" or ".sponsored-content" also
+// wrap real, labelled content on many sites), so they're collapsed here only
+// when nothing is left in them but, at most, the "Advertisement" label: the
+// box a blocked ad leaves behind (user test, Dec 23: three such boxes stayed).
+const PLACEHOLDER_NAMES = [
+  "ad", "ads", "advert", "adverts", "advertisement", "advertising", "ad-banner", "banner-ad", "ad-container",
+  "ad-slot", "adslot", "ad-unit", "adunit", "ad-wrapper", "ad-wrap", "ad-box", "adbox", "ad-placeholder",
+  "sponsored", "sponsored-content", "sponsored-ad",
+];
+const PLACEHOLDER_SELECTOR = PLACEHOLDER_NAMES.map((n) => `.${n},#${n}`).join(",");
+// The label an empty slot keeps, in Moat's languages.
+const AD_LABEL = /^(advertisement|advertising|advert|ads?|sponsored( content)?|anzeige|werbung|publicit[ée]|publicidad|annonce|anuncio)?$/i;
+const PLACEHOLDER_TAGS = new Set(["DIV", "ASIDE", "SECTION", "INS", "FIGURE", "CENTER"]);
+// A labelled box shorter than this is a label, not a slot.
+const MIN_LABELLED_SLOT_PX = 50;
+// Anything a person could read, press or watch.
+const CONTENT = "a[href],button,input,select,textarea,video,audio,canvas,form,picture,svg,img,iframe,object,embed,h1,h2,h3,h4,p,li,table";
+
+/** An ad-named box with nothing left in it but at most its "Advertisement"
+ * label, and images or frames only from ad networks (blocked anyway). */
+export function isEmptyAdPlaceholder(el: Element, adNetworks: ReadonlySet<string>): boolean {
+  // Boxes only: a "Sponsored" <span> is the label on a real sponsored post,
+  // and hiding it would hide the disclosure and leave the ad.
+  if (!PLACEHOLDER_TAGS.has(el.tagName)) return false;
+  const text = ((el as HTMLElement).innerText ?? el.textContent ?? "").replace(/\s+/g, " ").trim();
+  if (!AD_LABEL.test(text)) return false;
+  // A box that holds only the label is the same label as a block, unless it
+  // still reserves the slot's space.
+  if (text && el.getBoundingClientRect().height < MIN_LABELLED_SLOT_PX) return false;
+  for (const node of el.querySelectorAll(CONTENT)) {
+    const src = node.getAttribute("src");
+    const fromAdNetwork = (node.tagName === "IFRAME" || node.tagName === "IMG") && (!src || isAdNetworkHost(hostOf(src), adNetworks));
+    if (!fromAdNetwork) return false;
+  }
+  return true;
+}
+
 /** The elements on the page that are a blocked/empty ad slot. */
 export function findAdElements(doc: Document, adNetworks: ReadonlySet<string>): Element[] {
   const out: Element[] = [];
+  for (const el of doc.querySelectorAll<HTMLElement>(PLACEHOLDER_SELECTOR)) {
+    if (el.hasAttribute(HANDLED_ATTR)) continue;
+    // The outermost named box is enough; a named box inside it goes with it.
+    if (out.some((outer) => outer.contains(el))) continue;
+    if (isEmptyAdPlaceholder(el, adNetworks)) out.push(el);
+  }
   for (const el of doc.querySelectorAll<HTMLElement>(
     "iframe[src], img[src], ins.adsbygoogle"
   )) {
