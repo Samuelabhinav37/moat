@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.11.410
+
+### Changed
+- **Pause on this site.** The main button pauses Moat on the whole site, www. and every other part of it, for an hour and reloads the page. Moat comes back on by itself, or pick 1 day or Always.
+- **Dangerous-site lists come first.** When Chrome runs out of room for filter lists, Moat keeps the scam, malware and phishing lists ahead of the ad lists, unless the daily security lists already cover them. The Moat window names any list that's off.
+- **One protection level instead of 12 switches.** Settings › Protection offers Light, Balanced (the default, what you have today) and Strict, with a line saying what each does. YouTube, Twitch, sponsored posts and search results are under Extras, and every single switch is still under Advanced, with a line saying what it does.
+- **"Warn about scam sites" works with every level.** Picking a level leaves it as you set it, and turning it off no longer turns the level into Custom.
+
+### Fixed
+- **New installs get the daily security lists within minutes.** They used to wait 30 minutes to 3 hours, with only the bundled lists until then.
+- **Pop-unders close.** A tab a page opens to an ad site is closed and counted as a pop-up, instead of showing Moat's blocked page.
+- **Fake sign-in pages on ordinary addresses get the warning.** An address that names a brand and a word like login or account, such as paypal-account-restore-login.com, now counts, not only cheap endings and free hosting.
+- **Empty ad boxes named for ads disappear.** A box called advertisement, ad-banner or sponsored-content with nothing left in it but its "Advertisement" label is collapsed. Boxes with real content, and the "Sponsored" label on a post, stay.
+- **Strict says what it does while Chrome asks for permission,** and a level you pick meanwhile isn't overwritten when the prompt closes.
+- **The Moat window marks 1 hour or 1 day** when it opens again on a paused site, and names exactly what's paused (www.example.com when only that address is).
+
 ## 0.11.409
 
 ### Fixed
