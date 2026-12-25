@@ -1,9 +1,6 @@
-// Filtering-level presets: the "How much to block" cards in Settings, plus
-// Essential under Advanced settings -> Filter lists. "standard" (shown as
-// Balanced) is applied automatically on a genuine fresh install -- see
-// background/settings.ts's applyFreshInstallDefaults(). Pure module (no
-// browser APIs) so it's directly unit-testable, and shared rather than
-// options-only since the background bundle needs it too.
+// The filtering presets the build checks against Chrome's rule limit, and
+// which lists start on (scripts/manifest.ts, scripts/validate-rules.mjs,
+// background/settings.ts). Settings' levels are in protectionLevels.ts.
 import type { Settings } from "../types";
 
 export const ALL_TOGGLEABLE_GROUPS = [
@@ -99,69 +96,3 @@ export const PRESETS: Record<"lite" | "essential" | "standard" | "strict", Prese
 export const STRICT_LISTS: Record<string, boolean> = Object.fromEntries(
   [...ALL_TOGGLEABLE_GROUPS, ...OFF_UNTIL_ASKED].map((group) => [group, true])
 );
-
-export type PresetName = "off" | keyof typeof PRESETS;
-
-/** Applies cleanly to a Partial<Settings> patch for setSettings(). "off" only flips the master switch. */
-export function presetPatch(name: PresetName): Partial<Settings> {
-  if (name === "off") return { enabled: false };
-  const preset = PRESETS[name];
-  return { enabled: true, ...preset };
-}
-
-function normalizedGroups(filterGroups: Settings["filterGroups"]): Record<string, boolean> {
-  return Object.fromEntries(ALL_TOGGLEABLE_GROUPS.map((group) => [group, filterGroups[group] ?? true]));
-}
-
-function sameGroups(a: Record<string, boolean>, b: Record<string, boolean>): boolean {
-  return ALL_TOGGLEABLE_GROUPS.every((group) => a[group] === b[group]);
-}
-
-/** Which preset (if any) the current settings exactly match -- "custom" once the user hand-tweaks something. */
-export function detectPreset(settings: Settings): PresetName | "custom" {
-  if (!settings.enabled) return "off";
-
-  const current = normalizedGroups(settings.filterGroups);
-  for (const [name, preset] of Object.entries(PRESETS) as [PresetName, PresetDefinition][]) {
-    const matches =
-      sameGroups(current, preset.filterGroups) &&
-      settings.webrtcLeakProtection === preset.webrtcLeakProtection &&
-      settings.blockThirdPartyCookies === preset.blockThirdPartyCookies &&
-      settings.fingerprintResistance === preset.fingerprintResistance;
-    if (matches) return name;
-  }
-  return "custom";
-}
-
-const CARD_PRESETS = ["standard", "lite", "strict"] as const;
-const PRIVACY_KEYS = ["blockThirdPartyCookies", "webrtcLeakProtection", "fingerprintResistance"] as const;
-
-export interface PresetDifference {
-  /** The level card the settings are closest to (Balanced wins a tie). */
-  base: (typeof CARD_PRESETS)[number];
-  /** Filter groups and privacy settings turned on beyond that level. */
-  added: string[];
-  /** Filter groups and privacy settings that level has on, but are off here. */
-  removed: string[];
-}
-
-/** For a hand-picked mix: the nearest level, and what differs from it. */
-export function presetDifference(settings: Settings): PresetDifference {
-  const current = normalizedGroups(settings.filterGroups);
-  let best: PresetDifference | null = null;
-  for (const base of CARD_PRESETS) {
-    const preset = PRESETS[base];
-    const added: string[] = [];
-    const removed: string[] = [];
-    for (const group of ALL_TOGGLEABLE_GROUPS) {
-      if (current[group] && !preset.filterGroups[group]) added.push(group);
-      if (!current[group] && preset.filterGroups[group]) removed.push(group);
-    }
-    for (const key of PRIVACY_KEYS) {
-      if (settings[key] && !preset[key]) added.push(key);
-      if (!settings[key] && preset[key]) removed.push(key);
-    }
-    if (!best || added.length + removed.length < best.added.length + best.removed.length) best = { base, added, removed };
-  }
-  return best as PresetDifference;
-}

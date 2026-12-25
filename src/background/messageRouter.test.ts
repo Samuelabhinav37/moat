@@ -302,33 +302,6 @@ describe("handleMessage: content-script requests", () => {
   });
 });
 
-describe("handleMessage: start-element-picker", () => {
-  it("focuses the last normal tab and starts the picker there", async () => {
-    browserMock.tabs.sendMessage.mockResolvedValueOnce(true);
-    await expect(send({ type: "start-element-picker" })).resolves.toEqual({ ok: true });
-    expect(browserMock.tabs.update).toHaveBeenCalledWith(7, { active: true });
-    expect(browserMock.tabs.sendMessage).toHaveBeenCalledWith(7, { type: "start-picker" });
-    expect(browserMock.scripting.executeScript).not.toHaveBeenCalled();
-  });
-
-  it("injects the picker when another listener answers in its place", async () => {
-    browserMock.tabs.sendMessage.mockResolvedValueOnce(undefined);
-    await expect(send({ type: "start-element-picker" })).resolves.toEqual({ ok: true });
-    expect(browserMock.scripting.executeScript).toHaveBeenCalled();
-  });
-
-  it("injects the picker first when the tab has no receiver yet", async () => {
-    browserMock.tabs.sendMessage.mockRejectedValueOnce(new Error("no receiver"));
-    await expect(send({ type: "start-element-picker" })).resolves.toEqual({ ok: true });
-    expect(browserMock.scripting.executeScript).toHaveBeenCalledWith({ target: { tabId: 7 }, files: ["element-picker.js"] });
-  });
-
-  it("reports failure on a page scripts can't run on", async () => {
-    browserMock.tabs.sendMessage.mockRejectedValueOnce(new Error("restricted")).mockRejectedValueOnce(new Error("restricted"));
-    await expect(send({ type: "start-element-picker" })).resolves.toEqual({ ok: false });
-  });
-});
-
 describe("who may send what", () => {
   const privileged = [
     { type: "set-settings-patch", patch: { enabled: false } },
@@ -336,7 +309,9 @@ describe("who may send what", () => {
     { type: "add-custom-domain", hostname: "a.example", field: "customAllowedDomains" },
     { type: "remove-grayscale-rule", hostname: "a.example", selector: ".x" },
     { type: "set-per-site-override", hostname: "a.example", key: "cookieBannerAutoReject", value: false },
-    { type: "start-element-picker" },
+    { type: "save-cosmetic-rule", hostname: "a.example", selector: ".x" },
+    { type: "remove-cosmetic-rule", hostname: "a.example", selector: ".x" },
+    { type: "save-grayscale-rule", hostname: "a.example", selector: ".x" },
   ];
 
   it.each(privileged)("ignores $type from a content script", async (message) => {
@@ -369,17 +344,8 @@ describe("who may send what", () => {
     expect(settingsModule.setSiteDisabled).toHaveBeenCalledWith("a.example", true, undefined, undefined);
   });
 
-  it("files a picker rule under the tab's site, not the hostname the page sent", async () => {
-    await send({ type: "save-cosmetic-rule", hostname: "victim.example", selector: ".ad" }, contentSender());
-    expect(settingsModule.addCustomCosmeticRule).toHaveBeenCalledWith("news.example", ".ad");
-    // Gray out is set in Settings only now; a page can't ask for it.
-    await send({ type: "save-grayscale-rule", hostname: "victim.example", selector: ".feed" }, contentSender());
-    expect(settingsModule.addGrayscaleRule).not.toHaveBeenCalled();
-  });
-
-  it("lets the picker's Undo remove a rule only from the tab's own site", async () => {
-    await send({ type: "remove-cosmetic-rule", hostname: "victim.example", selector: ".ad" }, contentSender());
-    expect(settingsModule.removeCustomCosmeticRule).toHaveBeenCalledWith("news.example", ".ad");
+  it("tells a frame which page it is in, from the browser's record", async () => {
+    await expect(send({ type: "get-top-hostname", hostname: "victim.example" }, contentSender(3))).resolves.toBe("news.example");
   });
 });
 

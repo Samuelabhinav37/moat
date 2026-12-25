@@ -32,7 +32,7 @@
     "store:capture": "node scripts/store-images/capture.mjs",
     "store:build": "node scripts/store-images/build.mjs",
     "site:build": "node scripts/site-build.mjs",
-    "smoke": "node scripts/live-smoke.mjs",
+    "smoke": "node scripts/live-smoke.mjs && node scripts/regression-smoke.mjs",
     "release:check": "node scripts/release-check.mjs",
     "smoke:firefox": "node scripts/firefox-smoke.mjs",
     "canary": "node scripts/canary.mjs",

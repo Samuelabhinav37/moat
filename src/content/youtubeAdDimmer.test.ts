@@ -223,7 +223,7 @@ describe("when it shouldn't run", () => {
     addPlayer();
     await load();
     settings.grayscaleUnblockableAds = false;
-    onMessage!({ type: "start-picker" });
+    onMessage!({ type: "show-popup-notice" });
     await new Promise((resolve) => setTimeout(resolve, 0));
     player().classList.add("ad-showing");
     await vi.waitFor(() => expect(dimmed()).toBe(true));

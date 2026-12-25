@@ -5,6 +5,7 @@
 // liveRedirectRules.ts's 900_000+ range.
 import type { DeclarativeNetRequest } from "webextension-polyfill";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
+import { isPageHostname, isSiteHostname } from "../shared/siteHostname";
 import { ENTERPRISE_PRIORITY, NEVER_BLOCK_PRIORITY, PAUSE_PRIORITY, QUICK_FIX_PRIORITY } from "../shared/rulePriorities";
 
 export const CUSTOM_BLOCK_ID_START = 800_000;
@@ -12,6 +13,8 @@ export const CUSTOM_ALLOW_ID_START = 810_000;
 export const PAUSE_RULE_ID = 815_000;
 /** "Fix this site" step 3 (shared/siteFixes.ts). */
 export const SITE_FIX_RULE_ID = 815_001;
+/** Paused one-word hosts ("nas"), which requestDomains would read as a whole ending. */
+export const PAUSE_ONE_WORD_RULE_ID = 815_002;
 /** "Allow it here" rules, one per site (Settings.siteAllows). */
 export const SITE_ALLOW_ID_START = 815_100;
 export const MAX_SITE_ALLOW_RULES = 500;
@@ -23,24 +26,23 @@ export const MAX_CUSTOM_RULES_PER_LIST = 1000;
  * was its own rule and a list silently stopped at 1,000 domains. */
 export const DOMAINS_PER_RULE = 500;
 
-// Bare hostname only (labels of alphanumerics/hyphens, dot-separated, no
-// protocol/path/port) -- `domain` gets interpolated straight into a DNR
-// urlFilter below, and updateDynamicRules is one atomic call, so a single
-// malformed entry (a stray space, a pasted full URL) must never reach it:
-// that would throw and silently drop every other rule in the same batch,
-// not just the bad one.
-const HOSTNAME_PATTERN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+// Bare hostname only, by the same check Settings and the message router use
+// (isSiteHostname): this file had its own, narrower one until 0.11.410, so an
+// IP address or a .рф site was saved but never applied. updateDynamicRules is
+// one atomic call, so a single malformed entry (a stray space, a pasted full
+// URL) must never reach it: that would throw and silently drop every other
+// rule in the same batch, not just the bad one.
 
 /**
  * ASCII-only after this: an internationalized domain typed as-is (e.g.
- * "münchen.de") would otherwise fail HOSTNAME_PATTERN outright and be
+ * "münchen.de") would otherwise fail isSiteHostname outright and be
  * silently dropped, even though it's a perfectly real, valid domain --
  * `urlFilter` needs the same punycode form a real request's hostname is
  * always normalized to anyway. `URL`'s own host parser already does this
  * IDNA conversion (plus lowercasing) as a side effect of parsing; building
  * with a throwaway scheme and then checking nothing besides a bare host
  * came along for the ride (a path, port, credentials) keeps this from
- * silently *accepting* more than HOSTNAME_PATTERN already would have --
+ * silently *accepting* more than isSiteHostname already would have --
  * "https://b.com/path" or "example.com:8080" must still be rejected, the
  * same way they always were, not have their extra parts quietly stripped.
  */
@@ -48,6 +50,8 @@ function toAsciiHostname(input: string): string | null {
   try {
     const url = new URL(`http://${input}`);
     if (url.pathname !== "/" || url.port || url.username || url.password || url.search || url.hash) return null;
+    // The parser reads "1.2.3" as the IP 1.2.0.3: only a full address counts.
+    if (/^[\d.]+$/.test(url.hostname) && url.hostname !== input) return null;
     return url.hostname;
   } catch {
     return null;
@@ -58,7 +62,7 @@ export function filterValidDomains(domains: string[]): string[] {
   const valid: string[] = [];
   for (const domain of domains) {
     const ascii = toAsciiHostname(domain);
-    if (ascii && HOSTNAME_PATTERN.test(ascii)) valid.push(ascii);
+    if (ascii && isSiteHostname(ascii)) valid.push(ascii);
     else console.warn(`Moat: skipping malformed custom-rule domain "${domain}"`);
   }
   return valid;
@@ -167,13 +171,33 @@ export function allCustomAllowRuleIds(): number[] {
  * there's no per-site cap. Null when nothing is paused.
  */
 export function buildPauseRule(disabledSites: string[]): DeclarativeNetRequest.Rule | null {
-  const sites = [...new Set(filterValidDomains(disabledSites))];
+  const sites = [...new Set(filterValidDomains(disabledSites.filter((site) => !isOneWord(site))))];
   if (sites.length === 0) return null;
   return {
     id: PAUSE_RULE_ID,
     priority: PAUSE_PRIORITY,
     action: { type: "allowAllRequests" },
     condition: { requestDomains: sites, resourceTypes: ["main_frame", "sub_frame"] },
+  };
+}
+
+function isOneWord(host: string): boolean {
+  return isPageHostname(host) && !isSiteHostname(host);
+}
+
+/** Chrome caps a rule's regex at about 2 KB compiled. */
+const MAX_ONE_WORD_PAUSES = 20;
+
+/** The same for one-word hosts. requestDomains: ["ai"] would pause every .ai
+ * site, so these match the exact host. Null when none is paused. */
+export function buildOneWordPauseRule(disabledSites: string[]): DeclarativeNetRequest.Rule | null {
+  const hosts = [...new Set(disabledSites.filter(isOneWord))].slice(0, MAX_ONE_WORD_PAUSES);
+  if (hosts.length === 0) return null;
+  return {
+    id: PAUSE_ONE_WORD_RULE_ID,
+    priority: PAUSE_PRIORITY,
+    action: { type: "allowAllRequests" },
+    condition: { regexFilter: `^https?://(${hosts.join("|")})[:/]`, resourceTypes: ["main_frame", "sub_frame"] },
   };
 }
 

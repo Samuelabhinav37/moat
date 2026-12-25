@@ -1,7 +1,7 @@
 // Shared, side-effect-free check for a cosmetic-filter selector string before
 // it is persisted. Imported by both places a selector can enter storage:
 // settingsPortability.ts (untrusted import file) and settings.ts's
-// addSelectorRule (the live element-picker save path). Kept here so the two
+// addSelectorRule (the live save path). Kept here so the two
 // can't drift -- they feed the same sink.
 //
 // cosmeticSelectors.ts's buildStyleText/buildGrayscaleStyleText join selectors

@@ -5,8 +5,17 @@
 // the background agree and it's testable without a browser.
 import type { PauseInfo, PauseSource, Settings } from "../types";
 import { matchesDomainOrSubdomain } from "./domainChain";
-import { isSiteHostname } from "./siteHostname";
+import { isLoopbackHost } from "./loopback";
+import { isPageHostname, isSiteHostname } from "./siteHostname";
 import { siteOf } from "./siteOf";
+
+/** The one answer to "is Moat off here?": switched off, paused on this
+ * address or a parent, or this computer's own page (shared/loopback.ts).
+ * A frame passes the top page's host too: pausing a page pauses the frames
+ * in it, as the network rule already does. */
+export function isPausedOn(settings: Pick<Settings, "enabled" | "disabledSites">, ...hostnames: string[]): boolean {
+  return !settings.enabled || hostnames.some((host) => isLoopbackHost(host) || matchesDomainOrSubdomain(host, settings.disabledSites));
+}
 
 /** The entry a whole-site pause stores for hostname: "www.bbc.co.uk" ->
  * "bbc.co.uk", "alice.github.io" stays itself. Falls back to the host when
@@ -15,6 +24,14 @@ export function pauseSiteFor(hostname: string): string {
   const host = hostname.toLowerCase().replace(/\.$/, "");
   const site = siteOf(host);
   return isSiteHostname(site) ? site : host;
+}
+
+/** Stored pauses worth keeping: real site names, and one-word hosts ("nas")
+ * Moat recorded pausing from a page. A bare word without that record is junk
+ * from old versions (chrome://settings was once saved as "settings"). */
+export function keepRealPauses(disabledSites: readonly string[], pauseInfo: unknown): string[] {
+  const recorded = (host: string) => typeof pauseInfo === "object" && pauseInfo !== null && Object.hasOwn(pauseInfo, host);
+  return disabledSites.filter((host) => isSiteHostname(host) || (isPageHostname(host) && recorded(host)));
 }
 
 /** The entries in disabledSites that pause hostname: itself or a parent. */

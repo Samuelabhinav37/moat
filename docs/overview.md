@@ -21,8 +21,6 @@ The technical detail behind Moat: what each part does, why it needs each permiss
   Pop-ups split is Chrome only.
 - **Safety check.** Moat on, dangerous-site lists on and current, leaked-password warnings, paused
   sites, Never block, and recent restores from a file, each with a one-click fix.
-- **Element picker.** Hides anything the lists miss, permanently or just once, or grays it out if
-  hiding breaks the layout.
 - **Grayed-out video ads.** Dims YouTube in-stream ads that can't be blocked outright.
 - **No "you're using an ad blocker" walls from Admiral.** Its bootstrap is stopped before it loads
   anything, so there's no detection, no wall and no "recovered" ads. Skipped on paused sites.
@@ -64,7 +62,7 @@ One codebase builds for Chrome and Firefox. The Firefox build also targets **Fir
 | `dns` (Firefox only) | CNAME resolution for "Uncloak disguised trackers"; inert unless that switch is on. |
 | `webRequest` + `webRequestBlocking` (Firefox only) | Cancel a request once its resolved CNAME target matches a known tracker. |
 | `webRequest` (Chrome only, non-blocking) | Observes candidate requests for "Uncloak disguised trackers". Inert unless that switch is on. |
-| `scripting` | Registers the optional content scripts only for the sites each applies to; injects cosmetic CSS; runs the element picker only when you click "Hide something on this page". |
+| `scripting` | Registers the optional content scripts only for the sites each applies to; injects cosmetic CSS. |
 | `contentSettings` | Optional, asked for when you turn on the camera, microphone or location guard. Sets that default to "block". Chrome only. |
 | `browsingData` | Backs the popup's manual "Clear site data" button, scoped to the current site. Never called automatically. |
 | `favicon` (Chrome only) | Shows each site's icon beside it in Settings lists, read from Chrome's own local icon cache. No network request. |

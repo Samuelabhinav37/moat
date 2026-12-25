@@ -1,9 +1,9 @@
 name: Daily security lists
 
 # Refreshes live/security-domains.json (phishing, malicious-URL and scam
-# domains; see scripts/update-live-security.mjs) once a day, signs the live
+# domains; see scripts/update-live-security.mjs) every 2 hours, signs the live
 # manifest, and publishes it without waiting for a review, so installed
-# copies get new phishing domains within a day instead of at the next
+# copies get new phishing domains within hours instead of at the next
 # release. What it publishes can only add blocks in the security band, and
 # the script's guardrails (well-formed hosts, no IPs, no public suffixes,
 # no protected sites) apply every day.
@@ -32,7 +32,10 @@ name: Daily security lists
 
 on:
   schedule:
-    - cron: "23 */6 * * *" # every 6 hours (phishing sites live for hours)
+    # Phishing sites live for hours, and the sources update about every 4.
+    # GitHub runs these late and skips some: at every 6 hours the lists went
+    # out 7 to 18 hours apart (Dec 2026).
+    - cron: "23 */2 * * *"
   workflow_dispatch:
 
 permissions:

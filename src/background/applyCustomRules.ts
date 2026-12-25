@@ -6,8 +6,10 @@ import {
   buildCustomAllowRules,
   buildCustomBlockRules,
   buildManagedBlockRules,
+  buildOneWordPauseRule,
   buildPauseRule,
   buildSiteFixRule,
+  PAUSE_ONE_WORD_RULE_ID,
   PAUSE_RULE_ID,
   SITE_FIX_RULE_ID,
   buildSiteAllowRules,
@@ -30,13 +32,15 @@ export async function applyCustomRules(settings: Settings, managedBlockedDomains
     // call for the same reason: a paused site must never end up allowed
     // while an organisation's block list is half-applied.
     const pauseRule = buildPauseRule(settings.disabledSites);
+    const oneWordPauseRule = buildOneWordPauseRule(settings.disabledSites);
     const siteFixRule = buildSiteFixRule(sitesFixedTo(settings, 3));
     await browser.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [...allCustomBlockRuleIds(), ...allCustomAllowRuleIds(), PAUSE_RULE_ID, SITE_FIX_RULE_ID, ...allSiteAllowRuleIds(), ...allManagedBlockRuleIds()],
+      removeRuleIds: [...allCustomBlockRuleIds(), ...allCustomAllowRuleIds(), PAUSE_RULE_ID, PAUSE_ONE_WORD_RULE_ID, SITE_FIX_RULE_ID, ...allSiteAllowRuleIds(), ...allManagedBlockRuleIds()],
       addRules: [
         ...buildCustomBlockRules(settings.customBlockedDomains),
         ...buildCustomAllowRules(settings.customAllowedDomains, managedBlockedDomains),
         ...(pauseRule ? [pauseRule] : []),
+        ...(oneWordPauseRule ? [oneWordPauseRule] : []),
         ...(siteFixRule ? [siteFixRule] : []),
         ...buildSiteAllowRules(settings.siteAllows ?? {}),
         ...buildManagedBlockRules(managedBlockedDomains),

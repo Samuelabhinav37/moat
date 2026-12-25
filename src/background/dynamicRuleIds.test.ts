@@ -18,7 +18,7 @@ const { LIVE_AD_ID_START, MAX_LIVE_AD_RULES } = await import("../shared/liveAds"
 const owners: Record<string, number[]> = {
   "custom block": custom.allCustomBlockRuleIds(),
   "custom allow": custom.allCustomAllowRuleIds(),
-  pause: [custom.PAUSE_RULE_ID],
+  pause: [custom.PAUSE_RULE_ID, custom.PAUSE_ONE_WORD_RULE_ID],
   "site fix": [custom.SITE_FIX_RULE_ID],
   "site allow": custom.allSiteAllowRuleIds(),
   "managed block": custom.allManagedBlockRuleIds(),

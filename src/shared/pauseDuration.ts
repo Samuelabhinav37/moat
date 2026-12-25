@@ -4,8 +4,6 @@
 
 export type PauseLength = "hour" | "day" | "always";
 
-export const PAUSE_LENGTHS: readonly PauseLength[] = ["hour", "day", "always"];
-
 /** End time (epoch ms) for a pause starting now, or undefined for one that lasts. */
 export function pauseEnd(length: PauseLength, now: number): number | undefined {
   if (length === "hour") return now + 60 * 60_000;

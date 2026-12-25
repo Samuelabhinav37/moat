@@ -34,9 +34,7 @@
 //   cookies Moat strips, while Moat and the "tracker-cookies" list are on.
 //   Stops their script setting cookies (background/cookieClobber.ts).
 //
-// element-picker.js is handled separately (popup.ts injects it with
-// scripting.executeScript on click -- it has no setting, it's a one-shot
-// manual action). youtube-ad-dimmer.js / feed-ad-scanner.js stay static:
+// youtube-ad-dimmer.js / feed-ad-scanner.js stay static:
 // they're already scoped to YouTube / IG+LI, so they carry ~no <all_urls>
 // cost, and grayscaleUnblockableAds is on by default anyway.
 //
@@ -47,8 +45,7 @@ import type { Settings } from "../types";
 import { LOOPBACK_MATCH_PATTERNS } from "../shared/loopback";
 import { CHALLENGE_FRAME_MATCHES } from "../shared/challengeFrames";
 import { loadTrackerCookieData } from "./cookieClobber";
-import { learnedPopupSites } from "../shared/learnedPopupSites";
-import { readTroubleLog } from "../shared/troubleState";
+import { learnedPopupSites, POPUP_CLOSES_KEY, readPopupCloses } from "../shared/learnedPopupSites";
 import { sitesFixedTo } from "../shared/siteFixes";
 
 export interface OptionalScript {
@@ -120,8 +117,7 @@ async function loadScriptletPatterns(): Promise<string[][] | null> {
  * (shared/learnedPopupSites.ts). */
 async function loadLearnedPopupSites(): Promise<string[]> {
   try {
-    // troubleLog.ts's TROUBLE_LOG_KEY; not imported, as that module imports settings.ts, which imports this one.
-    return learnedPopupSites(readTroubleLog((await browser.storage.local.get("troubleLog")).troubleLog));
+    return learnedPopupSites(readPopupCloses((await browser.storage.local.get(POPUP_CLOSES_KEY))[POPUP_CLOSES_KEY]));
   } catch {
     return [];
   }
@@ -142,11 +138,14 @@ async function loadReconcileData(learned: string[]): Promise<ReconcileData> {
   };
 }
 
-/** A domain and its subdomains as a match pattern, or null if it can't be one. */
+/** A domain and its subdomains as a match pattern, or null if it can't be
+ * one. An IP address or a one-word host has no subdomains: "*.nas" would
+ * cover every site under a .nas ending. */
 function domainPattern(site: string): string | null {
   const host = site.trim().toLowerCase();
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(host)) return null;
-  return /^[0-9.]+$/.test(host) ? `*://${host}/*` : `*://*.${host}/*`;
+  if (/^\[[0-9a-f:.]+\]$/.test(host)) return `*://${host}/*`;
+  if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(host)) return null;
+  return /^[0-9.]+$/.test(host) || !host.includes(".") ? `*://${host}/*` : `*://*.${host}/*`;
 }
 
 /** Match patterns for the paused sites and their subdomains, plus this
