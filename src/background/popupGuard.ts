@@ -8,7 +8,7 @@ import { matchesKnownRedirectDomain, safeHostname } from "./redirectDomainMatch"
 import { LIVE_REDIRECT_DOMAINS_KEY, type WasLinkClickedMessage } from "../types";
 import { getEffectiveSettings } from "./settings";
 import { siteFixLevel } from "../shared/siteFixes";
-import { noteClosedByMoat, onPopupOpened } from "./troubleLog";
+import { noteClosedByMoat, onPopupOpened } from "./popupCloses";
 
 // Bundled-at-build-time baseline (loaded once, never changes at runtime)
 // plus the live slice liveUpdates.ts refreshes daily -- kept as two sets so

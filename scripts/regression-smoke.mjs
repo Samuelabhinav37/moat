@@ -32,6 +32,7 @@ const IDN = "xn--e1afmkfd.xn--p1ai";
 const danger = JSON.parse(readFileSync(join(extension, "rules", "security-hosts.json"), "utf8"))["phishing-urls"].hosts.find((h) => /^[a-z0-9-]+\.[a-z]+$/.test(h));
 
 const button = "display:block;width:240px;height:50px;margin:6px";
+const PAY = `<button id="pay" style="${button}" onclick="out.textContent = window.open('http://bank.moat-smoke.test/') ? 'opened' : 'blocked'">Pay</button><p id="out"></p>`;
 const PAGES = {
   "links.moat-smoke.test": `
     <a id="email" target="_blank" href="${TRACKER_LINK}" style="${button}">Newsletter link</a>
@@ -52,8 +53,9 @@ const PAGES = {
       scripted.insertAdjacentHTML("beforeend", '<iframe src="http://${AD_HOST}/late"></iframe>');
       wrap.insertAdjacentHTML("beforeend", "<p>Related story</p>");
     }, 4500)</script>`,
-  "www.shop-smoke.test": `<h1>Shop</h1><iframe src="http://pay.frame-smoke.test/" width="400" height="200"></iframe><iframe src="http://${danger}/"></iframe>`,
-  "pay.frame-smoke.test": `<button id="pay" style="${button}" onclick="out.textContent = window.open('http://bank.moat-smoke.test/') ? 'opened' : 'blocked'">Pay</button><p id="out"></p>`,
+  "www.shop-smoke.test": `<h1>Shop</h1><iframe src="http://pay.frame-smoke.test/" width="400" height="200"></iframe><iframe src="http://hidden.frame-smoke.test/" referrerpolicy="no-referrer" width="400" height="200"></iframe><iframe src="http://${danger}/"></iframe>`,
+  "pay.frame-smoke.test": PAY,
+  "hidden.frame-smoke.test": PAY, // never told which page it is in
 };
 let adHits = 0;
 let dangerHits = 0;
@@ -150,9 +152,9 @@ try {
   check("empty ad boxes stay hidden, also when an ad script runs in one", (await height("empty")) + (await height("label")) + (await height("scripted")) === 0);
 
   // ----- Pausing -----
-  const payFrame = async () => {
+  const payFrame = async (host = "pay.frame-smoke.test") => {
     const page = await open("http://www.shop-smoke.test/");
-    const frame = page.frames().find((f) => f.url().includes("pay.frame-smoke.test"));
+    const frame = page.frames().find((f) => f.url().includes(host));
     await (await frame.$("#pay")).click();
     await sleep(800);
     const result = await frame.$eval("#out", (el) => el.textContent);
@@ -160,10 +162,12 @@ try {
     return result;
   };
   check("frame from another site: its pop-up is blocked", (await payFrame()) === "blocked");
+  check("frame that can't see its page's address: its pop-up is blocked", (await payFrame("hidden.frame-smoke.test")) === "blocked");
   await pause("www.shop-smoke.test");
   await sleep(1200);
   dangerHits = 0;
   check("paused site: a frame's pop-up opens", (await payFrame()) === "opened");
+  check("paused site: also from a frame that can't see its page's address", (await payFrame("hidden.frame-smoke.test")) === "opened");
   check("paused site: a known phishing frame is still blocked", dangerHits === 0, danger);
 
   const homeSwitch = async (host) => {

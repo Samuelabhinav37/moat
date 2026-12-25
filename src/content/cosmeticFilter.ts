@@ -27,7 +27,7 @@ import type { CosmeticGenericsResponse, ProceduralRulesResponse, RecordCustomRul
 // selector start matching well after document_idle.
 const CUSTOM_RULE_CHECK_DELAY_MS = 2500;
 
-/** Checks whether this hostname's own saved element-picker selectors
+/** Checks whether this hostname's own saved hide selectors
  * (customCosmeticRules/customGrayscaleRules) actually matched anything in
  * the live DOM, and reports whichever ones did -- background/
  * cosmeticInject.ts injects the corresponding CSS blind, with no feedback
@@ -61,7 +61,7 @@ async function run(): Promise<void> {
   const effective = await getEffectiveSettingsHere();
   // If protection is paused here the worker's onCommitted handler skips CSS
   // injection too -- keep them consistent by not surveying either.
-  if (isDisabled(effective)) return;
+  if (await isDisabled(effective)) return;
 
   // Procedural (extended-selector) rules -- evaluated against the live DOM
   // here because :has-text/:matches-css/:xpath need it; the worker can't run

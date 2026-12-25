@@ -1,7 +1,6 @@
-// "Fix this site": each press relaxes one more thing on a site, before a
-// full pause (field review 2026-11: the owner's 31 pauses were mostly sites
-// that needed one thing turned off). Stored per hostname in
-// Settings.siteFixes; a press past the last step pauses the site.
+// How far Moat steps back on one site, short of a pause. Stored per hostname
+// in Settings.siteFixes. The pop-up notice's Allow sets step 1; steps 2 and 3
+// were set by "Fix this site" (removed in 0.11.407) and still count.
 //   1 pop-ups: no pop-up guard and no pop-up tab closing on the site
 //   2 page:    also no fingerprint protection or cookie-banner clicking
 //   3 requests: also nothing blocked on the site's pages (danger lists still apply)
@@ -9,7 +8,6 @@ import { domainChain } from "./domainChain";
 import type { OverridableSettingKey, Settings } from "../types";
 
 export type SiteFixLevel = 1 | 2 | 3;
-export const MAX_SITE_FIX_LEVEL: SiteFixLevel = 3;
 
 /** Settings step 2 turns off: the page scripts sites most often trip on. */
 export const PAGE_FIX_KEYS: readonly OverridableSettingKey[] = ["fingerprintResistance", "cookieBannerAutoReject"];

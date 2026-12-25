@@ -54,17 +54,17 @@ document.addEventListener(POPUP_GUARD_HELLO_EVENT, (event) => {
   if (popupGuardHelloTaken || !port) return;
   popupGuardHelloTaken = true;
   event.preventDefault();
-  void getEffectiveSettings().then((settings) => {
+  void Promise.all([getEffectiveSettings(), topHostname()]).then(([settings, top]) => {
     // A guard that loaded just before the site was paused stays as it is
     // until the page reloads, which is when the pause takes hold anyway.
     if (isPausedOn(settings, location.hostname)) return port.close();
     // Another site's frame on a paused page does have a guard (it's registered
     // by the frame's own address): it's told to stand down.
-    pageDisabled = isPausedOn(settings, topHostname());
+    pageDisabled = isPausedOn(settings, top);
     popupGuardPort = port;
     port.onmessage = forwardGuardReport;
     // An ad frame on a site where "Fix this site" allowed pop-ups.
-    port.postMessage({ disabled: pageDisabled || siteFixLevel(settings, topHostname()) >= 1 } satisfies PopupGuardConfig);
+    port.postMessage({ disabled: pageDisabled || siteFixLevel(settings, top) >= 1 } satisfies PopupGuardConfig);
   });
 });
 
@@ -80,8 +80,8 @@ function connectGuards(): void {
 }
 
 async function sendConfig(): Promise<void> {
-  const settings = await getEffectiveSettings();
-  const disabled = isPausedOn(settings, location.hostname, topHostname());
+  const [settings, top] = await Promise.all([getEffectiveSettings(), topHostname()]);
+  const disabled = isPausedOn(settings, location.hostname, top);
   pageDisabled = disabled;
   const fingerprintResistance =
     effectiveValue(settings, location.hostname, "fingerprintResistance") && !disabled;
@@ -106,7 +106,7 @@ async function sendConfig(): Promise<void> {
 
   // Each guard gets only what it needs: the popup guard never sees the seed.
   // Fix level 1 (or the pop-up notice's Allow) takes hold without a reload.
-  popupGuardPort?.postMessage({ disabled: disabled || siteFixLevel(settings, topHostname()) >= 1 } satisfies PopupGuardConfig);
+  popupGuardPort?.postMessage({ disabled: disabled || siteFixLevel(settings, top) >= 1 } satisfies PopupGuardConfig);
   fingerprintChannel.port1.postMessage({ fingerprintResistance, fingerprintSeed, blobWorkers } satisfies FingerprintGuardConfig);
 }
 

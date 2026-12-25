@@ -45,7 +45,6 @@ const ENTRIES = [
   ["fingerprint-guard", "src/content/fingerprintGuard.ts"],
   ["bridge", "src/content/bridge.ts"],
   ["cosmetic-filter", "src/content/cosmeticFilter.ts"],
-  ["element-picker", "src/content/elementPicker.ts"],
   ["youtube-ad-dimmer", "src/content/youtubeAdDimmer.ts"],
   ["youtube-ads", "src/content/youtubeAds.ts"],
   ["twitch-ads", "src/content/twitchAds.ts"],

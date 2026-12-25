@@ -38,7 +38,7 @@ async function readSeoSpamDomains(): Promise<string[]> {
 
 async function isEnabled(): Promise<boolean> {
   const effective = await getEffectiveSettingsHere();
-  return effectiveValue(effective, location.hostname, "hideSeoSpamResults") && !isDisabled(effective);
+  return effectiveValue(effective, location.hostname, "hideSeoSpamResults") && !(await isDisabled(effective));
 }
 
 async function run(): Promise<void> {

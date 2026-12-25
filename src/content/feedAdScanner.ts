@@ -45,7 +45,7 @@ const SCAN_DELAY_MS = 200;
 
 async function isEnabled(): Promise<boolean> {
   const effective = await getEffectiveSettingsHere();
-  return effectiveValue(effective, location.hostname, "aggressiveFeedAdRemoval") && !isDisabled(effective);
+  return effectiveValue(effective, location.hostname, "aggressiveFeedAdRemoval") && !(await isDisabled(effective));
 }
 
 function ensureStyle(): void {

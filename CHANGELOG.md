@@ -17,7 +17,10 @@ All notable changes to this project are documented here. Format loosely follows
 - **Pop-unders close.** A tab a page opens to an ad site is closed and counted as a pop-up, instead of showing Moat's blocked page. A link you clicked, such as a tracked link in an email, keeps its tab and Moat's page with Continue.
 - **Fake sign-in pages on ordinary addresses get the warning.** An address that names a brand and a word like login or account, such as paypal-account-restore-login.com, now counts, not only cheap endings and free hosting.
 - **Empty ad boxes named for ads disappear.** A box called advertisement, ad-banner or sponsored-content with nothing left in it but its "Advertisement" label is collapsed. Boxes with real content, and the "Sponsored" label on a post, stay, and a box that fills in later comes back.
-- **A pause covers everything on the page.** Pop-ups from a frame inside a paused site, such as a payment box, open again, and Home shows the site as off for each of its addresses.
+- **New scam sites reach Moat sooner.** The scam lists are now set to refresh every 2 hours instead of every 6.
+- **Moat remembers less.** It no longer logs which sites you paused or reloaded, or what was blocked there, and clears what it had. Only pop-ups you closed right away are kept, for 14 days on your device.
+- **Leftovers removed.** The code behind Hide an item and Fix this site is gone. Things you already hid and sites you already fixed stay as they are, and Settings still lists them.
+- **A pause covers everything on the page.** Pop-ups from a frame inside a paused site, such as a payment box, open again (Firefox too), and Home shows the site as off for each of its addresses.
 - **Pause and Always block work on every address Moat accepts.** That includes IP addresses, one-word addresses on your own network (pause only) and sites with non-Latin endings.
 - **Moat's blocked page shows at once,** instead of after two seconds of Chrome's own error.
 - **Strict says what it does while Chrome asks for permission,** and a level you pick meanwhile isn't overwritten when the prompt closes.

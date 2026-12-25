@@ -56,7 +56,7 @@ const POLL_INTERVAL_MS = 300;
 
 async function isEnabled(): Promise<boolean> {
   const effective = await getEffectiveSettingsHere();
-  return effectiveValue(effective, location.hostname, "cookieBannerAutoReject") && !isDisabled(effective);
+  return effectiveValue(effective, location.hostname, "cookieBannerAutoReject") && !(await isDisabled(effective));
 }
 
 async function fetchRuleSet(): Promise<RuleSet> {

@@ -95,9 +95,6 @@
   "diagnosticsMatchesEmpty": {
     "message": "Aún no se registraron coincidencias para esta pestaña. Recarga la página y actualiza."
   },
-  "commonCancel": {
-    "message": "Cancelar"
-  },
   "settingsTitle": {
     "message": "Configuración"
   },
@@ -112,9 +109,6 @@
   },
   "navGroupProtection": {
     "message": "Protección"
-  },
-  "pageLeadBlocking": {
-    "message": "Cuánto bloquear y las funciones extra"
   },
   "aboutFixesChecking": {
     "message": "Comprobando…"
@@ -131,57 +125,11 @@
     "message": "Guardado, recarga las páginas para verlo",
     "description": "Settings: short notice after any setting changes. Pages already open keep the old setting until reloaded."
   },
-  "pageLeadOverview": {
-    "message": "Lo que Moat hizo por ti esta semana"
-  },
   "ovToday": {
     "message": "Hoy"
   },
   "toastUndo": {
     "message": "Deshacer"
-  },
-  "pickerHint": {
-    "message": "Haz clic en lo que quieres quitar"
-  },
-  "pickerTitle": {
-    "message": "¿Ocultar esto?"
-  },
-  "pickerHide": {
-    "message": "Ocultar",
-    "description": "Picker toolbar button: hide the picked thing on this site (Undo follows)."
-  },
-  "pickerBigger": {
-    "message": "Más grande"
-  },
-  "pickerSmaller": {
-    "message": "Más pequeño"
-  },
-  "pickerHidden": {
-    "message": "Oculto en $HOST$",
-    "placeholders": {
-      "host": {
-        "content": "$1"
-      }
-    },
-    "description": "Pill after hiding something for good on this site, next to Undo."
-  },
-  "pickerKindImage": {
-    "message": "Imagen"
-  },
-  "pickerKindFrame": {
-    "message": "Marco incrustado"
-  },
-  "pickerKindVideo": {
-    "message": "Vídeo"
-  },
-  "pickerKindLink": {
-    "message": "Enlace"
-  },
-  "pickerKindText": {
-    "message": "Texto"
-  },
-  "pickerKindBox": {
-    "message": "Bloque"
   },
   "toastReset": {
     "message": "$HOST$ restablecido",
@@ -191,9 +139,6 @@
         "example": "example.com"
       }
     }
-  },
-  "pageLeadSites": {
-    "message": "Sitios donde Moat está en pausa y ajustes que cambiaste para un solo sitio"
   },
   "popupPausedHere": {
     "message": "Moat está en pausa en $HOST$.",
@@ -242,13 +187,6 @@
   },
   "settingsPageTitle": {
     "message": "Ajustes de Moat"
-  },
-  "pickerHintTouch": {
-    "message": "Toca lo que quieres quitar"
-  },
-  "pageLeadProtection": {
-    "message": "Cuánto bloquea Moat y los extras",
-    "description": "Subtitle of the Protection page in Settings."
   },
   "listSectionAds": {
     "message": "Anuncios",
@@ -376,32 +314,6 @@
     "message": "Recuadros de boletín y scripts que impiden copiar.",
     "description": "Filter list: what it stops."
   },
-  "pageLeadExceptions": {
-    "message": "Sitios, partes de páginas y reglas en los que elegiste tú",
-    "description": "Subtitle of the Exceptions page."
-  },
-  "pageLeadTrackers": {
-    "message": "Quién intentó seguirte esta semana y por qué",
-    "description": "Trackers page subtitle."
-  },
-  "pageLeadInsightSites": {
-    "message": "Dónde bloqueó más Moat esta semana",
-    "description": "Sites page subtitle."
-  },
-  "pageLeadSecurity": {
-    "message": "Tu protección y las páginas que Moat detuvo",
-    "description": "Security page subtitle."
-  },
-  "pauseUntil": {
-    "message": "Hasta $WHEN$",
-    "placeholders": {
-      "when": {
-        "content": "$1",
-        "example": "3:40 PM"
-      }
-    },
-    "description": "Settings: when a timed pause ends, under the site. WHEN is a time, 'tomorrow 9:00 AM' or 'Mon 9:00 AM'."
-  },
   "pauseTomorrow": {
     "message": "mañana",
     "description": "The word put before a time when a pause ends tomorrow, as in 'tomorrow 9:00 AM'. Lower case."
@@ -467,16 +379,6 @@
     "message": "Tu organización bloqueó este sitio",
     "description": "Block page heading for a site blocked by an organization's policy."
   },
-  "blockedListNamed": {
-    "message": "la lista $NAME$ de Moat",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Pop-up ads"
-      }
-    },
-    "description": "A list's name in a sentence. NAME is like 'Pop-up ads'."
-  },
   "blockedGoBack": {
     "message": "Volver"
   },
@@ -498,12 +400,6 @@
   "blockedOpenFailed": {
     "message": "Moat no pudo abrir este sitio. Vuelve a intentarlo desde la barra de direcciones."
   },
-  "blockedAddress": {
-    "message": "Dirección"
-  },
-  "blockedReport": {
-    "message": "Informar de un error"
-  },
   "docInEnglish": {
     "message": "Esta página está en inglés. En resumen:",
     "description": "Shown on the English-only document pages when the browser is in another language."
@@ -516,141 +412,6 @@
   },
   "docSummaryLicenses": {
     "message": "Las listas y el código de código abierto en los que se basa Moat, y la licencia de cada uno."
-  },
-  "kaiOpen": {
-    "message": "Pregunta a Kai"
-  },
-  "kaiClose": {
-    "message": "Cerrar"
-  },
-  "kaiAllHelp": {
-    "message": "Toda la ayuda"
-  },
-  "kaiOff": {
-    "message": "Atención. Moat está apagado, así que pasan anuncios y rastreadores."
-  },
-  "kaiTurnOn": {
-    "message": "Activar Moat"
-  },
-  "kaiAsk": {
-    "message": "Hola, soy Kai. ¿Qué buscas?"
-  },
-  "kaiAnotherQuestion": {
-    "message": "Preguntar otra cosa"
-  },
-  "kaiQPause": {
-    "message": "¿Cómo pauso Moat en un sitio?"
-  },
-  "kaiAPause": {
-    "message": "En el sitio, haz clic en el icono de Moat junto a la barra de direcciones y desactiva su interruptor. También puedes añadir un sitio aquí, en Excepciones y En pausa."
-  },
-  "kaiQLevel": {
-    "message": "¿Dónde cambio cuánto bloquea Moat?"
-  },
-  "kaiALevel": {
-    "message": "En Protección, elige un nivel. Equilibrado va bien para la mayoría."
-  },
-  "kaiQBlocked": {
-    "message": "¿Dónde veo lo que bloqueó Moat?"
-  },
-  "kaiABlocked": {
-    "message": "Resumen muestra tu semana. Rastreadores muestra quién intentó seguirte y Sitios muestra dónde."
-  },
-  "kaiQHide": {
-    "message": "¿Cómo oculto algo en una página?"
-  },
-  "kaiAHide": {
-    "message": "En la página, haz clic en el icono de Moat y elige Ocultar algo en esta página. Todo lo que ocultaste aparece aquí."
-  },
-  "kaiQBlock": {
-    "message": "¿Cómo bloqueo siempre un sitio?"
-  },
-  "kaiABlock": {
-    "message": "Escribe el sitio en Bloquear siempre y pulsa Bloquear."
-  },
-  "kaiQBackup": {
-    "message": "¿Cómo llevo mi configuración a otro ordenador?"
-  },
-  "kaiABackup": {
-    "message": "En Copia y sincronización, guarda un archivo de copia o activa la sincronización."
-  },
-  "kaiQBroken": {
-    "message": "Un sitio no funciona"
-  },
-  "kaiABroken": {
-    "message": "Vamos a arreglarlo paso a paso."
-  },
-  "kaiQWorking": {
-    "message": "¿Funciona Moat?"
-  },
-  "kaiAWorking": {
-    "message": "Así puedes comprobarlo."
-  },
-  "kaiHello": {
-    "message": "Hola, soy Kai. Soy pequeño, pero conozco Moat de memoria."
-  },
-  "kaiNeedHelp": {
-    "message": "¿Necesitas ayuda?"
-  },
-  "kaiNudgeStuck": {
-    "message": "Mmm. ¿Quieres que le eche un vistazo?"
-  },
-  "kaiNudgeLooking": {
-    "message": "¿Buscas algo? Me conozco bien el camino."
-  },
-  "kaiNudgeUnsure": {
-    "message": "¿No sabes qué hace eso? Te lo explico."
-  },
-  "kaiNudgeNamed": {
-    "message": "¿Te echo una mano con {name}?"
-  },
-  "kaiBack": {
-    "message": "Hola de nuevo."
-  },
-  "kaiMomentOn": {
-    "message": "De vuelta en guardia."
-  },
-  "kaiMomentPaused": {
-    "message": "En pausa. Ahí no miraré."
-  },
-  "kaiMomentMilestone": {
-    "message": "Ya van $COUNT$ bloqueos esta semana.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "1,000"
-      }
-    }
-  },
-  "kaiStatus": {
-    "message": "Aquí para ayudarte con Moat"
-  },
-  "kaiThinking": {
-    "message": "Pensando"
-  },
-  "kaiShowMe": {
-    "message": "Muéstramelo"
-  },
-  "kaiStart": {
-    "message": "Empezar"
-  },
-  "kaiQData": {
-    "message": "¿Moat recopila mis datos?"
-  },
-  "kaiAData": {
-    "message": "No. El bloqueo funciona en tu dispositivo, sin cuenta y sin analíticas. Las actualizaciones diarias de las listas no llevan nada sobre ti."
-  },
-  "reportIncludeBlocked": {
-    "message": "Incluir las direcciones que Moat bloqueó aquí ($COUNT$)",
-    "description": "Checkbox in the report. $COUNT$ is how many host names.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "pageLeadExceptions2": {
-    "message": "Sitios donde Moat actúa distinto."
   },
   "exStatePaused": {
     "message": "En pausa"
@@ -666,27 +427,6 @@
         "example": "2"
       }
     }
-  },
-  "kaiAPause2": {
-    "message": "En el sitio, haz clic en el icono de Moat junto a la barra de direcciones y apaga su interruptor. También puedes pulsar Añadir un sitio aquí."
-  },
-  "kaiAHide2": {
-    "message": "En la página, haz clic en el icono de Moat y elige Ocultar algo. Los sitios donde ocultaste algo aparecen aquí."
-  },
-  "kaiABlock2": {
-    "message": "Pulsa Añadir un sitio, escribe el sitio y elige Bloquear siempre."
-  },
-  "pageLeadProtection2": {
-    "message": "Cuánto bloquea Moat."
-  },
-  "pageLeadTrackers2": {
-    "message": "Quién intentó seguirte esta semana."
-  },
-  "pageLeadInsightSites2": {
-    "message": "Dónde bloqueó más Moat esta semana."
-  },
-  "pageLeadSecurity2": {
-    "message": "Lo que te protege y lo que Moat detuvo."
   },
   "blockedTitleLookalike": {
     "message": "Posible sitio falso",
@@ -1074,22 +814,6 @@
   "kdSayFlip": {
     "message": "Cuántos trajes. Tómate tu tiempo.|¿No te decides? Yo tampoco."
   },
-  "kdSayNamed": {
-    "message": "¿$NAME$? Me encanta.|$NAME$. Suena bien.",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "kdSayDice": {
-    "message": "¡$NAME$! El dado ha hablado.|¿$NAME$? Me acostumbraré.",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
   "tourPinTitle": {
     "message": "Fíjame para estar siempre cerca"
   },
@@ -1115,14 +839,6 @@
   },
   "tourSetTitle": {
     "message": "Listo cuando tú lo estés"
-  },
-  "tourSetLead": {
-    "message": "$NAME$ está listo. Vamos.",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
   },
   "kaiLookPlain": {
     "message": "Sencillo|El original|Solo yo. Lo simple funciona.|Oye, esa es mi pantalla.|Fíjame ahí arriba. Así estaré a un clic.|Mira. Anuncios, fuera.|Si una página falla, apágame aquí.|Eso es todo. Vamos."
@@ -1342,42 +1058,6 @@
   },
   "sdPlayFree": {
     "message": "Jugar gratis"
-  },
-  "sdBox": {
-    "message": "¡Espera! 50 % de descuento en tu primera caja"
-  },
-  "sdBoxSub": {
-    "message": "Ingredientes frescos en tu puerta"
-  },
-  "sdBoxCta": {
-    "message": "Quiero mi descuento"
-  },
-  "sdRun": {
-    "message": "Corre más ligero."
-  },
-  "sdRunSub": {
-    "message": "Las nuevas Nova Air, ya a la venta"
-  },
-  "sdSkipIn": {
-    "message": "Saltar en 5"
-  },
-  "sdVideoTitle": {
-    "message": "Día del lanzamiento: el cohete deja la torre"
-  },
-  "sdViews": {
-    "message": "1,2 M de visualizaciones"
-  },
-  "sdCoffee": {
-    "message": "Gana dinero con cada café"
-  },
-  "sdUp1": {
-    "message": "Cómo aterrizan los cohetes"
-  },
-  "sdUp2": {
-    "message": "Un año en la estación espacial"
-  },
-  "sdUp3": {
-    "message": "El lugar más silencioso de la Tierra"
   },
   "signInCheckTitle": {
     "message": "¿De verdad es $BRAND$?",

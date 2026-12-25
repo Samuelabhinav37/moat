@@ -26,11 +26,3 @@ export function siteOverrideEntries(overrides: Settings["perSiteOverrides"]): Si
     .filter((entry) => entry.changes.length > 0)
     .sort((a, b) => bare(a.hostname).localeCompare(bare(b.hostname)));
 }
-
-/** The popup's own names for these settings, so both places say the same. */
-export const OVERRIDE_NAMES: Record<OverridableSettingKey, readonly [string, string]> = {
-  fingerprintResistance: ["popupOverrideFingerprint", "Stop sites recognizing your device"],
-  cookieBannerAutoReject: ["popupOverrideCookieBanner", "Reject cookie banners"],
-  aggressiveFeedAdRemoval: ["popupOverrideFeedAds", "Hide sponsored posts"],
-  hideSeoSpamResults: ["popupOverrideSeoSpam", "Hide low-quality search results"],
-};

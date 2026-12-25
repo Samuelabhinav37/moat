@@ -1,5 +1,5 @@
 // storage.local-only per-rule hit/staleness metadata for the user's own
-// element-picker rules (Settings.customCosmeticRules/customGrayscaleRules).
+// hide rules (Settings.customCosmeticRules/customGrayscaleRules).
 // Kept out of Settings/STORAGE_KEY entirely -- same never-synced posture as
 // usageStats.ts -- since neither the settings-export/import format nor the
 // storage.sync mirror should carry this device's own local match history.

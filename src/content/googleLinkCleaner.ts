@@ -47,7 +47,7 @@ function cleanWithin(root: ParentNode): void {
 
 async function start(): Promise<void> {
   const settings = await getEffectiveSettingsHere();
-  if (isDisabled(settings) || settings.filterGroups["url-tracking"] === false) return;
+  if (await isDisabled(settings) || settings.filterGroups["url-tracking"] === false) return;
   cleanWithin(document);
   new MutationObserver((records) => {
     for (const record of records) {

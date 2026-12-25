@@ -3,7 +3,7 @@
 // to declarativeNetRequest rules (and so live in the grey zone of "remote
 // content applied as rules"), a cosmetic fix is just a CSS selector the
 // content script hides -- plain *data* the page-side code consumes, exactly
-// like the user's own element-picker rules. That makes it the right shape for
+// like the user's own hide rules. That makes it the right shape for
 // the common breakage-wave scenario (a site changed the markup around its ad
 // slot and the bundled selector went stale) without any store-review wait.
 //
@@ -22,7 +22,7 @@ const HOSTNAME_PATTERN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63
 
 /**
  * Keep only well-formed `{ hostname: [safe selector, ...] }` entries. Selectors
- * run through the same `isSafeCosmeticSelector` sink as the element-picker and
+ * run through the same `isSafeCosmeticSelector` sink as the user's own rules and
  * settings-import paths -- no `{ } < \``, bounded length -- so a compromised
  * source can't break out of the injected `<style>` block. Caps bound the blast
  * radius of a bad push. Returns the sanitised map plus a rejected-domain count

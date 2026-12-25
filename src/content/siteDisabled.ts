@@ -84,12 +84,6 @@ export async function getEffectiveSettingsHere(): Promise<Settings> {
   return host[CACHE_KEY]!;
 }
 
-export function isDisabled(effective: Settings): boolean {
-  return isPausedOn(effective, location.hostname, topHostname());
-}
-
-/** Convenience wrapper for callers that only need the boolean and have no
- * other use for the rest of the settings object. */
-export async function isDisabledHere(): Promise<boolean> {
-  return isDisabled(await getEffectiveSettingsHere());
+export async function isDisabled(effective: Settings): Promise<boolean> {
+  return isPausedOn(effective, location.hostname, await topHostname());
 }
