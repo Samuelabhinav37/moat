@@ -1,0 +1,64 @@
+name: Temporary release site check
+
+# One-off run for the 0.11.410 release PR (#60) merged with #59: builds the store package the way
+# release.yml does, then runs the release check and the breakage canary
+# (about 55 real sites, YouTube included) against 0.11.391, the build in the
+# store. This branch is deleted after the run; nothing here is merged.
+
+on:
+  push:
+    branches: [tmp/release-site-check]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      # Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs;
+      # release-check and canary don't pass --no-sandbox the way smoke does.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+      - run: npm run filters:update
+        env:
+          LIVE_SIGN_LATER: "1"
+      - run: git checkout -- live/
+      - run: npm run build
+      - run: npm run zip
+      - name: Package contents
+        run: |
+          ls -l chrome.zip firefox.zip
+          sha256sum chrome.zip firefox.zip
+          mkdir -p /tmp/new && unzip -q chrome.zip -d /tmp/new
+          node -e 'const m=require("/tmp/new/manifest.json");console.log(m.version,m.minimum_chrome_version,JSON.stringify(m.permissions),JSON.stringify(m.optional_permissions),JSON.stringify(m.host_permissions))'
+          unzip -l chrome.zip | tail -1
+      - name: Store build to compare against (0.11.391)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.11.391 --repo "$GITHUB_REPOSITORY" --pattern chrome.zip --dir /tmp/base-zip
+          mkdir -p /tmp/base && unzip -q /tmp/base-zip/chrome.zip -d /tmp/base
+      - name: Release check (fresh install, real sites)
+        continue-on-error: true
+        run: npm run release:check -- /tmp/new .cache/release-check
+      - name: Breakage canary vs 0.11.391
+        if: always()
+        continue-on-error: true
+        run: npm run canary -- --ext /tmp/new --base /tmp/base --out .cache/canary/result.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-site-check
+          path: |
+            .cache/release-check
+            .cache/canary
+            chrome.zip
+          retention-days: 7
