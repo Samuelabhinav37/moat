@@ -132,7 +132,9 @@ export async function explainBlockedPage(block: PageBlocked): Promise<void> {
   const hostname = hostnameOf(block.url);
   if (!hostname) return;
   const { list, kind } = await resolveBlock(block);
-  await recordPageStop(hostname, { list, kind });
+  // Not waited for: the stats are written 2 s later, in a batch, and until
+  // 0.11.410 Chrome's grey error page stood there meanwhile.
+  void recordPageStop(hostname, { list, kind }).catch(() => {});
   // An ad tab another page just opened: closed, not explained (popupGuard.ts).
   if (await closeIfAdPopup(block.tabId, kind).catch(() => false)) return;
   let tab: browser.Tabs.Tab;

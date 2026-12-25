@@ -5,7 +5,7 @@
 import browser, { type Tabs } from "webextension-polyfill";
 import { recordDynamicCatch } from "./blockStats";
 import { matchesKnownRedirectDomain, safeHostname } from "./redirectDomainMatch";
-import { LIVE_REDIRECT_DOMAINS_KEY } from "../types";
+import { LIVE_REDIRECT_DOMAINS_KEY, type WasLinkClickedMessage } from "../types";
 import { getEffectiveSettings } from "./settings";
 import { siteFixLevel } from "../shared/siteFixes";
 import { noteClosedByMoat, onPopupOpened } from "./troubleLog";
@@ -94,16 +94,30 @@ async function popupsAllowedFor(openerTabId: number | undefined): Promise<boolea
   return !!openerHost && siteFixLevel(await getEffectiveSettings(), openerHost) >= 1;
 }
 
-/** A tab another page opened a moment ago whose first page Moat stopped as
- * an ad site (kind "ads": the ad, ad-page and pop-up lists) is a pop-up or
- * pop-under: close it, as for a known redirect domain, instead of leaving
- * Moat's block page open in a tab nobody asked for (user test, Dec 21 and
- * Dec 23). Danger, look-alike and custom stops keep their page: those
- * explain something the person should see. True when it closed the tab. */
+/** Whether the person opened this tab themselves, by clicking a link in the
+ * page: the frame it came from knows (content/clickedLink.ts). No answer
+ * (the page moved on, as pop-unders do) counts as no. */
+async function openedByClickedLink(watch: PendingWatch): Promise<boolean> {
+  if (watch.openerTabId === undefined) return false;
+  const message: WasLinkClickedMessage = { type: "was-link-clicked", url: watch.url };
+  return (await browser.tabs.sendMessage(watch.openerTabId, message, { frameId: watch.openerFrameId }).catch(() => false)) === true;
+}
+
+/** A tab a page opened a moment ago, without the person clicking a link to
+ * it, whose first page Moat stopped as an ad site (kind "ads": the ad,
+ * ad-page and pop-up lists) is a pop-up or pop-under: close it, as for a
+ * known redirect domain, instead of leaving Moat's block page open in a tab
+ * nobody asked for (user test, Dec 21 and Dec 23). The address alone can't
+ * tell: those lists also hold the trackers behind email and shopping links,
+ * and 0.11.410 closed those too. Danger, look-alike and custom stops keep
+ * their page: those explain something the person should see. True when it
+ * closed the tab. */
 export async function closeIfAdPopup(tabId: number, kind: string): Promise<boolean> {
   if (kind !== "ads") return false;
   const watch = pendingWatch.get(tabId);
-  if (!watch) return false;
+  // Past the window the person may have moved on inside the tab themselves.
+  if (!watch || Date.now() > watch.expires) return false;
+  if (await openedByClickedLink(watch)) return false;
   if (await popupsAllowedFor(watch.openerTabId)) return false;
   pendingWatch.delete(tabId);
   await closeSilently(tabId, watch.openerTabId);
@@ -112,6 +126,9 @@ export async function closeIfAdPopup(tabId: number, kind: string): Promise<boole
 
 interface PendingWatch {
   openerTabId: number | undefined;
+  openerFrameId: number;
+  /** The address the tab was opened on. */
+  url: string;
   expires: number;
 }
 
@@ -128,7 +145,7 @@ export function initPopupGuard(): void {
     // Watched from the first moment, before anything below waits: an ad
     // tab's blocked navigation can reach closeIfAdPopup before this
     // listener gets past its first await.
-    pendingWatch.set(details.tabId, { openerTabId: details.sourceTabId, expires: Date.now() + WATCH_WINDOW_MS });
+    pendingWatch.set(details.tabId, { openerTabId: details.sourceTabId, openerFrameId: details.sourceFrameId, url: details.url, expires: Date.now() + WATCH_WINDOW_MS });
     // "Fix this site" allowed pop-ups on the opener's site (shared/siteFixes.ts).
     if (await popupsAllowedFor(details.sourceTabId)) {
       pendingWatch.delete(details.tabId);

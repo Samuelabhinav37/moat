@@ -13,6 +13,12 @@ export function isSiteHostname(host: unknown): host is string {
   return LABELS.test(host) && !/\.\d+$/.test(host);
 }
 
+/** Also true for a one-word address on a home or office network ("nas"). Only
+ * for a host taken from an open page: typed into a box, one word is junk. */
+export function isPageHostname(host: unknown): host is string {
+  return isSiteHostname(host) || (typeof host === "string" && /^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?$/.test(host) && !/^\d+$/.test(host));
+}
+
 /** What someone typed ("Example.COM", "https://a.com/path", "münchen.de")
  * as a site name, or null when it isn't one. */
 export function siteFromInput(input: string): string | null {

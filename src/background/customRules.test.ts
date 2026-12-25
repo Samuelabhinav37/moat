@@ -11,6 +11,8 @@ import {
   buildPauseRule,
   buildManagedBlockRules,
   PAUSE_RULE_ID,
+  buildOneWordPauseRule,
+  filterValidDomains,
 } from "./customRules";
 import {
   BUNDLED_NON_SECURITY_MAX_PRIORITY,
@@ -196,5 +198,23 @@ describe("buildSiteAllowRules", () => {
     expect(rules).toEqual([
       { id: SITE_ALLOW_ID_START, priority: expect.any(Number), action: { type: "allow" }, condition: { requestDomains: ["cdn.example"], initiatorDomains: ["shop.example"] } },
     ]);
+  });
+});
+
+describe("addresses the rest of Moat accepts", () => {
+  it("applies IP addresses and non-Latin endings, and still refuses junk", () => {
+    expect(filterValidDomains(["192.168.1.50", "xn--e1afmkfd.xn--p1ai", "пример.рф", "1.2.3", "settings", "a.com/x"])).toEqual([
+      "192.168.1.50", "xn--e1afmkfd.xn--p1ai", "xn--e1afmkfd.xn--p1ai",
+    ]);
+  });
+
+  it("pauses a one-word host by its exact name, never as a whole ending", () => {
+    expect(buildPauseRule(["nas"])).toBeNull();
+    const regex = new RegExp(buildOneWordPauseRule(["nas", "a.com"])!.condition.regexFilter!);
+    expect(regex.test("http://nas/")).toBe(true);
+    expect(regex.test("http://nas:5000/x")).toBe(true);
+    expect(regex.test("http://other.nas/")).toBe(false);
+    expect(regex.test("http://nas.evil.com/")).toBe(false);
+    expect(buildOneWordPauseRule(["a.com"])).toBeNull();
   });
 });

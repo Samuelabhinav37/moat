@@ -1,4 +1,3 @@
-import { isSiteHostname } from "../shared/siteHostname";
 import browser from "webextension-polyfill";
 import {
   DEFAULT_SETTINGS,
@@ -21,10 +20,9 @@ import { SITE_EXCEPTIONS_FORMAT, SITE_EXCEPTIONS_KEY, applySiteExceptions, parse
 import { validateImportedSettings } from "./settingsPortability";
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
-import { isLoopbackHost } from "../shared/loopback";
 import { MAX_SITE_FIX_LEVEL, siteFixLevel } from "../shared/siteFixes";
 import { recordRuleCreated, recordRuleRemoved } from "./customRuleStats";
-import { sitePausePatch } from "../shared/pauseScope";
+import { isPausedOn, keepRealPauses, sitePausePatch } from "../shared/pauseScope";
 
 
 export async function getSettings(): Promise<Settings> {
@@ -47,7 +45,7 @@ export function sanitizeStoredSettings(value: unknown): Settings {
     }
     if (kind(v) === kind((DEFAULT_SETTINGS as unknown as Record<string, unknown>)[key])) (out as unknown as Record<string, unknown>)[key] = v;
   }
-  out.disabledSites = out.disabledSites.filter(isSiteHostname);
+  out.disabledSites = keepRealPauses(out.disabledSites, out.pauseInfo);
   out.customBlockedDomains = out.customBlockedDomains.filter((d) => typeof d === "string");
   out.customAllowedDomains = out.customAllowedDomains.filter((d) => typeof d === "string");
   return out;
@@ -296,10 +294,7 @@ export async function reapplySettings(options: { force?: boolean } = {}): Promis
 }
 
 export async function isSiteDisabled(hostname: string): Promise<boolean> {
-  // Loopback pages count as paused for good: see src/shared/loopback.ts.
-  if (isLoopbackHost(hostname)) return true;
-  const settings = await getEffectiveSettings();
-  return !settings.enabled || matchesDomainOrSubdomain(hostname, settings.disabledSites);
+  return isPausedOn(await getEffectiveSettings(), hostname);
 }
 
 /** Pauses or resumes a site. `until` (epoch ms) makes the pause end by

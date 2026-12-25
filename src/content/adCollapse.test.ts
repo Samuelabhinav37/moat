@@ -170,4 +170,29 @@ describe("empty ad-named placeholders", () => {
     withRect(document.getElementById("short")!, 300, 18);
     expect(findAdElements(document, NETWORKS)).toEqual([]);
   });
+
+  const geometry = { heightOf: () => 0, isRendered: () => true };
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it("shows a hidden box again when content arrives, but not for scripts, labels or ad frames", async () => {
+    document.body.innerHTML = `<p>Story</p><div class="ads" id="a"></div>`;
+    const box = document.getElementById("a")!;
+    runAdCollapsePass(document, NETWORKS, geometry);
+    expect(box.hasAttribute(HANDLED_ATTR)).toBe(true);
+    box.innerHTML = `<script>var x = 1;</script><span>Advertisement</span><div><iframe src="https://googleads.g.doubleclick.net/x"></iframe></div>`;
+    await settle();
+    expect(box.hasAttribute(HANDLED_ATTR)).toBe(true);
+    box.insertAdjacentHTML("beforeend", "<div><span>Honda Civic 2015</span></div>");
+    await settle();
+    expect(box.hasAttribute(HANDLED_ATTR)).toBe(false);
+  });
+
+  it("shows a hidden box when a lazy picture in it gets its address", async () => {
+    document.body.innerHTML = `<p>Story</p><div class="ads" id="a"><img id="i"></div>`;
+    runAdCollapsePass(document, NETWORKS, geometry);
+    expect(document.getElementById("a")!.hasAttribute(HANDLED_ATTR)).toBe(true);
+    document.getElementById("i")!.setAttribute("src", "https://cdn.shop.example/car.jpg");
+    await settle();
+    expect(document.getElementById("a")!.hasAttribute(HANDLED_ATTR)).toBe(false);
+  });
 });

@@ -3,7 +3,7 @@
 // testable without a browser extension context. Used by both the export/import
 // message handlers in background/index.ts and the storage.sync mirror in
 // settings.ts.
-import { isSiteHostname } from "../shared/siteHostname";
+import { keepRealPauses } from "../shared/pauseScope";
 import { DEFAULT_SETTINGS, PAUSE_SOURCES, type PauseInfo, type PauseSource, type Settings } from "../types";
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
@@ -157,6 +157,6 @@ export function validateImportedSettings(value: unknown): Partial<Settings> | nu
   }
   // No Moat field at all (any other JSON file, an array): not a backup.
   if (Object.keys(patch).length === 0) return null;
-  if (Array.isArray(patch.disabledSites)) patch.disabledSites = (patch.disabledSites as string[]).filter(isSiteHostname);
+  if (Array.isArray(patch.disabledSites)) patch.disabledSites = keepRealPauses(patch.disabledSites as string[], patch.pauseInfo);
   return patch as Partial<Settings>;
 }

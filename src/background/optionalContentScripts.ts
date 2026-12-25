@@ -142,11 +142,14 @@ async function loadReconcileData(learned: string[]): Promise<ReconcileData> {
   };
 }
 
-/** A domain and its subdomains as a match pattern, or null if it can't be one. */
+/** A domain and its subdomains as a match pattern, or null if it can't be
+ * one. An IP address or a one-word host has no subdomains: "*.nas" would
+ * cover every site under a .nas ending. */
 function domainPattern(site: string): string | null {
   const host = site.trim().toLowerCase();
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(host)) return null;
-  return /^[0-9.]+$/.test(host) ? `*://${host}/*` : `*://*.${host}/*`;
+  if (/^\[[0-9a-f:.]+\]$/.test(host)) return `*://${host}/*`;
+  if (!/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(host)) return null;
+  return /^[0-9.]+$/.test(host) || !host.includes(".") ? `*://${host}/*` : `*://*.${host}/*`;
 }
 
 /** Match patterns for the paused sites and their subdomains, plus this

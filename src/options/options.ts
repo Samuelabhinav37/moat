@@ -11,6 +11,7 @@ import { isGroupOn } from "../shared/filterPresets";
 import { SCAM_SWITCH_GROUPS, detectLevel, levelPatch, nearestLevel, type ProtectionLevel } from "../shared/protectionLevels";
 import { getUsageSummary } from "../background/usageStats";
 import { buildSiteIcon, faviconUrl } from "./siteIcon";
+import { pauseEntriesFor } from "../shared/pauseScope";
 import { exceptionSites, siteNote, type SiteState } from "./exceptionsList";
 import { siteName } from "../shared/siteName";
 import { initDashboard } from "./dashboard";
@@ -72,8 +73,9 @@ async function setSettings(patch: Partial<Settings>, stillWanted?: () => boolean
   await browser.runtime.sendMessage(message);
 }
 
-async function setSiteDisabled(hostname: string, disabled: boolean, until?: number): Promise<void> {
-  const message: ToggleSiteMessage = { type: "toggle-site", hostname, disabled, ...(until !== undefined ? { until } : {}) };
+/** `wholeSite`: like the popup's Pause, every address of the site. */
+async function setSiteDisabled(hostname: string, disabled: boolean, until?: number, wholeSite = false): Promise<void> {
+  const message: ToggleSiteMessage = { type: "toggle-site", hostname, disabled, ...(until !== undefined ? { until } : {}), ...(wholeSite ? { site: true } : {}) };
   await browser.runtime.sendMessage(message);
 }
 
@@ -244,8 +246,8 @@ function renderOverview(settings: Settings, usage: UsageSummaryResponse): void {
       siteName,
       siteIcon,
       extraSites: settings.disabledSites,
-      siteOn: (hostname) => !settings.disabledSites.includes(hostname),
-      setSiteOn: (hostname, on) => void setSiteDisabled(hostname, !on).then(() => render()),
+      siteOn: (hostname) => pauseEntriesFor(hostname, settings.disabledSites).length === 0,
+      setSiteOn: (hostname, on) => void setSiteDisabled(hostname, !on, undefined, true).then(() => render()),
       kindSwitch: (kind) => {
         const name = KIND_SWITCH[kind];
         if (!name) return null;

@@ -2,7 +2,7 @@
 // the popup, Settings, the logger and the content scripts lands here.
 // Split out of index.ts so it can be tested on its own
 // (messageRouter.test.ts); index.ts registers it.
-import { isSiteHostname } from "../shared/siteHostname";
+import { isPageHostname, isSiteHostname } from "../shared/siteHostname";
 import { getBlockedHosts } from "./liveBlocks";
 import { activeTabFor, logTrouble, troubleSuspectFor } from "./troubleLog";
 import { topBlockedHosts } from "../shared/problemReport";
@@ -240,7 +240,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
 
     case "toggle-site": {
       // Turning a site back on stays loose, so an old malformed entry can still be cleared.
-      if (!isValidMessageString(message.hostname) || (message.disabled === true && !isSiteHostname(message.hostname))) return undefined;
+      if (!isValidMessageString(message.hostname) || (message.disabled === true && !isPageHostname(message.hostname))) return undefined;
       // A timed pause must end in the future, and within a year.
       const until = message.until;
       if (until !== undefined && (typeof until !== "number" || !Number.isFinite(until) || until <= Date.now() || until > Date.now() + 366 * 864e5)) return undefined;

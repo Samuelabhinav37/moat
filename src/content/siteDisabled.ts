@@ -12,8 +12,8 @@
 import browser from "webextension-polyfill";
 import { DEFAULT_SETTINGS, STORAGE_KEY, type Settings } from "../types";
 import { getManagedPolicy, applyManagedOverrides } from "../background/managedPolicy";
-import { matchesDomainOrSubdomain } from "../shared/domainChain";
-import { isLoopbackHost } from "../shared/loopback";
+import { isPausedOn } from "../shared/pauseScope";
+import { topHostname } from "./topHostname";
 import { onSettingsChanged } from "../shared/settingsChanged";
 import { SITE_EXCEPTIONS_FORMAT, SITE_EXCEPTIONS_KEY, applySiteExceptions, parseSiteExceptions } from "../shared/siteExceptions";
 
@@ -85,11 +85,7 @@ export async function getEffectiveSettingsHere(): Promise<Settings> {
 }
 
 export function isDisabled(effective: Settings): boolean {
-  return (
-    !effective.enabled ||
-    isLoopbackHost(location.hostname) ||
-    matchesDomainOrSubdomain(location.hostname, effective.disabledSites)
-  );
+  return isPausedOn(effective, location.hostname, topHostname());
 }
 
 /** Convenience wrapper for callers that only need the boolean and have no

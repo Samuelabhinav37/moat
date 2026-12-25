@@ -12,7 +12,7 @@
 import browser from "webextension-polyfill";
 import type { Settings } from "../types";
 import { effectiveFilterGroupState } from "./filterGroupState";
-import { matchesDomainOrSubdomain } from "../shared/domainChain";
+import { isPausedOn } from "../shared/pauseScope";
 import { plainBlockedDomains, type DnrRuleLike } from "../shared/blockedDomains";
 import type { RulesetManifestEntry } from "../shared/rulesetManifest";
 
@@ -46,7 +46,7 @@ export function setUncloakSettings(settings: Settings): void {
  * also keeps a paused site's hostnames away from the DoH resolver. */
 export function isPagePaused(pageHostname: string): boolean {
   if (!currentSettings) return false;
-  return matchesDomainOrSubdomain(pageHostname, currentSettings.disabledSites);
+  return isPausedOn(currentSettings, pageHostname);
 }
 
 let cached: { key: string; set: Set<string> } | null = null;

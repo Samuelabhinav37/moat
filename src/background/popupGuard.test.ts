@@ -12,12 +12,13 @@ vi.mock("./blockStats", () => ({ recordDynamicCatch }));
 type Listener<T extends unknown[]> = (...args: T) => void | Promise<void>;
 
 const listeners: {
-  onCreatedNavigationTarget?: Listener<[{ tabId: number; sourceTabId: number | undefined; url: string }]>;
+  onCreatedNavigationTarget?: Listener<[{ tabId: number; sourceTabId: number | undefined; sourceFrameId?: number; url: string }]>;
   onUpdated?: Listener<[number, { url?: string }]>;
   onRemoved?: Listener<[number]>;
 } = {};
 
 const tabsRemove = vi.fn(async () => {});
+const tabsSendMessage = vi.fn(async (..._args: unknown[]): Promise<unknown> => false);
 const tabsGet = vi.fn(async (id: number) => ({ id, url: "https://opener.example.com/page" }));
 
 vi.mock("webextension-polyfill", () => ({
@@ -48,6 +49,7 @@ vi.mock("webextension-polyfill", () => ({
       },
       remove: tabsRemove,
       get: tabsGet,
+      sendMessage: tabsSendMessage,
     },
   },
 }));
@@ -93,6 +95,31 @@ describe("popupGuard", () => {
     await opened;
     expect(tabsRemove).toHaveBeenCalledWith(21);
     expect(recordDynamicCatch).toHaveBeenCalledWith(42, "opener.example.com");
+  });
+
+  it("leaves a tab the person opened by clicking its link, and asks the frame it came from", async () => {
+    const { closeIfAdPopup } = await import("./popupGuard");
+    tabsSendMessage.mockResolvedValueOnce(true);
+    await listeners.onCreatedNavigationTarget!({ tabId: 24, sourceTabId: 42, sourceFrameId: 7, url: "https://track.example/e2t" });
+    expect(await closeIfAdPopup(24, "ads")).toBe(false);
+    expect(tabsSendMessage).toHaveBeenCalledWith(42, { type: "was-link-clicked", url: "https://track.example/e2t" }, { frameId: 7 });
+    expect(tabsRemove).not.toHaveBeenCalled();
+  });
+
+  it("still closes the pop-up when the opener can't answer", async () => {
+    const { closeIfAdPopup } = await import("./popupGuard");
+    tabsSendMessage.mockRejectedValueOnce(new Error("Receiving end does not exist"));
+    await listeners.onCreatedNavigationTarget!({ tabId: 25, sourceTabId: 42, url: "https://popads.example/c" });
+    expect(await closeIfAdPopup(25, "ads")).toBe(true);
+  });
+
+  it("leaves a tab alone once the person may have moved on inside it", async () => {
+    vi.useFakeTimers();
+    const { closeIfAdPopup } = await import("./popupGuard");
+    await listeners.onCreatedNavigationTarget!({ tabId: 26, sourceTabId: 42, url: "https://news.example/" });
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(await closeIfAdPopup(26, "ads")).toBe(false);
+    vi.useRealTimers();
   });
 
   it("keeps the block page for dangerous sites and for tabs no page opened", async () => {

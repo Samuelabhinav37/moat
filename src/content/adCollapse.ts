@@ -7,8 +7,9 @@
 // ad network (rules/ad-networks.json), and empty <ins class="adsbygoogle">
 // -- hides them, and collapses an ancestor that was only holding the ad.
 //
-// Not a MutationObserver -- two timed passes, same "no persistent DOM
-// watcher for cosmetic filtering" design as the rest of the feature.
+// Two timed passes, not a watcher on the whole page. Only the few boxes a pass
+// hid are watched (revealWhenFilled): a box is empty when it's looked at, not
+// for good, and until 0.11.410 one that filled in later stayed hidden.
 import { domainChain } from "../shared/domainChain";
 import { pageMarker } from "./pageMarker";
 
@@ -83,12 +84,39 @@ export function isEmptyAdPlaceholder(el: Element, adNetworks: ReadonlySet<string
   // A box that holds only the label is the same label as a block, unless it
   // still reserves the slot's space.
   if (text && el.getBoundingClientRect().height < MIN_LABELLED_SLOT_PX) return false;
-  for (const node of el.querySelectorAll(CONTENT)) {
-    const src = node.getAttribute("src");
-    const fromAdNetwork = (node.tagName === "IFRAME" || node.tagName === "IMG") && (!src || isAdNetworkHost(hostOf(src), adNetworks));
-    if (!fromAdNetwork) return false;
-  }
-  return true;
+  return ![...el.querySelectorAll(CONTENT)].some((node) => isRealContent(node, adNetworks));
+}
+
+/** A CONTENT element that isn't an image or frame from an ad network. */
+function isRealContent(el: Element, adNetworks: ReadonlySet<string>): boolean {
+  if (el.tagName !== "IFRAME" && el.tagName !== "IMG") return true;
+  const src = el.getAttribute("src");
+  return !!src && !isAdNetworkHost(hostOf(src), adNetworks);
+}
+
+const UNREADABLE = "script,style,noscript,template";
+
+/** Whether `node`, just added to or changed in a hidden box, is something a
+ * person could read or use. Works on hidden elements, where innerText also
+ * returns the source of scripts. */
+function bringsContent(node: Node, adNetworks: ReadonlySet<string>): boolean {
+  if (node instanceof Text) return !node.parentElement?.closest(UNREADABLE) && !AD_LABEL.test(node.data.replace(/\s+/g, " ").trim());
+  if (!(node instanceof Element) || node.closest(UNREADABLE)) return false;
+  if ([node, ...node.querySelectorAll(CONTENT)].some((el) => el.matches(CONTENT) && isRealContent(el, adNetworks))) return true;
+  return [...node.childNodes].some((child) => bringsContent(child, adNetworks));
+}
+
+/** Shows a hidden box, and the hidden boxes around it, once content arrives. */
+function revealWhenFilled(boxes: Element[], adNetworks: ReadonlySet<string>): void {
+  const observer = new MutationObserver((records) => {
+    for (const record of records) {
+      const changed = record.type === "childList" ? [...record.addedNodes] : [record.target];
+      if (!changed.some((node) => node.isConnected && bringsContent(node, adNetworks))) continue;
+      const from = record.target instanceof Element ? record.target : record.target.parentElement;
+      for (let box = from?.closest(`[${HANDLED_ATTR}]`); box; box = box.parentElement?.closest(`[${HANDLED_ATTR}]`)) box.removeAttribute(HANDLED_ATTR);
+    }
+  });
+  for (const box of boxes) observer.observe(box, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["src"] });
 }
 
 /** The elements on the page that are a blocked/empty ad slot. */
@@ -174,17 +202,21 @@ export function runAdCollapsePass(doc: Document, adNetworks: ReadonlySet<string>
   if (targets.length === 0) return 0;
   ensureStyle(doc);
 
+  const boxes: Element[] = [];
   for (const ad of targets) {
     collapse(ad);
+    if (ad.tagName !== "IFRAME" && ad.tagName !== "IMG") boxes.push(ad);
     const chain = new Set<Element>([ad]);
     let node: Element | null = ad.parentElement;
     for (let i = 0; i < MAX_ANCESTOR_WALK && node; i += 1) {
       if (!shouldCollapseAncestor(node, chain, geom)) break;
       collapse(node);
+      boxes.push(node);
       chain.add(node);
       node = node.parentElement;
     }
   }
+  revealWhenFilled(boxes, adNetworks);
   return targets.length;
 }
 

@@ -211,6 +211,12 @@ export interface PopupNoticeMessage {
   url: string | null;
 }
 
+/** Background to one frame: did the person click a link to this address? */
+export interface WasLinkClickedMessage {
+  type: "was-link-clicked";
+  url: string;
+}
+
 /** The notice's Allow: allow pop-ups on this site, open the one stopped. */
 export interface AllowPopupsMessage {
   type: "allow-popups";
