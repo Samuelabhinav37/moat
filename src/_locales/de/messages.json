@@ -509,7 +509,7 @@
     "description": "Shown on the English-only document pages when the browser is in another language."
   },
   "docSummaryPrivacy": {
-    "message": "Moat arbeitet auf deinem Gerät. Kein Konto, keine Analyse, keine Absturzberichte, und der Entwickler erhält nichts über dich. Einmal am Tag lädt es aktuelle Listen herunter, ohne etwas über dich zu senden. Eine Problemmeldung wird nur gesendet, wenn du auf Senden drückst."
+    "message": "Moat arbeitet auf deinem Gerät. Kein Konto, keine Analyse, keine Absturzberichte, und der Entwickler erhält nichts über dich. Alle paar Stunden lädt es aktuelle Listen herunter, ohne etwas über dich zu senden."
   },
   "docSummaryChangelog": {
     "message": "Was sich in jeder Version von Moat geändert hat, die neueste zuerst."

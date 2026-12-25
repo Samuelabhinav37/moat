@@ -28,7 +28,7 @@ describe("document pages", () => {
 
   it("names every connection on the privacy page", () => {
     const html = page("privacy.html");
-    for (const name of ["List updates", "Catch hidden trackers", "Problem reports", "Uninstall page"]) expect(html, name).toContain(name);
+    for (const name of ["List updates", "Catch hidden trackers", "Uninstall page"]) expect(html, name).toContain(name);
   });
 
   it("puts the current version on the changelog", () => {

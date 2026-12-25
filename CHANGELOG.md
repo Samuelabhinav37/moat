@@ -10,6 +10,7 @@ All notable changes to this project are documented here. Format loosely follows
 - **Dangerous-site lists come first.** When Chrome runs out of room for filter lists, Moat keeps the scam, malware and phishing lists ahead of the ad lists, unless the daily security lists already cover them. The Moat window names any list that's off.
 - **One protection level instead of 12 switches.** Settings › Protection offers Light, Balanced (the default, what you have today) and Strict, with a line saying what each does. YouTube, Twitch, sponsored posts and search results are under Extras, and every single switch is still under Advanced, with a line saying what it does.
 - **"Warn about scam sites" works with every level.** Picking a level leaves it as you set it, and turning it off no longer turns the level into Custom.
+- **The privacy page matches what Moat does.** It no longer describes the report form that was removed in 0.11.407, says Catch hidden trackers is part of Strict, and says the lists update every 6 hours, not once a day.
 - **A softer icon.** The same lines and circles, on a new black background that Moat now shares with Cluster.
 
 ### Fixed
