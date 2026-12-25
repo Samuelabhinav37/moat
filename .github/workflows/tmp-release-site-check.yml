@@ -46,13 +46,17 @@ jobs:
         run: |
           gh release download v0.11.391 --repo "$GITHUB_REPOSITORY" --pattern chrome.zip --dir /tmp/base-zip
           mkdir -p /tmp/base && unzip -q /tmp/base-zip/chrome.zip -d /tmp/base
-      - name: Release check (fresh install, real sites)
+      - name: Canary rerun on the two flagged sites, alone
         continue-on-error: true
-        run: npm run release:check -- /tmp/new .cache/release-check
-      - name: Breakage canary vs 0.11.391
+        run: npm run canary -- --ext /tmp/new --base /tmp/base --rounds 3 --sites https://www.forbes.com/,https://www.doordash.com/ --out .cache/canary/rerun.json
+      - name: DoorDash rule matches, base vs new
         if: always()
-        continue-on-error: true
-        run: npm run canary -- --ext /tmp/new --base /tmp/base --out .cache/canary/result.json
+        run: |
+          node -e '
+          const r=require("./.cache/canary/rerun.json");
+          const s=JSON.stringify(r);
+          console.log(s.length>60000? s.slice(0,60000): s);
+          '
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
