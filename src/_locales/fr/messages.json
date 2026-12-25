@@ -423,7 +423,7 @@
     "description": "Popup: main button. Pauses Moat on the whole site for an hour and reloads the page."
   },
   "popupBackOn": {
-    "message": "Réactivé $WHEN$.",
+    "message": "En pause jusqu'à $WHEN$.",
     "placeholders": {
       "when": {
         "content": "$1",
@@ -769,13 +769,13 @@
     "message": "Strict"
   },
   "levelLightDesc": {
-    "message": "Bloque les pubs et les sites dangereux. Le moins de sites cassés."
+    "message": "Bloque les pubs et les sites dangereux. C'est le niveau qui casse le moins de sites."
   },
   "levelBalancedDesc": {
     "message": "Bloque aussi les traceurs, les pop-ups de cookies et les onglets pop-up. Convient à la plupart des gens."
   },
   "levelStrictDesc": {
-    "message": "Bloque aussi l'empreinte numérique et les traceurs cachés, et masque votre adresse IP. Quelques sites peuvent casser."
+    "message": "Bloque aussi le pistage par empreinte et les traceurs cachés, et masque votre adresse IP. Quelques sites peuvent casser."
   },
   "levelCustomDesc": {
     "message": "Personnalisé : proche de $LEVEL$, avec vos changements dans Avancé. Choisissez un niveau pour y revenir.",
@@ -811,7 +811,7 @@
     "message": "Masque les publications marquées Sponsorisé ou Pub sur YouTube et Instagram."
   },
   "descSearchSlop": {
-    "message": "Masque les sites faits pour remonter dans la recherche, derrière un lien Afficher."
+    "message": "Masque les sites faits pour remonter dans les recherches. Un lien les fait réapparaître."
   },
   "descBlockAds": {
     "message": "Bannières, pubs vidéo et scripts publicitaires."

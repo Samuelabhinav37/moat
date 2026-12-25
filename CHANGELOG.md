@@ -19,6 +19,7 @@ All notable changes to this project are documented here. Format loosely follows
 - **Empty ad boxes named for ads disappear.** A box called advertisement, ad-banner or sponsored-content with nothing left in it but its "Advertisement" label is collapsed. Boxes with real content, and the "Sponsored" label on a post, stay.
 - **Strict says what it does while Chrome asks for permission,** and a level you pick meanwhile isn't overwritten when the prompt closes.
 - **The Moat window marks 1 hour or 1 day** when it opens again on a paused site, and names exactly what's paused (www.example.com when only that address is).
+- **Clearer German, French and Spanish text** for the new pause, level and switch lines. A paused site says "Paused until 4:20 PM" in those languages instead of a phrase that didn't read well, and the search-results line no longer names a button by a word it doesn't show.
 
 ## 0.11.409
 
