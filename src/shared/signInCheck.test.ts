@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimedBrand, linksGoElsewhere, signInWarning, type Brand, type PageFacts } from "./signInCheck";
+import { blocksSignIn, claimedBrand, linksGoElsewhere, signInWarning, type Brand, type PageFacts } from "./signInCheck";
 
 const BRANDS: Brand[] = [
   ["PayPal", ["paypal"], ["paypal.com", "paypalobjects.com"]],
@@ -47,5 +47,12 @@ describe("sign-in check", () => {
     expect(linksGoElsewhere("paypal-help.de", ["evil.example", "evil.example", "paypal-help.de"])).toBe(true);
     expect(linksGoElsewhere("shop.example", ["shop.example", "www.shop.example", "cdn.other.example"])).toBe(false);
     expect(linksGoElsewhere("shop.example", [])).toBe(false);
+  });
+  it("blocks a sign-in on someone's free site, never on the host's own pages or an ordinary site", () => {
+    for (const host of ["telstra-mail.weebly.com", "icloud-hook.accounts.workers.dev", "WWW.shop.pages.dev"]) expect(blocksSignIn(host, true)).toBe(true);
+    for (const host of ["wordpress.com", "www.weebly.com", "paypal-login.com"]) expect(blocksSignIn(host, true)).toBe(false);
+  });
+  it("doesn't block a free page that asks for nothing, like a guide about the brand", () => {
+    expect(blocksSignIn("microsoft.github.io", false)).toBe(false);
   });
 });

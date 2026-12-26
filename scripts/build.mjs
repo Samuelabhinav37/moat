@@ -100,7 +100,11 @@ const entryDefines = {
   // and every frame on a listed site.
   "main-world-guard": { __MOAT_FRAMES_ONLY__: "false", __MOAT_POPUP_SITES__: "[]" },
   "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true", __MOAT_POPUP_SITES__: JSON.stringify(popupSites) },
-  "sign-in-check": { __MOAT_SIGN_IN_BRANDS__: JSON.stringify(signInBrands()) },
+  // Kai's picture goes inside the script: a file the page could load would tell it Moat is installed.
+  "sign-in-check": {
+    __MOAT_SIGN_IN_BRANDS__: JSON.stringify(signInBrands()),
+    __MOAT_KAI_WORRIED__: JSON.stringify(readFileSync(resolve(root, "src", "ui", "characters", "kai-worried.webp"), "base64")),
+  },
   "cookie-clobber": { __MOAT_TRACKER_OWNERS__: JSON.stringify(trackerOwners) },
   "consent-rejector": { __MOAT_CONSENT_PRESENCE__: JSON.stringify(consentPresence) },
   // The ad-network list src/content/adCollapse.ts collapses the leftover space of.

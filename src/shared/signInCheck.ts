@@ -72,6 +72,16 @@ export function linksGoElsewhere(host: string, linkHosts: string[]): boolean {
   return !!top && top[0] !== siteOf(host);
 }
 
+/** A page signInWarning already flagged is blocked, not just warned about,
+ * when it sits on someone's free site and has a field for a secret. Both are
+ * needed (measured 2026-12-26): of 229 honest free-hosted pages about a brand,
+ * 78 draw the warning and 2 have such a field, both copies of Instagram. The
+ * host's own pages (wordpress.com, www.weebly.com) aren't someone's free site. */
+export function blocksSignIn(host: string, asksSecret: boolean): boolean {
+  const parent = host.toLowerCase().replace(/^www\./, "").replace(/^[^.]+\./, "");
+  return asksSecret && FREE_HOST.test(parent);
+}
+
 /** The brand to warn about, or null when the page passes. Most fakes open
  * with a lure ("Trezor Bridge", "Meta Business Help Centre") and ask for the
  * password a click later, so a page that asks for nothing yet still counts

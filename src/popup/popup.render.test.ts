@@ -71,6 +71,22 @@ describe("popup.html render", () => {
     expect(caughtErrors).toEqual([]);
   });
 
+  it("on a blocked fake sign-in, says so and offers only Allow here", async () => {
+    const mock = createMockBrowser({ hostname: "paypal-help.weebly.com", signInBlocked: true });
+    vi.spyOn(window, "close").mockImplementation(() => {});
+    vi.doMock("webextension-polyfill", () => ({ default: mock.browser }));
+    loadPageFixture(POPUP_HTML, [THEME_CSS]);
+    await import("./popup");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(document.getElementById("headline")!.textContent).toBe("Sign-in blocked");
+    const button = document.getElementById("site-action")!;
+    expect(button.textContent).toBe("Allow here");
+    button.click();
+    expect(mock.pageMessages).toEqual(["sign-in-block-status", "allow-sign-in"]);
+    // It allows the sign-in; it never pauses Moat.
+    expect(mock.sentMessages.some((m) => m.type === "toggle-site")).toBe(false);
+  });
+
   it("offers one button, Pause on this site, and no hide or report panel", async () => {
     await renderPopup("www.nytimes.com");
     for (const id of ["more-open", "more-panel", "start-picker", "report-problem", "report-panel", "reload-page"]) expect(document.getElementById(id), id).toBeNull();

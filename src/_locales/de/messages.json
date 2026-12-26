@@ -1093,6 +1093,28 @@
     "message": "Tab schließen",
     "description": "Sign-in check button that closes the tab."
   },
+  "signInBlockTitle": {
+    "message": "Das ist nicht $BRAND$",
+    "placeholders": {
+      "brand": {
+        "content": "$1",
+        "example": "PayPal"
+      }
+    },
+    "description": "Card title when Moat blocks a fake sign-in. BRAND is the company the page poses as, like PayPal."
+  },
+  "signInBlockLine": {
+    "message": "Moat hat diese Anmeldung blockiert",
+    "description": "Same card, read out by screen readers only."
+  },
+  "popupSignInBlocked": {
+    "message": "Anmeldung blockiert",
+    "description": "Popup headline on a page where Moat blocked a fake sign-in."
+  },
+  "popupAllowSignIn": {
+    "message": "Hier erlauben",
+    "description": "Popup button: lets the person sign in on this site after Moat blocked it."
+  },
   "signInCheckReal": {
     "message": "Das ist die echte Seite",
     "description": "Sign-in check link: the person says the page is genuine; Moat will not warn on this site again."

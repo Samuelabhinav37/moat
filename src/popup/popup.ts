@@ -150,6 +150,21 @@ async function render(): Promise<void> {
   icon.classList.add("site-favicon");
   icon.id = "site-favicon";
   document.getElementById("site-favicon")?.replaceWith(icon);
+  // A fake sign-in blocked on this page (content/signInCheck.ts): that, and the one way past it.
+  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  const askPage = (type: string): Promise<unknown> => (tab?.id === undefined ? Promise.resolve() : browser.tabs.sendMessage(tab.id, { type }, { frameId: 0 }).catch(() => undefined));
+  if ((await askPage("sign-in-block-status")) === true) {
+    siteCard.classList.add("is-sign-in-blocked");
+    countToggle.hidden = false;
+    document.getElementById("headline")!.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "popupSignInBlocked", "Sign-in blocked");
+    siteState.hidden = true;
+    const allow = document.getElementById("site-action") as HTMLButtonElement;
+    allow.classList.remove("solid"); // the quiet button: allowing is rarely right
+    allow.textContent = getMessageOrFallback((key) => browser.i18n.getMessage(key), "popupAllowSignIn", "Allow here");
+    allow.addEventListener("click", () => void askPage("allow-sign-in").then(() => window.close()));
+    kai?.setMood("worried");
+    return;
+  }
   toggle.checked = !status.siteDisabled;
   toggle.disabled = !status.enabled;
   // Kai and the button under the count both flip this site's switch.

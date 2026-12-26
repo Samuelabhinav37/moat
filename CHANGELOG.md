@@ -5,7 +5,11 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## Unreleased
 
+### Added
+- **Fake company sign-ins are blocked.** On free hosting, a page that poses as a known company and asks for a password, card or wallet phrase can't be used. If Moat is wrong, open Moat and press Allow here.
+
 ### Changed
+- **Clearer warning cards.** Kai is bigger, the title is easier to read, and there is one main button.
 - **New phishing sites are blocked sooner.** Moat now checks for new scam and phishing sites every hour instead of every 6, and downloads only what changed, so it uses less data than before.
 
 ## 0.11.410
