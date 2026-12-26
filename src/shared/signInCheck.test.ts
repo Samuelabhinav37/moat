@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blocksSignIn, claimedBrand, linksGoElsewhere, signInWarning, type Brand, type PageFacts } from "./signInCheck";
+import { blocksSignIn, claimedBrand, fakeMetaHelp, linksGoElsewhere, signInWarning, type Brand, type PageFacts } from "./signInCheck";
 
 const BRANDS: Brand[] = [
   ["PayPal", ["paypal"], ["paypal.com", "paypalobjects.com"]],
@@ -69,6 +69,12 @@ describe("sign-in check", () => {
   it("leaves a company's own GitHub pages, not a stranger's", () => {
     expect(signInWarning(page({ host: "microsoft.github.io", title: "Microsoft Graph Toolkit" }), BRANDS)).toBeNull();
     expect(name(signInWarning(page({ host: "microsoft-help.github.io", title: "Microsoft Support" }), BRANDS))).toBe("Microsoft");
+  });
+  it("knows Meta's help centre title anywhere but on Meta's own sites", () => {
+    expect(fakeMetaHelp("support148.businesspartnerpage.com", "Meta Business Help Centre")?.[0]).toBe("Meta");
+    expect(fakeMetaHelp("ads45.example.com", " Meta Business Help Center ")?.[0]).toBe("Meta");
+    for (const host of ["www.facebook.com", "business.facebook.com", "www.meta.com"]) expect(fakeMetaHelp(host, "Meta Business Help Centre"), host).toBeNull();
+    expect(fakeMetaHelp("blog.example.com", "How to use the Meta Business Help Centre")).toBeNull();
   });
   it("doesn't block a free page that asks for nothing, like a guide about the brand", () => {
     expect(blocksSignIn("microsoft.github.io", false)).toBe(false);

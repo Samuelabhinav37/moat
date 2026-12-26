@@ -16,6 +16,7 @@ import { shippedRules } from "./lib/shipTransforms.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
 import { buildScriptletBundles } from "./lib/scriptletRules.mjs";
 import { signInBrands } from "./lib/signInBrands.mjs";
+import { passwordAccounts } from "./lib/passwordAccounts.mjs";
 import { buildConsentPresence } from "./lib/consentPresence.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,7 @@ const ENTRIES = [
   ["main-world-guard", "src/content/mainWorldGuard.ts"],
   ["main-world-frame-guard", "src/content/mainWorldGuard.ts"],
   ["sign-in-check", "src/content/signInCheck.ts"],
+  ["password-guard", "src/content/passwordGuard.ts"],
   ["paste-guard", "src/content/pasteGuard.ts"],
   ["admiral-guard", "src/content/admiralGuard.ts"],
   ["fingerprint-guard", "src/content/fingerprintGuard.ts"],
@@ -100,6 +102,8 @@ const entryDefines = {
   // and every frame on a listed site.
   "main-world-guard": { __MOAT_FRAMES_ONLY__: "false", __MOAT_POPUP_SITES__: "[]" },
   "main-world-frame-guard": { __MOAT_FRAMES_ONLY__: "true", __MOAT_POPUP_SITES__: JSON.stringify(popupSites) },
+  background: { __MOAT_ACCOUNTS__: JSON.stringify(passwordAccounts()) },
+  "password-guard": { __MOAT_ACCOUNTS__: JSON.stringify(passwordAccounts()) },
   // Kai's picture goes inside the script: a file the page could load would tell it Moat is installed.
   "sign-in-check": {
     __MOAT_SIGN_IN_BRANDS__: JSON.stringify(signInBrands()),
@@ -235,6 +239,7 @@ function copyStaticAssets() {
   // search-result domain list.
   cpSync(resolve(root, "rules", "seo-spam-domains.json"), resolve(outDir, "rules", "seo-spam-domains.json"));
 
+  cpSync(resolve(root, "rules", "popular-sites.bin"), resolve(outDir, "rules", "popular-sites.bin"));
   cpSync(resolve(root, "icons"), resolve(outDir, "icons"), { recursive: true });
   // src/_locales/ also holds localeParity.test.ts (a real vitest test, not a
   // locale file) -- a plain recursive copy was shipping it into every build,

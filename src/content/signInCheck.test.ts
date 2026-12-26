@@ -102,6 +102,19 @@ describe("sign-in block on free hosting", () => {
     await visit("club.weebly.com", "PayPal for school clubs", links.slice(0, links.indexOf("</a>") + 4));
     expect(buttons()).toContain("It's the real site");
   });
+  it("blocks a copy of Meta's help centre on any site, even before it asks for anything", async () => {
+    await visit("support148.businesspartnerpage.com", "Meta Business Help Centre", "<button>Appeal</button>");
+    expect(card()?.querySelector("h1")?.textContent).toBe("This isn't Meta");
+    expect(buttons()).toEqual(["Go to facebook.com"]);
+  });
+  it("blocks when the password guard says so, over a warning already up", async () => {
+    await visit("paypal-help.weebly.com", "PayPal", "<button>Continue</button>");
+    expect(buttons()).toContain("It's the real site");
+    onMessage({ type: "password-block", name: "Google", site: "google.com" });
+    expect(card()?.querySelector("h1")?.textContent).toBe("This isn't Google");
+    expect(buttons()).toEqual(["Go to google.com"]);
+    expect(await onMessage({ type: "sign-in-block-status" })).toBe(true);
+  });
   it("leaves real apps on free hosting and guides that only name a company", async () => {
     await visit("money-guard.vercel.app", "Money Guard", PASSWORD);
     expect(card()).toBeUndefined();

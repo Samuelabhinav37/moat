@@ -27,7 +27,7 @@ export interface PageFacts {
 
 // Free site builders and hosting that fake sign-in pages use most
 // (FreePhish, arXiv 2212.02563; Moat's crawl of 2026-12-18).
-const FREE_HOST =
+export const FREE_HOST =
   /(^|\.)(pages\.dev|workers\.dev|github\.io|vercel\.app|netlify\.app|weebly\.com|weeblysite\.com|editmysite\.com|firebaseapp\.com|web\.app|webflow\.io|blogspot\.[a-z.]+|wixsite\.com|wixstudio\.io|r2\.dev|glitch\.me|godaddysites\.com|square\.site|herokuapp\.com|000webhostapp\.com|framer\.(app|website)|gitbook\.io|wordpress\.com|replit\.app|onrender\.com|azurewebsites\.net|amazonaws\.com|appspot\.com|jimdosite\.com|craftum\.io|ispot\.cc|canva\.site|notion\.site|surge\.sh|mybluehost\.me|webcindario\.com|mystrikingly\.com|yolasite\.com|site123\.me|carrd\.co|typedream\.app|tiiny\.site)$/;
 // GitHub accounts of the companies themselves (checked 2026-12-26): their own guides and tools.
 const OFFICIAL_GITHUB =
@@ -89,6 +89,16 @@ export function linksGoElsewhere(host: string, linkHosts: string[]): boolean {
 export function blocksSignIn(host: string, asksSecret: boolean): boolean {
   const parent = host.toLowerCase().replace(/^www\./, "").replace(/^[^.]+\./, "");
   return asksSecret && FREE_HOST.test(parent);
+}
+
+// Not in the brand list: "Meta" alone is an everyday word.
+const META: Brand = ["Meta", [], ["facebook.com", "meta.com", "fb.com", "instagram.com", "whatsapp.com"]];
+
+/** A copy of Meta's business help page, a scam aimed at page owners. Its whole
+ * title is Meta's, and it sits on ordinary-looking .com names, so it's blocked
+ * on any site that isn't Meta's (8 copies in the crawl of 2026-12). */
+export function fakeMetaHelp(host: string, title: string): Brand | null {
+  return /^\s*meta business help cent(er|re)\s*$/i.test(title) && !owns(META[2], host.toLowerCase()) ? META : null;
 }
 
 /** The brand to warn about, or null when the page passes. Most fakes open

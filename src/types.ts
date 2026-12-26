@@ -335,6 +335,18 @@ export interface CloseSenderTabMessage {
   type: "close-sender-tab";
 }
 
+/** content/passwordGuard.ts: a password box changed, or its form was sent (`used`). */
+export interface PasswordTypedMessage {
+  type: "password-typed";
+  passwords: string[];
+  used: boolean;
+}
+
+/** content/passwordGuard.ts: an account's page has no password box any more. */
+export interface PasswordAcceptedMessage {
+  type: "password-accepted";
+}
+
 /** content/signInCheck.ts's scareware card: mutes the tab that sent it. */
 export interface MuteSenderTabMessage {
   type: "mute-sender-tab";
@@ -681,6 +693,8 @@ export interface CustomRuleStat {
 export type RuntimeMessage =
   | CloseSenderTabMessage
   | MuteSenderTabMessage
+  | PasswordTypedMessage
+  | PasswordAcceptedMessage
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage

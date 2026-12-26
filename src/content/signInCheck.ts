@@ -10,7 +10,8 @@
 // a ClickFix command put on the clipboard, and a full-screen scareware page.
 import browser from "webextension-polyfill";
 import { isClickFixCommand, isScarewareText, PASTE_GUARD_EVENT } from "../shared/pageGuards";
-import { blocksSignIn, claimedBrand, signInWarning, type Brand } from "../shared/signInCheck";
+import { asksForPassword } from "../shared/passwordBox";
+import { blocksSignIn, claimedBrand, fakeMetaHelp, signInWarning, type Brand } from "../shared/signInCheck";
 
 declare const __MOAT_SIGN_IN_BRANDS__: Brand[];
 declare const __MOAT_KAI_WORRIED__: string;
@@ -23,6 +24,8 @@ const SEED = /recovery phrase|seed phrase|secret phrase|12 words|24 words|mnemon
 const msg = (key: string, fallback: string, subs?: string[]): string => browser.i18n.getMessage(key, subs) || fallback;
 
 let shown = false;
+/** Takes the card on screen away. */
+let closeCard: (() => void) | null = null;
 /** Takes the block away; set only while a sign-in is blocked. */
 let unblock: (() => void) | null = null;
 
@@ -38,6 +41,11 @@ async function saveHost(key: string): Promise<void> {
 async function check(): Promise<void> {
   if (shown || window.top !== window) return;
   const host = location.hostname;
+  const meta = fakeMetaHelp(host, document.title);
+  if (meta) {
+    if (!(await savedHosts(ALLOWED_KEY)).includes(host) && !shown) blockSignIn(meta);
+    return;
+  }
   if (!claimedBrand(host, document.title, BRANDS)) return;
   const asksSeed = SEED.test(document.body?.textContent?.slice(0, 20000) ?? "");
   const brand = signInWarning(
@@ -59,12 +67,8 @@ async function check(): Promise<void> {
   else warnSignIn(brand);
 }
 
-/** Text boxes that ask for a password: free site builders refuse real password
- * boxes, so fakes use these, some spelled "Passvvord" to slip past the builder. */
 function plainPasswordBoxes(): HTMLInputElement[] {
-  return [...document.querySelectorAll<HTMLInputElement>("input:not([type]), input[type=text]")].filter((box) =>
-    /pass?\s?(w|vv|uu)[o0]r?d/i.test([box.placeholder, box.getAttribute("aria-label"), box.name, ...Array.from(box.labels ?? [], (l) => l.textContent)].join(" "))
-  );
+  return [...document.querySelectorAll<HTMLInputElement>("input:not([type]), input[type=text]")].filter(asksForPassword);
 }
 
 /** A field on screen for a password, a card number or, next to talk of one, a wallet phrase. */
@@ -183,7 +187,9 @@ function showCard(titleText: string, lineText: string, buttons: CardButton[], ho
     holder.remove();
     if (document.body) document.body.inert = wasInert;
     shown = false;
+    closeCard = null;
   };
+  closeCard = dismiss;
   for (const [cls, label, onClick] of buttons) {
     const button = el("button", cls, label);
     button.addEventListener("click", () => onClick(dismiss));
@@ -206,7 +212,15 @@ function copiedText(e: ClipboardEvent): string {
 if (window.top === window) {
   // Moat's popup asks whether a sign-in is blocked here, and can allow it.
   browser.runtime.onMessage.addListener((message: unknown) => {
-    const type = (message as { type?: string } | null)?.type;
+    const { type, name, site } = (message ?? {}) as { type?: string; name?: string; site?: string };
+    // The password guard (background/passwordGuard.ts): an account's password was typed here.
+    if (type === "password-block" && name && site) {
+      if (!unblock) {
+        closeCard?.();
+        blockSignIn([name, [], [site]]);
+      }
+      return undefined;
+    }
     if (type === "sign-in-block-status") return unblock ? Promise.resolve(true) : undefined;
     if (type !== "allow-sign-in" || !unblock) return undefined;
     unblock();

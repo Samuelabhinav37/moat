@@ -12,6 +12,7 @@ import { applyPrivacySettings } from "./privacySettings";
 import { applyFilterGroupState } from "./filterGroups";
 import { applyCustomRules } from "./applyCustomRules";
 import { reconcileOptionalContentScripts } from "./optionalContentScripts";
+import { forgetPasswords } from "./passwordGuard";
 import { applyCnameUncloak } from "./cnameUncloak";
 import { applyCnameUncloakChrome } from "./cnameUncloakChrome";
 import { schedulePauseExpiry } from "./pauseExpiry";
@@ -68,6 +69,7 @@ async function applyEffectiveSettings(options: { forceFilterGroups?: boolean } =
     applyFilterGroupState(effective, { force: options.forceFilterGroups }),
     applyCustomRules(effective, policy.managedCustomBlockedDomains ?? []),
     reconcileOptionalContentScripts(effective),
+    effective.filterGroups["phishing-urls"] === false ? forgetPasswords() : undefined,
   ]);
   // Each gates itself via its own isSupported() (Firefox's dns.resolve()
   // path vs. Chrome's DoH-observational path) -- calling both here is safe
