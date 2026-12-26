@@ -4,6 +4,26 @@
 // popup.render.test.ts exercise the real HTML/CSS a user's browser would
 // parse -- not a hand-copied approximation of it.
 import { readFileSync } from "node:fs";
+import { afterEach } from "vitest";
+
+// Pages leave timers running (Kai blinks every few seconds). One that fired
+// after jsdom was gone failed the whole run with "document is not defined".
+const timers = new Set<ReturnType<typeof setTimeout>>();
+for (const name of ["setTimeout", "setInterval"] as const) {
+  const real = globalThis[name] as unknown as (...args: unknown[]) => ReturnType<typeof setTimeout>;
+  globalThis[name] = ((...args: unknown[]) => {
+    const timer = real(...args);
+    timers.add(timer);
+    return timer;
+  }) as never;
+}
+
+/** Stops every timer the page started. Runs by itself after each test. */
+export function stopPageTimers(): void {
+  for (const timer of timers) clearTimeout(timer);
+  timers.clear();
+}
+afterEach(stopPageTimers);
 
 /** `htmlPath` and every path in `cssPaths` are resolved relative to the
  * calling test file (pass `new URL("../options/options.html", import.meta.url)`
