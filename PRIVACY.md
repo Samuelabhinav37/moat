@@ -56,6 +56,13 @@ itself.
   switched it on, its own counts for the site, and the note that the site was
   private. What the site itself keeps about you, such as searches saved to an
   account, stays with the site.
+- To notice when a bank, email, payment, Apple or Microsoft password is typed
+  on the wrong site, Moat reads password boxes. It never keeps the password.
+  After you sign in on the real site it keeps a short scrambled mark of it
+  that can't be turned back into the exact password, and a scrambled mark of
+  each lesser-known site you use a password on. Neither leaves your browser,
+  nothing is learned in a private window, and turning off "Warn me about scam
+  sites" deletes them.
 - When a list stops a whole page, Moat shows its own block page in that tab
   and remembers, for that browser session only, which address the tab was
   sent there for. "Open anyway" uses that to let the site through for one

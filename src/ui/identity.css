@@ -143,6 +143,8 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
   display: flex; align-items: baseline; justify-content: center; gap: .28em; width: 100%; margin: 0; padding: 0;
   border: 0; background: none; color: var(--id-ink); font: 300 26px/1.2 var(--id-sans); letter-spacing: -.02em; white-space: nowrap; cursor: pointer;
 }
+/* "Turn me off there" is bad advice on a fake sign-in. */
+.popup-page #site-card.is-sign-in-blocked .kai-say { display: none; }
 .popup-page #count-toggle:disabled { cursor: default; }
 .popup-page #count-toggle[hidden] { display: none; }
 .popup-page #count-toggle b { font-weight: 300; }

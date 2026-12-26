@@ -8,6 +8,14 @@ All notable changes to this project are documented here. Format loosely follows
 ### Added
 - **Private.** Switch it on in the Moat window for the site you're on. About 30 seconds after you close its last tab, Moat signs you out there and deletes what the site saved and the pages you visited. It lasts one visit, and Moat keeps no list of private sites.
 - **Dark mode.** Off, On or Auto for every website. Auto is dark from sunset to sunrise, worked out from your time zone, without asking where you are. Sites that are already dark stay as they are.
+- **Fake company sign-ins are blocked.** On free hosting, a page that poses as a known company and asks for a password, card or wallet phrase can't be used. If Moat is wrong, open Moat and press Allow here.
+- **Your important passwords are guarded.** After you sign in to your email, bank, PayPal, Apple or Microsoft account, Moat blocks a lesser-known site when you type that password there. This works for typed, pasted and filled-in passwords. The password is never saved and nothing leaves your computer.
+- **Fake Meta help pages are blocked.** Copies of the Meta Business Help Centre can't be used on sites that aren't Meta's.
+- **Copycat addresses get a warning.** Roblox, Steam, Facebook and Instagram names on another ending, such as roblox.com.pt, and names written in odd letters.
+
+### Changed
+- **Clearer warning cards.** Kai is bigger, the title is easier to read, and there is one main button.
+- **Fewer wrong warnings.** Moat no longer asks "Is this really Google?" on school pages, blogs and guides that only write about a company, or on a company's own GitHub pages.
 
 ## 0.11.411
 

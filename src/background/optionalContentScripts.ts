@@ -235,6 +235,17 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     excludeMatches: pausedSitePatterns,
   },
   {
+    // An account's password typed on a site that isn't its own (background/passwordGuard.ts).
+    id: "moat-password-guard",
+    js: "password-guard.js",
+    matches: ["http://*/*", "https://*/*"],
+    allFrames: true,
+    matchOriginAsFallback: true,
+    runAt: "document_idle",
+    wants: (s) => s.enabled && s.filterGroups["phishing-urls"] !== false,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
     // ClickFix: run commands a page puts on the clipboard (content/pasteGuard.ts).
     id: "moat-paste-guard",
     js: "paste-guard.js",

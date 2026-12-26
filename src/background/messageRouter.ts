@@ -63,6 +63,7 @@ import { openBlockedPage } from "./proceedRules";
 import { frameHasGuard } from "./popupSites";
 import { darkFetch, startInOpenTabs } from "./darkMode";
 import { isPrivate, setPrivate } from "./privateVisits";
+import { passwordAccepted, passwordTyped } from "./passwordGuard";
 import {
   clampUsageSignalCount,
   isHostnameSelectorHits,
@@ -116,6 +117,9 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "close-sender-tab",
   // The scareware card: only ever the sender's own tab.
   "mute-sender-tab",
+  // The password guard: judged by the sender's own address, never one it sends.
+  "password-typed",
+  "password-accepted",
   "get-cosmetic-generics",
   "get-procedural-rules",
   "get-fingerprint-seed",
@@ -384,6 +388,14 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       const tabId = sender.tab?.id;
       return tabId === undefined ? Promise.resolve() : browser.tabs.update(tabId, { muted: true }).then(() => undefined);
     }
+
+    case "password-typed": {
+      const passwords = Array.isArray(message.passwords) ? message.passwords.slice(0, 3).filter(isValidMessageString) : [];
+      return passwordTyped(passwords, message.used === true, sender, message.filled === true);
+    }
+
+    case "password-accepted":
+      return passwordAccepted(sender);
 
     case "get-log-entries": {
       return (async (): Promise<LogEntriesResponse> => {

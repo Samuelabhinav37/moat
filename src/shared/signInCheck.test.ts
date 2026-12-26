@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { claimedBrand, linksGoElsewhere, signInWarning, type Brand, type PageFacts } from "./signInCheck";
+import { blocksSignIn, claimedBrand, fakeMetaHelp, linksGoElsewhere, signInWarning, type Brand, type PageFacts } from "./signInCheck";
 
 const BRANDS: Brand[] = [
   ["PayPal", ["paypal"], ["paypal.com", "paypalobjects.com"]],
   ["Microsoft", ["microsoft", "office365"], ["microsoft.com", "live.com"]],
   ["Amazon", ["amazon"], ["amazon.com"], ["amazonas"]],
   ["Telstra", ["telstra"], ["telstra.com"]],
+  ["Roblox", ["roblox"], ["roblox.com"]],
+  ["KuCoin", ["kucoin"], ["kucoin.com"]],
 ];
-const page = (p: Partial<PageFacts>): PageFacts => ({ host: "example.com", title: "", linkHosts: [], hasPassword: false, asksSeed: false, ...p });
+const page = (p: Partial<PageFacts>): PageFacts => ({ host: "example.com", title: "", linkHosts: [], hasPassword: false, asksSeed: false, asksField: false, ownPages: 0, ...p });
 const name = (b: Brand | null): string | null => b?.[0] ?? null;
 
 describe("sign-in check", () => {
@@ -23,6 +25,15 @@ describe("sign-in check", () => {
   });
   it("leaves a page that names a brand in passing, on a normal site", () => {
     expect(signInWarning(page({ host: "news.example.com", title: "PayPal earnings beat estimates", linkHosts: ["news.example.com"] }), BRANDS)).toBeNull();
+  });
+  it("warns on Roblox's name with another ending, not on companies with sites in many countries", () => {
+    for (const host of ["www.roblox.com.pt", "roblox.ss", "www.roblox.com.kz"]) expect(name(signInWarning(page({ host, title: "Free Game - Roblox" }), BRANDS)), host).toBe("Roblox");
+    for (const host of ["www.amazon.it", "amazon.com.mx"]) expect(signInWarning(page({ host, title: "Amazon: sign in", hasPassword: true }), BRANDS), host).toBeNull();
+    expect(signInWarning(page({ host: "roblox.fandom.com", title: "Roblox Wiki" }), BRANDS)).toBeNull();
+  });
+  it("reads a brand written in odd letters", () => {
+    expect(name(signInWarning(page({ host: "kucoinprologin.gitbook.io", title: "Welcome" , asksField: true }), BRANDS))).toBe("KuCoin");
+    expect(name(signInWarning(page({ host: "mlogenkucon.webflow.io", title: "Ku\u0106\u014din\u00ae | \u2113\u00f3\u210ain" }), BRANDS))).toBe("KuCoin");
   });
   it("needs a sign-in when the brand is further along the title", () => {
     const portfolio = page({ host: "someone.github.io", title: "Jane Doe - Software Engineer @Microsoft" });
@@ -47,5 +58,36 @@ describe("sign-in check", () => {
     expect(linksGoElsewhere("paypal-help.de", ["evil.example", "evil.example", "paypal-help.de"])).toBe(true);
     expect(linksGoElsewhere("shop.example", ["shop.example", "www.shop.example", "cdn.other.example"])).toBe(false);
     expect(linksGoElsewhere("shop.example", [])).toBe(false);
+  });
+  it("blocks a sign-in on someone's free site, never on the host's own pages or an ordinary site", () => {
+    for (const host of ["telstra-mail.weebly.com", "icloud-hook.accounts.workers.dev", "WWW.shop.pages.dev"]) expect(blocksSignIn(host, true)).toBe(true);
+    for (const host of ["wordpress.com", "www.weebly.com", "paypal-login.com"]) expect(blocksSignIn(host, true)).toBe(false);
+  });
+  it("leaves a real site on free hosting that writes about a brand", () => {
+    // A school's Weebly page (2026-12-26): it links to its own other pages. A fake is one page.
+    const school = page({ host: "going-technology.weebly.com", title: "PayPal for school clubs", ownPages: 16 });
+    expect(signInWarning(school, BRANDS)).toBeNull();
+    expect(name(signInWarning({ ...school, ownPages: 1 }, BRANDS))).toBe("PayPal");
+    expect(name(signInWarning({ ...school, hasPassword: true }, BRANDS))).toBe("PayPal");
+    // Off free hosting nothing changes: links to its own pages cost a scammer nothing.
+    expect(name(signInWarning(page({ host: "paypal-center.top", title: "PayPal Help Centre", ownPages: 16 }), BRANDS))).toBe("PayPal");
+  });
+  it("leaves a free page with the brand only in its address, unless it has something to fill in", () => {
+    const waking = page({ host: "telstra-usage-app.onrender.com", title: "Render - Application loading" });
+    expect(signInWarning(waking, BRANDS)).toBeNull();
+    expect(name(signInWarning({ ...waking, title: "Home", asksField: true }, BRANDS))).toBe("Telstra");
+  });
+  it("leaves a company's own GitHub pages, not a stranger's", () => {
+    expect(signInWarning(page({ host: "microsoft.github.io", title: "Microsoft Graph Toolkit" }), BRANDS)).toBeNull();
+    expect(name(signInWarning(page({ host: "microsoft-help.github.io", title: "Microsoft Support" }), BRANDS))).toBe("Microsoft");
+  });
+  it("knows Meta's help centre title anywhere but on Meta's own sites", () => {
+    expect(fakeMetaHelp("support148.businesspartnerpage.com", "Meta Business Help Centre")?.[0]).toBe("Meta");
+    expect(fakeMetaHelp("ads45.example.com", " Meta Business Help Center ")?.[0]).toBe("Meta");
+    for (const host of ["www.facebook.com", "business.facebook.com", "www.meta.com"]) expect(fakeMetaHelp(host, "Meta Business Help Centre"), host).toBeNull();
+    expect(fakeMetaHelp("blog.example.com", "How to use the Meta Business Help Centre")).toBeNull();
+  });
+  it("doesn't block a free page that asks for nothing, like a guide about the brand", () => {
+    expect(blocksSignIn("microsoft.github.io", false)).toBe(false);
   });
 });

@@ -16,6 +16,8 @@ function callbackOrPromise<T>(result: T) {
 }
 
 export interface MockBrowserOptions {
+  /** The page has a fake sign-in Moat blocked (content/signInCheck.ts). */
+  signInBlocked?: boolean;
   /** Overrides layered onto DEFAULT_SETTINGS -- deliberately includes
    * perSiteOverrides/customCosmeticRules/etc. by default so both pages
    * render their fuller, more representative states, not an empty one. */
@@ -39,6 +41,8 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
   const sentMessages: Record<string, unknown>[] = [];
   /** Tab ids passed to tabs.reload, oldest first. */
   const reloadedTabs: number[] = [];
+  /** Messages sent to a page with tabs.sendMessage, oldest first. */
+  const pageMessages: string[] = [];
   const hostname = options.hostname ?? "example.com";
   const settings: Settings = {
     ...DEFAULT_SETTINGS,
@@ -177,6 +181,10 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
         reloadedTabs.push(tabId);
         return Promise.resolve();
       },
+      sendMessage: (_tabId: number, message: { type: string }) => {
+        pageMessages.push(message.type);
+        return Promise.resolve(options.signInBlocked ? true : undefined);
+      },
     },
     alarms: {
       create() {},
@@ -214,5 +222,5 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
     i18n: { getMessage: () => "", getUILanguage: () => "en" },
   };
 
-  return { browser, storageLocalData, createdTabs, sentMessages, reloadedTabs };
+  return { browser, storageLocalData, createdTabs, sentMessages, reloadedTabs, pageMessages };
 }
