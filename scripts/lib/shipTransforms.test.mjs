@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTransformed, shippedRules, withoutConsentToolBlocks } from "./shipTransforms.mjs";
+import { shippedRules, withoutConsentToolBlocks } from "./shipTransforms.mjs";
 
 const rules = [
   { id: 1, action: { type: "block" }, condition: { urlFilter: "||cdn.cookielaw.org^" } },
@@ -23,8 +23,14 @@ describe("shippedRules", () => {
     expect(out[0].condition.domainType).toBe("thirdParty");
   });
 
-  it("leaves the ad lists as they are", () => {
-    expect(isTransformed({ id: "ruleset_ads-1", group: "ads" })).toBe(false);
-    expect(shippedRules({ id: "ruleset_ads-1", group: "ads" }, rules)).toBeNull();
+  it("leaves the ad lists' blocks as they are", () => {
+    expect(shippedRules({ id: "ruleset_ads-1", group: "ads" }, rules)).toEqual(rules);
+  });
+
+  it("removes tags only on arrival from another site, in any list", () => {
+    const tag = { id: 4, action: { type: "redirect", redirect: { transform: { queryTransform: { removeParams: ["utm_id"] } } } }, condition: { urlFilter: "^utm_id=" } };
+    for (const group of ["url-tracking", "ads", "trackers", "popups"]) {
+      expect(shippedRules({ id: `ruleset_${group}`, group }, [tag])[0].condition.domainType).toBe("thirdParty");
+    }
   });
 });

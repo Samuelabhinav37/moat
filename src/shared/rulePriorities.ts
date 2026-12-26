@@ -5,6 +5,8 @@
 //
 //   bundled ads / trackers / annoyances   <= 1,100,201 (AdGuard's own range),
 //                                            Moat's own fixes up to 1,150,000
+//   tags a site adds to its own address      1,000 (allow; above every rule
+//                                            that removes tags)
 //   live quick fixes (block or allow)        1,150,000
 //   new lookalike sites (warning page)       1,190,000
 //   user "Never block" (allow)               1,200,000
@@ -20,6 +22,9 @@
 // scripts/validate-rules.mjs fails the build if any bundled rule lands in the
 // wrong band.
 
+/** Tags a site adds to its own address stay (selfAddedTags.ts). Just above
+ * the rules that remove tags, checked by scripts/validate-rules.mjs. */
+export const SELF_TAG_PRIORITY = 1_000;
 /** Live quick fixes (quickFixRules.ts): above every bundled ad/tracker rule,
  * so an allow fix really unbreaks a site, but below your own "Never block"
  * and pause, and far below the security lists it can never unblock. */

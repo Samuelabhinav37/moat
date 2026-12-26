@@ -5,6 +5,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { exposesExtensionAddress } from "./lib/fetchableRedirects.mjs";
 import { isRetryLoopStubRule } from "./lib/retryLoopStubRules.mjs";
+import { removesTags } from "./lib/arrivalTags.mjs";
 import { unsafeRuleAction } from "./lib/ruleActionSafety.mjs";
 import { createPublicKey, verify as edVerify } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,7 @@ import { dirname, join } from "node:path";
 import { LIVE_MANIFEST_PUBLIC_KEY } from "../src/shared/liveSigningKey.ts";
 import { PRESETS, STRICT_LISTS } from "../src/shared/filterPresets.ts";
 import { DEFERRABLE_SECURITY, effectiveFilterGroupState, enabledRuleCount, fillByImportance } from "../src/background/filterGroupState.ts";
-import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
+import { BUNDLED_NON_SECURITY_MAX_PRIORITY, LOOKALIKE_PRIORITY, PAUSE_PRIORITY, SELF_TAG_PRIORITY, USER_PROCEED_PRIORITY } from "../src/shared/rulePriorities.ts";
 
 // Settings' protection levels (Light, Balanced, Strict).
 import { LEVELS } from "../src/shared/protectionLevels.ts";
@@ -102,6 +103,11 @@ console.log(`\n${manifest.length} rulesets, ${totalRules} total rules`);
 for (const entry of manifest) {
   const rules = JSON.parse(readFileSync(join(rulesDir, entry.file), "utf8"));
   const priorities = rules.map((rule) => rule.priority ?? 1);
+  const tagRule = rules.find((rule) => removesTags(rule) && (rule.priority ?? 1) >= SELF_TAG_PRIORITY);
+  if (tagRule) {
+    console.error(`${entry.id}: rule ${tagRule.id} removes tags at priority ${tagRule.priority}, above ${SELF_TAG_PRIORITY}: sites that add tags to their own address would loop`);
+    ok = false;
+  }
   if (entry.category === "security") {
     const lowest = Math.min(...priorities);
     if (lowest <= PAUSE_PRIORITY) {

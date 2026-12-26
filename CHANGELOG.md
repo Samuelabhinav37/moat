@@ -14,6 +14,7 @@ All notable changes to this project are documented here. Format loosely follows
 - **A softer icon.** The same lines and circles, on a new black background that Moat now shares with Cluster.
 
 ### Fixed
+- **Sites that add tracking tags to their own address open.** Social Security's sign-in page (ssa.gov/myaccount) ended in "redirected you too many times", because Moat took the tags off and the site put them back. Moat now removes tags when you arrive from another site, and leaves moves within one site alone. Links inside a site, such as Amazon's, keep their tags.
 - **New installs get the daily security lists within minutes.** They used to wait 30 minutes to 3 hours, with only the bundled lists until then.
 - **Pop-unders close.** A tab a page opens to an ad site is closed and counted as a pop-up, instead of showing Moat's blocked page. A link you clicked, such as a tracked link in an email, keeps its tab and Moat's page with Continue.
 - **Fake sign-in pages on ordinary addresses get the warning.** An address that names a brand and a word like login or account, such as paypal-account-restore-login.com, now counts, not only cheap endings and free hosting.

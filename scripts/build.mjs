@@ -12,7 +12,7 @@ import { buildManifest } from "./manifest.ts";
 import { buildDocs } from "./docs/buildDocs.mjs";
 import { buildTrackerDomains } from "./lib/trackerDomains.mjs";
 import { buildAdHosts, buildSecurityHosts } from "./lib/securityHosts.mjs";
-import { isTransformed, shippedRules } from "./lib/shipTransforms.mjs";
+import { shippedRules } from "./lib/shipTransforms.mjs";
 import { buildEarlyCosmetics } from "./lib/earlyCosmetics.mjs";
 import { buildScriptletBundles } from "./lib/scriptletRules.mjs";
 import { signInBrands } from "./lib/signInBrands.mjs";
@@ -164,7 +164,6 @@ function copyStaticAssets() {
   mkdirSync(resolve(outDir, "web-accessible-resources", "redirects"), { recursive: true });
   cpSync(redirectResourcesDir, resolve(outDir, "web-accessible-resources", "redirects"), { recursive: true });
 
-  const rulesetFiles = JSON.parse(readFileSync(resolve(rulesDir, "manifest.json"), "utf8")).map((r) => r.file);
   const cosmeticsManifest = JSON.parse(readFileSync(resolve(rulesDir, "cosmetics-manifest.json"), "utf8"));
   const bucketFiles = Array.from({ length: cosmeticsManifest.bucketCount }, (_, i) => `cosmetics-bucket-${i}.json`);
   const cosmeticsFiles = ["cosmetics-manifest.json", cosmeticsManifest.meta, ...bucketFiles];
@@ -174,14 +173,11 @@ function copyStaticAssets() {
   // how they're grouped. It ships as rules/rulesets.json, because the Chrome
   // Web Store refuses a package with more than one file named manifest.json.
   cpSync(resolve(rulesDir, "manifest.json"), resolve(outDir, "rules", "rulesets.json"));
-  // Rulesets changed on the way into the package (scripts/lib/shipTransforms.mjs).
-  const transformed = JSON.parse(readFileSync(resolve(rulesDir, "manifest.json"), "utf8")).filter(isTransformed);
-  const ownSite = new Set(transformed.map((r) => r.file));
-  for (const entry of transformed) {
+  // Some rules change on the way into the package (scripts/lib/shipTransforms.mjs).
+  for (const entry of JSON.parse(readFileSync(resolve(rulesDir, "manifest.json"), "utf8"))) {
     writeFileSync(resolve(outDir, "rules", entry.file), JSON.stringify(shippedRules(entry, JSON.parse(readFileSync(resolve(rulesDir, entry.file), "utf8")))));
   }
   for (const file of [
-    ...rulesetFiles.filter((f) => !ownSite.has(f)),
     "redirect-domains.json",
     "popup-sites.json",
     "rule-companies.json",

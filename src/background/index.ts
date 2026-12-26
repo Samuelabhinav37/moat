@@ -32,6 +32,7 @@ import { forgetTab as forgetHeuristicTab, resetForNavigation as resetHeuristicFi
 import { reconcileCustomRuleStats } from "./customRuleStats";
 import { injectCosmeticsForCommit } from "./cosmeticInject";
 import { endProceed } from "./proceedRules";
+import { startSelfAddedTags } from "./selfAddedTags";
 import { forgetTab as forgetFrameCspTab, startFrameCspTracking } from "./frameCsp";
 import { onPageCommitted, onTabRemoved as onPopupTabRemoved } from "./popupCloses";
 
@@ -139,6 +140,9 @@ startLiveBlockCounting(onLiveBlock, onPageBlocked);
 
 // Top level too: the response headers arrive before the page's guard asks.
 startFrameCspTracking();
+
+// Top level too: a site's redirect to itself must wake the worker.
+startSelfAddedTags();
 
 // Tracker frames whose cookies Moat strips can't set them by script either.
 startCookieClobber();

@@ -56,14 +56,21 @@ const PAGES = {
   "www.shop-smoke.test": `<h1>Shop</h1><iframe src="http://pay.frame-smoke.test/" width="400" height="200"></iframe><iframe src="http://hidden.frame-smoke.test/" referrerpolicy="no-referrer" width="400" height="200"></iframe><iframe src="http://${danger}/"></iframe>`,
   "pay.frame-smoke.test": PAY,
   "hidden.frame-smoke.test": PAY, // never told which page it is in
+  // A site that adds tags by script, and one that links to it with a tag.
+  "script-tags.moat-smoke.test": `<h1>Offers</h1><script>if (!location.search) location.replace("/?utm_source=self")</script>`,
+  "news.tag-smoke.test": `<a id="tagged" href="http://plain.moat-smoke.test/story?utm_source=news&id=7" style="${button}">Story</a>`,
 };
 let adHits = 0;
 let dangerHits = 0;
+let scriptTagLoads = 0;
 const server = createServer((req, res) => {
   const host = (req.headers.host ?? "").split(":")[0];
   if (host === AD_HOST) adHits++;
   if (host === danger) dangerHits++;
   if (host === "hop.moat-smoke.test") return res.writeHead(302, { location: TRACKER_LINK }).end();
+  // Adds tags to its own address, like ssa.gov/myaccount (2026-12-26).
+  if (host === "self-tags.moat-smoke.test" && !req.url.includes("utm_")) return res.writeHead(301, { location: "/account?utm_source=de&utm_medium=sms&utm_id=1" }).end();
+  if (host === "script-tags.moat-smoke.test" && !req.url.includes("favicon")) scriptTagLoads++;
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   const plain = `<p>${host}</p><script>fetch("http://${AD_HOST}/ping", { mode: "no-cors" }).catch(() => {})</script>`;
   res.end(`<!doctype html><title>${host}</title>${PAGES[host] ?? plain}`);
@@ -141,6 +148,16 @@ try {
   check("ad pop-up that starts blank: closed", tabs.length === 0, tabs.join(" "));
   tabs = await tabsAfterClick(links, "#plain");
   check("link with an ad pop-up behind it: only the link's page stays", tabs.length === 1 && tabs[0].includes("plain.moat-smoke.test"), tabs.join(" "));
+
+  // ----- Tracking tags in addresses -----
+  const selfTags = await open("http://self-tags.moat-smoke.test/account");
+  check("site that adds tags to its own address: opens", selfTags.url().startsWith("http://self-tags.moat-smoke.test/account?utm_"), selfTags.url());
+  const scriptTags = await open("http://script-tags.moat-smoke.test/");
+  check("site that adds tags by script: loads once more, not forever", scriptTagLoads === 2, `${scriptTagLoads} loads`);
+  await scriptTags.close();
+  const news = await open("http://news.tag-smoke.test/", 800);
+  await Promise.all([news.waitForNavigation().catch(() => {}), news.click("#tagged")]);
+  check("link from another site: its tag is removed", news.url() === "http://plain.moat-smoke.test/story?id=7", news.url());
 
   // ----- Boxes named for ads -----
   const classifieds = await open("http://classifieds.moat-smoke.test/", 3500);

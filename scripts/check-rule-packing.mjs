@@ -13,7 +13,7 @@
 // Exits 1 on any difference. --sample checks every Nth domain (CI uses a
 // sample to stay fast; the full run takes a few minutes).
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { isTransformed, shippedRules } from "./lib/shipTransforms.mjs";
+import { shippedRules } from "./lib/shipTransforms.mjs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,8 +36,7 @@ cpSync(packedExt, unpackedExt, { recursive: true });
 const unpackedManifest = JSON.parse(readFileSync(join(unpackedRules, "manifest.json"), "utf8"));
 // The build changes some rulesets on the way into the package (scripts/lib/shipTransforms.mjs); do the same here.
 for (const entry of unpackedManifest) {
-  if (isTransformed(entry)) writeFileSync(join(unpackedExt, "rules", entry.file), JSON.stringify(shippedRules(entry, JSON.parse(readFileSync(join(unpackedRules, entry.file), "utf8")))));
-  else cpSync(join(unpackedRules, entry.file), join(unpackedExt, "rules", entry.file));
+  writeFileSync(join(unpackedExt, "rules", entry.file), JSON.stringify(shippedRules(entry, JSON.parse(readFileSync(join(unpackedRules, entry.file), "utf8")))));
 }
 
 // Every domain any rule names, from the original rulesets.
