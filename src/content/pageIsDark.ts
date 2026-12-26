@@ -20,6 +20,18 @@ function wrapper(): boolean | null {
   return null;
 }
 
+/** The same, on a page Dark Reader already repainted: its styles are lifted
+ * while measuring, before anything is painted. */
+export function pageIsDarkUnderneath(): boolean {
+  const sheets = [...document.querySelectorAll<HTMLStyleElement>("style.darkreader")].flatMap((style) => (style.sheet && !style.sheet.disabled ? [style.sheet] : []));
+  for (const sheet of sheets) sheet.disabled = true;
+  try {
+    return pageIsDark();
+  } finally {
+    for (const sheet of sheets) sheet.disabled = false;
+  }
+}
+
 /** Whether the page is dark by itself. `cover` is Moat's own waiting style,
  * lifted while measuring, before anything is painted. */
 export function pageIsDark(cover?: HTMLStyleElement | null): boolean {

@@ -10,7 +10,7 @@ import { wantsDark } from "../shared/darkHours";
 import { onSettingsChanged } from "../shared/settingsChanged";
 import type { DarkFetchMessage, DarkFetchResponse, Settings } from "../types";
 import { DARK_FIXES } from "./darkFixes";
-import { pageIsDark } from "./pageIsDark";
+import { pageIsDark, pageIsDarkUnderneath } from "./pageIsDark";
 import { getEffectiveSettingsHere, isDisabled } from "./siteDisabled";
 
 const WAITING_CSS =
@@ -89,8 +89,14 @@ if (!page.__moatDarkMode && document.documentElement instanceof HTMLElement) {
   const again = () => void refresh().catch(release);
   onSettingsChanged(again);
   document.addEventListener("visibilitychange", again);
-  // A page judged dark while loading may have turned out light.
-  addEventListener("load", again);
+  // A page judged while loading may have turned out the other way: Netflix
+  // sometimes draws its dark part after its white body.
+  addEventListener("load", () => {
+    if (painted && pageIsDarkUnderneath()) {
+      disable();
+      painted = false;
+    } else again();
+  });
   setInterval(() => {
     if (wantsDark(mode) !== wanted) again();
   }, 60_000);
