@@ -205,3 +205,36 @@ method; why the two differ this much is not yet explained, and this scorecard re
 Hosts dead for 14 days in a row leave the published list (`scripts/lib/deadDomains.mjs`), so the
 phishing list should settle near half its size two weeks after this ships. Newly registered
 domains were already covered: the daily lookalike list reads HaGeZi's NRD feed.
+
+## List age decides the catch rate (2026-12-26, Moat 0.11.410)
+
+`npm run phish:scorecard`: 295 of 300 OpenPhish addresses stopped (98.3%), 0 of 1,000 popular sites. That
+number flatters Moat: Phishing Army lists OpenPhish and Phishunt among its own sources. So today's OpenPhish
+hosts (254) were matched against older copies of `live/security-domains.json` from git:
+
+| Age of Moat's list | OpenPhish hosts it knows |
+|---|---|
+| 1 h | 98% |
+| 10 h | 57% |
+| 21 h | 16% |
+| 33 h and older | 11-13% |
+
+This probably explains the 13% of 2026-12-18 against the 87% of 2026-12-19: a list of a different age.
+One day's feed, matched offline by host; repeat over several days before quoting it.
+
+Where the hours go: Phishing Army says its list expires after 4 h; the daily job is set to every 2 h (since
+0.11.410) but ran at 18:51, 06:17 and 14:57 UTC on 25-26 December, and GitHub documents that scheduled
+runs can be delayed or dropped; the extension fetches every 6 h (`PERIOD_MINUTES`).
+
+Of the 214 hosts the 21 h old list missed, 16 name one of Moat's 50 brands and 10 would get the sign-in card
+from the address alone (page titles, which also count, were not tested). 58 are on pages.dev, mostly with
+random names. More brands in the address check can't close this gap.
+
+What others do about unseen pages: Push Security ties a password to its real site and stops it being typed
+elsewhere, checked on the device with a shortened salted hash. Chrome does the same for managed accounts.
+PhishLang's local model needs a separate program and up to 2.5 GB of disk, so it doesn't fit an extension.
+AV-Comparatives, November 2026 (250 addresses): Chrome 71%, Malwarebytes 77%, Norton and Avast 94%.
+
+Sources: pushsecurity.com/blog/detecting-and-blocking-phishing-attacks-in-the-browser,
+support.google.com/chrome/a/answer/9696707, arXiv 2408.05667,
+av-comparatives.org/wp-content/uploads/2026/11/phishing_comp_Q4-2026.pdf
