@@ -1,0 +1,15 @@
+# Starts Moat's list job every hour (see src/index.ts and README.md).
+#   npx wrangler deploy --config list-timer/wrangler.toml
+name = "moat-list-timer"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+# No address on the internet: only the timer runs it.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["7 * * * *"]
+
+# So a failed start shows up in the dashboard.
+[observability]
+enabled = true

@@ -9,8 +9,7 @@
   about you from the extension.
 - **What's stored:** your settings (filter lists, paused sites, custom
   rules) in your browser's own local storage, never transmitted by default.
-- **What leaves your device:** every 6 hours (about every hour for the
-  small YouTube fix file) Moat downloads a few static files from a public
+- **What leaves your device:** every hour Moat downloads a few static files from a public
   GitHub Pages URL (filter fixes and today's phishing, malware and scam
   domain lists) — a plain file download that carries nothing about you.
   One feature (off by default, part of the Strict level) sends something
@@ -58,7 +57,7 @@ itself.
 
 ## What reaches the network, and when
 
-1. **A check every 6 hours for updated ad-redirect domains and
+1. **A check every hour for updated ad-redirect domains and
    emergency filter fixes.** Moat's background service worker fetches a
    small set of static files from this project's GitHub Pages site
    (`samuelabhinav37.github.io/moat/live`): a signed `manifest.json` (plus
@@ -66,10 +65,11 @@ itself.
    popup/redirect firewall, an emergency "quick fixes" block/allow channel,
    and a "cosmetic fixes" channel of element-hiding selectors -- those
    three empty by default (see the README), there to patch filter breakage
-   faster than a full store release allows -- and `security-domains.json`,
-   today's copy of the phishing, malicious-URL and scam domain lists that are
-   also bundled (about 0.5 MB compressed), so newly reported phishing sites
-   are blocked within a day instead of at the next release, and
+   faster than a full store release allows -- and `security-base.json` and
+   `security-changes.json`, the current phishing, malicious-URL and scam
+   domain lists that are also bundled (about 1.2 MB compressed once, then
+   only what changed, about 0.1 MB or less), so newly reported phishing sites
+   are blocked within hours instead of at the next release, and
    `ad-domains.json`, ad and tracker domains added to the oisd list since
    the last release, and `lookalike-domains.json`, sites registered in
    the last few weeks whose names imitate a well-known brand, which Moat

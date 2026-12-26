@@ -14,5 +14,5 @@
     "allowImportingTsExtensions": true,
     "types": ["chrome"]
   },
-  "include": ["src", "report-worker/src"]
+  "include": ["src", "report-worker/src", "list-timer/src"]
 }

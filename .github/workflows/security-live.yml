@@ -1,7 +1,7 @@
 name: Daily security lists
 
 # Refreshes live/security-domains.json (phishing, malicious-URL and scam
-# domains; see scripts/update-live-security.mjs) every 2 hours, signs the live
+# domains; see scripts/update-live-security.mjs) every hour, signs the live
 # manifest, and publishes it without waiting for a review, so installed
 # copies get new phishing domains within hours instead of at the next
 # release. What it publishes can only add blocks in the security band, and
@@ -32,9 +32,9 @@ name: Daily security lists
 
 on:
   schedule:
-    # Phishing sites live for hours, and the sources update about every 4.
-    # GitHub runs these late and skips some: at every 6 hours the lists went
-    # out 7 to 18 hours apart (Dec 2026).
+    # The backup. list-timer/ (a Cloudflare Worker) starts this every hour:
+    # GitHub runs its own schedules late and skips most of them, and at every
+    # 2 hours the lists still went out 9 hours apart (Dec 2026).
     - cron: "23 */2 * * *"
   workflow_dispatch:
 
@@ -158,6 +158,8 @@ jobs:
 
       # Last, whatever happened above: a stuck pipeline fails this run, and
       # GitHub emails the owner (nothing published 18 Nov - 10 Dec 2026).
+      # On the backup schedule the limit is 8 hours: lists that old mean the
+      # hourly timer stopped, most likely its GitHub token expired.
       - name: Check the published lists are fresh
         if: always()
-        run: node scripts/check-live-freshness.mjs 48
+        run: node scripts/check-live-freshness.mjs ${{ github.event_name == 'schedule' && 8 || 48 }}
