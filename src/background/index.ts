@@ -32,8 +32,9 @@ import { forgetTab as forgetHeuristicTab, resetForNavigation as resetHeuristicFi
 import { reconcileCustomRuleStats } from "./customRuleStats";
 import { injectCosmeticsForCommit } from "./cosmeticInject";
 import { endProceed } from "./proceedRules";
+import { startSelfAddedTags } from "./selfAddedTags";
 import { forgetTab as forgetFrameCspTab, startFrameCspTracking } from "./frameCsp";
-import { logTrouble, onPageCommitted, onPageCompleted, onTabRemoved as onTroubleTabRemoved } from "./troubleLog";
+import { onPageCommitted, onTabRemoved as onPopupTabRemoved } from "./popupCloses";
 
 initPopupGuard();
 initLiveUpdates();
@@ -92,11 +93,6 @@ browser.commands.onCommand.addListener((command) => {
   if (command !== "toggle-protection") return;
   void (async () => {
     const current = await getEffectiveSettings();
-    if (current.enabled) {
-      const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-      const hostname = hostnameOf(tab?.url ?? "");
-      if (hostname) void logTrouble("off", { tabId: tab?.id, hostname });
-    }
     await setSettings({ enabled: !current.enabled });
   })();
 });
@@ -104,7 +100,7 @@ browser.commands.onCommand.addListener((command) => {
 browser.tabs.onRemoved.addListener((tabId) => {
   forgetTab(tabId);
   forgetLoggerTab(tabId);
-  onTroubleTabRemoved(tabId);
+  onPopupTabRemoved(tabId);
   forgetLastNormalTab(tabId);
   forgetHeuristicTab(tabId);
   forgetFrameCspTab(tabId);
@@ -145,13 +141,15 @@ startLiveBlockCounting(onLiveBlock, onPageBlocked);
 // Top level too: the response headers arrive before the page's guard asks.
 startFrameCspTracking();
 
+// Top level too: a site's redirect to itself must wake the worker.
+startSelfAddedTags();
+
 // Tracker frames whose cookies Moat strips can't set them by script either.
 startCookieClobber();
 
 browser.webNavigation.onCommitted.addListener((details) => {
   if (details.frameId !== 0) return;
-  // Before the reset: a quick reload is logged with the old page's blocks.
-  onPageCommitted(details.tabId, details.url, details.timeStamp, details.transitionType);
+  onPageCommitted(details.tabId, details.url);
   resetForNavigation(details.tabId, details.timeStamp, details.url);
   resetHeuristicFiring(details.tabId);
   void endProceed(details.tabId, details.url);
@@ -181,7 +179,6 @@ const LATE_REFRESH_MS = 8000;
 const LATE_REFRESH_CALL_BUDGET = 15;
 browser.webNavigation.onCompleted.addListener((details) => {
   if (details.frameId !== 0) return;
-  onPageCompleted(details.tabId, details.url, details.timeStamp);
   void refreshStaticBreakdown(details.tabId, hostnameOf(details.url));
   setTimeout(() => {
     void browser.tabs

@@ -111,6 +111,11 @@ describe("getEffectiveSettingsHere caching", () => {
 });
 
 describe("isDisabled", () => {
+  // The top page itself, so it needs nobody to say which page it is in.
+  beforeEach(() => {
+    const top = {};
+    vi.stubGlobal("window", Object.assign(top, { top }));
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -119,13 +124,13 @@ describe("isDisabled", () => {
     vi.stubGlobal("location", { hostname: "shop.example.com" });
     const { isDisabled } = await importFresh();
     const settings: Settings = { ...DEFAULT_SETTINGS, disabledSites: ["example.com"] };
-    expect(isDisabled(settings)).toBe(true);
+    expect(await isDisabled(settings)).toBe(true);
   });
 
   it("is false on a parent domain of a paused site", async () => {
     vi.stubGlobal("location", { hostname: "example.com" });
     const { isDisabled } = await importFresh();
     const settings: Settings = { ...DEFAULT_SETTINGS, disabledSites: ["shop.example.com"] };
-    expect(isDisabled(settings)).toBe(false);
+    expect(await isDisabled(settings)).toBe(false);
   });
 });

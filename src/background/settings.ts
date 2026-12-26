@@ -1,4 +1,3 @@
-import { isSiteHostname } from "../shared/siteHostname";
 import browser from "webextension-polyfill";
 import {
   DEFAULT_SETTINGS,
@@ -21,10 +20,10 @@ import { SITE_EXCEPTIONS_FORMAT, SITE_EXCEPTIONS_KEY, applySiteExceptions, parse
 import { validateImportedSettings } from "./settingsPortability";
 import { isSafeCosmeticSelector } from "../shared/selectorSafety";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
-import { isLoopbackHost } from "../shared/loopback";
-import { MAX_SITE_FIX_LEVEL, siteFixLevel } from "../shared/siteFixes";
+import { POPUP_CLOSES_KEY, readPopupCloses } from "../shared/learnedPopupSites";
+import { siteFixLevel } from "../shared/siteFixes";
 import { recordRuleCreated, recordRuleRemoved } from "./customRuleStats";
-import { sitePausePatch } from "../shared/pauseScope";
+import { isPausedOn, keepRealPauses, sitePausePatch } from "../shared/pauseScope";
 
 
 export async function getSettings(): Promise<Settings> {
@@ -47,7 +46,7 @@ export function sanitizeStoredSettings(value: unknown): Settings {
     }
     if (kind(v) === kind((DEFAULT_SETTINGS as unknown as Record<string, unknown>)[key])) (out as unknown as Record<string, unknown>)[key] = v;
   }
-  out.disabledSites = out.disabledSites.filter(isSiteHostname);
+  out.disabledSites = keepRealPauses(out.disabledSites, out.pauseInfo);
   out.customBlockedDomains = out.customBlockedDomains.filter((d) => typeof d === "string");
   out.customAllowedDomains = out.customAllowedDomains.filter((d) => typeof d === "string");
   return out;
@@ -175,6 +174,7 @@ const MIGRATION_VERSIONS = {
   feedAdsOn: "0.11.350",
   strictLists: "0.11.354",
   removedFeatures: "0.11.386",
+  popupClosesOnly: "0.11.410",
 } as const;
 type MigrationName = keyof typeof MIGRATION_VERSIONS;
 const MIGRATIONS = Object.keys(MIGRATION_VERSIONS) as MigrationName[];
@@ -229,6 +229,13 @@ export async function runMigrations(previousVersion?: string): Promise<void> {
   if (!done.removedFeatures) {
     await queued(dropRemovedFeatures);
     done.removedFeatures = true;
+  }
+  // 0.11.410: the trouble log kept sites paused or reloaded and what was
+  // blocked there; only its closed pop-ups are used.
+  if (!done.popupClosesOnly) {
+    const { [POPUP_CLOSES_KEY]: log } = await browser.storage.local.get(POPUP_CLOSES_KEY);
+    if (log !== undefined) await browser.storage.local.set({ [POPUP_CLOSES_KEY]: readPopupCloses(log) });
+    done.popupClosesOnly = true;
   }
   await browser.storage.local.set({ [MIGRATIONS_KEY]: done });
 }
@@ -296,10 +303,7 @@ export async function reapplySettings(options: { force?: boolean } = {}): Promis
 }
 
 export async function isSiteDisabled(hostname: string): Promise<boolean> {
-  // Loopback pages count as paused for good: see src/shared/loopback.ts.
-  if (isLoopbackHost(hostname)) return true;
-  const settings = await getEffectiveSettings();
-  return !settings.enabled || matchesDomainOrSubdomain(hostname, settings.disabledSites);
+  return isPausedOn(await getEffectiveSettings(), hostname);
 }
 
 /** Pauses or resumes a site. `until` (epoch ms) makes the pause end by
@@ -328,38 +332,12 @@ export function setWholeSiteDisabled(hostname: string, disabled: boolean, until?
   return mutateSettings((current) => sitePausePatch(current, hostname, disabled, { until, from, now: Date.now() }));
 }
 
-/** "Fix this site": one more step on hostname (shared/siteFixes.ts), or a
- * pause once every step is on. Returns the new step, 4 for the pause. */
-export async function fixSite(hostname: string): Promise<1 | 2 | 3 | 4> {
-  let next = 1 as 1 | 2 | 3 | 4;
-  await mutateSettings((current) => {
-    const level = siteFixLevel(current, hostname);
-    if (level === MAX_SITE_FIX_LEVEL) {
-      next = 4;
-      return null;
-    }
-    next = (level + 1) as 1 | 2 | 3;
-    return { siteFixes: { ...current.siteFixes, [hostname]: next } };
-  });
-  if (next === 4) await setSiteDisabled(hostname, true, undefined, "popup");
-  return next;
-}
-
 /** The pop-up notice's Allow: "Fix this site" step 1 on hostname, never
  * lowering a step already taken. */
 export function allowPopupsHere(hostname: string): Promise<Settings> {
   return mutateSettings((current) =>
     siteFixLevel(current, hostname) >= 1 ? null : { siteFixes: { ...current.siteFixes, [hostname]: 1 } }
   );
-}
-
-/** "Allow it here": host loads on hostname's pages (Settings.siteAllows). */
-export function allowOnSite(hostname: string, host: string): Promise<Settings> {
-  return mutateSettings((current) => {
-    const hosts = current.siteAllows[hostname] ?? [];
-    if (hosts.includes(host)) return null;
-    return { siteAllows: { ...current.siteAllows, [hostname]: [...hosts, host] } };
-  });
 }
 
 /** Undoes every "Fix this site" step on hostname and its parent domains. */
@@ -397,15 +375,14 @@ export async function endExpiredPauses(now: number): Promise<number> {
 
 type SelectorMapField = "customCosmeticRules" | "customGrayscaleRules";
 
-/** Shared by the "Hide" and "Gray out" element-picker modes -- both are
+/** Hidden and grayed-out things on a site -- both are
  * hostname -> selector[] maps with identical add/remove semantics. */
 function addSelectorRule(field: SelectorMapField, hostname: string, selector: string): Promise<Settings> {
   return mutateSettings((current) => {
     // Same check settingsPortability.ts applies to imported selectors -- both
     // paths end up in an injected <style> block, so neither may persist a
     // selector that could close that block early and inject an unrelated CSS
-    // rule. generateSelector.ts never emits these characters; a rejection
-    // here means something else produced the string.
+    // rule.
     if (!isSafeCosmeticSelector(selector)) {
       console.warn("moat: refusing to save an unsafe cosmetic selector");
       return null;

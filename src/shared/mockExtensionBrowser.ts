@@ -79,9 +79,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
   };
 
   const sendMessageHandlers: Record<string, (msg: Record<string, unknown>) => unknown> = {
-    "get-filter-list-matches": () => ({ hostname, matchesByGroup: { ads: 5, trackers: 2 }, supported: true }),
-    "get-company-breakdown": () => ({ hostname, companyBreakdown: { "Google LLC": 5 }, supported: true }),
-    "start-element-picker": () => ({ ok: true }),
     "check-for-live-updates": () => undefined,
     "get-status": () => ({
       hostname,
@@ -94,7 +91,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
       droppedFilterGroups: options.droppedFilterGroups ?? [],
     }),
     "get-ui-notices": () => ({ showOnboarding: false, updateAvailable: false, updateVersion: "" }),
-    "get-report-context": () => ({ hostname }),
     // A representative mix of all three heuristic-row states (DR-16) plus
     // one out-of-scope heuristic, so a render test can exercise fired/
     // silent/off/excluded in one pass -- see logger.render.test.ts.

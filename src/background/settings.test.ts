@@ -84,7 +84,7 @@ const {
   isSiteDisabled,
   setSiteDisabled,
   endExpiredPauses,
-  fixSite,
+  allowPopupsHere,
   clearSiteFix,
   getOrCreateFingerprintSeed,
   getOrCreateSessionFingerprintSeed,
@@ -102,7 +102,7 @@ const {
   runMigrations,
   versionAtLeast,
 } = await import("./settings");
-const { PRESETS, STRICT_LISTS } = await import("../shared/filterPresets");
+const { STRICT_LISTS } = await import("../shared/filterPresets");
 
 beforeEach(async () => {
   await (browser.storage.local as unknown as { clear(): Promise<void> }).clear();
@@ -172,7 +172,7 @@ describe("runMigrations", () => {
   });
 
   it("turns every list on once, and a list the owner turns off later stays off", async () => {
-    await setSettings({ filterGroups: { ...PRESETS.standard.filterGroups } });
+    await setSettings({ filterGroups: { annoyances: false, "social-widgets": false } });
     await runMigrations();
     expect((await getSettings()).filterGroups).toEqual(STRICT_LISTS);
     await setSettings({ filterGroups: { ...STRICT_LISTS, annoyances: false } });
@@ -227,7 +227,7 @@ describe("runMigrations", () => {
   });
 
   it("still runs the migrations newer than the version a never-updated copy came from", async () => {
-    await setSettings({ aggressiveFeedAdRemoval: false, blockThirdPartyCookies: true, filterGroups: { ...PRESETS.standard.filterGroups } });
+    await setSettings({ aggressiveFeedAdRemoval: false, blockThirdPartyCookies: true, filterGroups: { annoyances: false, "social-widgets": false } });
     await runMigrations("0.11.351");
     const settings = await getSettings();
     expect(settings.aggressiveFeedAdRemoval).toBe(false);
@@ -598,21 +598,29 @@ describe("applyFreshInstallDefaults", () => {
   });
 });
 
-describe("fixSite", () => {
-  it("goes one step further each time, then pauses, and undo clears it", async () => {
-    expect(await fixSite("shop.example")).toBe(1);
-    expect(await fixSite("shop.example")).toBe(2);
-    expect(await fixSite("shop.example")).toBe(3);
-    expect((await getSettings()).disabledSites).toEqual([]);
-    expect(await fixSite("shop.example")).toBe(4);
-    expect(await getSettings()).toMatchObject({ disabledSites: ["shop.example"], siteFixes: { "shop.example": 3 } });
+describe("site fixes", () => {
+  it("allows pop-ups without lowering an older step, and undo clears it", async () => {
+    await allowPopupsHere("shop.example");
+    expect((await getSettings()).siteFixes).toEqual({ "shop.example": 1 });
+    await setSettings({ siteFixes: { "shop.example": 3 } });
+    await allowPopupsHere("www.shop.example");
+    expect((await getSettings()).siteFixes).toEqual({ "shop.example": 3 });
     await clearSiteFix("www.shop.example");
     expect((await getSettings()).siteFixes).toEqual({});
   });
+});
 
-  it("starts from a parent domain's step", async () => {
-    await fixSite("example.com");
-    expect(await fixSite("www.example.com")).toBe(2);
+describe("the old trouble log", () => {
+  it("keeps only closed pop-ups after an update", async () => {
+    const { default: browser } = await import("webextension-polyfill");
+    await browser.storage.local.set({
+      troubleLog: [
+        { site: "a.example", signal: "pause", at: 1, v: "0.11.409", blocked: ["ads.example"] },
+        { site: "b.example", signal: "popup-closed", at: 2, v: "0.11.409", blocked: [], popupHost: "pop.example" },
+      ],
+    });
+    await runMigrations("0.11.409");
+    expect((await browser.storage.local.get("troubleLog")).troubleLog).toEqual([{ site: "b.example", popupHost: "pop.example", at: 2 }]);
   });
 });
 

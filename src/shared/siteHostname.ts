@@ -13,21 +13,8 @@ export function isSiteHostname(host: unknown): host is string {
   return LABELS.test(host) && !/\.\d+$/.test(host);
 }
 
-/** What someone typed ("Example.COM", "https://a.com/path", "münchen.de")
- * as a site name, or null when it isn't one. */
-export function siteFromInput(input: string): string | null {
-  const trimmed = input.trim();
-  if (!trimmed || trimmed.length > 500 || /\s/.test(trimmed)) return null;
-  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed);
-  if (hasScheme && !/^https?:\/\//i.test(trimmed)) return null;
-  try {
-    const url = new URL(hasScheme ? trimmed : `https://${trimmed}`);
-    const host = url.hostname.replace(/\.$/, "");
-    // The URL parser reads "1.2.3" as the IP 1.2.0.3; a number-only host must already be a full IPv4.
-    const typed = (trimmed.replace(/^[a-z]+:\/\//i, "").split(/[/?#:]/)[0] ?? "").replace(/\.$/, "");
-    if (/^[\d.]+$/.test(typed) && typed !== host) return null;
-    return isSiteHostname(host) ? host : null;
-  } catch {
-    return null;
-  }
+/** Also true for a one-word address on a home or office network ("nas"). Only
+ * for a host taken from an open page: typed into a box, one word is junk. */
+export function isPageHostname(host: unknown): host is string {
+  return isSiteHostname(host) || (typeof host === "string" && /^[a-z0-9](?:[a-z0-9_-]{0,61}[a-z0-9])?$/.test(host) && !/^\d+$/.test(host));
 }

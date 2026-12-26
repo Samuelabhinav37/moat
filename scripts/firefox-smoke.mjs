@@ -14,7 +14,9 @@
 //   npm run smoke:firefox            (FIREFOX=/path/to/firefox to override)
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const firefox =
   process.env.FIREFOX ??
@@ -39,7 +41,44 @@ const MUST_BLOCK = [
 // blocked result above means Moat and nothing else.
 const MUST_LOAD = ["moat-smoke-control.example"];
 
+// A copy of the build that starts with one site paused: a frame there must be
+// free to open its window. Firefox before 148 has no location.ancestorOrigins,
+// and a frame with referrerpolicy=no-referrer never says where it is, so both
+// are tried: "hidden" on this Firefox, everything on an older one
+// (MOAT_OLD_FIREFOX=1 takes the property away).
+const PAUSED = "paused-shop.example";
+const FRAMES = { plain: "pay-plain.example", hidden: "pay-hidden.example" };
+const extension = mkdtempSync(join(tmpdir(), "moat-firefox-"));
+cpSync("dist/firefox", extension, { recursive: true });
+appendFileSync(join(extension, "background.js"), `
+;setTimeout(async () => {
+  const stored = (await chrome.storage.local.get("settings")).settings ?? {};
+  if (!stored.disabledSites?.length) await chrome.storage.local.set({ settings: { ...stored, disabledSites: ["${PAUSED}"] } });
+}, 5000);`);
+if (process.env.MOAT_OLD_FIREFOX) {
+  for (const file of readdirSync(extension).filter((f) => f.endsWith(".js"))) {
+    const path = join(extension, file);
+    writeFileSync(path, readFileSync(path, "utf8").replaceAll("ancestorOrigins", "ancestorOriginsMissing"));
+  }
+}
+
 let port = 0;
+// Opens a window with no click, which is what the frame guard stops, and says
+// whether it opened (Firefox's own pop-up blocker is off below).
+const frame = () => `<!doctype html><script>setTimeout(() => {
+  let opened = false;
+  try { opened = !!window.open("http://ad-window.example:${port}/blank"); } catch {}
+  parent.postMessage({ [location.hostname]: opened }, "*");
+}, 2000);</script>`;
+const framed = (next) => `<!doctype html><script>
+const opened = {};
+addEventListener("message", async (e) => {
+  Object.assign(opened, e.data);
+  if (Object.keys(opened).length < 2) return;
+  await fetch("/frames", { method: "POST", body: JSON.stringify({ [location.hostname]: opened }) });
+  ${next ? `location.href = "${next}";` : ""}
+});
+</script><iframe src="http://${FRAMES.plain}:${port}/frame"></iframe><iframe referrerpolicy="no-referrer" src="http://${FRAMES.hidden}:${port}/frame"></iframe>`;
 // The page reloads once: the Admiral guard is a registered content script
 // (background/optionalContentScripts.ts), so it only reaches pages loaded
 // after Moat's first start-up registers it.
@@ -56,18 +95,24 @@ if (!sessionStorage.moatReloaded) {
   try { window.admiral = function () {}; } catch { admiral = "blocked"; }
   results.push(["admiral-guard", admiral]);
   await fetch("/result", { method: "POST", body: JSON.stringify(results) });
+  location.href = "http://${PAUSED}:${port}/framed";
 }, 3000);
 </script>`;
 
 let report;
 const reported = new Promise((resolve) => (report = resolve));
+const RUNNING = "running-shop.example";
+let results = null;
+const frames = {};
 const server = createServer((req, res) => {
-  if (req.url === "/result") {
+  if (req.method === "POST") {
     let body = "";
     req.on("data", (d) => (body += d));
     req.on("end", () => {
       res.end("ok");
-      report(JSON.parse(body));
+      if (req.url === "/result") results = JSON.parse(body);
+      else Object.assign(frames, JSON.parse(body));
+      if (results && frames[PAUSED] && frames[RUNNING]) report();
     });
     return;
   }
@@ -77,7 +122,9 @@ const server = createServer((req, res) => {
     return;
   }
   res.setHeader("content-type", "text/html");
-  res.end(page());
+  const host = req.headers.host.split(":")[0];
+  if (req.url === "/framed") return res.end(framed(host === PAUSED ? `http://${RUNNING}:${port}/framed` : ""));
+  res.end(req.url === "/frame" ? frame() : req.url === "/blank" ? "" : page());
 });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 port = server.address().port;
@@ -88,13 +135,14 @@ const child = spawn(
     "node_modules/web-ext/bin/web-ext.js",
     "run",
     "--target=firefox-desktop",
-    "--source-dir=dist/firefox",
+    `--source-dir=${extension}`,
     `--firefox=${firefox}`,
     "--arg=-headless",
     "--no-reload",
     "--no-input",
     "--pref=network.dns.forceResolve=127.0.0.1",
     "--pref=network.proxy.type=0",
+    "--pref=dom.disable_open_during_load=false",
     `--start-url=http://moat-smoke-page.example:${port}/`,
   ],
   { stdio: ["ignore", "pipe", "pipe"] }
@@ -103,12 +151,13 @@ let log = "";
 child.stdout.on("data", (d) => (log += d));
 child.stderr.on("data", (d) => (log += d));
 
-const timer = setTimeout(() => report(null), 120_000);
-const results = await reported;
+const timer = setTimeout(report, 120_000);
+await reported;
 clearTimeout(timer);
 child.kill();
 if (process.platform === "win32") spawn("taskkill", ["/F", "/T", "/PID", String(child.pid)], { stdio: "ignore" });
 server.close();
+rmSync(extension, { recursive: true, force: true });
 
 if (!results) {
   console.error("FAIL  Firefox never reported back. web-ext output:\n" + log.slice(-2000));
@@ -131,5 +180,15 @@ for (const host of MUST_LOAD) {
   if (!ok) failed++;
   console.log(`${ok ? "PASS" : "FAIL"}  Admiral's anti-adblock bootstrap can't start (window.admiral)`);
 }
-console.log(`\n${results.length - failed}/${results.length} Firefox checks passed`);
+let total = results.length;
+for (const [site, want, what] of [[PAUSED, true, "paused site: a frame's pop-up opens"], [RUNNING, false, "Moat on: a frame's pop-up is blocked"]]) {
+  for (const [kind, host] of Object.entries(FRAMES)) {
+    const got = frames[site]?.[host];
+    const ok = got === want;
+    total++;
+    if (!ok) failed++;
+    console.log(`${ok ? "PASS" : "FAIL"}  ${what} (${kind} frame)${got === undefined ? "  (no answer)" : ""}`);
+  }
+}
+console.log(`\n${total - failed}/${total} Firefox checks passed`);
 process.exit(failed ? 1 : 0);

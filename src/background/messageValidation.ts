@@ -9,10 +9,10 @@
 // convention as settingsPortability.ts's untrusted-
 // boundary helpers: a message payload is untrusted regardless of which of
 // Moat's own code sent it, so every field gets checked here rather than
-// trusted because "only elementPicker.ts sends this today."
+// trusted because of who sends it today.
 
 // hostname/selector arrive from a sender the TS types trust unconditionally
-// (only Moat's own elementPicker.ts sends these today), but the listener
+// (only Moat's own pages send these today), but the listener
 // itself shouldn't -- a compact, independent check at this boundary so it
 // stays safe against any future sender, not just the current one.
 export const MAX_MESSAGE_STRING_LENGTH = 2000;

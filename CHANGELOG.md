@@ -10,15 +10,24 @@ All notable changes to this project are documented here. Format loosely follows
 - **Dangerous-site lists come first.** When Chrome runs out of room for filter lists, Moat keeps the scam, malware and phishing lists ahead of the ad lists, unless the daily security lists already cover them. The Moat window names any list that's off.
 - **One protection level instead of 12 switches.** Settings › Protection offers Light, Balanced (the default, what you have today) and Strict, with a line saying what each does. YouTube, Twitch, sponsored posts and search results are under Extras, and every single switch is still under Advanced, with a line saying what it does.
 - **"Warn about scam sites" works with every level.** Picking a level leaves it as you set it, and turning it off no longer turns the level into Custom.
+- **The privacy page matches what Moat does.** It no longer describes the report form that was removed in 0.11.407, says Catch hidden trackers is part of Strict, and says the lists update every 6 hours, not once a day.
 - **A softer icon.** The same lines and circles, on a new black background that Moat now shares with Cluster.
 
 ### Fixed
+- **Sites that add tracking tags to their own address open.** Social Security's sign-in page (ssa.gov/myaccount) ended in "redirected you too many times", because Moat took the tags off and the site put them back. Moat now removes tags when you arrive from another site, and leaves moves within one site alone. Links inside a site, such as Amazon's, keep their tags.
 - **New installs get the daily security lists within minutes.** They used to wait 30 minutes to 3 hours, with only the bundled lists until then.
-- **Pop-unders close.** A tab a page opens to an ad site is closed and counted as a pop-up, instead of showing Moat's blocked page.
+- **Pop-unders close.** A tab a page opens to an ad site is closed and counted as a pop-up, instead of showing Moat's blocked page. A link you clicked, such as a tracked link in an email, keeps its tab and Moat's page with Continue.
 - **Fake sign-in pages on ordinary addresses get the warning.** An address that names a brand and a word like login or account, such as paypal-account-restore-login.com, now counts, not only cheap endings and free hosting.
-- **Empty ad boxes named for ads disappear.** A box called advertisement, ad-banner or sponsored-content with nothing left in it but its "Advertisement" label is collapsed. Boxes with real content, and the "Sponsored" label on a post, stay.
+- **Empty ad boxes named for ads disappear.** A box called advertisement, ad-banner or sponsored-content with nothing left in it but its "Advertisement" label is collapsed. Boxes with real content, and the "Sponsored" label on a post, stay, and a box that fills in later comes back.
+- **New scam sites reach Moat sooner.** The scam lists are now set to refresh every 2 hours instead of every 6.
+- **Moat remembers less.** It no longer logs which sites you paused or reloaded, or what was blocked there, and clears what it had. Only pop-ups you closed right away are kept, for 14 days on your device.
+- **Leftovers removed.** The code behind Hide an item and Fix this site is gone. Things you already hid and sites you already fixed stay as they are, and Settings still lists them.
+- **A pause covers everything on the page.** Pop-ups from a frame inside a paused site, such as a payment box, open again (Firefox too), and Home shows the site as off for each of its addresses.
+- **Pause and Always block work on every address Moat accepts.** That includes IP addresses, one-word addresses on your own network (pause only) and sites with non-Latin endings.
+- **Moat's blocked page shows at once,** instead of after two seconds of Chrome's own error.
 - **Strict says what it does while Chrome asks for permission,** and a level you pick meanwhile isn't overwritten when the prompt closes.
 - **The Moat window marks 1 hour or 1 day** when it opens again on a paused site, and names exactly what's paused (www.example.com when only that address is).
+- **Clearer German, French and Spanish text** for the new pause, level and switch lines. A paused site says "Paused until 4:20 PM" in those languages instead of a phrase that didn't read well, and the search-results line no longer names a button by a word it doesn't show.
 
 ## 0.11.409
 

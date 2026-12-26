@@ -31,33 +31,3 @@ export const LIST_LABELS: Record<string, ListLabel> = {
   "social-widgets": { section: "annoyance", nameKey: "listSocialName", name: "Social buttons", descKey: "listSocialDesc", desc: "Like and Share widgets.", icon: "social" },
   annoyances: { section: "annoyance", nameKey: "listPromoName", name: "Promos and copy blockers", descKey: "listPromoDesc", desc: "Newsletter boxes and no-copy scripts.", icon: "promo" },
 };
-
-export const SECTION_ORDER: readonly ListSection[] = ["ads", "tracking", "security", "annoyance"];
-
-export const SECTION_TITLES: Record<ListSection, { key: string; fallback: string }> = {
-  ads: { key: "listSectionAds", fallback: "Ads" },
-  tracking: { key: "listSectionTracking", fallback: "Tracking" },
-  security: { key: "listSectionSecurity", fallback: "Dangerous sites" },
-  annoyance: { key: "listSectionAnnoyance", fallback: "Annoyances" },
-};
-
-/** Where a list goes: its label's section, or by the manifest's own category. */
-export function sectionFor(group: string, category: string): ListSection {
-  const known = LIST_LABELS[group];
-  if (known) return known.section;
-  return category === "security" ? "security" : category === "annoyance" ? "annoyance" : "ads";
-}
-
-/** Lists grouped by section in a fixed order, each section keeping the
- * table's order (unknown lists last, by size). */
-export function groupLists<T extends { group: string; category: string; entryCount: number }>(lists: readonly T[]): { section: ListSection; lists: T[] }[] {
-  const order = Object.keys(LIST_LABELS);
-  const rank = (l: T) => {
-    const i = order.indexOf(l.group);
-    return i === -1 ? order.length : i;
-  };
-  return SECTION_ORDER.map((section) => ({
-    section,
-    lists: lists.filter((l) => sectionFor(l.group, l.category) === section).sort((a, b) => rank(a) - rank(b) || b.entryCount - a.entryCount),
-  })).filter((g) => g.lists.length > 0);
-}

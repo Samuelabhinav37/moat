@@ -64,20 +64,3 @@ export function buildBrandLogo(doc: Document, id: BrandId, size = 20): SVGSVGEle
   svg.append(path);
   return svg;
 }
-
-/** The round tile at the start of a setting row, showing one logo or two
- * smaller ones side by side. */
-export function buildBrandTile(doc: Document, ids: BrandId[]): HTMLElement {
-  const tile = doc.createElement("span");
-  tile.className = ids.length > 1 ? "setting-icon brand-tile brand-stack" : "setting-icon brand-tile";
-  tile.setAttribute("aria-hidden", "true");
-  for (const id of ids) tile.append(buildBrandLogo(doc, id, ids.length > 1 ? 15 : 22));
-  return tile;
-}
-
-/** Puts a small logo in front of a name, e.g. "Who receives it: [G] Google". */
-export function prependBrand(el: HTMLElement, id: BrandId): void {
-  el.querySelector(":scope > .brand-logo")?.remove();
-  el.classList.add("with-brand");
-  el.prepend(buildBrandLogo(el.ownerDocument, id, 16));
-}

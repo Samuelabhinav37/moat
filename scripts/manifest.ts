@@ -202,13 +202,10 @@ function baseManifest() {
         js: ["search-slop-filter.js"],
         run_at: "document_idle",
       },
-      // element-picker.js, consent-rejector.js and leaked-password-check.js
-      // are NOT registered here. The picker is injected on demand by
-      // popup.ts (scripting.executeScript) since it's a one-shot manual
-      // action with no setting; the other two are registered at runtime by
-      // background/optionalContentScripts.ts only while their (off-by-
-      // default) setting is on, so their ~13-18 KB bundles aren't parsed on
-      // every page load for a user who never enables them.
+      // consent-rejector.js is NOT registered here but at runtime by
+      // background/optionalContentScripts.ts only while its
+      // setting is on, so its bundle isn't parsed on
+      // every page load for a user who turns it off.
     ],
   };
 }

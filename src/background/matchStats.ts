@@ -10,7 +10,6 @@ import browser from "webextension-polyfill";
 import {
   countedMatches,
   summarizeMatchedRules,
-  summarizeMatchesByGroup,
   type AdRules,
   type Breakdown,
   type UncountedRules,
@@ -23,7 +22,6 @@ export type { Breakdown };
 
 const EMPTY: Breakdown = { ads: 0, trackers: 0, popups: 0 };
 const EMPTY_COMPANIES: Record<string, number> = {};
-const EMPTY_GROUPS: Record<string, number> = {};
 
 let companiesCache: RuleCompanies | null = null;
 
@@ -99,7 +97,6 @@ export async function readMatchedRules(
 
 const breakdownByTab = new Map<number, Breakdown>();
 const companiesByTab = new Map<number, Record<string, number>>();
-const groupsByTab = new Map<number, Record<string, number>>();
 // When each tab's current page committed. getMatchedRules({ tabId }) alone
 // returns the tab's matches from the last few minutes, previous pages
 // included (an ad-heavy site's late requests showed up on the example.com
@@ -118,24 +115,8 @@ export function getCompanyBreakdown(tabId: number): Record<string, number> {
   return companiesByTab.get(tabId) ?? EMPTY_COMPANIES;
 }
 
-/** Same match data as getBreakdown, kept per filter-list group (e.g. "ads",
- * "cookie-notices") instead of collapsed into the 3-bucket breakdown --
- * what the Settings "Filter Lists" tab's "matched n times on this page"
- * line reads. */
-export function getGroupBreakdown(tabId: number): Record<string, number> {
-  return groupsByTab.get(tabId) ?? EMPTY_GROUPS;
-}
-
-/** Whether declarativeNetRequest match feedback exists at all -- false on
- * Firefox, where the whole Ads/Trackers/Popups breakdown (and the company
- * detail derived from it) stays at zero. Exported so callers outside this
- * module don't each reach for the Chrome-only global themselves. */
-export function isMatchedRulesSupported(): boolean {
-  return Boolean(matchedRulesApi());
-}
-
 function clearTab(tabId: number): void {
-  clearTabFromMaps(tabId, breakdownByTab, companiesByTab, groupsByTab, pageStartByTab);
+  clearTabFromMaps(tabId, breakdownByTab, companiesByTab, pageStartByTab);
 }
 
 /** Called when a tab's top frame commits a new page. pageStart is the
@@ -174,7 +155,6 @@ export async function refreshBreakdown(tabId: number): Promise<Breakdown> {
     const breakdown = summarizeMatchedRules(manifest, matches, adRules);
     breakdownByTab.set(tabId, breakdown);
     companiesByTab.set(tabId, summarizeCompanies(companies, matches));
-    groupsByTab.set(tabId, summarizeMatchesByGroup(manifest, matches));
 
 
     return breakdown;

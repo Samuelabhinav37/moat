@@ -73,7 +73,7 @@ async function fetchVerified(name: string, expectedHash: string | undefined): Pr
 
 const ALARM_NAME = "moat-live-update";
 // Every 6 hours: phishing sites live for hours, and the security list is
-// published that often (security-live.yml). Only the small signed manifest
+// published several times a day (security-live.yml). Only the small signed manifest
 // is fetched when nothing changed.
 const PERIOD_MINUTES = 6 * 60;
 const STATUS_KEY = "liveUpdateStatus";

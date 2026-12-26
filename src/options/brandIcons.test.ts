@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { BRANDS, buildBrandLogo, buildBrandTile, prependBrand, type BrandId } from "./brandIcons";
+import { BRANDS, buildBrandLogo } from "./brandIcons";
 
 describe("brand logos", () => {
   it("has a colour and path for every brand", () => {
@@ -20,22 +20,5 @@ describe("brand logos", () => {
   it("puts a white plate behind YouTube's cut-out play arrow only", () => {
     expect(buildBrandLogo(document, "youtube").querySelector("rect")).not.toBeNull();
     expect(buildBrandLogo(document, "google").querySelector("rect")).toBeNull();
-  });
-
-  it("stacks several logos in one tile", () => {
-    const ids: BrandId[] = ["instagram", "youtube"];
-    const tile = buildBrandTile(document, ids);
-    expect(tile.classList.contains("brand-stack")).toBe(true);
-    expect(tile.querySelectorAll("svg")).toHaveLength(2);
-    expect(buildBrandTile(document, ["youtube"]).classList.contains("brand-stack")).toBe(false);
-  });
-
-  it("puts one logo before a name, even when called again after a re-render", () => {
-    const el = document.createElement("strong");
-    el.textContent = "Google";
-    prependBrand(el, "google");
-    prependBrand(el, "google");
-    expect(el.querySelectorAll("svg")).toHaveLength(1);
-    expect(el.textContent).toBe("Google");
   });
 });

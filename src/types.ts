@@ -211,6 +211,12 @@ export interface PopupNoticeMessage {
   url: string | null;
 }
 
+/** Background to one frame: did the person click a link to this address? */
+export interface WasLinkClickedMessage {
+  type: "was-link-clicked";
+  url: string;
+}
+
 /** The notice's Allow: allow pop-ups on this site, open the one stopped. */
 export interface AllowPopupsMessage {
   type: "allow-popups";
@@ -259,30 +265,9 @@ export interface ToggleSiteMessage {
   site?: boolean;
 }
 
-/** "Fix this site" in the popup (shared/siteFixes.ts). Answers with the
- * new step: 1-3, or 4 when it paused the site. */
-export interface FixSiteMessage {
-  type: "fix-site";
-  hostname: string;
-}
-
 export interface UndoSiteFixMessage {
   type: "undo-site-fix";
   hostname: string;
-}
-
-/** The blocked host most likely to have broken this site's page, from the
- * trouble log (shared/troubleSuspects.ts). Answers with { host, company? } or null. */
-export interface GetTroubleSuspectMessage {
-  type: "get-trouble-suspect";
-  hostname: string;
-}
-
-/** "Allow it here": host loads on hostname's pages, nowhere else. */
-export interface AllowOnSiteMessage {
-  type: "allow-on-site";
-  hostname: string;
-  host: string;
 }
 
 /** Sent by the popup's per-site "Customize for this site" panel -- see
@@ -295,33 +280,14 @@ export interface SetPerSiteOverrideMessage {
   value: boolean | null;
 }
 
-/** Sent by the Settings page's "Trackers" tab -- which has no page of its
- * own -- to get the company breakdown for whatever normal tab the user last
- * had open (see background/lastNormalTab.ts). */
-export interface GetCompanyBreakdownMessage {
-  type: "get-company-breakdown";
-}
-
-export interface CompanyBreakdownResponse {
-  /** Hostname of the remembered tab, or "" if there isn't one yet. */
-  hostname: string;
-  /** company name -> blocked-request count, same shape as StatusResponse's. */
-  companyBreakdown: Record<string, number>;
-  /** False where declarativeNetRequest.getMatchedRules is unavailable
-   * (Firefox), so the page can explain the empty list rather than implying
-   * "no trackers". */
-  supported: boolean;
-}
-
-/** Sent by elementPicker.ts (content script) -- kept as an explicit message rather than
- * importing the full settings module into that content script's bundle. */
+/** Settings hides something on a site again: Undo, or back from gray. */
 export interface SaveCosmeticRuleMessage {
   type: "save-cosmetic-rule";
   hostname: string;
   selector: string;
 }
 
-/** Same idea as SaveCosmeticRuleMessage, for the picker's "Gray out" mode. */
+/** Same idea as SaveCosmeticRuleMessage, for graying it out instead. */
 export interface SaveGrayscaleRuleMessage {
   type: "save-grayscale-rule";
   hostname: string;
@@ -346,10 +312,9 @@ export interface GetLogEntriesMessage {
   type: "get-log-entries";
 }
 
-export interface GetReportContextMessage {
-  type: "get-report-context";
-  /** The tab the report is about, for the addresses Moat blocked there. */
-  tabId?: number;
+/** content/topHostname.ts: the hostname of the page the asking frame is in. */
+export interface GetTopHostnameMessage {
+  type: "get-top-hostname";
 }
 
 
@@ -373,19 +338,6 @@ export interface CloseSenderTabMessage {
 /** content/signInCheck.ts's scareware card: mutes the tab that sent it. */
 export interface MuteSenderTabMessage {
   type: "mute-sender-tab";
-}
-
-/** Deliberately hostname-only, not the full URL -- avoids leaking a page's
- * tracking/session query-string params into a public GitHub issue body. */
-export interface ReportContextResponse {
-  hostname: string;
-  /** Human-readable names of filter groups currently enabled globally (not
-   * per-request match data, which is Chrome-only via getMatchedRules -- this
-   * stays cheap and identical on both browsers). */
-  enabledFilterGroups: string[];
-  /** Hosts Moat blocked on that tab's current page, most-blocked first, at
-   * most 30. Empty where Moat can't watch requests or no tab was given. */
-  blockedHosts: string[];
 }
 
 /** One heuristic's per-page-load state for the Diagnostics page (DR-16):
@@ -426,7 +378,7 @@ export interface OpenBlockedPageMessage {
 /** What background/cosmeticIndex.ts's cosmeticSliceFor() returns for one
  * hostname -- the bundled cosmetic rules that apply up front. Consumed
  * worker-side by background/cosmeticInject.ts, which merges the user's own
- * custom / element-picker / live-fix selectors and injects the lot as a
+ * custom / hide-rule / live-fix selectors and injects the lot as a
  * user-origin stylesheet on webNavigation.onCommitted (there's no
  * get-cosmetic-slice message any more -- the page thread does no <style>
  * work). hostname, not URL: selectors match same-or-parent-domain and
@@ -518,7 +470,7 @@ export interface FingerprintSeedResponse {
  * cross-realm reasoning as GetFingerprintSeedMessage above: options.html is
  * its own extension page, a separate realm from the background worker, and
  * used to call setSettings() directly -- if the options page and something
- * else (a popup toggle, an element-picker save, a managed-policy sync) both
+ * else (a popup toggle, an hide-rule save, a managed-policy sync) both
  * mutate settings around the same moment, each realm's mutateSettings queue
  * only serializes against itself, so whichever "current settings" snapshot
  * a slower writer read first becomes stale, and its write silently
@@ -700,48 +652,14 @@ export interface UsageSummaryResponse {
   trackerSiteCount: number;
 }
 
-/** Sent by options.ts's Filter Lists tab -- same "no page of its own, ask
- * about the last normal tab" pattern as GetCompanyBreakdownMessage. */
-export interface GetFilterListMatchesMessage {
-  type: "get-filter-list-matches";
-}
-
-export interface FilterListMatchesResponse {
-  hostname: string;
-  /** Filter-list group (see shared/rulesetManifest.ts) -> match count on
-   * that tab. */
-  matchesByGroup: Record<string, number>;
-  /** False on Firefox, same reasoning as CompanyBreakdownResponse.supported. */
-  supported: boolean;
-}
-
 /** Sent by options.ts's Filter Lists tab "Check for updates" link -- bypasses
  * liveUpdates.ts's daily freshness guard for this one explicit user action. */
 export interface CheckForLiveUpdatesMessage {
   type: "check-for-live-updates";
 }
 
-/** Sent by options.ts's Custom Rules tab "Pick an element" button --
- * options.html is its own tab, not necessarily the one the user wants to
- * pick an element on, so it asks the background worker (which already
- * tracks the last normal tab for the Trackers tab's own
- * GetCompanyBreakdownMessage) to focus that tab and start the picker there,
- * the same inject-on-demand fallback popup.ts's own "Block an element…"
- * button already uses when a tab has no content script listening yet. */
-export interface StartElementPickerMessage {
-  type: "start-element-picker";
-}
-
-export interface StartElementPickerResponse {
-  /** False when there's no remembered normal tab, or the picker couldn't be
-   * reached/injected there (a chrome://, Web Store, or similarly restricted
-   * page) -- options.ts shows a brief inline note rather than doing nothing
-   * silently. */
-  ok: boolean;
-}
-
 /** Sent by content/cosmeticFilter.ts after checking which of this
- * hostname's own saved element-picker selectors actually matched something
+ * hostname's own saved hide selectors actually matched something
  * in the live DOM -- see background/customRuleStats.ts. Only ever names
  * selectors that matched; a selector that matched nothing this pass is
  * simply omitted; it isn't reported as a miss. */
@@ -766,17 +684,12 @@ export type RuntimeMessage =
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage
-  | FixSiteMessage
   | AllowPopupsMessage
   | UndoSiteFixMessage
-  | GetTroubleSuspectMessage
-  | AllowOnSiteMessage
   | SetPerSiteOverrideMessage
-  | GetCompanyBreakdownMessage
   | SaveCosmeticRuleMessage
   | SaveGrayscaleRuleMessage
   | GetLogEntriesMessage
-  | GetReportContextMessage
   | GetUiNoticesMessage
   | DismissUpdateNoticeMessage
   | DismissOnboardingMessage
@@ -784,15 +697,14 @@ export type RuntimeMessage =
   | GetCosmeticGenericsMessage
   | GetProceduralRulesMessage
   | GetFingerprintSeedMessage
+  | GetTopHostnameMessage
   | SetSettingsPatchMessage
   | RemoveCosmeticRuleMessage
   | RemoveGrayscaleRuleMessage
   | AddCustomDomainMessage
   | RemoveCustomDomainMessage
   | RecordUsageSignalMessage
-  | GetFilterListMatchesMessage
   | RecordCustomRuleMatchMessage
-  | StartElementPickerMessage
   | CheckForLiveUpdatesMessage;
 
 /** How bridge.ts (isolated world) reaches the fingerprint guard (MAIN world,

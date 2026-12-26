@@ -2,10 +2,7 @@
 // the popup, Settings, the logger and the content scripts lands here.
 // Split out of index.ts so it can be tested on its own
 // (messageRouter.test.ts); index.ts registers it.
-import { isSiteHostname } from "../shared/siteHostname";
-import { getBlockedHosts } from "./liveBlocks";
-import { activeTabFor, logTrouble, troubleSuspectFor } from "./troubleLog";
-import { topBlockedHosts } from "../shared/problemReport";
+import { isPageHostname, isSiteHostname } from "../shared/siteHostname";
 import browser, { type Runtime } from "webextension-polyfill";
 import {
   combinedBreakdown,
@@ -34,10 +31,8 @@ import {
   setSettings,
   setSiteDisabled,
   setWholeSiteDisabled,
-  fixSite,
   allowPopupsHere,
   clearSiteFix,
-  allowOnSite,
 } from "./settings";
 import { matchesDomainOrSubdomain } from "../shared/domainChain";
 import { OVERRIDABLE_KEYS } from "../shared/perSiteOverrides";
@@ -45,25 +40,17 @@ import { blobWorkersAllowed } from "./frameCsp";
 import { dismissOnboarding, dismissUpdateNotice, getPopupUiNotices } from "./updateNotice";
 import { fetchAndApply, getLiveUpdateStatus } from "./liveUpdates";
 import { getEntries as getLoggedEntries, isSupported as isLoggerSupported, startRuleLogger } from "./ruleLogger";
-import { loadRulesetManifest } from "./rulesetManifestLoader";
-import { summarizeFilterLists } from "../shared/rulesetManifest";
-import { effectiveFilterGroupState } from "./filterGroupState";
 import { getFilterGroupStatus } from "./filterGroups";
 import type {
-  CompanyBreakdownResponse,
-  FilterListMatchesResponse,
   FingerprintSeedResponse,
   LogEntriesResponse,
-  ReportContextResponse,
   RuntimeMessage,
-  StartElementPickerResponse,
   PopupNoticeMessage,
   StatusResponse,
 } from "../types";
 import { PAUSE_SOURCES, type PauseSource } from "../types";
 import type { PopupUiNotices } from "./updateNotice";
 import { getLastNormalTabId, isNormalPageUrl, pickBestNormalTab } from "./lastNormalTab";
-import { getGroupBreakdown, isMatchedRulesSupported } from "./matchStats";
 import { rememberGenericSelectors } from "./genericSelectorCache";
 import { recordSignalEvent } from "./usageStats";
 import { SIGNAL_KEYS } from "../shared/usageStatsState";
@@ -130,11 +117,9 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "get-cosmetic-generics",
   "get-procedural-rules",
   "get-fingerprint-seed",
+  "get-top-hostname",
   "record-custom-rule-match",
   "record-usage-signal",
-  // The picker's Undo; scoped to the tab's own site like the save.
-  "remove-cosmetic-rule",
-  "save-cosmetic-rule",
 ]);
 
 /** An http(s) address, resolved against base, or null: what the pop-up
@@ -224,28 +209,13 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       })();
     }
 
-    case "get-company-breakdown": {
-      return (async (): Promise<CompanyBreakdownResponse> => {
-        const supported = isMatchedRulesSupported();
-        const tabId = await resolveNormalTabId();
-        if (tabId === null) return { hostname: "", companyBreakdown: {}, supported };
-        const tab = await browser.tabs.get(tabId).catch(() => undefined);
-        return {
-          hostname: hostnameOf(tab?.url),
-          companyBreakdown: combinedCompanyBreakdown(tabId),
-          supported,
-        };
-      })();
-    }
-
     case "toggle-site": {
       // Turning a site back on stays loose, so an old malformed entry can still be cleared.
-      if (!isValidMessageString(message.hostname) || (message.disabled === true && !isSiteHostname(message.hostname))) return undefined;
+      if (!isValidMessageString(message.hostname) || (message.disabled === true && !isPageHostname(message.hostname))) return undefined;
       // A timed pause must end in the future, and within a year.
       const until = message.until;
       if (until !== undefined && (typeof until !== "number" || !Number.isFinite(until) || until <= Date.now() || until > Date.now() + 366 * 864e5)) return undefined;
       const from = PAUSE_SOURCES.includes(message.from as PauseSource) ? message.from : undefined;
-      if (message.disabled === true && from === "popup") void activeTabFor(message.hostname).then((tabId) => logTrouble("pause", { tabId, hostname: message.hostname }));
       if (message.site === true) return setWholeSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
     }
@@ -263,24 +233,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       });
     }
 
-    case "fix-site": {
-      if (!isSiteHostname(message.hostname)) return undefined;
-      return Promise.all([fixSite(message.hostname), activeTabFor(message.hostname)]).then(([level, tabId]) => {
-        void logTrouble("fix", { tabId, hostname: message.hostname }, { step: level });
-        return { level };
-      });
-    }
-
-    case "get-trouble-suspect": {
-      if (!isValidMessageString(message.hostname) || !fromExtensionPage) return undefined;
-      return troubleSuspectFor(message.hostname);
-    }
-
-    case "allow-on-site": {
-      if (!isSiteHostname(message.hostname) || !isValidMessageString(message.host) || !isSiteHostname(message.host.toLowerCase()) || !fromExtensionPage) return undefined;
-      return allowOnSite(message.hostname, message.host.toLowerCase()).then(() => undefined);
-    }
-
     case "undo-site-fix": {
       if (!isValidMessageString(message.hostname)) return undefined;
       return clearSiteFix(message.hostname).then(() => undefined);
@@ -294,26 +246,19 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
 
-    // From the element picker (a content script) the rule is filed under the
-    // tab's own site, never a hostname the page could have chosen.
     case "save-cosmetic-rule": {
-      const hostname = fromExtensionPage ? message.hostname : hostnameOf(sender.tab?.url);
-      if (!isValidMessageString(hostname) || !isValidMessageString(message.selector)) return undefined;
-      if (!fromExtensionPage && sender.tab?.id !== undefined) void logTrouble("hide", { tabId: sender.tab.id, hostname }, { selector: message.selector.slice(0, 300) });
-      return addCustomCosmeticRule(hostname, message.selector).then(() => undefined);
+      if (!isValidMessageString(message.hostname) || !isValidMessageString(message.selector)) return undefined;
+      return addCustomCosmeticRule(message.hostname, message.selector).then(() => undefined);
     }
 
     case "save-grayscale-rule": {
-      const hostname = fromExtensionPage ? message.hostname : hostnameOf(sender.tab?.url);
-      if (!isValidMessageString(hostname) || !isValidMessageString(message.selector)) return undefined;
-      return addGrayscaleRule(hostname, message.selector).then(() => undefined);
+      if (!isValidMessageString(message.hostname) || !isValidMessageString(message.selector)) return undefined;
+      return addGrayscaleRule(message.hostname, message.selector).then(() => undefined);
     }
 
     case "remove-cosmetic-rule": {
-      // From a page (the picker's Undo): only that page's own site.
-      const hostname = fromExtensionPage ? message.hostname : hostnameOf(sender.tab?.url);
-      if (!isValidMessageString(hostname) || !isValidMessageString(message.selector)) return undefined;
-      return removeCustomCosmeticRule(hostname, message.selector).then(() => undefined);
+      if (!isValidMessageString(message.hostname) || !isValidMessageString(message.selector)) return undefined;
+      return removeCustomCosmeticRule(message.hostname, message.selector).then(() => undefined);
     }
 
     case "remove-grayscale-rule": {
@@ -379,6 +324,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       return proceduralRulesFor(proceduralHost);
     }
 
+    // The browser's own record of the page a frame sits in (content/topHostname.ts).
+    case "get-top-hostname": {
+      return Promise.resolve(hostnameOf(sender.tab?.url));
+    }
+
     case "get-fingerprint-seed": {
       return (async (): Promise<FingerprintSeedResponse> => {
         const baseSeed = message.session ? await getOrCreateSessionFingerprintSeed() : await getOrCreateFingerprintSeed();
@@ -391,22 +341,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         };
       })();
     }
-
-    case "get-report-context": {
-      return (async (): Promise<ReportContextResponse> => {
-        const tab = sender.tab ?? (await browser.tabs.query({ active: true, currentWindow: true }))[0];
-        const settings = await getEffectiveSettings();
-        const manifest = await loadRulesetManifest();
-        const lists = summarizeFilterLists(manifest);
-        const state = effectiveFilterGroupState(settings.enabled, settings.filterGroups, lists.map((l) => l.group));
-        return {
-          hostname: hostnameOf(tab?.url),
-          enabledFilterGroups: lists.filter((l) => state[l.group]).map((l) => l.name),
-          blockedHosts: typeof message.tabId === "number" ? topBlockedHosts(getBlockedHosts(message.tabId)) : [],
-        };
-      })();
-    }
-
 
     case "get-ui-notices": {
       return (async (): Promise<PopupUiNotices> => getPopupUiNotices())();
@@ -479,16 +413,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       return recordSignalEvent(message.signal, signalHost, count).then(() => undefined);
     }
 
-    case "get-filter-list-matches": {
-      return (async (): Promise<FilterListMatchesResponse> => {
-        const supported = isMatchedRulesSupported();
-        const tabId = await resolveNormalTabId();
-        if (tabId === null) return { hostname: "", matchesByGroup: {}, supported };
-        const tab = await browser.tabs.get(tabId).catch(() => undefined);
-        return { hostname: hostnameOf(tab?.url), matchesByGroup: getGroupBreakdown(tabId), supported };
-      })();
-    }
-
     case "record-custom-rule-match": {
       if (!isHostnameSelectorHits(message.hideHits) || !isHostnameSelectorHits(message.grayscaleHits)) {
         return undefined;
@@ -506,39 +430,6 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         .then(() => getLiveUpdateStatus())
         .then((status) => ({ ok: status?.ok === true }))
         .catch(() => ({ ok: false }));
-    }
-
-    case "start-element-picker": {
-      return (async (): Promise<StartElementPickerResponse> => {
-        const tabId = await resolveNormalTabId();
-        if (tabId === null) return { ok: false };
-        try {
-          const tab = await browser.tabs.get(tabId);
-          if (tab.windowId !== undefined) await browser.windows.update(tab.windowId, { focused: true });
-          await browser.tabs.update(tabId, { active: true });
-        } catch {
-          return { ok: false };
-        }
-        // Same inject-on-demand fallback as popup.ts's "Block an element…"
-        // button: element-picker.js only auto-injects on page load, so a
-        // tab left open since before the extension was last installed/
-        // reloaded has no receiver yet.
-        try {
-          // Only the picker answers true; anything else means it isn't loaded.
-          if ((await browser.tabs.sendMessage(tabId, { type: "start-picker" })) !== true) throw new Error("no picker");
-          return { ok: true };
-        } catch {
-          try {
-            await browser.scripting.executeScript({ target: { tabId }, files: ["element-picker.js"] });
-            await browser.tabs.sendMessage(tabId, { type: "start-picker" });
-            return { ok: true };
-          } catch {
-            // A restricted page (chrome://, the Web Store) that content
-            // scripts can never run on -- nothing more we can do.
-            return { ok: false };
-          }
-        }
-      })();
     }
 
     default:

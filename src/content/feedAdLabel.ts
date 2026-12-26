@@ -1,6 +1,6 @@
 // Pulled out of feedAdScanner.ts (which walks the live DOM and touches
 // storage) so the actual matching logic is importable in tests without a
-// browser environment -- same pattern as generateSelector.ts.
+// browser environment.
 
 // "Paid partnership" is left out: Instagram puts it on creators' own posts
 // that a brand paid for, which people follow those creators to see. Hiding

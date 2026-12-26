@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pauseEndFor, pauseEntriesFor, pauseSiteFor, sitePausePatch } from "./pauseScope";
+import { isPausedOn, keepRealPauses, pauseEndFor, pauseEntriesFor, pauseSiteFor, sitePausePatch } from "./pauseScope";
 
 const empty = { disabledSites: [] as string[], pausedUntil: {} as Record<string, number>, pauseInfo: {} };
 
@@ -79,5 +79,23 @@ describe("sitePausePatch", () => {
 
   it("changes nothing when resuming a site that isn't paused", () => {
     expect(sitePausePatch(empty, "www.example.com", false, { now: 1 })).toBeNull();
+  });
+});
+
+describe("one-word hosts and frames", () => {
+  it("isPausedOn: off, a parent, a frame's top page, and one-word hosts only for themselves", () => {
+    const on = { enabled: true, disabledSites: ["shop.test", "nas"] };
+    expect(isPausedOn({ ...on, enabled: false }, "a.test")).toBe(true);
+    expect(isPausedOn(on, "www.shop.test")).toBe(true);
+    expect(isPausedOn(on, "pay.test", "www.shop.test")).toBe(true);
+    expect(isPausedOn(on, "pay.test")).toBe(false);
+    expect(isPausedOn(on, "nas")).toBe(true);
+    expect(isPausedOn(on, "other.nas")).toBe(false);
+    expect(isPausedOn(on, "localhost")).toBe(true);
+  });
+
+  it("keeps a recorded one-word pause and drops old junk", () => {
+    expect(keepRealPauses(["a.com", "nas", "settings", ".com"], { nas: { at: 1 } })).toEqual(["a.com", "nas"]);
+    expect(keepRealPauses(["a.com", "nas"], undefined)).toEqual(["a.com"]);
   });
 });

@@ -33,17 +33,13 @@ const CONNECTIONS = [
      "Every file is checked against a signature before Moat uses it. If the check fails, Moat keeps the lists it already has.",
      "The general lists are checked every 6 hours, and a small file of YouTube fixes about every hour.",
      "GitHub sees your IP address, as with any web request. Nothing else is sent."]],
-  ["search", "Catch hidden trackers", "Some web addresses your browser is about to load", "Cloudflare (on Chrome only)", "Off by default", "off",
+  ["search", "Catch hidden trackers", "Some web addresses your browser is about to load", "Cloudflare (on Chrome only)", "Off by default, on in Strict", "off",
     ["Some trackers hide behind a site's own address. To catch them, Moat asks where those addresses really point.",
      "Only addresses that look like part of the site you're on are checked, never your whole history. Nothing is checked on paused sites.",
      "Firefox does this through its own resolver, so nothing extra leaves your browser."]],
-  ["flag", "Problem reports", "The site, what went wrong, your note, Moat's version and settings", "Moat's developer, privately", "When you press Send", "send",
-    ["Nothing is sent until you press Send, and the report page shows you the whole report first.",
-     "It includes the site's name (the full address only if you tick that box), the problem you picked, whether pausing helped, your note, Moat's version, your browser and its major version, your blocking level and which lists are on. It also names up to 30 sites Moat blocked on that page, unless you untick that box. Nothing else.",
-     "It goes through a Cloudflare Worker that keeps no logs into a private GitHub repository only Moat's developer can read. Your IP address is used to limit how many reports one address can send, and, scrambled with a secret key, to tell different people apart. The scrambled form is deleted after 7 days."]],
   ["wave", "Uninstall page", "The Moat version, in the page's address", "samuelabhinav.com", "When you remove Moat", "on",
     ["When you remove Moat, your browser opens a page on Moat's website asking why. Moat itself is gone by then.",
-     "The page's address carries only the version you removed. Answering is optional: your answer and note go to Moat's developer, privately. Nothing else."]],
+     "The page's address carries only the version you removed. Answering is optional: your answer and note go to Moat's developer, privately, through a Cloudflare Worker that keeps no logs. Your IP address is used only to limit how many answers one address can send. Nothing else."]],
 ];
 
 const LOCAL = [
@@ -53,7 +49,7 @@ const LOCAL = [
 ];
 
 const CHOICES = [
-  ["off", "Turn features off", "Every optional connection above is off by default and has a switch in Settings."],
+  ["off", "Turn features off", "Catch hidden trackers is off unless you pick Strict, and has its own switch under Advanced in Settings."],
   ["trash", "Remove everything", "Removing Moat from your browser deletes its settings and numbers with it."],
 ];
 
@@ -107,7 +103,7 @@ export function buildPrivacyBody({ fullHtml }) {
   <div class="pv-h"><h2>Changes and questions</h2></div>
   <div class="pv-grid two">
     <div class="pv-tile"><b>When this changes</b><p>This page changes in the same update as any change to what Moat sends. Every edit is public in the project's history.</p><a href="https://github.com/Samuelabhinav37/moat/commits/master/PRIVACY.md" target="_blank" rel="noopener">See every change ${ic("ext", 12)}</a></div>
-    <div class="pv-tile"><b>Questions</b><p>See Moat Support, or use Report a problem in Moat.</p><a href="https://samuelabhinav.com/moat/support/" target="_blank" rel="noopener">Moat Support ${ic("ext", 12)}</a></div>
+    <div class="pv-tile"><b>Questions</b><p>See Moat Support for help with a site or a question.</p><a href="https://samuelabhinav.com/moat/support/" target="_blank" rel="noopener">Moat Support ${ic("ext", 12)}</a></div>
   </div>
 </section>
 

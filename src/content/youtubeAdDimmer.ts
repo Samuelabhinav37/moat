@@ -39,7 +39,7 @@ const AD_MODULE_SELECTOR = ".ytp-ad-module";
 
 async function isEnabled(): Promise<boolean> {
   const effective = await getEffectiveSettingsHere();
-  return effective.grayscaleUnblockableAds && !isDisabled(effective);
+  return effective.grayscaleUnblockableAds && !(await isDisabled(effective));
 }
 
 function ensureStyle(): void {

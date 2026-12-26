@@ -11,17 +11,17 @@ import {
   type FingerprintGuardConfig,
   type GuardBlockReport,
   type PopupGuardConfig,
-  type Settings,
   type FingerprintSeedResponse,
   type GetFingerprintSeedMessage,
   type RecordUsageSignalMessage,
 } from "../types";
 import { getEffectiveSettings } from "../background/settings";
-import { matchesDomainOrSubdomain } from "../shared/domainChain";
-import { isLoopbackHost } from "../shared/loopback";
+import { isPausedOn } from "../shared/pauseScope";
 import { effectiveValue } from "../shared/perSiteOverrides";
 import { siteFixLevel } from "../shared/siteFixes";
+import { rememberClickedLinks } from "./clickedLink";
 import { listenForPopupNotice } from "./popupNotice";
+import { topHostname } from "./topHostname";
 import { onSettingsChanged } from "../shared/settingsChanged";
 
 // Routed through the background worker rather than calling
@@ -49,39 +49,22 @@ let popupGuardPort: MessagePort | null = null;
 let popupGuardHelloTaken = false;
 let pageDisabled = true;
 
-/** The top page's hostname, from inside any frame. */
-function topHostname(): string {
-  const origins = location.ancestorOrigins;
-  const top = origins && origins.length ? origins[origins.length - 1]! : location.href;
-  try {
-    return new URL(top).hostname;
-  } catch {
-    return location.hostname;
-  }
-}
-
-function isDisabled(settings: Settings): boolean {
-  return (
-    !settings.enabled ||
-    isLoopbackHost(location.hostname) ||
-    matchesDomainOrSubdomain(location.hostname, settings.disabledSites)
-  );
-}
-
 document.addEventListener(POPUP_GUARD_HELLO_EVENT, (event) => {
   const port = (event as MessageEvent).ports?.[0];
   if (popupGuardHelloTaken || !port) return;
   popupGuardHelloTaken = true;
   event.preventDefault();
-  void getEffectiveSettings().then((settings) => {
+  void Promise.all([getEffectiveSettings(), topHostname()]).then(([settings, top]) => {
     // A guard that loaded just before the site was paused stays as it is
     // until the page reloads, which is when the pause takes hold anyway.
-    if (isDisabled(settings)) return port.close();
-    pageDisabled = false;
+    if (isPausedOn(settings, location.hostname)) return port.close();
+    // Another site's frame on a paused page does have a guard (it's registered
+    // by the frame's own address): it's told to stand down.
+    pageDisabled = isPausedOn(settings, top);
     popupGuardPort = port;
     port.onmessage = forwardGuardReport;
     // An ad frame on a site where "Fix this site" allowed pop-ups.
-    port.postMessage({ disabled: siteFixLevel(settings, topHostname()) >= 1 } satisfies PopupGuardConfig);
+    port.postMessage({ disabled: pageDisabled || siteFixLevel(settings, top) >= 1 } satisfies PopupGuardConfig);
   });
 });
 
@@ -97,8 +80,8 @@ function connectGuards(): void {
 }
 
 async function sendConfig(): Promise<void> {
-  const settings = await getEffectiveSettings();
-  const disabled = isDisabled(settings);
+  const [settings, top] = await Promise.all([getEffectiveSettings(), topHostname()]);
+  const disabled = isPausedOn(settings, location.hostname, top);
   pageDisabled = disabled;
   const fingerprintResistance =
     effectiveValue(settings, location.hostname, "fingerprintResistance") && !disabled;
@@ -123,11 +106,12 @@ async function sendConfig(): Promise<void> {
 
   // Each guard gets only what it needs: the popup guard never sees the seed.
   // Fix level 1 (or the pop-up notice's Allow) takes hold without a reload.
-  popupGuardPort?.postMessage({ disabled: disabled || siteFixLevel(settings, topHostname()) >= 1 } satisfies PopupGuardConfig);
+  popupGuardPort?.postMessage({ disabled: disabled || siteFixLevel(settings, top) >= 1 } satisfies PopupGuardConfig);
   fingerprintChannel.port1.postMessage({ fingerprintResistance, fingerprintSeed, blobWorkers } satisfies FingerprintGuardConfig);
 }
 
 connectGuards();
+rememberClickedLinks();
 if (window === window.top) listenForPopupNotice();
 void sendConfig();
 
