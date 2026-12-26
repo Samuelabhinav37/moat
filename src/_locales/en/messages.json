@@ -424,7 +424,7 @@
     "description": "Shown on the English-only document pages when the browser is in another language."
   },
   "docSummaryPrivacy": {
-    "message": "Moat works on your device. It has no account, no analytics and no crash reporting, and its developer gets nothing about you. Once a day it downloads updated lists, which carries nothing about you. A problem report is sent only when you press Send."
+    "message": "Moat works on your device. It has no account, no analytics and no crash reporting, and its developer gets nothing about you. Every few hours it downloads updated lists, which carries nothing about you."
   },
   "docSummaryChangelog": {
     "message": "What changed in each version of Moat, newest first."

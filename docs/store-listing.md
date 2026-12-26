@@ -30,6 +30,8 @@ Pages load without ads, including on YouTube and Twitch, and sponsored posts dis
 
 If a site ever looks wrong, open Moat and press Pause on this site. That site reloads as normal, every other site stays protected, and Moat comes back on there after an hour.
 
+Moat starts on Balanced, which suits most people. In Settings you can pick Light, which breaks the fewest sites, or Strict, which also blocks fingerprinting and hidden trackers and hides your IP address from video calls. Scam warnings stay on at every level.
+
 Moat has no account and doesn't collect what you do online. No advertiser can pay to get through. Its lists update every day, and the code is open for anyone to read.
 
 To get help or report a problem, visit https://samuelabhinav.com/moat/support/
@@ -55,7 +57,7 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
   stop a page's `eval` (`noeval`, `prevent-eval-if`, `log-eval` and similar).
 - COINMINER_USAGE_DETECTED in a rules file: the file is a block list, so it
   names coin-miner domains in order to block them.
-- `webRequest` (Firefox, blocking) is used for "Uncloak disguised trackers";
+- `webRequest` (Firefox, blocking) is used for "Catch hidden trackers";
   `webRequest` listeners that only observe also count refused requests for
   the popup and read each frame's CSP header on every page.
 
@@ -73,8 +75,9 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
 
 > Moat blocks ads, trackers, and hijacked popups/redirects, and hides the
 > cosmetic leftovers (empty ad boxes, cookie banners) that blocking can't
-> reach. Every other toggle (fingerprint resistance, feed ad removal,
-> low-quality search-result hiding, CNAME uncloaking, GPC) is a variant of the same purpose —
+> reach. Its scam and phishing warnings, the Light/Balanced/Strict levels and
+> every other switch (fingerprint resistance, feed ad removal, low-quality
+> search-result hiding, CNAME uncloaking, GPC) are variants of the same purpose —
 > stopping a page from tracking, redirecting, or serving unwanted content to
 > the person viewing it — not an unrelated bundled feature.
 
@@ -88,12 +91,13 @@ Privacy policy: https://samuelabhinav.com/moat/privacy/
 
 **Data usage** (the "What user data do you plan to collect" checkboxes)
 
-Tick **Web history** only. A problem report the user chooses to send carries the site's name
-(the full address only if they tick the box) and the names of sites Moat blocked on that page
-(unless they untick it), and "Uncloak disguised trackers" (opt-in) looks up
-tracker hostnames with a public DNS resolver. Leave every other category unticked: nothing else
-leaves the device (the leaked-password check that sent a 5-character hash prefix was removed in
-0.11.386).
+Tick **Web history** only. "Catch hidden trackers" (off by default, on in the Strict level)
+looks up tracker hostnames with Cloudflare's public DNS resolver. Leave every other category
+unticked: nothing else leaves the device. Moat has had no problem-report form since 0.11.407 (the
+only answer that reaches the developer is the optional question on the uninstall web page, which
+is the website, not the extension), and the leaked-password check that sent a 5-character hash
+prefix was removed in 0.11.386. If a report form comes back, update this paragraph and
+`PRIVACY.md` in the same PR.
 Then tick all three certifications (not sold to third parties; not used or
 transferred for purposes unrelated to the single purpose; not used to determine
 creditworthiness). Keep this in step with `PRIVACY.md` — a mismatch between these boxes and the
@@ -107,7 +111,7 @@ policy is a common rejection reason.
 | `webNavigation` | Detect when a page opens a new tab/window and when navigation completes, to run the popup/redirect firewall at the right moment. |
 | `declarativeNetRequest` | Core network-blocking engine — all ad/tracker/malware blocking runs through this API, matched by the browser itself. |
 | `declarativeNetRequestFeedback` | Read-only match feedback (`getMatchedRules`) to show the user which categories (ads/trackers/popups) were blocked on the current page. |
-| `storage` | Keeps the user's settings, paused sites and the week's block counts shown in Settings, on the device. Never transmitted. |
+| `storage` | Keeps the user's settings, paused sites and the last 14 days' block counts shown in Settings, on the device. Never transmitted. |
 | `privacy` | Optional permission, requested only when the user turns on a toggle that changes a browser setting (third-party cookie blocking, WebRTC leak protection). |
 | `alarms` | Schedules the download of signed filter fixes and danger lists (every 6 hours; YouTube fixes hourly), ends a timed pause ("pause for 1 hour") on time, and refreshes an organization's managed policy where one is set. |
 | `scripting` | Register the optional content scripts (feed ad removal, YouTube dimmer) scoped only to the sites each applies to; inject cosmetic CSS from the background service worker. |

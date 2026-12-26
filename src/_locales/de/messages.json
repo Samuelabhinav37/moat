@@ -335,7 +335,7 @@
     "description": "Popup: main button. Pauses Moat on the whole site for an hour and reloads the page."
   },
   "popupBackOn": {
-    "message": "Wieder an $WHEN$.",
+    "message": "Pausiert bis $WHEN$.",
     "placeholders": {
       "when": {
         "content": "$1",
@@ -405,7 +405,7 @@
     "description": "Shown on the English-only document pages when the browser is in another language."
   },
   "docSummaryPrivacy": {
-    "message": "Moat arbeitet auf deinem Gerät. Kein Konto, keine Analyse, keine Absturzberichte, und der Entwickler erhält nichts über dich. Einmal am Tag lädt es aktuelle Listen herunter, ohne etwas über dich zu senden. Eine Problemmeldung wird nur gesendet, wenn du auf Senden drückst."
+    "message": "Moat arbeitet auf deinem Gerät. Kein Konto, keine Analyse, keine Absturzberichte, und der Entwickler erhält nichts über dich. Alle paar Stunden lädt es aktuelle Listen herunter, ohne etwas über dich zu senden."
   },
   "docSummaryChangelog": {
     "message": "Was sich in jeder Version von Moat geändert hat, die neueste zuerst."
@@ -509,10 +509,10 @@
     "message": "Streng"
   },
   "levelLightDesc": {
-    "message": "Blockiert Werbung und gefährliche Seiten. Am wenigsten Seiten gehen kaputt."
+    "message": "Blockiert Werbung und gefährliche Seiten. Hier gehen die wenigsten Seiten kaputt."
   },
   "levelBalancedDesc": {
-    "message": "Blockiert auch Tracker, Cookie-Pop-ups und Pop-up-Tabs. Richtig für die meisten."
+    "message": "Blockiert auch Tracker, Cookie-Banner und Pop-up-Tabs. Passt für die meisten."
   },
   "levelStrictDesc": {
     "message": "Blockiert auch Fingerprinting und versteckte Tracker und verbirgt deine IP-Adresse. Einige Seiten können kaputtgehen."
@@ -551,7 +551,7 @@
     "message": "Blendet als Gesponsert oder Werbung markierte Beiträge auf YouTube und Instagram aus."
   },
   "descSearchSlop": {
-    "message": "Blendet Seiten aus, die nur für die Suche gebaut sind, hinter einem Anzeigen-Link."
+    "message": "Blendet Seiten aus, die nur für Suchmaschinen gebaut sind. Ein Link zeigt sie wieder."
   },
   "descBlockAds": {
     "message": "Banner, Videowerbung und Werbeskripte."
@@ -572,7 +572,7 @@
     "message": "Macht dein Gerät anhand seiner Details schwerer erkennbar. Einige Seiten können kaputtgehen."
   },
   "descWebrtc": {
-    "message": "Verbirgt deine echte IP-Adresse, die ungefähr zeigt, wo du bist, vor Videoanrufen im Browser."
+    "message": "Verbirgt deine echte IP-Adresse, die ungefähr verrät, wo du bist, vor Videoanrufen im Browser."
   },
   "descThirdPartyCookies": {
     "message": "Blockiert Cookies fremder Seiten überall in Chrome. Kann Anmeldungen stören."
