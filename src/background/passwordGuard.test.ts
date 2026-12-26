@@ -80,6 +80,13 @@ describe("password guard", () => {
     expect(await type("about:blank", SECRET, false, { origin: "https://mail-check.example", tabUrl: "https://mail-check.example/", frameId: 3 })).toBe(true);
     expect(await type("about:srcdoc", SECRET, false, { origin: "null", tabUrl: "https://mail-check.example/", frameId: 3 })).toBe(true);
   });
+  it("scrambles a site's name once, not at every key", async () => {
+    await type("https://slow-page.example/", "first-try-1");
+    const scramble = vi.spyOn(crypto.subtle, "deriveBits");
+    await type("https://slow-page.example/", "first-try-12");
+    expect(scramble).toHaveBeenCalledTimes(1);
+    scramble.mockRestore();
+  });
   it("stops answering a page that tries many passwords", async () => {
     for (let i = 0; i < 120; i++) await type("https://guesser.example/", `guess-number-${i}`, false, { tab: 9 });
     expect(await type("https://guesser.example/", SECRET, false, { tab: 9 })).toBe(false);

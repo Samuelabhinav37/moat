@@ -31,7 +31,21 @@ function onType(e: Event): void {
   const box = e.isTrusted ? boxOf(e) : null;
   if (!box) return;
   used.add(box);
-  void tell([box], false);
+  waiting = box;
+  if (!checking) void checkTyping();
+}
+
+// One check at a time, always of the newest text: on a busy computer a check
+// a key would fall behind the typing.
+let waiting: HTMLInputElement | null = null;
+let checking = false;
+async function checkTyping(): Promise<void> {
+  checking = true;
+  for (let box = waiting; box; box = waiting) {
+    waiting = null;
+    await tell([box], false);
+  }
+  checking = false;
 }
 
 function onSend(): void {

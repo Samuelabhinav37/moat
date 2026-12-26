@@ -77,6 +77,14 @@ async function markOf(text: string, salt: string): Promise<string> {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** The last site's mark: typing asks for the same one at every key. */
+let lastSite = { of: "", mark: "" };
+async function siteMark(host: string, salt: string): Promise<string> {
+  const of = `${salt} ${plainHost(siteOf(host))}`;
+  if (lastSite.of !== of) lastSite = { of, mark: await markOf(plainHost(siteOf(host)), salt) };
+  return lastSite.mark;
+}
+
 let popular: Promise<DataView> | null = null;
 function popularSites(): Promise<DataView> {
   popular ??= fetch(browser.runtime.getURL("rules/popular-sites.bin")).then(async (r) => new DataView(await r.arrayBuffer()));
@@ -123,13 +131,13 @@ export async function passwordTyped(typed: string[], used: boolean, sender: Runt
 
   const saved = await load();
   if (!used && !Object.keys(saved.accounts).length) return false;
-  const site = await markOf(plainHost(siteOf(host)), saved.salt);
+  const site = await siteMark(host, saved.salt);
   const known = Date.now() - (saved.sites[site] ?? Infinity) > DAY;
   if (!known && (await isAccountPassword(passwords, saved, sender, host, tabId))) return true;
   if (remembers && !saved.sites[site]) {
     await change(async (now) => {
       // The salt may be new since `saved` was read.
-      now.sites[await markOf(plainHost(siteOf(host)), now.salt)] ??= Date.now();
+      now.sites[await siteMark(host, now.salt)] ??= Date.now();
       const oldest = Object.keys(now.sites).sort((a, b) => now.sites[b]! - now.sites[a]!).slice(MAX_SITES);
       for (const old of oldest) delete now.sites[old];
     });
