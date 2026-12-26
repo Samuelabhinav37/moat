@@ -265,6 +265,14 @@ export interface ToggleSiteMessage {
   site?: boolean;
 }
 
+/** The popup's Private switch (background/privateVisits.ts). Answers whether
+ * the browser has given permission. */
+export interface SetPrivateMessage {
+  type: "set-private";
+  hostname: string;
+  on: boolean;
+}
+
 export interface UndoSiteFixMessage {
   type: "undo-site-fix";
   hostname: string;
@@ -684,6 +692,7 @@ export type RuntimeMessage =
   | BlockedMessage
   | GetStatusMessage
   | ToggleSiteMessage
+  | SetPrivateMessage
   | AllowPopupsMessage
   | UndoSiteFixMessage
   | SetPerSiteOverrideMessage

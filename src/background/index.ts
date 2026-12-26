@@ -23,6 +23,7 @@ import { initPopupGuard } from "./popupGuard";
 import { listenForPageSettingsChanges } from "./settingsBroadcast";
 import { initLiveUpdates } from "./liveUpdates";
 import { initPauseExpiry } from "./pauseExpiry";
+import { initPrivateVisits } from "./privateVisits";
 import { forgetTab as forgetLoggerTab } from "./ruleLogger";
 import { forgetTab as forgetLastNormalTab, noteTabUrl } from "./lastNormalTab";
 import { recentMatchedRulesCalls } from "./matchStats";
@@ -39,6 +40,7 @@ import { onPageCommitted, onTabRemoved as onPopupTabRemoved } from "./popupClose
 initPopupGuard();
 initLiveUpdates();
 initPauseExpiry();
+initPrivateVisits();
 // Shared by both call sites below. applyFreshInstallDefaults checks "is
 // storage.local genuinely still empty?" right before writing, so calling this
 // twice in a row (bootstrap, then onInstalled) is safe.

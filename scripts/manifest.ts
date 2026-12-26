@@ -89,7 +89,9 @@ function baseManifest() {
     host_permissions: ["<all_urls>"],
     // Asked for only when a switch that changes a browser setting is turned
     // on (options.ts setSettings), so installing shows one warning, not three.
-    optional_permissions: ["privacy"],
+    // browsingData and history: when Private is first switched on
+    // (background/privateVisits.ts).
+    optional_permissions: ["privacy", "browsingData", "history"],
     storage: {
       managed_schema: "managed_schema.json",
     },

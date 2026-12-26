@@ -61,6 +61,7 @@ import { cosmeticGenericsFor, proceduralRulesFor } from "./cosmeticIndex";
 import { injectGenericSelectors } from "./cosmeticInject";
 import { openBlockedPage } from "./proceedRules";
 import { frameHasGuard } from "./popupSites";
+import { setPrivate } from "./privateVisits";
 import {
   clampUsageSignalCount,
   isHostnameSelectorHits,
@@ -218,6 +219,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       const from = PAUSE_SOURCES.includes(message.from as PauseSource) ? message.from : undefined;
       if (message.site === true) return setWholeSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
       return setSiteDisabled(message.hostname, message.disabled === true, until, from).then(() => undefined);
+    }
+
+    case "set-private": {
+      if (!isValidMessageString(message.hostname)) return undefined;
+      return setPrivate(message.hostname, message.on === true);
     }
 
     case "allow-popups": {
