@@ -238,3 +238,33 @@ AV-Comparatives, November 2026 (250 addresses): Chrome 71%, Malwarebytes 77%, No
 Sources: pushsecurity.com/blog/detecting-and-blocking-phishing-attacks-in-the-browser,
 support.google.com/chrome/a/answer/9696707, arXiv 2408.05667,
 av-comparatives.org/wp-content/uploads/2026/11/phishing_comp_Q4-2026.pdf
+
+## How security companies handle the unseen page (2026-12-26)
+
+From the vendors' own documents, so their claims, not independent results.
+
+| Company | Method | Where it runs |
+|---|---|---|
+| Palo Alto | Database first; models on the firewall read the page; suspicious pages go to cloud deep learning. Default advice: block sites registered in the last 32 days and sites nobody has categorised. Separately, checks a typed company user name and password against a bloom filter and blocks or warns by site category | Firewall + cloud |
+| Unit 42 (Palo Alto) | Finds domains bought in bulk from certificate logs and passive DNS, 300+ features, on average 34 days before vendors on VirusTotal | Cloud |
+| Check Point | Clicking into a form field starts the scan; the gateway sends the page parts to a cloud model | Gateway + cloud |
+| Google Chrome | Local list refreshed every 30-60 min, then a live check with a partial hash through a relay that hides the IP. Says most unsafe sites live under 10 min | Browser + cloud |
+| Malwarebytes Browser Guard | Page patterns (free hosting + password box + lookalike address, favicon copies), rules refreshed every 30 min | Extension |
+| Netcraft | Risk score for unseen sites (new domain, odd port, bare IP); user reports; blocks card and password data leaving for a bad site | Extension + cloud |
+| Push Security | Password tied to its real site, salted short hash | Extension |
+
+Test on the 214 OpenPhish hosts a 21 h old Moat list missed (HaGeZi registration lists, 1-35 days):
+
+| Group | Hosts |
+|---|---|
+| Free hosting Moat already knows | 97 (45%) |
+| Domain registered in the last 35 days | 27 (13%) |
+| Neither | 90 (42%) |
+
+So "new domain = risky" alone adds little here. What covers all three groups is the moment a password is typed
+on a site the person has never used. False alarms of that rule are not measured yet.
+
+Sources: docs.paloaltonetworks.com/advanced-url-filtering (how-url-filtering-works, url-categories,
+credential-phishing-prevention), unit42.paloaltonetworks.com/detecting-malicious-stockpiled-domains,
+sc1.checkpoint.com R82 Zero Phishing, security.googleblog.com/2024/03/blog-post.html,
+malwarebytes.com/blog/inside-malwarebytes/2026/02 (Manifest v3), netcraft.com/apps/browser
