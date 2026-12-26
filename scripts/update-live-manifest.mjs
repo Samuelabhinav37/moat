@@ -36,6 +36,8 @@ const TRACKED_FILES = [
   "cosmetic-fixes.json",
   "youtube-quick-fixes.json",
   "security-domains.json",
+  "security-base.json",
+  "security-changes.json",
   "ad-domains.json",
   "lookalike-domains.json",
   "search-slop-domains.json",

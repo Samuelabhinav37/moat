@@ -1,23 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-// liveUpdates.ts imports the polyfill at module scope. Most of these tests
-// call only pure functions that never touch it; getYoutubeQuickFixesStatus
-// is the one exception, so storage.local.get gets a working (in-memory) stub
-// rather than the bare {} the rest of the file gets away with.
-const storageStore: Record<string, unknown> = {};
-vi.mock("webextension-polyfill", () => ({
-  default: {
-    storage: { local: { get: (key: string) => Promise.resolve({ [key]: storageStore[key] }) } },
-  },
-}));
+// liveUpdates.ts imports the polyfill at module scope; these tests call only
+// pure functions that never touch it.
+vi.mock("webextension-polyfill", () => ({ default: {} }));
 
 import {
   FRESH_INSTALL_DELAY_MIN,
   FRESH_INSTALL_JITTER_MIN,
   firstFetchDelayMinutes,
   MIN_REFETCH_INTERVAL_MS,
-  YT_MIN_REFETCH_INTERVAL_MS,
-  getYoutubeQuickFixesStatus,
   manifestSequenceAllowed,
   sha256Hex,
   shouldSkipRefetch,
@@ -31,22 +22,14 @@ describe("shouldSkipRefetch", () => {
   });
 
   it("does not skip when the last fetch failed, however recent", () => {
-    expect(shouldSkipRefetch({ ok: false, timestamp: Date.now() - HOUR }, Date.now())).toBe(false);
+    expect(shouldSkipRefetch({ ok: false, timestamp: Date.now() - 60_000 }, Date.now())).toBe(false);
   });
 
-  it("skips when the last successful fetch is inside the window", () => {
+  it("skips just after a good fetch, but never the next hourly check", () => {
     const now = 1_000_000_000_000;
-    expect(shouldSkipRefetch({ ok: true, timestamp: now - 2 * HOUR }, now)).toBe(true);
-  });
-
-  it("does not skip once the window has elapsed — the daily alarm still refreshes", () => {
-    const now = 1_000_000_000_000;
-    expect(shouldSkipRefetch({ ok: true, timestamp: now - 20 * HOUR }, now)).toBe(false);
-  });
-
-  it("uses a 4h default window (shorter than the 6h alarm period)", () => {
-    expect(MIN_REFETCH_INTERVAL_MS).toBe(4 * HOUR);
-    expect(MIN_REFETCH_INTERVAL_MS).toBeLessThan(6 * HOUR);
+    expect(shouldSkipRefetch({ ok: true, timestamp: now - 10 * 60_000 }, now)).toBe(true);
+    expect(shouldSkipRefetch({ ok: true, timestamp: now - HOUR }, now)).toBe(false);
+    expect(MIN_REFETCH_INTERVAL_MS).toBeLessThan(HOUR);
   });
 });
 
@@ -63,23 +46,6 @@ describe("sha256Hex", () => {
     const b = await sha256Hex(new TextEncoder().encode('["b.com"]').buffer);
     expect(a).toMatch(/^[0-9a-f]{64}$/);
     expect(a).not.toBe(b);
-  });
-});
-
-describe("the YouTube quick-fixes channel", () => {
-  it("uses a 45min window, shorter than its own 60min alarm period", () => {
-    expect(YT_MIN_REFETCH_INTERVAL_MS).toBe(45 * 60 * 1000);
-    expect(YT_MIN_REFETCH_INTERVAL_MS).toBeLessThan(60 * 60 * 1000);
-  });
-
-  it("is a distinct skip-guard window from the general channel's 18h one", () => {
-    // Same shouldSkipRefetch function, different constant -- the channel's
-    // whole value proposition is reacting much faster than the general one.
-    expect(YT_MIN_REFETCH_INTERVAL_MS).toBeLessThan(MIN_REFETCH_INTERVAL_MS);
-  });
-
-  it("getYoutubeQuickFixesStatus returns null before anything has run", async () => {
-    expect(await getYoutubeQuickFixesStatus()).toBeNull();
   });
 });
 
@@ -110,8 +76,8 @@ describe("firstFetchDelayMinutes", () => {
     expect(firstFetchDelayMinutes(false, 0.999)).toBeLessThan(FRESH_INSTALL_DELAY_MIN + FRESH_INSTALL_JITTER_MIN);
     expect(FRESH_INSTALL_DELAY_MIN + FRESH_INSTALL_JITTER_MIN).toBeLessThanOrEqual(5);
   });
-  it("spreads a copy that already has lists over 30 to 180 minutes", () => {
-    expect(firstFetchDelayMinutes(true, 0)).toBe(30);
-    expect(firstFetchDelayMinutes(true, 1)).toBe(180);
+  it("spreads a copy that already has lists over the hour", () => {
+    expect(firstFetchDelayMinutes(true, 0)).toBe(5);
+    expect(firstFetchDelayMinutes(true, 1)).toBe(60);
   });
 });

@@ -8,7 +8,16 @@
 // "Never block" still can't unblock a known phishing or malware domain.
 import browser from "webextension-polyfill";
 import type { DeclarativeNetRequest } from "webextension-polyfill";
-import { LIVE_SECURITY_GROUPS, parseLiveSecurityPayload, type LiveSecurityGroup } from "../shared/liveSecurity";
+import {
+  LIVE_SECURITY_GROUPS,
+  applySecurityChanges,
+  countSecurityDomains,
+  parseLiveSecurityPayload,
+  parseSecurityChanges,
+  undoSecurityChanges,
+  type LiveSecurityGroup,
+  type SecurityChanges,
+} from "../shared/liveSecurity";
 import { SECURITY_PRIORITY_OFFSET } from "../shared/rulePriorities";
 import { loadRulesetManifest } from "./rulesetManifestLoader";
 
@@ -89,7 +98,37 @@ export async function storeLiveSecurityPayload(value: unknown): Promise<number> 
   // Hand over the lists just parsed, so they aren't read back and parsed a
   // second time (the full lists run to six figures of domains).
   await applyLiveSecurityRules(groups);
-  return Object.values(groups).reduce((sum, list) => sum + (list?.length ?? 0), 0);
+  return countSecurityDomains(groups);
+}
+
+/** The changes the stored lists have on top of their base.
+ * The base itself isn't stored twice (Chrome gives an extension 10 MB): undoing
+ * the changes gives it back. `count` catches stored lists that don't match. */
+const SECURITY_CHANGES_KEY = "liveSecurityChanges";
+interface StoredChanges extends SecurityChanges {
+  count: number;
+}
+
+/** Store and apply a verified changes file on top of its base, taken from
+ * the stored lists when they're built on the same one, else downloaded.
+ * Returns how many domains the lists hold. */
+export async function storeSecurityChanges(
+  value: unknown,
+  sameBase: boolean,
+  fetchBase: () => Promise<unknown>
+): Promise<number> {
+  const changes = parseSecurityChanges(value);
+  if (!changes) throw new Error("security-changes payload was malformed");
+  const stored = (await browser.storage.local.get(SECURITY_CHANGES_KEY))[SECURITY_CHANGES_KEY] as StoredChanges | undefined;
+  const current = sameBase ? await readStoredGroups() : null;
+  const base =
+    current && stored && countSecurityDomains(current) === stored.count ? undoSecurityChanges(current, stored) : parseLiveSecurityPayload(await fetchBase());
+  if (!base) throw new Error("security-base payload was malformed");
+  const groups = applySecurityChanges(base, changes);
+  const count = countSecurityDomains(groups);
+  await browser.storage.local.set({ [LIVE_SECURITY_KEY]: groups, [SECURITY_CHANGES_KEY]: { ...changes, count } });
+  await applyLiveSecurityRules(groups);
+  return count;
 }
 
 /** (Re)apply the stored lists for the lists that are on. Called after a

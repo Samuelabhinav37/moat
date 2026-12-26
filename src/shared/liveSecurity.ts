@@ -138,3 +138,55 @@ export function securityChangeNeedsReview(previous: readonly string[], next: rea
   if (previous.length > 0 && added > limit) return `${added} added and ${removed} removed (limit ${limit} added)`;
   return null;
 }
+
+type SecurityGroups = Partial<Record<LiveSecurityGroup, string[]>>;
+
+/** What changed since the base list (live/security-base.json). The full
+ * lists are over a megabyte compressed and an hour's changes a few dozen
+ * kilobytes, so installed copies keep the base and fetch only this. */
+export interface SecurityChanges {
+  added: SecurityGroups;
+  removed: SecurityGroups;
+}
+
+/** Changes the publisher lets pile up before it publishes a new base. */
+export const MAX_SECURITY_CHANGES = 10_000;
+
+export function diffSecurityGroups(base: SecurityGroups, next: SecurityGroups): SecurityChanges {
+  const changes: SecurityChanges = { added: {}, removed: {} };
+  for (const group of LIVE_SECURITY_GROUPS) {
+    const before = new Set(base[group]);
+    const after = new Set(next[group]);
+    changes.added[group] = [...after].filter((domain) => !before.has(domain));
+    changes.removed[group] = [...before].filter((domain) => !after.has(domain));
+  }
+  return changes;
+}
+
+export function applySecurityChanges(base: SecurityGroups, { added, removed }: SecurityChanges): SecurityGroups {
+  const groups: SecurityGroups = {};
+  for (const group of LIVE_SECURITY_GROUPS) {
+    const gone = new Set(removed[group]);
+    const domains = [...new Set([...(base[group] ?? []).filter((domain) => !gone.has(domain)), ...(added[group] ?? [])])].sort();
+    if (domains.length > 0) groups[group] = domains;
+  }
+  return groups;
+}
+
+/** The base again, from a list with changes applied: they run backwards. */
+export function undoSecurityChanges(groups: SecurityGroups, { added, removed }: SecurityChanges): SecurityGroups {
+  return applySecurityChanges(groups, { added: removed, removed: added });
+}
+
+export const countSecurityDomains = (groups: SecurityGroups): number =>
+  LIVE_SECURITY_GROUPS.reduce((sum, group) => sum + (groups[group]?.length ?? 0), 0);
+
+/** Null for anything that isn't a well-formed changes file; both halves are
+ * cleaned like a full list. */
+export function parseSecurityChanges(value: unknown): SecurityChanges | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { format, added, removed } = value as Record<string, unknown>;
+  const parsedAdded = parseLiveSecurityPayload({ format, groups: added });
+  const parsedRemoved = parseLiveSecurityPayload({ format, groups: removed });
+  return parsedAdded && parsedRemoved ? { added: parsedAdded, removed: parsedRemoved } : null;
+}

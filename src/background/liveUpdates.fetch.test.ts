@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +11,7 @@ const storage: Record<string, unknown> = {};
 const updateDynamicRules = vi.fn(async (_: unknown) => {});
 vi.mock("webextension-polyfill", () => ({
   default: {
+    runtime: { getManifest: () => ({ version: "1.0.0" }) },
     storage: {
       local: {
         get: async (key: string) => ({ [key]: storage[key] }),
@@ -23,7 +24,11 @@ vi.mock("webextension-polyfill", () => ({
 const addLiveRedirectDomains = vi.fn(async (_: string[]) => {});
 vi.mock("./popupGuard", () => ({ addLiveRedirectDomains: (d: string[]) => addLiveRedirectDomains(d) }));
 const storeLiveSecurityPayload = vi.fn(async (_: unknown) => 42);
-vi.mock("./liveSecurityRules", () => ({ storeLiveSecurityPayload: (p: unknown) => storeLiveSecurityPayload(p) }));
+// The committed manifest may list the full list or its base and changes.
+vi.mock("./liveSecurityRules", () => ({
+  storeLiveSecurityPayload: (p: unknown) => storeLiveSecurityPayload(p),
+  storeSecurityChanges: (p: unknown) => storeLiveSecurityPayload(p),
+}));
 vi.mock("./settings", () => ({ reapplySettings: async () => {} }));
 
 import { fetchAndApply, getLiveUpdateStatus } from "./liveUpdates";
@@ -37,14 +42,7 @@ const fetched: string[] = [];
 
 function serveCommittedLiveFiles(): void {
   served = {};
-  for (const name of [
-    "manifest.json",
-    "manifest.json.sig",
-    "redirect-domains.json",
-    "quick-fixes.json",
-    "cosmetic-fixes.json",
-    "security-domains.json",
-  ]) {
+  for (const name of readdirSync(LIVE_DIR)) {
     served[name] = liveFile(name);
   }
 }
@@ -80,7 +78,7 @@ describe("fetchAndApply with the committed live files", () => {
     expect(status?.domainCount).toBe(domains.length);
     expect(status?.securityDomainCount).toBe(42);
     expect(addLiveRedirectDomains).toHaveBeenCalledTimes(1);
-    expect(storeLiveSecurityPayload).toHaveBeenCalledWith(JSON.parse(text(liveFile("security-domains.json"))));
+    expect(storeLiveSecurityPayload).toHaveBeenCalledTimes(1);
     expect(updateDynamicRules).toHaveBeenCalled();
   });
 
@@ -160,7 +158,7 @@ describe("fetchAndApply rejects what it can't trust", () => {
 
 describe("fetchAndApply's secondary channels fail on their own", () => {
   it("a bad security list keeps the rest and the last good security list", async () => {
-    served["security-domains.json"] = bytesOf("{}");
+    for (const name of ["security-domains.json", "security-changes.json"]) served[name] = bytesOf("{}");
     await fetchAndApply({ force: true });
     const status = await getLiveUpdateStatus();
     expect(status?.ok).toBe(true);

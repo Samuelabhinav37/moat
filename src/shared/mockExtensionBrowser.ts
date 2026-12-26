@@ -73,7 +73,6 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
     },
     filterGroupStatus: { ok: true, availableStaticRuleCount: 40000 },
     liveUpdateStatus: { ok: true, timestamp: Date.now(), domainCount: 465 },
-    youtubeQuickFixesStatus: { ok: true, timestamp: Date.now(), selectorCount: 2 },
     syncStatus: null,
     ...options.storage,
   };

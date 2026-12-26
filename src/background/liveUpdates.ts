@@ -3,13 +3,13 @@
 // rules from update-filters.mjs) stays static/build-time -- MV3's dynamic
 // rule budget is nowhere near large enough to hold that. This narrow slice
 // (currently ~500 known popup/redirect domains) is small enough to live-
-// update: at most once a day, fetch whatever's currently committed to
+// update: once an hour, fetch whatever's currently committed to
 // live/redirect-domains.json and apply it as dynamic declarativeNetRequest
 // `block` rules plus feed the tab safety net (popupGuard.ts).
 //
 // Most live files change only when someone runs `npm run filters:update`
-// and pushes. The one exception is security-domains.json: the daily
-// phishing/malicious-URL/scam lists, refreshed and signed each day by
+// and pushes. The one exception is the security lists (phishing,
+// malicious-URL, scam), refreshed and signed around the clock by
 // .github/workflows/security-live.yml without a review (it can only add
 // blocks, within the guardrails in src/shared/liveSecurity.ts; a day that
 // breaks them goes to a pull request instead). Either way a fresher list
@@ -43,7 +43,7 @@ import { allLiveDynamicRuleIds, buildDynamicRedirectRules, filterValidRedirectDo
 import { allQuickFixRuleIds, buildQuickFixRules, filterValidQuickFixes } from "./quickFixRules";
 import { countCosmeticFixSelectors, filterValidCosmeticFixes } from "./liveCosmeticFixes";
 import { isManifestTrusted, verifyLiveManifest } from "./liveSignature";
-import { storeLiveSecurityPayload } from "./liveSecurityRules";
+import { storeLiveSecurityPayload, storeSecurityChanges } from "./liveSecurityRules";
 import { storeLiveAdPayload } from "./liveAdRules";
 import { storeLookalikePayload } from "./liveLookalikeRules";
 import { LIVE_SEARCH_SLOP_KEY, parseLiveSearchSlopPayload } from "../shared/liveSearchSlop";
@@ -61,8 +61,7 @@ export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
 
 /** Fetch `${LIVE_BASE_URL}/${name}`, reject on a hash that doesn't match the
  * shipped manifest, otherwise return the parsed JSON. */
-async function fetchVerified(name: string, expectedHash: string | undefined): Promise<unknown> {
-  if (!expectedHash) throw new Error(`live manifest has no hash for ${name}`);
+async function fetchVerified(name: string, expectedHash: string): Promise<unknown> {
   const response = await fetch(`${LIVE_BASE_URL}/${name}`, { referrerPolicy: "no-referrer" });
   if (!response.ok) throw new Error(`${name}: ${response.status} ${response.statusText}`);
   const bytes = await response.arrayBuffer();
@@ -72,24 +71,24 @@ async function fetchVerified(name: string, expectedHash: string | undefined): Pr
 }
 
 const ALARM_NAME = "moat-live-update";
-// Every 6 hours: phishing sites live for hours, and the security list is
-// published several times a day (security-live.yml). Only the small signed manifest
-// is fetched when nothing changed.
-const PERIOD_MINUTES = 6 * 60;
+// Every hour: a phishing site lives for hours, so the age of the list decides
+// how many it stops (docs/research/2026-12-18-zero-day-phishing.md). Only the
+// small signed manifest is fetched when nothing changed.
+const PERIOD_MINUTES = 60;
+// Room in the browser's shared rule pool comes and goes with other extensions.
+const RECHECK_ALARM_NAME = "moat-filter-recheck";
+const RECHECK_PERIOD_MINUTES = 6 * 60;
 const STATUS_KEY = "liveUpdateStatus";
 
-// A service-worker cold start re-runs initLiveUpdates(), and on some platforms
-// the periodic alarm can fire a little early. Without a guard, a browser that
-// cycles its worker often would hit the update host several times a day
-// instead of ~once. Skip the network work if the last fetch succeeded within
-// this window; the periodic alarm still guarantees at least a daily refresh.
-export const MIN_REFETCH_INTERVAL_MS = 4 * 60 * 60 * 1000;
+// On some platforms the periodic alarm can fire a little early; skip the
+// network when the last good fetch is this recent.
+export const MIN_REFETCH_INTERVAL_MS = 45 * 60 * 1000;
 
 // When the alarm is (re)created and lists are already stored -- an update
-// that lost the alarm, say -- the next fetch is spread over 30-180 minutes,
-// so every updated copy doesn't hit the update host in the same minute.
-const INITIAL_DELAY_MIN = 30;
-const INITIAL_DELAY_JITTER_MIN = 150;
+// that lost the alarm, say -- the next fetch is spread over the hour, so
+// every updated copy doesn't hit the update host in the same minute.
+const INITIAL_DELAY_MIN = 5;
+const INITIAL_DELAY_JITTER_MIN = 55;
 // A fresh install has no daily lists yet: until the first fetch it blocks
 // only the bundled security lists (weeks old by the time a store copy is
 // installed; on Dec 23 they missed 15 of 15 sites from that day's phishing
@@ -106,12 +105,8 @@ export function firstFetchDelayMinutes(hasStoredLists: boolean, random: number =
 }
 
 /** Pure so it's testable without the alarms/storage APIs. */
-export function shouldSkipRefetch(
-  last: { ok: boolean; timestamp: number } | null,
-  now: number,
-  minIntervalMs: number = MIN_REFETCH_INTERVAL_MS,
-): boolean {
-  return last !== null && last.ok && now - last.timestamp < minIntervalMs;
+export function shouldSkipRefetch(last: { ok: boolean; timestamp: number } | null, now: number): boolean {
+  return last !== null && last.ok && now - last.timestamp < MIN_REFETCH_INTERVAL_MS;
 }
 
 interface LiveUpdateStatus {
@@ -174,8 +169,7 @@ async function acceptSequence(sequence: number | null): Promise<void> {
 
 async function fetchLiveManifest(): Promise<LiveManifestFetch> {
   // No `cache: "no-store"` anywhere in this file now: it forced every fetch
-  // past the CDN edge to origin. The freshness guard keeps this to ~once/day,
-  // so honouring the host's Cache-Control (an edge hit / 304) is cheaper.
+  // past the CDN edge to origin. Honouring the host's Cache-Control (an edge hit / 304) is cheaper.
   const response = await fetch(`${LIVE_BASE_URL}/manifest.json`, { referrerPolicy: "no-referrer" });
   if (!response.ok) throw new Error(`manifest: ${response.status} ${response.statusText}`);
   const bytes = await response.arrayBuffer();
@@ -206,8 +200,17 @@ async function fetchManifestSignature(): Promise<string | null> {
   }
 }
 
-async function refreshRedirectDomains(expectedHash: string | undefined): Promise<number> {
-  const fetched = await fetchVerified("redirect-domains.json", expectedHash);
+const APPLIED_KEY = "liveAppliedFiles";
+
+/** Hash of each live file already applied by this version of Moat. A new
+ * version may read a file differently, so it starts empty. */
+async function appliedFiles(): Promise<{ version: string; files: Record<string, string> }> {
+  const version = browser.runtime.getManifest().version;
+  const stored = (await browser.storage.local.get(APPLIED_KEY))[APPLIED_KEY] as { version?: string; files?: Record<string, string> } | undefined;
+  return { version, files: stored?.version === version ? { ...stored.files } : {} };
+}
+
+async function refreshRedirectDomains(fetched: unknown): Promise<number> {
   if (!Array.isArray(fetched)) throw new Error("live redirect-domains payload was not an array");
 
   // Validate each entry's shape (same as customRules.ts does for user input)
@@ -225,8 +228,7 @@ async function refreshRedirectDomains(expectedHash: string | undefined): Promise
   return domains.length;
 }
 
-async function refreshQuickFixes(expectedHash: string | undefined): Promise<number> {
-  const fetched = await fetchVerified("quick-fixes.json", expectedHash);
+async function refreshQuickFixes(fetched: unknown): Promise<number> {
   if (!Array.isArray(fetched)) throw new Error("quick-fixes payload was not an array");
 
   const { valid: entries } = filterValidQuickFixes(fetched);
@@ -237,226 +239,125 @@ async function refreshQuickFixes(expectedHash: string | undefined): Promise<numb
   return entries.length;
 }
 
-async function refreshCosmeticFixes(expectedHash: string | undefined): Promise<number> {
-  const fetched = await fetchVerified("cosmetic-fixes.json", expectedHash);
+async function refreshCosmeticFixes(key: string, fetched: unknown): Promise<number> {
   const { valid } = filterValidCosmeticFixes(fetched);
   // Wholesale replace: the fetch is the full current map, not a diff, so a
   // selector removed upstream (fixed false positive) must actually go away.
-  await browser.storage.local.set({ [LIVE_COSMETIC_FIXES_KEY]: valid });
+  await browser.storage.local.set({ [key]: valid });
   return countCosmeticFixSelectors(valid);
 }
 
-/** `force` bypasses the "already checked recently" freshness guard --
- * used by the Settings page's "Check for updates" link (an explicit user
- * action), same posture as reapplySettings' own `force` option elsewhere in
- * this file. Every other caller (the daily alarm) leaves it off. */
+/** `force` bypasses the "already checked recently" freshness guard and
+ * downloads every file again -- used by the Settings page's "Check for
+ * updates" link (an explicit user action). The hourly alarm leaves it off
+ * and gets only the files that changed. */
 export async function fetchAndApply(options: { force?: boolean } = {}): Promise<void> {
-  if (!options.force && shouldSkipRefetch(await getLiveUpdateStatus(), Date.now())) return;
+  const last = await getLiveUpdateStatus();
+  if (!options.force && shouldSkipRefetch(last, Date.now())) return;
 
   try {
     const { files: hashes, sequence, generated } = await fetchLiveManifest();
-    const domainCount = await refreshRedirectDomains(hashes["redirect-domains.json"]);
+    const { version, files: applied } = await appliedFiles();
+    if (options.force) for (const name of Object.keys(applied)) delete applied[name];
+    const status: LiveUpdateStatus = { ...last, ok: true, timestamp: Date.now(), stale: undefined };
 
-    // A failure in either secondary channel shouldn't fail the whole refresh
-    // or disturb whatever's already applied from the last good one -- the
-    // redirect-domain list is the load-bearing half of this alarm.
-    let quickFixCount: number | undefined;
-    try {
-      const count = await refreshQuickFixes(hashes["quick-fixes.json"]);
-      quickFixCount = count > 0 ? count : undefined;
-    } catch {
-      // Keep whatever quick-fix rules (if any) are already active.
+    /** Fetches a file and hands it over, unless it's the one already applied. */
+    const update = async (name: string, apply: (payload: unknown) => Promise<unknown>): Promise<void> => {
+      const hash = hashes[name];
+      if (hash === undefined) throw new Error(`live manifest has no hash for ${name}`);
+      if (hash === applied[name]) return;
+      await apply(await fetchVerified(name, hash));
+      applied[name] = hash;
+    };
+    // A failure in a secondary channel shouldn't fail the whole refresh or
+    // disturb what's applied from the last good one. Its hash isn't recorded,
+    // so the next check tries again. Files a manifest doesn't list are skipped.
+    const updateIfListed = async (name: string, apply: (payload: unknown) => Promise<unknown>): Promise<void> => {
+      if (hashes[name]) await update(name, apply).catch(() => {});
+    };
+
+    await update("redirect-domains.json", async (payload) => (status.domainCount = await refreshRedirectDomains(payload)));
+    await updateIfListed("quick-fixes.json", async (payload) => (status.quickFixCount = (await refreshQuickFixes(payload)) || undefined));
+    await updateIfListed("cosmetic-fixes.json", async (payload) => (status.cosmeticFixCount = (await refreshCosmeticFixes(LIVE_COSMETIC_FIXES_KEY, payload)) || undefined));
+    await updateIfListed("youtube-quick-fixes.json", (payload) => refreshCosmeticFixes(LIVE_YOUTUBE_QUICK_FIXES_KEY, payload));
+
+    // Security lists: the base once, then only what changed since. A manifest
+    // from before the split has just the full list.
+    const base = hashes["security-base.json"];
+    if (base && hashes["security-changes.json"]) {
+      const sameBase = applied["security-base.json"] === base;
+      if (!sameBase) delete applied["security-changes.json"];
+      await updateIfListed("security-changes.json", async (payload) => {
+        status.securityDomainCount = await storeSecurityChanges(payload, sameBase, () => fetchVerified("security-base.json", base));
+        applied["security-base.json"] = base;
+      });
+    } else {
+      await updateIfListed("security-domains.json", async (payload) => (status.securityDomainCount = await storeLiveSecurityPayload(payload)));
     }
 
-    let cosmeticFixCount: number | undefined;
-    try {
-      const count = await refreshCosmeticFixes(hashes["cosmetic-fixes.json"]);
-      cosmeticFixCount = count > 0 ? count : undefined;
-    } catch {
-      // Keep whatever cosmetic fixes are already in storage.
-    }
-
-    // Daily security lists. Absent from manifests published before they
-    // existed, which is fine: the bundled lists still apply.
-    let securityDomainCount: number | undefined;
-    if (hashes["security-domains.json"]) {
-      try {
-        securityDomainCount = await storeLiveSecurityPayload(
-          await fetchVerified("security-domains.json", hashes["security-domains.json"])
-        );
-      } catch {
-        // Keep the lists applied from the last good fetch.
-      }
-    }
-
-    // Per-site exceptions a person approved from reports. Absent until the
-    // first one is published.
-    if (hashes["site-exceptions.json"]) {
-      try {
-        await storeSiteExceptions(await fetchVerified("site-exceptions.json", hashes["site-exceptions.json"]));
-      } catch {
-        // Keep the exceptions from the last good fetch.
-      }
-    }
-
-    // Daily ad domains, the same way. Absent from older manifests too.
-    if (hashes["ad-domains.json"]) {
-      try {
-        await storeLiveAdPayload(await fetchVerified("ad-domains.json", hashes["ad-domains.json"]));
-      } catch {
-        // Keep the domains applied from the last good fetch.
-      }
-    }
-
-    // New sites dressed up as a brand, the same way.
-    if (hashes["lookalike-domains.json"]) {
-      try {
-        await storeLookalikePayload(await fetchVerified("lookalike-domains.json", hashes["lookalike-domains.json"]));
-      } catch {
-        // Keep the sites from the last good fetch.
-      }
-    }
-
+    // Per-site exceptions a person approved from reports.
+    await updateIfListed("site-exceptions.json", storeSiteExceptions);
+    await updateIfListed("ad-domains.json", storeLiveAdPayload);
+    // New sites dressed up as a brand.
+    await updateIfListed("lookalike-domains.json", storeLookalikePayload);
     // Low-quality sites for search results; the search-page script reads them.
-    if (hashes["search-slop-domains.json"]) {
-      try {
-        const domains = parseLiveSearchSlopPayload(await fetchVerified("search-slop-domains.json", hashes["search-slop-domains.json"]));
-        if (domains) await browser.storage.local.set({ [LIVE_SEARCH_SLOP_KEY]: domains });
-      } catch {
-        // Keep the sites from the last good fetch.
-      }
-    }
-
-    await acceptSequence(sequence);
-    await setStatus({
-      ok: true,
-      timestamp: Date.now(),
-      domainCount,
-      quickFixCount,
-      cosmeticFixCount,
-      securityDomainCount,
-      ...(generated !== null && Date.now() - generated > STALE_MANIFEST_MS ? { stale: true } : {}),
+    await updateIfListed("search-slop-domains.json", async (payload) => {
+      const domains = parseLiveSearchSlopPayload(payload);
+      if (domains) await browser.storage.local.set({ [LIVE_SEARCH_SLOP_KEY]: domains });
     });
+
+    await browser.storage.local.set({ [APPLIED_KEY]: { version, files: applied } });
+    await acceptSequence(sequence);
+    if (generated !== null && Date.now() - generated > STALE_MANIFEST_MS) status.stale = true;
+    await setStatus(status);
   } catch {
     // Offline, CDN unreachable, or a hash that didn't match the shipped
     // manifest -- keep the bundled baseline and try again on the next tick.
-    await setStatus({ ok: false, timestamp: Date.now() });
+    await setStatus({ ...last, ok: false, timestamp: Date.now() });
   }
 }
 
 async function refresh(): Promise<void> {
+  const before = await getLiveUpdateStatus();
   await fetchAndApply();
+  // The first lists to arrive free the bundled copies they stand in for
+  // (filterGroups.ts dailyListCoverage), which makes room for other lists.
+  if (before?.securityDomainCount === undefined) await recheckFilterRoom();
+}
 
-  // Piggybacks on this same daily alarm rather than adding a new one: a
-  // filter group that got dropped for lack of shared static-rule budget
-  // (see filterGroups.ts) doesn't get proactively rechecked otherwise --
-  // Moat's own budget-warning copy suggests disabling other extensions,
-  // and Chrome (128+) does free that budget when a user does, but nothing
-  // notices on its own outside of a service-worker cold start that happens
-  // to occur. `force: true` bypasses the "nothing changed" fast path so
-  // this actually re-checks reality once a day, in both directions --
-  // recovers budget that freed up, and would also catch budget getting
-  // worse for a state that used to fit fully. No new permission needed;
-  // reuses the `alarms` permission this daily refresh already has.
+/** A filter group dropped for lack of shared static-rule budget
+ * (filterGroups.ts) isn't rechecked otherwise: Chrome frees that budget when
+ * another extension is disabled, but tells nobody. `force` bypasses the
+ * "nothing changed" fast path, so this checks reality in both directions. */
+async function recheckFilterRoom(): Promise<void> {
   await reapplySettings({ force: true }).catch(() => {
-    // Best-effort -- a failure here shouldn't affect this alarm's reported
-    // status above, which is specifically about the redirect/quick-fix
-    // fetch, not filter-group reconciliation.
+    // Best-effort; the next recheck tries again.
   });
 }
 
-async function ensureAlarm(): Promise<void> {
+async function ensureAlarms(): Promise<void> {
   // Create-if-absent, never unconditionally: alarms.create with an existing
   // name *replaces* it and resets its schedule, so recreating on every
-  // service-worker cold start (which is when initLiveUpdates runs) kept
-  // pushing the first fire out and could fire far more than daily. Leaving an
-  // existing alarm alone keeps the ~24h cadence stable across worker churn;
-  // the jittered initial delay only applies to the very first creation.
+  // service-worker cold start would keep pushing the first fire out.
+  // An alarm an older version set to another period is replaced once.
   const existing = await browser.alarms.get(ALARM_NAME);
-  // Kept as is, unless an older version set it to a different period.
-  if (existing && existing.periodInMinutes === PERIOD_MINUTES) return;
-  const hasStoredLists = existing ? true : (await getLiveUpdateStatus())?.ok === true;
-  await browser.alarms.create(ALARM_NAME, {
-    delayInMinutes: existing ? PERIOD_MINUTES : firstFetchDelayMinutes(hasStoredLists),
-    periodInMinutes: PERIOD_MINUTES,
-  });
-}
-
-// YouTube's ad-slot markup churns faster than the general channel's ~daily
-// cadence can track -- the general refresh piggybacks redirect-domains (the
-// load-bearing half), quick-fixes and cosmetic-fixes onto one alarm sized for
-// hosting-cost/Store-policy caution across every domain it covers. This is a
-// second, narrower channel: one file (YouTube-hostname cosmetic selectors
-// only), its own much shorter alarm, same hash-manifest-verify trust model
-// (fetchVerified / fetchLiveManifest are reused as-is, not duplicated).
-const YT_ALARM_NAME = "moat-youtube-quick-fixes";
-const YT_PERIOD_MINUTES = 60;
-// Same ratio to its period as the general channel's 18h/24h (0.75) -- long
-// enough that a worker cold start mid-hour doesn't refetch, short enough that
-// the hourly alarm still does real work most of the time it fires.
-export const YT_MIN_REFETCH_INTERVAL_MS = 45 * 60 * 1000;
-const YT_INITIAL_DELAY_MIN = 2;
-const YT_INITIAL_DELAY_JITTER_MIN = 10;
-const YT_STATUS_KEY = "youtubeQuickFixesStatus";
-
-interface YoutubeQuickFixesStatus {
-  ok: boolean;
-  timestamp: number;
-  selectorCount?: number;
-}
-
-export async function getYoutubeQuickFixesStatus(): Promise<YoutubeQuickFixesStatus | null> {
-  const stored = await browser.storage.local.get(YT_STATUS_KEY);
-  return (stored[YT_STATUS_KEY] as YoutubeQuickFixesStatus | undefined) ?? null;
-}
-
-async function setYoutubeStatus(status: YoutubeQuickFixesStatus): Promise<void> {
-  await browser.storage.local.set({ [YT_STATUS_KEY]: status });
-}
-
-async function refreshYoutubeQuickFixes(expectedHash: string | undefined): Promise<number> {
-  const fetched = await fetchVerified("youtube-quick-fixes.json", expectedHash);
-  const { valid } = filterValidCosmeticFixes(fetched);
-  // Same wholesale-replace reasoning as refreshCosmeticFixes: the fetch is
-  // the full current map, not a diff.
-  await browser.storage.local.set({ [LIVE_YOUTUBE_QUICK_FIXES_KEY]: valid });
-  return countCosmeticFixSelectors(valid);
-}
-
-async function fetchAndApplyYoutubeQuickFixes(): Promise<void> {
-  if (shouldSkipRefetch(await getYoutubeQuickFixesStatus(), Date.now(), YT_MIN_REFETCH_INTERVAL_MS)) return;
-
-  try {
-    const { files: hashes, sequence } = await fetchLiveManifest();
-    const selectorCount = await refreshYoutubeQuickFixes(hashes["youtube-quick-fixes.json"]);
-    await acceptSequence(sequence);
-    await setYoutubeStatus({
-      ok: true,
-      timestamp: Date.now(),
-      selectorCount: selectorCount > 0 ? selectorCount : undefined,
-    });
-  } catch {
-    // Offline, CDN unreachable, or a hash mismatch -- keep whatever YouTube
-    // fixes are already in storage and try again on the next hourly tick.
-    await setYoutubeStatus({ ok: false, timestamp: Date.now() });
+  if (existing?.periodInMinutes !== PERIOD_MINUTES) {
+    const hasStoredLists = existing ? true : (await getLiveUpdateStatus())?.ok === true;
+    await browser.alarms.create(ALARM_NAME, { delayInMinutes: firstFetchDelayMinutes(hasStoredLists), periodInMinutes: PERIOD_MINUTES });
   }
-}
-
-async function ensureYoutubeAlarm(): Promise<void> {
-  const existing = await browser.alarms.get(YT_ALARM_NAME);
-  if (existing) return;
-  await browser.alarms.create(YT_ALARM_NAME, {
-    delayInMinutes: YT_INITIAL_DELAY_MIN + Math.random() * YT_INITIAL_DELAY_JITTER_MIN,
-    periodInMinutes: YT_PERIOD_MINUTES,
-  });
+  if (!(await browser.alarms.get(RECHECK_ALARM_NAME))) {
+    await browser.alarms.create(RECHECK_ALARM_NAME, { delayInMinutes: RECHECK_PERIOD_MINUTES, periodInMinutes: RECHECK_PERIOD_MINUTES });
+  }
+  // YouTube fixes had their own hourly alarm until the main one became hourly.
+  await browser.alarms.clear("moat-youtube-quick-fixes");
+  await browser.storage.local.remove("youtubeQuickFixesStatus");
 }
 
 export function initLiveUpdates(): void {
-  void ensureAlarm();
-  void ensureYoutubeAlarm();
+  void ensureAlarms();
 
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === ALARM_NAME) void refresh();
-    if (alarm.name === YT_ALARM_NAME) void fetchAndApplyYoutubeQuickFixes();
+    if (alarm.name === RECHECK_ALARM_NAME) void recheckFilterRoom();
   });
 }

@@ -28,10 +28,10 @@ const ic = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" f
 
 // Every way Moat touches the network. [icon, name, what is sent, who receives it, when, state class, detail paragraphs]
 const CONNECTIONS = [
-  ["download", "List updates", "Nothing about you", "GitHub Pages (a public file host)", "Every 6 hours", "on",
+  ["download", "List updates", "Nothing about you", "GitHub Pages (a public file host)", "Every hour", "on",
     ["Moat downloads a few public files: fixes for broken filters, today's lists of phishing, malware and scam sites, new ad sites, and new sites made to look like well-known ones. It's a plain file download, like opening a web page.",
      "Every file is checked against a signature before Moat uses it. If the check fails, Moat keeps the lists it already has.",
-     "The general lists are checked every 6 hours, and a small file of YouTube fixes about every hour.",
+     "Moat checks every hour and downloads only the files that changed.",
      "GitHub sees your IP address, as with any web request. Nothing else is sent."]],
   ["search", "Catch hidden trackers", "Some web addresses your browser is about to load", "Cloudflare (on Chrome only)", "Off by default, on in Strict", "off",
     ["Some trackers hide behind a site's own address. To catch them, Moat asks where those addresses really point.",

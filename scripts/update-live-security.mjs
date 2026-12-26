@@ -3,6 +3,11 @@
 // extension to apply daily on top of the bundled copies. Run by
 // .github/workflows/security-live.yml once a day.
 //
+// Also writes the same lists in two parts, live/security-base.json and
+// live/security-changes.json, so an installed copy downloads only what changed
+// since the base. The full file stays for copies up to 0.11.410, which know
+// nothing else.
+//
 // Guardrails (see liveSecurity.ts): only well-formed host names, never an
 // IP address, a public suffix (blocking "github.io" would take down every
 // site on it), a protected site or one of the Tranco top 10,000 as a whole
@@ -30,7 +35,10 @@ import {
   LIVE_SECURITY_FORMAT,
   LIVE_SECURITY_GROUPS,
   LIVE_SECURITY_SOURCES,
+  MAX_SECURITY_CHANGES,
   cleanSecurityDomains,
+  countSecurityDomains,
+  diffSecurityGroups,
   parseDomainList,
   securityChangeNeedsReview,
 } from "../src/shared/liveSecurity.ts";
@@ -98,8 +106,18 @@ if (unchanged) {
   console.log("No change since the published lists.");
   process.exit(0);
 }
-writeFileSync(outPath, JSON.stringify({ format: LIVE_SECURITY_FORMAT, generated: new Date().toISOString(), groups, popularLeftOut }));
-console.log(`Wrote live/security-domains.json`);
+const generated = new Date().toISOString();
+const full = JSON.stringify({ format: LIVE_SECURITY_FORMAT, generated, groups, popularLeftOut });
+writeFileSync(outPath, full);
+const basePath = join(root, "live", "security-base.json");
+let changes = existsSync(basePath) ? diffSecurityGroups(JSON.parse(readFileSync(basePath, "utf8")).groups, groups) : null;
+if (!changes || countSecurityDomains(changes.added) + countSecurityDomains(changes.removed) > MAX_SECURITY_CHANGES) {
+  writeFileSync(basePath, full);
+  changes = diffSecurityGroups(groups, groups);
+  console.log("New live/security-base.json");
+}
+writeFileSync(join(root, "live", "security-changes.json"), JSON.stringify({ format: LIVE_SECURITY_FORMAT, generated, ...changes }));
+console.log(`Wrote live/security-domains.json, ${countSecurityDomains(changes.added)} added and ${countSecurityDomains(changes.removed)} removed since the base`);
 if (reviews.length > 0) {
   console.log(`Needs review before publishing:\n  ${reviews.join("\n  ")}`);
   process.exit(3);
