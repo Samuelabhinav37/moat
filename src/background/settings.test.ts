@@ -135,6 +135,7 @@ describe("getSettings", () => {
       cookieBannerAutoReject: true,
       cnameUncloaking: false,
       theme: "system",
+      darkMode: "off",
       hideSeoSpamResults: false,
       perSiteOverrides: {},
     });

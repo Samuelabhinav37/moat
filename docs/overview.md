@@ -64,7 +64,7 @@ One codebase builds for Chrome and Firefox. The Firefox build also targets **Fir
 | `webRequest` (Chrome only, non-blocking) | Observes candidate requests for "Uncloak disguised trackers". Inert unless that switch is on. |
 | `scripting` | Registers the optional content scripts only for the sites each applies to; injects cosmetic CSS. |
 | `contentSettings` | Optional, asked for when you turn on the camera, microphone or location guard. Sets that default to "block". Chrome only. |
-| `browsingData` | Backs the popup's manual "Clear site data" button, scoped to the current site. Never called automatically. |
+| `browsingData` + `history` | Optional, asked for the first time you switch on "Private". Deletes that one site's data and the pages from that visit after its last tab closes. |
 | `favicon` (Chrome only) | Shows each site's icon beside it in Settings lists, read from Chrome's own local icon cache. No network request. |
 
 ## Known limitations

@@ -61,7 +61,8 @@ import { cosmeticGenericsFor, proceduralRulesFor } from "./cosmeticIndex";
 import { injectGenericSelectors } from "./cosmeticInject";
 import { openBlockedPage } from "./proceedRules";
 import { frameHasGuard } from "./popupSites";
-import { setPrivate } from "./privateVisits";
+import { darkFetch, startInOpenTabs } from "./darkMode";
+import { isPrivate, setPrivate } from "./privateVisits";
 import {
   clampUsageSignalCount,
   isHostnameSelectorHits,
@@ -121,6 +122,7 @@ const CONTENT_SCRIPT_MESSAGES: ReadonlySet<string> = new Set([
   "get-top-hostname",
   "record-custom-rule-match",
   "record-usage-signal",
+  "dark-fetch",
 ]);
 
 /** An http(s) address, resolved against base, or null: what the pop-up
@@ -195,7 +197,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
         // include everything blocked since the page loaded. If the read
         // fails (quota, tab gone) the last numbers stand.
         if (tab?.id !== undefined) await refreshStaticBreakdown(tab.id, hostname);
-        const [settings, filterStatus] = await Promise.all([getEffectiveSettings(), getFilterGroupStatus()]);
+        const [settings, filterStatus, privateHere] = await Promise.all([
+          getEffectiveSettings(),
+          getFilterGroupStatus(),
+          hostname && !tab?.incognito ? isPrivate(hostname) : null,
+        ]);
         return {
           hostname,
           siteDisabled: hostname ? await isSiteDisabled(hostname) : false,
@@ -206,6 +212,8 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
           companyBreakdown: tab?.id !== undefined ? combinedCompanyBreakdown(tab.id) : {},
           // A bundled security list the daily lists still cover lost nothing.
           droppedFilterGroups: (filterStatus?.droppedGroups ?? []).filter((group) => !filterStatus?.stillCovered?.includes(group)),
+          darkMode: settings.darkMode,
+          private: privateHere,
         };
       })();
     }
@@ -225,6 +233,9 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
       if (!isValidMessageString(message.hostname)) return undefined;
       return setPrivate(message.hostname, message.on === true);
     }
+
+    case "dark-fetch":
+      return darkFetch(message.url);
 
     case "allow-popups": {
       // Only from a page's top frame, the one that shows the notice; its
@@ -298,7 +309,11 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     // own comment in types.ts for why pickAllowedSettingsPatch doesn't just
     // trust message.patch as-is.
     case "set-settings-patch": {
-      return setSettings(pickAllowedSettingsPatch(message.patch)).then(() => undefined);
+      const patch = pickAllowedSettingsPatch(message.patch);
+      return setSettings(patch).then(() => {
+        // Tabs that were already open get it too, without waiting for them.
+        if (patch.darkMode === "on" || patch.darkMode === "auto") void startInOpenTabs().catch(() => {});
+      });
     }
 
     case "get-cosmetic-generics": {

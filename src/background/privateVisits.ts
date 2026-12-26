@@ -8,12 +8,18 @@ import browser from "webextension-polyfill";
 import { isPageHostname } from "../shared/siteHostname";
 import { siteOf } from "../shared/siteOf";
 import { hostnameOf } from "../shared/trackerDomains";
+import { forgetPopupCloses } from "./popupCloses";
+import { forgetSiteStats } from "./usageStats";
 
 export const PRIVATE_ALARM = "moat-private-wipe";
 export const WIPE_AFTER_MS = 30_000;
 /** Asked for the first time someone switches Private on. */
 export const PRIVATE_PERMISSIONS = ["browsingData", "history"] as const;
 const KEY = "privateVisits";
+/** The site someone switched on while the browser was still asking for
+ * permission: its question can close the popup before it gets an answer. */
+const ASKING_KEY = "privateAsking";
+const ASKING_FOR_MS = 120_000;
 
 interface Visit {
   /** When Private was switched on. Older history isn't touched. */
@@ -71,7 +77,11 @@ export async function isPrivate(hostname: string): Promise<boolean> {
  * nothing. False when the browser hasn't given permission. */
 export async function setPrivate(hostname: string, on: boolean): Promise<boolean> {
   if (!isPageHostname(hostname)) return false;
-  if (on && !(await browser.permissions.contains({ permissions: [...PRIVATE_PERMISSIONS] }))) return false;
+  if (on && !(await browser.permissions.contains({ permissions: [...PRIVATE_PERMISSIONS] }))) {
+    await browser.storage.session.set({ [ASKING_KEY]: { hostname, at: Date.now() } });
+    return false;
+  }
+  await browser.storage.session.remove(ASKING_KEY);
   const site = siteOf(hostname);
   await change(async (visits) => {
     if (!on) delete visits[site];
@@ -82,6 +92,12 @@ export async function setPrivate(hostname: string, on: boolean): Promise<boolean
   });
   if (on) await checkPrivateVisits();
   return true;
+}
+
+/** The browser said yes to a permission: finish the switch that asked. */
+export async function permissionGranted(now = Date.now()): Promise<void> {
+  const asking = (await browser.storage.session.get(ASKING_KEY))[ASKING_KEY] as { hostname: string; at: number } | undefined;
+  if (asking && now - asking.at < ASKING_FOR_MS) await setPrivate(asking.hostname, true);
 }
 
 /** A page or frame of a private site loaded: its address has data to delete. */
@@ -112,6 +128,8 @@ async function wipe(site: string, visit: Visit): Promise<void> {
   const seen = await browser.history.search({ text: "", startTime: visit.since, maxResults: 100_000 });
   const pages = seen.map((item) => item.url).filter((url): url is string => !!url && siteOf(hostnameOf(url)) === site);
   await Promise.all([...new Set([...visit.urls, ...pages])].map((url) => browser.history.deleteUrl({ url })));
+  // Moat's own counts and lists name sites too.
+  await Promise.all([forgetSiteStats(site), forgetPopupCloses(site)]);
 }
 
 /** After a tab closed or moved on, when the alarm fires, and at startup (the
@@ -148,6 +166,7 @@ export function initPrivateVisits(): void {
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === PRIVATE_ALARM) void checkPrivateVisits().catch(() => {});
   });
+  browser.permissions.onAdded.addListener(() => void permissionGranted().catch(() => {}));
   browser.tabs.onRemoved.addListener(() => void checkPrivateVisits().catch(() => {}));
   browser.webNavigation.onCommitted.addListener((details) => {
     void notePrivatePage(details.url)

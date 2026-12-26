@@ -34,6 +34,9 @@
 //   cookies Moat strips, while Moat and the "tracker-cookies" list are on.
 //   Stops their script setting cookies (background/cookieClobber.ts).
 //
+// - dark-mode.js             about 200 KB, while "Dark mode" is On or Auto
+//   (content/darkMode.ts).
+//
 // youtube-ad-dimmer.js / feed-ad-scanner.js stay static:
 // they're already scoped to YouTube / IG+LI, so they carry ~no <all_urls>
 // cost, and grayscaleUnblockableAds is on by default anyway.
@@ -194,6 +197,14 @@ export const OPTIONAL_SCRIPTS: OptionalScript[] = [
     matches: ["<all_urls>"],
     runAt: "document_idle",
     wants: (s) => s.cookieBannerAutoReject,
+    excludeMatches: pausedSitePatterns,
+  },
+  {
+    id: "moat-dark-mode",
+    js: "dark-mode.js",
+    matches: ["http://*/*", "https://*/*"],
+    runAt: "document_start",
+    wants: (s) => s.enabled && (s.darkMode === "on" || s.darkMode === "auto"),
     excludeMatches: pausedSitePatterns,
   },
   {

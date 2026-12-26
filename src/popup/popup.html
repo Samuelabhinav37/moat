@@ -441,6 +441,22 @@
         </div>
     </div>
 
+    <!-- Private for this site (background/privateVisits.ts), and dark mode for every site (content/darkMode.ts). -->
+    <div class="pop-options" id="pop-options" hidden>
+      <label class="pop-option" id="private-row">
+        <span data-i18n="popupPrivate">Private</span>
+        <span class="switch switch--sm"><input type="checkbox" id="private-toggle" role="switch" /><span class="track"><span class="thumb"></span></span></span>
+      </label>
+      <div class="pop-option" id="dark-row" role="group" aria-labelledby="dark-label">
+        <span id="dark-label" data-i18n="popupDarkMode">Dark mode</span>
+        <span class="pop-choice">
+          <button type="button" data-dark="off" aria-pressed="false" data-i18n="popupDarkOff">Off</button>
+          <button type="button" data-dark="on" aria-pressed="false" data-i18n="popupDarkOn">On</button>
+          <button type="button" data-dark="auto" aria-pressed="false" data-i18n="popupDarkAuto">Auto</button>
+        </span>
+      </div>
+    </div>
+
 
 
 

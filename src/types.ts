@@ -102,6 +102,9 @@ export interface Settings {
    * a copy in localStorage so it can paint in the right theme before
    * storage answers (see ui/theme.ts). */
   theme: "system" | "light" | "dark";
+  /** Dark mode for websites. "auto" is dark from sunset to sunrise
+   * (shared/darkHours.ts). */
+  darkMode: "off" | "on" | "auto";
   /**
    * Hides Google/Bing/DuckDuckGo organic search results whose link domain
    * matches a curated low-quality/content-farm list (see
@@ -169,6 +172,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cookieBannerAutoReject: true,
   cnameUncloaking: false,
   theme: "system",
+  darkMode: "off",
   hideSeoSpamResults: false,
   perSiteOverrides: {},
 };
@@ -250,6 +254,10 @@ export interface StatusResponse {
    * one-line notice when non-empty; the full detail + per-list badges are
    * on the options page. */
   droppedFilterGroups: string[];
+  darkMode: Settings["darkMode"];
+  /** Whether Private is on for this site; null in an incognito window, which
+   * is private already. */
+  private: boolean | null;
 }
 
 export interface ToggleSiteMessage {
@@ -271,6 +279,18 @@ export interface SetPrivateMessage {
   type: "set-private";
   hostname: string;
   on: boolean;
+}
+
+/** content/darkMode.ts asking for another site's stylesheet or picture. */
+export interface DarkFetchMessage {
+  type: "dark-fetch";
+  url: string;
+}
+
+export interface DarkFetchResponse {
+  /** Its content type, and its bytes in base64. */
+  type: string;
+  data: string;
 }
 
 export interface UndoSiteFixMessage {
@@ -503,6 +523,7 @@ export const SETTINGS_PATCH_ALLOWED_FIELDS = [
   "cnameUncloaking",
   "hideSeoSpamResults",
   "theme",
+  "darkMode",
   "filterGroups",
   "customBlockedDomains",
   "customAllowedDomains",
@@ -693,6 +714,7 @@ export type RuntimeMessage =
   | GetStatusMessage
   | ToggleSiteMessage
   | SetPrivateMessage
+  | DarkFetchMessage
   | AllowPopupsMessage
   | UndoSiteFixMessage
   | SetPerSiteOverrideMessage

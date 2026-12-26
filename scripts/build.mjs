@@ -51,6 +51,7 @@ const ENTRIES = [
   ["feed-ad-scanner", "src/content/feedAdScanner.ts"],
   ["search-slop-filter", "src/content/searchSlopFilterEntry.ts"],
   ["consent-rejector", "src/content/consentRejector.ts"],
+  ["dark-mode", "src/content/darkMode.ts"],
   ["cookie-clobber", "src/content/cookieClobber.ts"],
   ["google-link-cleaner", "src/content/googleLinkCleaner.ts"],
   ["popup", "src/popup/popup.ts"],
@@ -107,6 +108,15 @@ const entryDefines = {
   "cosmetic-filter": { __MOAT_AD_NETWORKS__: readFileSync(resolve(root, "rules", "ad-networks.json"), "utf8") },
 };
 
+// Dark Reader's library swaps chrome.runtime.sendMessage for one that answers
+// nobody, and every Moat script on a page shares that object. It gets its own.
+const darkReaderOwnChrome = {
+  name: "dark-reader-own-chrome",
+  transform(code, id) {
+    return /[\\/]darkreader[\\/]darkreader\.mjs$/.test(id) ? { code: `const chrome = { runtime: {}, dom: globalThis.chrome?.dom };\n${code}`, map: null } : null;
+  },
+};
+
 await Promise.all(
   ENTRIES.map(([name, entry]) =>
     build({
@@ -114,6 +124,7 @@ await Promise.all(
       configFile: false,
       logLevel: "warn",
       define: entryDefines[name],
+      plugins: name === "dark-mode" ? [darkReaderOwnChrome] : [],
       resolve: {
         alias: { "webextension-polyfill": polyfillPath },
       },

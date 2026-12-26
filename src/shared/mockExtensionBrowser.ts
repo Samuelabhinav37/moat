@@ -88,6 +88,8 @@ export function createMockBrowser(options: MockBrowserOptions = {}) {
       breakdown: { ads: 5, trackers: 2, popups: 1 },
       companyBreakdown: { "Google LLC": 5 },
       droppedFilterGroups: options.droppedFilterGroups ?? [],
+      darkMode: settings.darkMode,
+      private: false,
     }),
     "get-ui-notices": () => ({ showOnboarding: false, updateAvailable: false, updateVersion: "" }),
     // A representative mix of all three heuristic-row states (DR-16) plus

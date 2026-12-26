@@ -8,6 +8,7 @@ import type {
   UndoSiteFixMessage,
   GetStatusMessage,
   GetUiNoticesMessage,
+  SetPrivateMessage,
   SetSettingsPatchMessage,
   StatusResponse,
   ToggleSiteMessage,
@@ -16,6 +17,7 @@ import type { PopupUiNotices } from "../background/updateNotice";
 import { applyStaticI18n, getMessageOrFallback } from "../shared/i18n";
 import { siteName } from "../shared/siteName";
 import { getEffectiveSettings } from "../background/settings";
+import { PRIVATE_PERMISSIONS } from "../background/privateVisits";
 import { setBreakableHostname } from "./hostnameBreaks";
 import { buildSiteIcon, faviconUrl } from "../options/siteIcon";
 import { readCachedChoice, rememberTheme } from "../ui/theme";
@@ -88,6 +90,47 @@ function renderPausedSentence(el: HTMLElement, hostname: string): void {
   el.replaceChildren(before, host, after);
 }
 
+/** Private, for this site and this visit. */
+function renderPrivate(status: StatusResponse): void {
+  const row = document.getElementById("private-row")!;
+  const toggle = document.getElementById("private-toggle") as HTMLInputElement;
+  // Firefox for Android has no browsing history an add-on can clear.
+  row.hidden = status.private === null || document.documentElement.classList.contains("moat-android");
+  toggle.checked = status.private === true;
+  const send = (on: boolean): Promise<boolean> => {
+    const message: SetPrivateMessage = { type: "set-private", hostname: status.hostname, on };
+    return browser.runtime.sendMessage(message) as Promise<boolean>;
+  };
+  toggle.addEventListener("change", async () => {
+    const on = toggle.checked;
+    toggle.disabled = true;
+    // Asked before anything else: browsers only show the question straight
+    // from the click. The worker is told now too, since the question can
+    // close this window (privateVisits.ts finishes it then).
+    const allowed = on ? browser.permissions.request({ permissions: [...PRIVATE_PERMISSIONS] }).catch(() => false) : true;
+    const told = send(on).catch(() => false);
+    const yes = await allowed;
+    await told;
+    toggle.checked = on && (await send(on && yes).catch(() => false)) && yes;
+    toggle.disabled = false;
+  });
+}
+
+/** Dark mode, the same on every site. */
+function renderDarkMode(status: StatusResponse): void {
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("#dark-row button[data-dark]")];
+  const show = (choice: string) => buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.dark === choice)));
+  show(status.darkMode);
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const darkMode = button.dataset.dark as StatusResponse["darkMode"];
+      show(darkMode);
+      const message: SetSettingsPatchMessage = { type: "set-settings-patch", patch: { darkMode } };
+      void browser.runtime.sendMessage(message).catch(() => {});
+    });
+  }
+}
+
 async function render(): Promise<void> {
   const status = await getStatus();
 
@@ -139,6 +182,10 @@ async function render(): Promise<void> {
     return;
   }
 
+  document.getElementById("pop-options")!.hidden = false;
+  renderPrivate(status);
+  renderDarkMode(status);
+
   // The card names the site the way people say it ("Spotify" for
   // open.spotify.com), with its own icon from the browser's cache (Chrome)
   // or its letter. The address is the tooltip.
@@ -189,6 +236,8 @@ async function render(): Promise<void> {
     if (paused) renderPausedSentence(pausedText, pausedSite);
     // How long: only while Moat itself is on (off everywhere has no length).
     pauseLength.hidden = !paused || !status.enabled;
+    // A paused site is left as it is, colours included.
+    document.getElementById("dark-row")!.hidden = paused;
     siteState.classList.toggle("paused", paused);
     siteCard.classList.toggle("is-paused", paused);
     // Off on this site: a red cross on Kai's screen. Moat off everywhere: Kai sleeps.

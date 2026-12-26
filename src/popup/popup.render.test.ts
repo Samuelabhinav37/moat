@@ -97,6 +97,26 @@ describe("popup.html render", () => {
     expect(reloadedTabs).toEqual([1]);
   });
 
+  it("Private is one word, and goes back off when the browser is told no", async () => {
+    await renderPopup("www.nytimes.com");
+    expect(document.getElementById("private-row")!.textContent!.trim()).toBe("Private");
+    const toggle = document.getElementById("private-toggle") as HTMLInputElement;
+    toggle.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(sentMessages.filter((m) => m.type === "set-private").map((m) => m.on)).toEqual([true, false]);
+    expect([toggle.checked, toggle.disabled]).toEqual([false, false]);
+  });
+
+  it("Dark mode saves the choice, and isn't offered while the site is paused", async () => {
+    await renderPopup("www.nytimes.com");
+    expect(document.querySelector('#dark-row [aria-pressed="true"]')!.textContent).toBe("Off");
+    document.querySelector<HTMLButtonElement>('[data-dark="auto"]')!.click();
+    expect(document.querySelector('#dark-row [aria-pressed="true"]')!.textContent).toBe("Auto");
+    expect(sentMessages.at(-1)).toEqual({ type: "set-settings-patch", patch: { darkMode: "auto" } });
+    document.getElementById("site-action")!.click();
+    expect(document.getElementById("dark-row")!.hidden).toBe(true);
+  });
+
   it("turning Moat back on reloads the page too", async () => {
     await renderPopup("www.nytimes.com", true, { disabledSites: ["nytimes.com"], pausedUntil: { "nytimes.com": Date.now() + 60_000 } });
     document.getElementById("site-action")!.click();

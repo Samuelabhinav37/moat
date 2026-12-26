@@ -4,6 +4,7 @@ const b = vi.hoisted(() => {
   const store: Record<string, unknown> = {};
   return {
     store,
+    session: {} as Record<string, unknown>,
     tabs: [] as { url: string; incognito?: boolean }[],
     history: [] as { url: string; at: number }[],
     granted: true,
@@ -16,6 +17,11 @@ vi.mock("webextension-polyfill", () => ({
     runtime: {},
     permissions: { contains: async () => b.granted },
     storage: {
+      session: {
+        get: async (key: string) => (key in b.session ? { [key]: b.session[key] } : {}),
+        set: async (values: object) => void Object.assign(b.session, values),
+        remove: async (key: string) => void delete b.session[key],
+      },
       local: {
         get: async (key: string) => (key in b.store ? { [key]: structuredClone(b.store[key]) } : {}),
         set: async (values: object) => void Object.assign(b.store, structuredClone(values)),
@@ -36,7 +42,7 @@ let mod: typeof import("./privateVisits");
 const T = 1_800_000_000_000;
 beforeEach(async () => {
   for (const key of Object.keys(b.store)) delete b.store[key];
-  Object.assign(b, { tabs: [], history: [], granted: true, alarm: undefined });
+  Object.assign(b, { session: {}, tabs: [], history: [], granted: true, alarm: undefined });
   b.remove.mockReset().mockResolvedValue(undefined);
   vi.useFakeTimers({ now: T, toFake: ["Date"] });
   vi.resetModules();
@@ -90,6 +96,41 @@ describe("private visits", () => {
     await mod.checkPrivateVisits(T);
     await mod.checkPrivateVisits(T + 30_000);
     expect(b.remove).toHaveBeenCalledOnce();
+  });
+
+  it("leaves nothing about the site in Moat's own counts either", async () => {
+    const day = { date: "2027-01-15", total: 9, hostnames: ["www.example.com", "other.org"], signals: { fingerprint: { count: 2, hostnames: ["example.com"] } }, companies: { Ads: { count: 3, hostnames: ["www.example.com", "other.org"] } }, hostCounts: { "www.example.com": 5, "other.org": 4 }, hostKinds: { "www.example.com": { ads: 5, trackers: 0, popups: 0 } } };
+    Object.assign(b.store, {
+      usageStats: { days: { "2027-01-15": day }, pageStops: [{ hostname: "pay.example.com", time: 1 }, { hostname: "other.org", time: 2 }] },
+      usageHistory: { "2026-12-20": { ...day, date: "2026-12-20" } },
+      troubleLog: [{ site: "example.com", popupHost: "ad.test", at: T }, { site: "other.org", popupHost: "ad.test", at: T }],
+    });
+    b.tabs = [{ url: "https://www.example.com/" }];
+    await mod.setPrivate("www.example.com", true);
+    b.tabs = [];
+    await mod.checkPrivateVisits(T);
+    await mod.checkPrivateVisits(T + 30_000);
+    expect(JSON.stringify(b.store)).not.toContain("example.com");
+    expect(JSON.stringify(b.store)).toContain("other.org");
+    expect((b.store.usageStats as { days: Record<string, { total: number }> }).days["2027-01-15"]!.total).toBe(9);
+  });
+
+  it("finishes the switch when the permission question closed the popup", async () => {
+    b.granted = false;
+    b.tabs = [{ url: "https://example.com/" }];
+    expect(await mod.setPrivate("example.com", true)).toBe(false);
+    b.granted = true;
+    await mod.permissionGranted(T + 5000);
+    expect(await mod.isPrivate("example.com")).toBe(true);
+  });
+
+  it("a later yes to something else doesn't switch it on", async () => {
+    b.granted = false;
+    await mod.setPrivate("example.com", true);
+    await mod.setPrivate("example.com", false);
+    b.granted = true;
+    await mod.permissionGranted(T + 5000);
+    expect(await mod.isPrivate("example.com")).toBe(false);
   });
 
   it("switching it off deletes nothing", async () => {

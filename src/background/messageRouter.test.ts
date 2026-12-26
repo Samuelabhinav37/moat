@@ -61,6 +61,7 @@ vi.mock("./cosmeticInject", () => ({ injectGenericSelectors: vi.fn(async () => u
 vi.mock("./genericSelectorCache", () => ({ rememberGenericSelectors: vi.fn(async () => undefined) }));
 vi.mock("./customRuleStats", () => ({ recordRuleMatches: vi.fn(async () => undefined) }));
 vi.mock("./usageStats", () => ({ recordSignalEvent: vi.fn(async () => undefined) }));
+vi.mock("./privateVisits", () => ({ isPrivate: vi.fn(async () => false), setPrivate: vi.fn(async () => true) }));
 vi.mock("./liveHeuristics", () => ({ getFired: vi.fn(() => ({})), recordFired: vi.fn() }));
 vi.mock("./liveUpdates", () => ({ fetchAndApply: vi.fn(async () => undefined) }));
 vi.mock("./proceedRules", () => ({ openBlockedPage: vi.fn(async () => true) }));
@@ -176,6 +177,7 @@ describe("handleMessage: get-status", () => {
       breakdown: { ads: 3, trackers: 2, popups: 1 },
       companyBreakdown: { Google: 4 },
       droppedFilterGroups: [],
+      private: false,
     });
   });
 

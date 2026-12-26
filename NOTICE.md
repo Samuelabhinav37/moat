@@ -202,6 +202,45 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Dark Reader -- MIT
+
+Source: [darkreader/darkreader](https://github.com/darkreader/darkreader), the
+`darkreader` npm package, bundled into `dark-mode.js`: it works out the dark
+colours when "Dark mode" is on. The Wikipedia entries in
+`src/content/darkFixes.ts` come from its list of site fixes.
+
+```
+MIT License
+
+Copyright (c) 2026 Dark Reader Ltd.
+
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## IANA time zone database -- public domain
+
+Source: [data.iana.org/time-zones](https://data.iana.org/time-zones/tzdb/)
+(`zone.tab` and `backward`). The place of each time zone, to the nearest degree,
+in `src/shared/timeZonePlaces.ts`: dark mode's Auto works out sunset from it.
+
 ## webextension-polyfill -- MPL-2.0
 
 Source: [mozilla/webextension-polyfill](https://github.com/mozilla/webextension-polyfill),

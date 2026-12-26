@@ -162,6 +162,14 @@ body.popup-page { width: 312px; padding: 20px 24px 24px; font-size: 14px; }
 .popup-page #company-details summary::-webkit-details-marker { display: none; }
 .popup-page #company-details summary:hover { color: var(--id-ink); }
 .popup-page .site-action { width: auto; min-width: 0; margin: 22px auto 0; padding: 0 20px; height: 40px; }
+.popup-page .pop-options { margin-top: 20px; }
+.popup-page .pop-options[hidden], .popup-page .pop-option[hidden] { display: none; }
+.popup-page .pop-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid var(--id-line); color: var(--id-ink); font-size: 14px; }
+.popup-page label.pop-option { cursor: pointer; }
+.popup-page .pop-option .switch { margin-right: -4px; }
+.popup-page .pop-choice { display: inline-flex; gap: 2px; padding: 2px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--id-line); }
+.popup-page .pop-choice button { min-height: 26px; padding: 0 11px; border: 0; border-radius: 99px; background: none; color: var(--id-ink); font: 400 12.5px/1.2 var(--id-sans); cursor: pointer; }
+.popup-page .pop-choice button[aria-pressed="true"] { background: var(--id-ink); color: var(--id-on-ink); }
 /* Paused here: Turn on, and a quiet "Back on 4:20 PM." line over
    1 hour / 1 day / Always, the length in effect in bold. No box, no second sentence. */
 .popup-page #paused-banner { display: none; }

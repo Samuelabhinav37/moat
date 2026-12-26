@@ -28,6 +28,17 @@ function save(site: string, popupHost: string): Promise<void> {
   return writing;
 }
 
+/** Private (privateVisits.ts): drops everything that names this site. */
+export function forgetPopupCloses(site: string): Promise<void> {
+  const result = writing.then(async () => {
+    const log = readPopupCloses((await browser.storage.local.get(POPUP_CLOSES_KEY))[POPUP_CLOSES_KEY]);
+    const kept = log.filter((entry) => entry.site !== site && siteOf(entry.popupHost) !== site);
+    if (kept.length < log.length) await browser.storage.local.set({ [POPUP_CLOSES_KEY]: kept });
+  });
+  writing = result.catch(() => {});
+  return result;
+}
+
 export function onPageCommitted(tabId: number, url: string): void {
   pageByTab.set(tabId, url);
 }

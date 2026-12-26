@@ -42,6 +42,7 @@
     "perf:soak": "node scripts/benchmark/perf-budget.mjs --soak=240 --tabs=30"
   },
   "dependencies": {
+    "darkreader": "4.9.135",
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {

@@ -43,6 +43,8 @@ describe("validateImportedSettings", () => {
     expect(validateImportedSettings({ theme: "light" })).toEqual({ theme: "light" });
     expect(validateImportedSettings({ theme: "system" })).toEqual({ theme: "system" });
     expect(validateImportedSettings({ theme: "purple" })).toBeNull();
+    expect(validateImportedSettings({ darkMode: "auto" })).toEqual({ darkMode: "auto" });
+    expect(validateImportedSettings({ darkMode: true })).toBeNull();
     expect(validateImportedSettings({ theme: true })).toBeNull();
   });
 

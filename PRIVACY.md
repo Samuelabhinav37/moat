@@ -21,8 +21,8 @@ developer. Nothing is ever sent automatically. There is no crash reporting,
 no report form, no account or sign-in of any kind, and no analytics or
 telemetry of any kind, full stop. This document discloses every case where
 Moat's own code talks to a network at all: most are plain file downloads
-that carry nothing about you, and one (off by default, part of the Strict
-level) sends some hostnames to a third-party DNS resolver, never to Moat
+that carry nothing about you, dark mode (off by default) downloads a page's
+own styles again, and one (off by default, part of the Strict level) sends some hostnames to a third-party DNS resolver, never to Moat
 itself.
 
 ## What stays on your device
@@ -49,6 +49,13 @@ itself.
   and the addresses of whole pages Moat refused to load, with the list that
   stopped each one. None of it is synced, exported in a backup, or sent
   anywhere.
+- "Private" is off until you switch it on for a site. While that visit lasts,
+  Moat keeps the site's addresses and the pages that were open, on your
+  device. About 30 seconds after you close the site's last tab, Moat deletes
+  the site's cookies and stored data, the pages you visited since you
+  switched it on, its own counts for the site, and the note that the site was
+  private. What the site itself keeps about you, such as searches saved to an
+  account, stays with the site.
 - When a list stops a whole page, Moat shows its own block page in that tab
   and remembers, for that browser session only, which address the tab was
   sent there for. "Open anyway" uses that to let the site through for one
@@ -106,6 +113,11 @@ itself.
    no logs, uses it only to limit how many answers one address can send,
    and never stores it. The website runs no analytics and loads nothing from
    anyone else.
+4. **Dark mode's colours.** "Dark mode" is off until you switch it on. To
+   work out the dark colours, Moat may download again a stylesheet or
+   background picture the page already uses, from the same address and
+   without your cookies. Auto works out sunset on your device from its time
+   zone, and never asks for your location.
 
 Nothing else in Moat makes a network request. In particular: the full
 filter lists and cosmetic-hiding rules that block ads and trackers are

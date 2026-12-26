@@ -7,6 +7,7 @@ import browser from "webextension-polyfill";
 import {
   EMPTY_STATE,
   ageIntoHistory,
+  dayWithout,
   pruneOldDays,
   recordBlockKinds as recordBlockKindsPure,
   recordBlockedTotal as recordBlockedTotalPure,
@@ -19,7 +20,8 @@ import {
   type UsageStatsState,
 } from "../shared/usageStatsState";
 import type { BlockKinds, UsageSignal, UsageSummaryResponse } from "../types";
-import type { PageStopReason } from "../shared/usageStatsState";
+import type { PageStopReason, UsageDay } from "../shared/usageStatsState";
+import { siteOf } from "../shared/siteOf";
 
 const USAGE_STATS_KEY = "usageStats";
 /** Compacted days older than the 14 kept in USAGE_STATS_KEY. Its own key so
@@ -116,6 +118,21 @@ export function recordPageStop(hostname: string, reason?: PageStopReason): Promi
 
 export function recordSignalEvent(signal: UsageSignal, hostname: string, count = 1): Promise<void> {
   return mutate((state, when) => recordSignalEventPure(state, signal, hostname, count, when));
+}
+
+/** Private (privateVisits.ts): drops everything that names this site. */
+export async function forgetSiteStats(site: string): Promise<void> {
+  const gone = (hostname: string) => siteOf(hostname) === site;
+  const clean = (days: Record<string, UsageDay>) => Object.fromEntries(Object.entries(days).map(([date, day]) => [date, dayWithout(day, gone)]));
+  const done = mutate((state) => !JSON.stringify(state).includes(site) ? state : ({ ...state, days: clean(state.days), ...(state.pageStops ? { pageStops: state.pageStops.filter((stop) => !gone(stop.hostname)) } : {}) }));
+  await flushUsageStats();
+  await done;
+  const result = pending.then(async () => {
+    const history = await readHistory();
+    if (JSON.stringify(history).includes(site)) await browser.storage.local.set({ [USAGE_HISTORY_KEY]: clean(history) });
+  });
+  pending = result.catch(() => {});
+  await result;
 }
 
 /** `range`: days the totals and lists cover, ending today (7, 14 or 30). */

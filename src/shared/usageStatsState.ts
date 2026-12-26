@@ -139,6 +139,22 @@ function addCount(counts: Record<string, number> | undefined, key: string, count
   return next;
 }
 
+/** Drops every mention of a site from one day; the day's totals stay. */
+export function dayWithout(day: UsageDay, gone: (hostname: string) => boolean): UsageDay {
+  const names = (list: string[]) => list.filter((hostname) => !gone(hostname));
+  const keys = <T>(record: Record<string, T>) => Object.fromEntries(Object.entries(record).filter(([hostname]) => !gone(hostname)));
+  const counts = <T extends HostnameCounts>(record: Record<string, T>) =>
+    Object.fromEntries(Object.entries(record).map(([key, entry]) => [key, { ...entry, hostnames: names(entry.hostnames) }]));
+  return {
+    ...day,
+    hostnames: names(day.hostnames),
+    signals: counts(day.signals as Record<string, HostnameCounts>),
+    companies: counts(day.companies),
+    ...(day.hostCounts ? { hostCounts: keys(day.hostCounts) } : {}),
+    ...(day.hostKinds ? { hostKinds: keys(day.hostKinds) } : {}),
+  };
+}
+
 export function recordBlockedTotal(
   state: UsageStatsState,
   hostname: string,

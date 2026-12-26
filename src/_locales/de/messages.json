@@ -330,6 +330,26 @@
     "message": "Immer",
     "description": "Popup: button, keep this site paused until it's turned back on."
   },
+  "popupPrivate": {
+    "message": "Privat",
+    "description": "Popup: switch. Forgets the visit to this site after its last tab closes."
+  },
+  "popupDarkMode": {
+    "message": "Dunkelmodus",
+    "description": "Popup: label of the Off/On/Auto choice for dark websites."
+  },
+  "popupDarkOff": {
+    "message": "Aus",
+    "description": "Popup: dark mode choice."
+  },
+  "popupDarkOn": {
+    "message": "An",
+    "description": "Popup: dark mode choice."
+  },
+  "popupDarkAuto": {
+    "message": "Auto",
+    "description": "Popup: dark mode choice, dark from sunset to sunrise."
+  },
   "popupPauseSite": {
     "message": "Auf dieser Seite pausieren",
     "description": "Popup: main button. Pauses Moat on the whole site for an hour and reloads the page."

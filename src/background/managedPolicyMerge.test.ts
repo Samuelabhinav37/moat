@@ -25,6 +25,7 @@ const baseSettings: Settings = {
   cookieBannerAutoReject: false,
   cnameUncloaking: false,
   theme: "system",
+  darkMode: "off",
   hideSeoSpamResults: false,
   perSiteOverrides: {},
 };

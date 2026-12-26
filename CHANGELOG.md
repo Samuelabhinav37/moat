@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+- **Private.** Switch it on in the Moat window for the site you're on. About 30 seconds after you close its last tab, Moat signs you out there and deletes what the site saved and the pages you visited. It lasts one visit, and Moat keeps no list of private sites.
+- **Dark mode.** Off, On or Auto for every website. Auto is dark from sunset to sunrise, worked out from your time zone, without asking where you are. Sites that are already dark stay as they are.
+
 ## 0.11.411
 
 ### Changed
