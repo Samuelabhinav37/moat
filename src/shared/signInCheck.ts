@@ -19,12 +19,21 @@ export interface PageFacts {
   hasPassword: boolean;
   /** The page asks for a wallet's recovery phrase. */
   asksSeed: boolean;
+  /** The page has a box to type into (a search box doesn't count). */
+  asksField: boolean;
+  /** How many other pages of its own site the page links to. */
+  ownPages: number;
 }
 
 // Free site builders and hosting that fake sign-in pages use most
 // (FreePhish, arXiv 2212.02563; Moat's crawl of 2026-12-18).
 const FREE_HOST =
   /(^|\.)(pages\.dev|workers\.dev|github\.io|vercel\.app|netlify\.app|weebly\.com|weeblysite\.com|editmysite\.com|firebaseapp\.com|web\.app|webflow\.io|blogspot\.[a-z.]+|wixsite\.com|wixstudio\.io|r2\.dev|glitch\.me|godaddysites\.com|square\.site|herokuapp\.com|000webhostapp\.com|framer\.(app|website)|gitbook\.io|wordpress\.com|replit\.app|onrender\.com|azurewebsites\.net|amazonaws\.com|appspot\.com|jimdosite\.com|craftum\.io|ispot\.cc|canva\.site|notion\.site|surge\.sh|mybluehost\.me|webcindario\.com|mystrikingly\.com|yolasite\.com|site123\.me|carrd\.co|typedream\.app|tiiny\.site)$/;
+// GitHub accounts of the companies themselves (checked 2026-12-26): their own guides and tools.
+const OFFICIAL_GITHUB =
+  /^(google|googlemaps|googlefonts|googlewebcomponents|microsoft|netflix|spotify|facebook|metamask|apple|paypal|aws|coinbase|trezor|ledgerhq|dropbox|linkedin|adobe)\.github\.io$/;
+/** A page linking to this many others of its own site is a real site, not a one-page lure. */
+const REAL_SITE_PAGES = 3;
 const CHEAP_ENDING = /\.(top|xyz|shop|click|icu|cfd|sbs|cyou|buzz|rest|bond|lol|live|online|site|store|vip|life|info|cc|tk|pw|link|support|help)$/;
 const SIGN_IN_TITLE = /webmail|e-?mail|document access|verification|verify|sign ?in|log ?in|account|wallet|secure|update|validate|restore|recover|unlock|suspend/i;
 
@@ -94,8 +103,13 @@ export function signInWarning(page: PageFacts, brands: readonly Brand[]): Brand 
   if (!brand) return null;
   const risky = FREE_HOST.test(host) || CHEAP_ENDING.test(host) || linksGoElsewhere(host, page.linkHosts) || brandAndLureInHost(host, brand);
   if (!risky) return null;
-  const asks = page.hasPassword || page.asksSeed || SIGN_IN_TITLE.test(page.title);
-  if (asks) return brand;
+  if (page.hasPassword || page.asksSeed) return brand;
+  // Honest free pages about a brand are common (22 of 33 school and blog pages
+  // drew a warning, 2026-12-26). One that asks for a secret never gets here.
+  const free = FREE_HOST.test(host);
+  if (free && (OFFICIAL_GITHUB.test(host) || page.ownPages >= REAL_SITE_PAGES)) return null;
+  if (SIGN_IN_TITLE.test(page.title)) return brand;
   const lead = page.title.trim().split(/\s+/).slice(0, 2).join(" ");
-  return claimedBrand(host, lead, brands);
+  // The address alone counts on free hosting only with something to fill in.
+  return claimedBrand(free && !page.asksField ? "" : host, lead, brands);
 }

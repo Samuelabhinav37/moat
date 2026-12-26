@@ -45,8 +45,10 @@ async function check(): Promise<void> {
       host,
       title: document.title,
       linkHosts: Array.from(document.links, (a) => a.hostname).filter(Boolean).slice(0, 500),
-      hasPassword: !!document.querySelector("input[type=password]"),
+      hasPassword: !!document.querySelector("input[type=password]") || plainPasswordBoxes().length > 0,
       asksSeed,
+      asksField: !!document.querySelector("input:not([type]), input[type=text], input[type=email], input[type=tel], textarea"),
+      ownPages: new Set(Array.from(document.links).filter((a) => a.hostname === host && a.pathname !== location.pathname).map((a) => a.pathname)).size,
     },
     BRANDS
   );
@@ -57,11 +59,20 @@ async function check(): Promise<void> {
   else warnSignIn(brand);
 }
 
+/** Text boxes that ask for a password: free site builders refuse real password
+ * boxes, so fakes use these, some spelled "Passvvord" to slip past the builder. */
+function plainPasswordBoxes(): HTMLInputElement[] {
+  return [...document.querySelectorAll<HTMLInputElement>("input:not([type]), input[type=text]")].filter((box) =>
+    /pass?\s?(w|vv|uu)[o0]r?d/i.test([box.placeholder, box.getAttribute("aria-label"), box.name, ...Array.from(box.labels ?? [], (l) => l.textContent)].join(" "))
+  );
+}
+
 /** A field on screen for a password, a card number or, next to talk of one, a wallet phrase. */
 function asksSecret(asksSeed: boolean): boolean {
-  const seen = (selector: string): number => [...document.querySelectorAll(selector)].filter((e) => e.checkVisibility?.({ visibilityProperty: true }) ?? true).length;
+  const onScreen = (e: Element): boolean => e.checkVisibility?.({ visibilityProperty: true }) ?? true;
+  const seen = (selector: string): number => [...document.querySelectorAll(selector)].filter(onScreen).length;
   // A phrase goes in one big box or 12 small ones; a lone text field is a search box.
-  return seen("input[type=password], input[autocomplete^=cc-]") > 0 || (asksSeed && (seen("textarea") > 0 || seen("input:not([type]), input[type=text]") >= 12));
+  return seen("input[type=password], input[autocomplete^=cc-]") > 0 || plainPasswordBoxes().some(onScreen) || (asksSeed && (seen("textarea") > 0 || seen("input:not([type]), input[type=text]") >= 12));
 }
 
 function blockSignIn([name, , sites]: Brand): void {

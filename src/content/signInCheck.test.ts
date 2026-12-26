@@ -37,7 +37,7 @@ async function visit(host: string, title: string, body: string): Promise<void> {
   timers.splice(0).forEach(clearInterval);
   document.querySelectorAll("html > div").forEach((e) => e.remove());
   roots = [];
-  vi.stubGlobal("location", { hostname: host, assign: vi.fn() });
+  vi.stubGlobal("location", { hostname: host, pathname: "/", assign: vi.fn() });
   vi.stubGlobal("__MOAT_SIGN_IN_BRANDS__", [["PayPal", ["paypal"], ["paypal.com"]]]);
   vi.stubGlobal("__MOAT_KAI_WORRIED__", "");
   document.title = title;
@@ -88,6 +88,19 @@ describe("sign-in block on free hosting", () => {
     document.querySelector<HTMLInputElement>("input[type=password]")!.focus();
     await settle();
     expect(buttons()).toEqual(["Go to paypal.com"]);
+  });
+  it("blocks a password asked for in a plain text box, as Weebly fakes do", async () => {
+    await visit("paypal-help.weebly.com", "PayPal", '<form><label for=a>Email *</label><input id=a type=text><label for=b>Enter your Passvvord *</label><input id=b type=text></form>');
+    expect(buttons()).toEqual(["Go to paypal.com"]);
+    await visit("paypal-help.weebly.com", "PayPal", '<input type=text placeholder="Password">');
+    expect(buttons()).toEqual(["Go to paypal.com"]);
+  });
+  it("counts a site's own pages, so a school page about a company is left alone", async () => {
+    const links = ["home", "maths", "science", "home#top"].map((p) => `<a href="https://club.weebly.com/${p}">x</a>`).join("");
+    await visit("club.weebly.com", "PayPal for school clubs", links);
+    expect(card()).toBeUndefined();
+    await visit("club.weebly.com", "PayPal for school clubs", links.slice(0, links.indexOf("</a>") + 4));
+    expect(buttons()).toContain("It's the real site");
   });
   it("leaves real apps on free hosting and guides that only name a company", async () => {
     await visit("money-guard.vercel.app", "Money Guard", PASSWORD);

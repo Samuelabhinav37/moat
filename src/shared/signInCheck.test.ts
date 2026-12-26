@@ -7,7 +7,7 @@ const BRANDS: Brand[] = [
   ["Amazon", ["amazon"], ["amazon.com"], ["amazonas"]],
   ["Telstra", ["telstra"], ["telstra.com"]],
 ];
-const page = (p: Partial<PageFacts>): PageFacts => ({ host: "example.com", title: "", linkHosts: [], hasPassword: false, asksSeed: false, ...p });
+const page = (p: Partial<PageFacts>): PageFacts => ({ host: "example.com", title: "", linkHosts: [], hasPassword: false, asksSeed: false, asksField: false, ownPages: 0, ...p });
 const name = (b: Brand | null): string | null => b?.[0] ?? null;
 
 describe("sign-in check", () => {
@@ -51,6 +51,24 @@ describe("sign-in check", () => {
   it("blocks a sign-in on someone's free site, never on the host's own pages or an ordinary site", () => {
     for (const host of ["telstra-mail.weebly.com", "icloud-hook.accounts.workers.dev", "WWW.shop.pages.dev"]) expect(blocksSignIn(host, true)).toBe(true);
     for (const host of ["wordpress.com", "www.weebly.com", "paypal-login.com"]) expect(blocksSignIn(host, true)).toBe(false);
+  });
+  it("leaves a real site on free hosting that writes about a brand", () => {
+    // A school's Weebly page (2026-12-26): it links to its own other pages. A fake is one page.
+    const school = page({ host: "going-technology.weebly.com", title: "PayPal for school clubs", ownPages: 16 });
+    expect(signInWarning(school, BRANDS)).toBeNull();
+    expect(name(signInWarning({ ...school, ownPages: 1 }, BRANDS))).toBe("PayPal");
+    expect(name(signInWarning({ ...school, hasPassword: true }, BRANDS))).toBe("PayPal");
+    // Off free hosting nothing changes: links to its own pages cost a scammer nothing.
+    expect(name(signInWarning(page({ host: "paypal-center.top", title: "PayPal Help Centre", ownPages: 16 }), BRANDS))).toBe("PayPal");
+  });
+  it("leaves a free page with the brand only in its address, unless it has something to fill in", () => {
+    const waking = page({ host: "telstra-usage-app.onrender.com", title: "Render - Application loading" });
+    expect(signInWarning(waking, BRANDS)).toBeNull();
+    expect(name(signInWarning({ ...waking, title: "Home", asksField: true }, BRANDS))).toBe("Telstra");
+  });
+  it("leaves a company's own GitHub pages, not a stranger's", () => {
+    expect(signInWarning(page({ host: "microsoft.github.io", title: "Microsoft Graph Toolkit" }), BRANDS)).toBeNull();
+    expect(name(signInWarning(page({ host: "microsoft-help.github.io", title: "Microsoft Support" }), BRANDS))).toBe("Microsoft");
   });
   it("doesn't block a free page that asks for nothing, like a guide about the brand", () => {
     expect(blocksSignIn("microsoft.github.io", false)).toBe(false);
