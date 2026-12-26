@@ -63,11 +63,15 @@ export function findAdContainer(labelHost: Element): Element | null {
 /** The rules that hide a marked post. Instagram only draws the posts near the
  * screen and works out which ones from each post's measured size. With
  * display:none the size is 0 and the feed goes blank a few posts later
- * (2026-12-21), so its posts (article) shrink to 1px instead. Reddit marks its
+ * (2026-12-21). At 1px, 40px or 100px it keeps adding and removing the same
+ * posts and throws the reader back to them. 200px scrolled clean both ways
+ * (live, 2026-12-26), so its posts (article) leave a gap that size. It
+ * measures a post before a script can mark it, so its ads are also matched by
+ * their link to facebook.com/ads (16 of 16 ads, 0 of 64 other posts). Reddit marks its
  * promoted posts by element name: no label needed. */
 export function feedAdHideCss(hideClass: string): string {
   return (
     `.${hideClass}:not(article),shreddit-ad-post,shreddit-comments-page-ad{display:none!important}` +
-    `article.${hideClass}{height:1px!important;min-height:0!important;overflow:hidden!important;visibility:hidden!important}`
+    `article.${hideClass},article:has(a[href*="//www.facebook.com/ads/"]){height:200px!important;min-height:0!important;overflow:hidden!important;visibility:hidden!important}`
   );
 }
