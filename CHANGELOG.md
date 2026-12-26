@@ -7,7 +7,7 @@ All notable changes to this project are documented here. Format loosely follows
 
 ### Added
 - **Fake company sign-ins are blocked.** On free hosting, a page that poses as a known company and asks for a password, card or wallet phrase can't be used. If Moat is wrong, open Moat and press Allow here.
-- **Your important passwords are guarded.** After you sign in to your email, bank, PayPal, Apple or Microsoft account, Moat blocks a lesser-known site when you type that password there. The password is never saved and nothing leaves your computer.
+- **Your important passwords are guarded.** After you sign in to your email, bank, PayPal, Apple or Microsoft account, Moat blocks a lesser-known site when you type that password there. This works for typed, pasted and filled-in passwords. The password is never saved and nothing leaves your computer.
 - **Fake Meta help pages are blocked.** Copies of the Meta Business Help Centre can't be used on sites that aren't Meta's.
 
 ### Changed

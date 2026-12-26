@@ -247,7 +247,7 @@ cleaner (`src/content/googleLinkCleaner.ts`) its `js/firstparties/google.js`.
 
 Source: [Chrome UX Report](https://developer.chrome.com/docs/crux/methodology) by
 Google, Creative Commons Attribution 4.0 International. `rules/popular-sites.bin`
-is made from its list of the most visited sites (the first 100,000, turned into
+is made from its list of the most visited sites (the first 500,000, turned into
 32-bit hashes by `scripts/update-popular-sites.mjs`), read from the monthly copy at
 [zakird/crux-top-lists](https://github.com/zakird/crux-top-lists).
 

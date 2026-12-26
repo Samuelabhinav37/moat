@@ -340,6 +340,8 @@ export interface PasswordTypedMessage {
   type: "password-typed";
   passwords: string[];
   used: boolean;
+  /** A script put it in the box, not a key press. */
+  filled?: boolean;
 }
 
 /** content/passwordGuard.ts: an account's page has no password box any more. */

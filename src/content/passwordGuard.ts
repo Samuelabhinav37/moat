@@ -1,7 +1,8 @@
 // Tells the background worker what is typed in a password box, in every frame:
 // Apple and some banks put their sign-in in one. The worker decides and keeps
-// no password (background/passwordGuard.ts). Only real typing, pasting and
-// filling count (isTrusted): a page can't feed Moat guesses of its own.
+// no password (background/passwordGuard.ts). Password managers fill a box from
+// a script, which looks the same as the page doing it: those get a few checks
+// only, so a page can't feed Moat guesses of its own.
 import browser from "webextension-polyfill";
 import { asksForPassword } from "../shared/passwordBox";
 
@@ -20,16 +21,29 @@ const boxOf = (e: Event): HTMLInputElement | null => {
 };
 const visiblePasswordBox = (): boolean => [...document.querySelectorAll("input[type=password]")].some((e) => e.checkVisibility?.({ visibilityProperty: true }) ?? true);
 
-async function tell(boxes: HTMLInputElement[], isUsed: boolean): Promise<void> {
+async function tell(boxes: HTMLInputElement[], isUsed: boolean, filled = false): Promise<void> {
   const passwords = [...new Set(boxes.map((b) => b.value))].filter((v) => v.length >= MIN_LENGTH);
   if (!passwords.length) return;
-  const blocked = await send({ type: "password-typed", passwords, used: isUsed });
+  const blocked = await send({ type: "password-typed", passwords, used: isUsed, filled });
   if (blocked === true) for (const box of boxes) box.value = "";
 }
 
+let filling: ReturnType<typeof setTimeout> | undefined;
+let lastFilled = "";
+/** A manager sends several events for one fill: check once, when they stop. */
+function onFill(box: HTMLInputElement): void {
+  clearTimeout(filling);
+  filling = setTimeout(() => {
+    if (box.value === lastFilled) return;
+    lastFilled = box.value;
+    void tell([box], false, true);
+  }, 50);
+}
+
 function onType(e: Event): void {
-  const box = e.isTrusted ? boxOf(e) : null;
+  const box = boxOf(e);
   if (!box) return;
+  if (!e.isTrusted) return onFill(box);
   used.add(box);
   waiting = box;
   if (!checking) void checkTyping();

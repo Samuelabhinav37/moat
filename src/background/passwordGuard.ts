@@ -29,6 +29,9 @@ const MAX_MARKS = 3;
 const MAX_SITES = 500;
 /** Checks a tab gets a minute, so a page can't use Moat to guess a password. */
 const MAX_CHECKS = 100;
+/** Filled in by a script: a password manager, or the page itself guessing. A manager needs one. */
+const MAX_FILLS = 3;
+const FILLS_FROM = 10 * 60_000;
 // Anyone can publish a page here, so being on the company's site proves nothing.
 const PUBLISHED_PAGES = new Set(["sites.google.com", "docs.google.com", "script.google.com", "forms.office.com", "forms.microsoft.com"]);
 // Work accounts: companies use the same password on their own sites.
@@ -92,23 +95,25 @@ function popularSites(): Promise<DataView> {
   return popular;
 }
 
-const checks = new Map<number, { from: number; count: number }>();
-function tooMany(tabId: number): boolean {
+type Counts = Map<number, { from: number; count: number }>;
+const checks: Counts = new Map();
+const fills: Counts = new Map();
+function tooMany(tabId: number, counts: Counts, max: number, span: number): boolean {
   const now = Date.now();
-  let tab = checks.get(tabId);
-  if (!tab || now - tab.from > 60_000) {
-    for (const [id, old] of checks) if (now - old.from > 60_000) checks.delete(id);
-    checks.set(tabId, (tab = { from: now, count: 0 }));
+  let tab = counts.get(tabId);
+  if (!tab || now - tab.from > span) {
+    for (const [id, old] of counts) if (now - old.from > span) counts.delete(id);
+    counts.set(tabId, (tab = { from: now, count: 0 }));
   }
-  return ++tab.count > MAX_CHECKS;
+  return ++tab.count > max;
 }
 
 /** Marks waiting for the account to accept the password. Memory only. */
 const waiting = new Map<number, { account: string; marks: string[]; at: number }>();
 
 /** A password box changed (`used` false) or its form was sent (`used` true).
- * True when the page is now blocked. */
-export async function passwordTyped(typed: string[], used: boolean, sender: Runtime.MessageSender): Promise<boolean> {
+ * `filled`: a script put it there, not a key press. True when the page is now blocked. */
+export async function passwordTyped(typed: string[], used: boolean, sender: Runtime.MessageSender, filled = false): Promise<boolean> {
   const page = pageOf(sender);
   const tabId = sender.tab?.id;
   const passwords = [...new Set(typed)].filter((p) => p.length >= MIN_LENGTH).slice(0, 3);
@@ -133,7 +138,7 @@ export async function passwordTyped(typed: string[], used: boolean, sender: Runt
   if (!used && !Object.keys(saved.accounts).length) return false;
   const site = await siteMark(host, saved.salt);
   const known = Date.now() - (saved.sites[site] ?? Infinity) > DAY;
-  if (!known && (await isAccountPassword(passwords, saved, sender, host, tabId))) return true;
+  if (!known && (await isAccountPassword(passwords, saved, sender, host, tabId, filled))) return true;
   if (remembers && !saved.sites[site]) {
     await change(async (now) => {
       // The salt may be new since `saved` was read.
@@ -145,11 +150,11 @@ export async function passwordTyped(typed: string[], used: boolean, sender: Runt
   return false;
 }
 
-async function isAccountPassword(passwords: string[], saved: Saved, sender: Runtime.MessageSender, host: string, tabId: number): Promise<boolean> {
+async function isAccountPassword(passwords: string[], saved: Saved, sender: Runtime.MessageSender, host: string, tabId: number, filled: boolean): Promise<boolean> {
   const allowed = (await browser.storage.local.get(ALLOWED_KEY))[ALLOWED_KEY];
   const top = URL.canParse(sender.tab?.url ?? "") ? new URL(sender.tab!.url!).hostname : host;
   if (Array.isArray(allowed) && (allowed.includes(top) || allowed.includes(host))) return false;
-  if (tooMany(tabId)) return false;
+  if (filled ? tooMany(tabId, fills, MAX_FILLS, FILLS_FROM) : tooMany(tabId, checks, MAX_CHECKS, 60_000)) return false;
   for (const password of passwords) {
     const mark = await markOf(password, saved.salt);
     const name = Object.keys(saved.accounts).find((a) => saved.accounts[a]!.includes(mark));

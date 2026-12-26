@@ -370,7 +370,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
 
     case "password-typed": {
       const passwords = Array.isArray(message.passwords) ? message.passwords.slice(0, 3).filter(isValidMessageString) : [];
-      return passwordTyped(passwords, message.used === true, sender);
+      return passwordTyped(passwords, message.used === true, sender, message.filled === true);
     }
 
     case "password-accepted":

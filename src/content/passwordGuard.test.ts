@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { beforeAll, expect, it, vi } from "vitest";
 
-const sent: { passwords: string[]; used: boolean }[] = [];
+const sent: { passwords: string[]; used: boolean; filled?: boolean }[] = [];
 let answer: (blocked: boolean) => void = () => {};
 vi.mock("webextension-polyfill", () => ({
-  default: { runtime: { sendMessage: (m: { passwords: string[]; used: boolean }) => (sent.push(m), new Promise((r) => (answer = r))) } },
+  default: { runtime: { sendMessage: (m: (typeof sent)[number]) => (sent.push(m), new Promise((r) => (answer = r))) } },
 }));
 const on: Record<string, (e: unknown) => void> = {};
 
@@ -28,10 +28,15 @@ it("fast typing never queues up: only the newest text waits", async () => {
   answer(true);
   await vi.waitFor(() => expect(box.value).toBe(""));
 });
-it("ignores typing made by the page", () => {
+it("checks what a password manager filled in once, and says a script did it", async () => {
   const box = document.querySelector("input")!;
-  box.value = "page-made-guess";
   const before = sent.length;
-  on.input!({ isTrusted: false, composedPath: () => [box] });
-  expect(sent.length).toBe(before);
+  for (const text of ["filled-", "filled-secret", "filled-secret"]) {
+    box.value = text;
+    on.input!({ isTrusted: false, composedPath: () => [box] });
+  }
+  await vi.waitFor(() => expect(sent.length).toBe(before + 1));
+  expect(sent.at(-1)).toMatchObject({ passwords: ["filled-secret"], used: false, filled: true });
+  answer(true);
+  await vi.waitFor(() => expect(box.value).toBe(""));
 });

@@ -87,6 +87,12 @@ describe("password guard", () => {
     expect(scramble).toHaveBeenCalledTimes(1);
     scramble.mockRestore();
   });
+  it("checks a password a script filled in, a few times only", async () => {
+    const fill = (password: string, tab: number): Promise<boolean> => passwordTyped([password], false, from("https://filled.example/", { tab }), true);
+    expect(await fill(SECRET, 20)).toBe(true);
+    for (const guess of ["page-guess-1", "page-guess-2", "page-guess-3"]) await fill(guess, 21);
+    expect(await fill(SECRET, 21)).toBe(false);
+  });
   it("stops answering a page that tries many passwords", async () => {
     for (let i = 0; i < 120; i++) await type("https://guesser.example/", `guess-number-${i}`, false, { tab: 9 });
     expect(await type("https://guesser.example/", SECRET, false, { tab: 9 })).toBe(false);
