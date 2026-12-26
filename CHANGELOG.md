@@ -15,6 +15,9 @@ All notable changes to this project are documented here. Format loosely follows
 - **Fewer wrong warnings.** Moat no longer asks "Is this really Google?" on school pages, blogs and guides that only write about a company, or on a company's own GitHub pages.
 - **New phishing sites are blocked sooner.** Moat now checks for new scam and phishing sites every hour instead of every 6, and downloads only what changed, so it uses less data than before.
 
+### Fixed
+- **Instagram scrolls again with Moat on.** After a hidden ad, the feed could throw you back to the same posts over and over. A hidden ad now leaves a small gap, which Instagram handles.
+
 ## 0.11.410
 
 ### Changed

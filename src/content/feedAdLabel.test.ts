@@ -104,8 +104,12 @@ describe("feedAdHideCss", () => {
   it("keeps a hidden Instagram post in the layout, and removes other cards", () => {
     document.body.innerHTML = `<style>${feedAdHideCss("x")}</style><article class="x"></article><div class="x"></div><article></article>`;
     const [hidden, organic] = [...document.querySelectorAll("article")].map((el) => getComputedStyle(el));
-    expect([hidden!.display, hidden!.height, hidden!.visibility]).toEqual(["block", "1px", "hidden"]);
+    expect([hidden!.display, hidden!.height, hidden!.visibility]).toEqual(["block", "200px", "hidden"]);
     expect(getComputedStyle(document.querySelector("div.x")!).display).toBe("none");
     expect(organic!.visibility).toBe("visible");
+  });
+  it("hides an Instagram ad by its ad link, before any script marks it", () => {
+    document.body.innerHTML = `<style>${feedAdHideCss("x")}</style><article><a href="https://www.facebook.com/ads/about/?x=1">Ad</a></article><article><a href="https://www.instagram.com/friend/">friend</a></article>`;
+    expect([...document.querySelectorAll("article")].map((el) => getComputedStyle(el).height)).toEqual(["200px", "auto"]);
   });
 });
