@@ -6,6 +6,8 @@ const BRANDS: Brand[] = [
   ["Microsoft", ["microsoft", "office365"], ["microsoft.com", "live.com"]],
   ["Amazon", ["amazon"], ["amazon.com"], ["amazonas"]],
   ["Telstra", ["telstra"], ["telstra.com"]],
+  ["Roblox", ["roblox"], ["roblox.com"]],
+  ["KuCoin", ["kucoin"], ["kucoin.com"]],
 ];
 const page = (p: Partial<PageFacts>): PageFacts => ({ host: "example.com", title: "", linkHosts: [], hasPassword: false, asksSeed: false, asksField: false, ownPages: 0, ...p });
 const name = (b: Brand | null): string | null => b?.[0] ?? null;
@@ -23,6 +25,15 @@ describe("sign-in check", () => {
   });
   it("leaves a page that names a brand in passing, on a normal site", () => {
     expect(signInWarning(page({ host: "news.example.com", title: "PayPal earnings beat estimates", linkHosts: ["news.example.com"] }), BRANDS)).toBeNull();
+  });
+  it("warns on Roblox's name with another ending, not on companies with sites in many countries", () => {
+    for (const host of ["www.roblox.com.pt", "roblox.ss", "www.roblox.com.kz"]) expect(name(signInWarning(page({ host, title: "Free Game - Roblox" }), BRANDS)), host).toBe("Roblox");
+    for (const host of ["www.amazon.it", "amazon.com.mx"]) expect(signInWarning(page({ host, title: "Amazon: sign in", hasPassword: true }), BRANDS), host).toBeNull();
+    expect(signInWarning(page({ host: "roblox.fandom.com", title: "Roblox Wiki" }), BRANDS)).toBeNull();
+  });
+  it("reads a brand written in odd letters", () => {
+    expect(name(signInWarning(page({ host: "kucoinprologin.gitbook.io", title: "Welcome" , asksField: true }), BRANDS))).toBe("KuCoin");
+    expect(name(signInWarning(page({ host: "mlogenkucon.webflow.io", title: "Ku\u0106\u014din\u00ae | \u2113\u00f3\u210ain" }), BRANDS))).toBe("KuCoin");
   });
   it("needs a sign-in when the brand is further along the title", () => {
     const portfolio = page({ host: "someone.github.io", title: "Jane Doe - Software Engineer @Microsoft" });

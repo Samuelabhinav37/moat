@@ -56,13 +56,22 @@ export function brandAndLureInHost(host: string, brand: Brand): boolean {
   return brand[1].some((w) => w.length >= 4 && words.includes(w)) && words.some((w) => LURE_WORDS.has(w));
 }
 
+/** Fakes write "KuC\u014din Lo\u210ain" so a check for the plain name misses it. */
+const plainLetters = (text: string): string => text.normalize("NFKD").replace(/\p{M}/gu, "");
+
+// Companies with one address for the whole world, so their name with another
+// ending (roblox.com.pt) isn't them. Most brands have real ones: amazon.it.
+// None of these has an honest one among the million most visited sites (2026-12-26).
+const ONE_ADDRESS = new Set(["Roblox", "Steam", "Facebook", "Instagram"]);
+const copiesAddress = (host: string, [name, words]: Brand): boolean => ONE_ADDRESS.has(name) && words.includes(siteOf(host).split(".")[0]!);
+
 const owns = (sites: string[], host: string): boolean => sites.some((s) => host === s || host.endsWith(`.${s}`));
 
 /** The brand a page claims but whose site it isn't on, or null. Only the
  * title and the address count: "Sign in with Google" buttons put brand names
  * on 14 of 29 real sign-in pages. */
 export function claimedBrand(host: string, title: string, brands: readonly Brand[]): Brand | null {
-  const t = title.toLowerCase();
+  const t = plainLetters(title).toLowerCase();
   const h = host.toLowerCase().replace(/[-.]/g, " ");
   for (const brand of brands) {
     const [, words, sites, notIt = []] = brand;
@@ -109,17 +118,18 @@ export function fakeMetaHelp(host: string, title: string): Brand | null {
  * needs the page to ask for a sign-in. */
 export function signInWarning(page: PageFacts, brands: readonly Brand[]): Brand | null {
   const host = page.host.toLowerCase();
-  const brand = claimedBrand(host, page.title, brands);
+  const title = plainLetters(page.title);
+  const brand = claimedBrand(host, title, brands);
   if (!brand) return null;
-  const risky = FREE_HOST.test(host) || CHEAP_ENDING.test(host) || linksGoElsewhere(host, page.linkHosts) || brandAndLureInHost(host, brand);
+  const risky = FREE_HOST.test(host) || CHEAP_ENDING.test(host) || linksGoElsewhere(host, page.linkHosts) || brandAndLureInHost(host, brand) || copiesAddress(host, brand);
   if (!risky) return null;
   if (page.hasPassword || page.asksSeed) return brand;
   // Honest free pages about a brand are common (22 of 33 school and blog pages
   // drew a warning, 2026-12-26). One that asks for a secret never gets here.
   const free = FREE_HOST.test(host);
   if (free && (OFFICIAL_GITHUB.test(host) || page.ownPages >= REAL_SITE_PAGES)) return null;
-  if (SIGN_IN_TITLE.test(page.title)) return brand;
-  const lead = page.title.trim().split(/\s+/).slice(0, 2).join(" ");
+  if (SIGN_IN_TITLE.test(title)) return brand;
+  const lead = title.trim().split(/\s+/).slice(0, 2).join(" ");
   // The address alone counts on free hosting only with something to fill in.
   return claimedBrand(free && !page.asksField ? "" : host, lead, brands);
 }
