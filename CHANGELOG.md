@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.11.411
 
 ### Changed
 - **New phishing sites are blocked sooner.** Moat now checks for new scam and phishing sites every hour instead of every 6, and downloads only what changed, so it uses less data than before.
