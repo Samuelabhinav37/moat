@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-vi.mock("webextension-polyfill", () => ({ default: {} }));
+interface Rule { id: number; priority: number; condition: { requestDomains: string[]; initiatorDomains: string[] } }
+const dnr = vi.hoisted(() => ({ rules: [] as unknown[] }));
+vi.mock("webextension-polyfill", () => ({
+  default: {
+    runtime: { getURL: () => "chrome-extension://moat/" },
+    declarativeNetRequest: { getSessionRules: async () => dnr.rules, updateSessionRules: async ({ addRules }: { addRules: unknown[] }) => void (dnr.rules = addRules) },
+  },
+}));
 import { darkFetch } from "./darkMode";
+import { SECURITY_PRIORITY_OFFSET } from "../shared/rulePriorities";
 
 const answer = (type: string, url = "https://cdn.example.com/a.css") =>
   ({ ok: true, url, headers: new Headers({ "content-type": type }), arrayBuffer: async () => new TextEncoder().encode("body{}").buffer });
@@ -12,6 +20,16 @@ describe("darkFetch", () => {
     vi.stubGlobal("fetch", fetch);
     expect(await darkFetch("https://cdn.example.com/a.css")).toEqual({ type: "text/css", data: btoa("body{}") });
     expect(fetch.mock.calls[0]![1]).toMatchObject({ credentials: "omit" });
+  });
+
+  it("gets past Moat's own lists only for a stylesheet the page loaded, and never past the dangerous ones", async () => {
+    vi.stubGlobal("fetch", async () => answer("text/css"));
+    await darkFetch("https://blocked-tracker.example.com/a.css");
+    expect(dnr.rules).toEqual([]);
+    await Promise.all([darkFetch("https://static.licdn.com/a.css", true), darkFetch("https://cdn.example.com/a.css", true)]);
+    const [rule] = dnr.rules as [Rule];
+    expect(rule.condition).toMatchObject({ requestDomains: ["static.licdn.com", "cdn.example.com"], initiatorDomains: ["moat"] });
+    expect(rule.priority).toBeLessThan(SECURITY_PRIORITY_OFFSET);
   });
 
   it("never reaches this computer or the local network", async () => {

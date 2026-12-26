@@ -239,7 +239,7 @@ export function handleMessage(raw: unknown, sender: Runtime.MessageSender): Prom
     }
 
     case "dark-fetch":
-      return darkFetch(message.url);
+      return darkFetch(message.url, message.loaded === true);
 
     case "allow-popups": {
       // Only from a page's top frame, the one that shows the notice; its

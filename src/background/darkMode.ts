@@ -3,9 +3,40 @@
 // starts it in tabs that were open before it was switched on.
 import browser from "webextension-polyfill";
 import { isLoopbackHost } from "../shared/loopback";
+import { QUICK_FIX_PRIORITY } from "../shared/rulePriorities";
 import type { DarkFetchResponse } from "../types";
 
 const MAX_BYTES = 5_000_000;
+/** A session rule: gone when the browser closes. */
+export const DARK_FETCH_RULE_ID = 992_000;
+const MAX_HOSTS = 500;
+let allowing: Promise<unknown> = Promise.resolve();
+
+/** Moat's lists apply to its own requests too, and some name a company's
+ * style server for everyone but that company (LinkedIn's licdn.com), so its
+ * pages stayed light. This lets only Moat's own requests through, only to
+ * servers a page already loaded a stylesheet from, and never past the
+ * dangerous-site lists. */
+function allowOwnRequests(host: string): Promise<void> {
+  const result = allowing.then(async () => {
+    const rules = await browser.declarativeNetRequest.getSessionRules();
+    const hosts = rules.find((rule) => rule.id === DARK_FETCH_RULE_ID)?.condition.requestDomains ?? [];
+    if (hosts.includes(host)) return;
+    await browser.declarativeNetRequest.updateSessionRules({
+      removeRuleIds: [DARK_FETCH_RULE_ID],
+      addRules: [
+        {
+          id: DARK_FETCH_RULE_ID,
+          priority: QUICK_FIX_PRIORITY,
+          action: { type: "allow" },
+          condition: { requestDomains: [...hosts, host].slice(-MAX_HOSTS), initiatorDomains: [new URL(browser.runtime.getURL("")).hostname], resourceTypes: ["xmlhttprequest"] },
+        },
+      ],
+    });
+  });
+  allowing = result.catch(() => {});
+  return result;
+}
 
 /** Never this computer or the home or office network: a page must not get to
  * read those through Moat. */
@@ -18,9 +49,10 @@ function isPublicWebUrl(raw: string): boolean {
 }
 
 /** Only stylesheets and pictures, and without the person's cookies. */
-export async function darkFetch(url: unknown): Promise<DarkFetchResponse | null> {
+export async function darkFetch(url: unknown, loaded = false): Promise<DarkFetchResponse | null> {
   if (typeof url !== "string" || !isPublicWebUrl(url)) return null;
   try {
+    if (loaded) await allowOwnRequests(new URL(url).hostname);
     const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", cache: "force-cache" });
     const type = response.headers.get("content-type") ?? "";
     if (!response.ok || !isPublicWebUrl(response.url) || !/^(text\/css|image\/)/i.test(type)) return null;

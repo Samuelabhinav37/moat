@@ -285,6 +285,9 @@ export interface SetPrivateMessage {
 export interface DarkFetchMessage {
   type: "dark-fetch";
   url: string;
+  /** The page itself loaded this stylesheet, so Moat may read it again even
+   * from a server on its tracker lists. */
+  loaded: boolean;
 }
 
 export interface DarkFetchResponse {

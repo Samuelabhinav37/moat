@@ -25,7 +25,9 @@ let waiting: HTMLStyleElement | null = null;
 /** Another site's stylesheet or picture, which only the worker may read. */
 async function read(url: string): Promise<Response> {
   if (new URL(url, location.href).origin === location.origin) return fetch(url);
-  const message: DarkFetchMessage = { type: "dark-fetch", url };
+  // A stylesheet Moat blocked has no sheet, and stays blocked.
+  const loaded = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet" i]')].some((link) => link.href === url && link.sheet !== null);
+  const message: DarkFetchMessage = { type: "dark-fetch", url, loaded };
   const file = (await browser.runtime.sendMessage(message)) as DarkFetchResponse | null;
   if (!file) throw new Error("not readable");
   return new Response(Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0)), { headers: { "content-type": file.type } });
