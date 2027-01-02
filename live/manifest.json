@@ -1,15 +1,15 @@
 {
-  "sequence": 1798899041,
-  "generated": "2027-01-02T14:10:41.000Z",
+  "sequence": 1798902602,
+  "generated": "2027-01-02T15:10:02.000Z",
   "files": {
     "redirect-domains.json": "5c422eaad8ce151cf688f9b889f14401e304ece8748e228ba5245912f27bcce7",
     "quick-fixes.json": "60dee7ff786038e577c9f6dc4473d11950e24e41295818b91947802a5f7acd0e",
     "cosmetic-fixes.json": "5aae36a9e81f5397fa3bcf64b0c3a671cbe61d30322f3136cecb2370d2f8afae",
     "youtube-quick-fixes.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "security-domains.json": "b2a008d832a89808292cf5ce6b8d97ecec3c02ccc53d9542d59c66acaae49a2d",
-    "security-base.json": "545a48582b99433bdc21eb838d7fcd1d4675a1580bb6bc6d7504b7a166d3191d",
-    "security-changes.json": "ab6c107a2354c2efc53e18f3aa9efe6a68a68e403a49cc5827cde2762c5cec88",
-    "ad-domains.json": "73fdb7d853bc2603f144c538cc7e1f6f80e7524cbfeffa029a74cdececf8d020",
+    "security-domains.json": "ed4e399df74261e3fb8cf635d856ab50b06a4cc6791d58aba5bb2d23adb33b4a",
+    "security-base.json": "ed4e399df74261e3fb8cf635d856ab50b06a4cc6791d58aba5bb2d23adb33b4a",
+    "security-changes.json": "1a1b90a3127b92e8b34050bdf55441de6025982155af953d58b2aebdad63eb2e",
+    "ad-domains.json": "911ad8cf1b8801f42f2fc042c31032355124aa8b14501f2ddd2a43633e718a3d",
     "lookalike-domains.json": "edb01ed34899afd0c76cc4d8ec31d48cf9bcdb715eda831acd4815194d2a211d",
     "search-slop-domains.json": "fcd56337d8d7b2e7c7f158c51fe79078cfa6de8dad0f75289594afab6eba54b6"
   }
