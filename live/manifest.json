@@ -1,6 +1,6 @@
 {
-  "sequence": 1798899041,
-  "generated": "2027-01-02T14:10:41.000Z",
+  "sequence": 1798903980,
+  "generated": "2027-01-02T15:33:00.000Z",
   "files": {
     "redirect-domains.json": "5c422eaad8ce151cf688f9b889f14401e304ece8748e228ba5245912f27bcce7",
     "quick-fixes.json": "60dee7ff786038e577c9f6dc4473d11950e24e41295818b91947802a5f7acd0e",
@@ -9,7 +9,7 @@
     "security-domains.json": "b2a008d832a89808292cf5ce6b8d97ecec3c02ccc53d9542d59c66acaae49a2d",
     "security-base.json": "545a48582b99433bdc21eb838d7fcd1d4675a1580bb6bc6d7504b7a166d3191d",
     "security-changes.json": "ab6c107a2354c2efc53e18f3aa9efe6a68a68e403a49cc5827cde2762c5cec88",
-    "ad-domains.json": "73fdb7d853bc2603f144c538cc7e1f6f80e7524cbfeffa029a74cdececf8d020",
+    "ad-domains.json": "8c0388fd0ffb65fca1c2a3e7b5bbfc432fd97b64914b1411b0c04baf881d9fa0",
     "lookalike-domains.json": "edb01ed34899afd0c76cc4d8ec31d48cf9bcdb715eda831acd4815194d2a211d",
     "search-slop-domains.json": "fcd56337d8d7b2e7c7f158c51fe79078cfa6de8dad0f75289594afab6eba54b6"
   }
